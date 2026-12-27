@@ -32,6 +32,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - A new effect must stay legible: enemy shots are drawn after the ink, red with a black outline whatever the colour of the night. Keep them there.
 - A line of dialogue that describes a rule ("cut the one who stretches the threads") must be true in the rules: nothing checks it.
 - A change of shape in the save needs its conversion in `save.js` and a test on a save of the former version: a game in progress is never lost.
+- Every push needs a new title at the head of `CHANGELOG.md`, documentation included: the hook only renumbers a title that is not on `origin/main` yet. Run `npm test` before pushing, it checks the number.
 - The day exchanges ink and paper: a colour written by hand in the style sheet disappears there. Use the variables.
 - A list that can be taller than a small phone is never centred with `justify-content`: its top becomes unreachable.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.

@@ -2,7 +2,7 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
-## 27/12/2026 - Version 3.0.0, R4NCūN3
+## 27/12/2026 - Version 3.0.2, R4NCūN3 et ses dix fins
 
 ### Évolutions
 
