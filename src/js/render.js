@@ -5,8 +5,9 @@
  * the settings of the picture (camera, star, ink), the stage draws them and forgets the lists.
  */
 import { airCopy } from "./airs.js";
-import { FACE } from "./faces.js";
-import { batch, loadModels, noiseTexture, open, program, set, target } from "./gl.js";
+import { FACE, FACE_SHADOW } from "./faces.js";
+import { loadPeople } from "./people.js";
+import { batch, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
 import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY } from "./shaders.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
 
@@ -107,21 +108,53 @@ function box() {
   return out;
 }
 
+/** Side of the picture of the shadows of one face, in points. */
+const SHADE = 1024;
+
+/** A light that sees nothing: the third face of a picture has no shadow of its own. */
+const FAR = new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 1]);
+
+/**
+ * What the light sees of a bust, without perspective.
+ * @param {Float32Array} at where the bust stands
+ * @param {number[]} way direction of the light, of length one
+ */
+function sunView(at, way) {
+  const size = Math.hypot(at[0], at[1], at[2]);
+  const c = [0, 1, 2].map((k) => at[12 + k] - 0.15 * at[4 + k]);
+  const l = Math.hypot(way[0], way[2]) || 1;
+  const x = [way[2] / l, 0, -way[0] / l];
+  const y = [way[1] * x[2] - way[2] * x[1], way[2] * x[0] - way[0] * x[2], way[0] * x[1] - way[1] * x[0]];
+  const m = new Float32Array(16);
+  [x, y, way].forEach((axis, i) => {
+    const k = (i < 2 ? 1 / 1.35 : -1 / 2.4) / size;
+    axis.forEach((v, j) => (m[j * 4 + i] = v * k));
+    m[12 + i] = -(axis[0] * c[0] + axis[1] * c[1] + axis[2] * c[2]) * k;
+  });
+  m[15] = 1;
+  return m;
+}
+
 /**
  * Prepares the stage on a canvas. Returns null when the device has no WebGL 2.
  * @param {HTMLCanvasElement} canvas
  * @param {ArrayBuffer} modelData
+ * @param {Uint8Array} peopleData
  */
-export function createStage(canvas, modelData) {
+export function createStage(canvas, modelData, peopleData) {
   const gl = open(canvas);
   if (!gl) return null;
   const luck = newChance(7);
   const noise = { unit: 0, texture: noiseTexture(gl, () => chance(luck)) };
   const models = loadModels(gl, modelData);
+  const people = loadPeople(gl, peopleData);
+  people.fasten(models.josue, "josue");
+  const shade = { unit: 5, ...shadowTarget(gl, SHADE * 2, SHADE) };
   const make = (s) => program(gl, s.vertex, s.fragment, s.attributes);
   const [mesh, sky, city, disc, effects, signs, blur, ink, gaze, face] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE, FACE].map(
     make,
   );
+  const faceShadow = make(FACE_SHADOW);
   const empty = gl.createVertexArray();
 
   const towers = batch(gl, box(), [4, 3], 420, gl.TRIANGLES);
@@ -230,6 +263,49 @@ export function createStage(canvas, modelData) {
   stage.model = (name, matrix, look = {}) => stage.models.push([name, matrix, look]);
 
   /**
+   * Draws a head, then what the person wears.
+   * @param {object} p program
+   * @param {[string, Float32Array, object]} asked
+   * @param {object} more
+   */
+  const bust = (p, [name, matrix, pose], more) => {
+    const [head, worn] = [people.heads[name], models[name]];
+    set(gl, p.u, {
+      uMuscles: { unit: 4, texture: people.muscles },
+      uTotal: people.total,
+      uModel: matrix,
+      ...pose,
+      ...more,
+      uHead: 1,
+      uScale: 1,
+    });
+    gl.bindVertexArray(head.vao);
+    gl.drawElements(gl.TRIANGLES, head.count, gl.UNSIGNED_INT, 0);
+    set(gl, p.u, { uHead: 0, uScale: worn.scale });
+    gl.bindVertexArray(worn.vao);
+    gl.drawElements(gl.TRIANGLES, worn.count, gl.UNSIGNED_SHORT, 0);
+  };
+
+  /**
+   * The first two faces as the light sees them, side by side on one surface. Returns the point of view for each.
+   * @param {number[]} way direction of the light
+   */
+  const cast = (way) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shade.frame);
+    gl.depthMask(true);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(faceShadow.p);
+    return stage.faces.slice(0, 2).map((asked, i) => {
+      const uSun = sunView(asked[1], way);
+      gl.viewport(i * SHADE, 0, SHADE, SHADE);
+      bust(faceShadow, asked, { uView: uSun, uSun });
+      return uSun;
+    });
+  };
+
+  /**
    * Draws the picture and empties the lists.
    * @param {ReturnType<typeof restingLook>} look
    */
@@ -238,6 +314,7 @@ export function createStage(canvas, modelData) {
     const beat = Math.floor(time * look.boil);
     const [main, near, near2, wide, wide2] = targets;
     const span = [stage.aspect, 1];
+    const suns = stage.faces.length ? cast(unit(look.key.way)) : [];
     gl.bindFramebuffer(gl.FRAMEBUFFER, main.frame);
     gl.viewport(0, 0, main.w, main.h);
     gl.depthMask(true);
@@ -342,6 +419,8 @@ export function createStage(canvas, modelData) {
     }
 
     if (stage.faces.length) {
+      // The mask of the skin is under one: with blending, the back of the head would show through it.
+      gl.disable(gl.BLEND);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       gl.useProgram(face.p);
       set(gl, face.u, {
@@ -355,11 +434,8 @@ export function createStage(canvas, modelData) {
         uFillLight: look.fill.light,
         uRimLight: air.rim,
       });
-      for (const [name, matrix, asked] of stage.faces) {
-        set(gl, face.u, { uModel: matrix, uScale: models[name].scale, ...asked });
-        gl.bindVertexArray(models[name].vao);
-        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, 0);
-      }
+      stage.faces.forEach((asked, i) => bust(face, asked, { uShade: shade, uSlot: i, uSun: suns[i] ?? FAR }));
+      gl.enable(gl.BLEND);
     }
 
     // The bodies also write their shape, on the second surface.

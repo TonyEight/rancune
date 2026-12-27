@@ -2,6 +2,21 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.2.0, des visages humains
+
+### Évolutions
+
+- **Des visages réalistes** : les sept personnages sont refaits sur une vraie base humaine, avec des proportions justes, un âge et des traits à eux. Nova est refaite de zéro.
+- **Des ombres vraies sur la peau** : le nez, une mèche ou des lunettes portent leur ombre, et la lumière change avec le lieu.
+- **Des bouches qui parlent mieux** : lèvres, dents, langue et paupières bougent avec douze muscles, les mêmes pour tout le monde.
+- Les cheveux sont faits de mèches peintes, la barbe de Josué suit sa mâchoire, le foulard d'Awa et les manteaux ont leurs plis.
+- Les têtes partent des données libres de MakeHuman et sont préparées avec Blender. Le jeu peint et anime tout lui-même, sans image.
+- L'art book, le README et leurs images sont refaits.
+
+### Corrections
+
+- Les parcours de test se jouent quatre par quatre : tous ensemble, un combat manquait de processeur et n'arrivait pas à sa fin.
+
 ## 27/12/2026 - Version 3.1.0, des visages et des couleurs
 
 ### Évolutions

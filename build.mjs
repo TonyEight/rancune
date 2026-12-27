@@ -67,6 +67,8 @@ const csp = [
 
 // The models travel folded: see src/js/squeeze.js.
 const models = columns(new Uint8Array(await readFile("src/models/models.bin")));
+const people = await readFile("src/models/people.bin");
+const fold = (b) => `${b.length} ${deflateRawSync(b, { level: 9 }).toString("base64")}`;
 const template = (await readFile("src/index.html", "utf8")).replace(/\n\s*/g, "\n");
 // Function replacements: the bundle may contain "$&"-like sequences.
 const html = template
@@ -76,7 +78,8 @@ const html = template
   .replace("__ICON__", (await readFile("icone.svg")).toString("base64"))
   .replace("__CSP__", () => csp)
   .replace("__CSS__", () => style)
-  .replace("__MODELS__", `${models.length} ${deflateRawSync(models, { level: 9 }).toString("base64")}`)
+  .replace("__MODELS__", () => fold(models))
+  .replace("__PEOPLE__", () => fold(people))
   .replace("__JS__", () => script);
 const bytes = Buffer.byteLength(html);
 if (bytes > BUDGET) throw new Error(`Budget de poids dépassé : ${bytes} octets pour ${BUDGET} au plus.`);

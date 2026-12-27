@@ -44,7 +44,7 @@ async function start() {
   const canvas = $("canvas");
   let stage;
   try {
-    stage = createStage(canvas, unpack($("#models").textContent));
+    stage = createStage(canvas, rows(unfold($("#models"))), unfold($("#people")));
     if (!stage) throw new Error("WebGL 2 is missing");
   } catch (error) {
     console.error(error);
@@ -52,6 +52,7 @@ async function start() {
     return;
   }
   $("#models").remove();
+  $("#people").remove();
   const audio = createAudio(save.settings);
   const director = createDirector(stage, taste);
   const controls = createControls(canvas, () => stage);
@@ -464,15 +465,15 @@ async function start() {
 }
 
 /**
- * Turns the models written in the page back into bytes.
- * @param {string} text
+ * Turns the bodies written in the page back into bytes.
+ * @param {HTMLElement} box
  */
-function unpack(text) {
-  const [size, words] = text.trim().split(" ");
+function unfold(box) {
+  const [size, words] = box.textContent.trim().split(" ");
   const raw = atob(words);
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return rows(inflate(bytes, Number(size)));
+  return inflate(bytes, Number(size));
 }
 
 start();

@@ -359,18 +359,20 @@ void main(){
   if(uHold>0.){float g=dot(c,vec3(.4,.35,.25));c=mix(c,vec3(.80,.92,1.06)*g,uHold*.80);L*=1.-.18*uHold;}
   /* Bodies are drawn with a finer pen than the scenery: thinner hatching, lines on every fold, and a
      black outline that detaches them from what is behind. */
-  vec4 f=texture(uForm,uv);float body=f.a,pen=max(uPitch*.17,1.),fold=0.,halo=0.;vec2 one=pen/uSize;
+  /* Skin says so in its mask: it takes neither the grain of the paper nor the finest lines of the pen. */
+  vec4 f=texture(uForm,uv);float flesh=smoothstep(.75,.82,f.a)*smoothstep(.96,.90,f.a),body=mix(f.a,1.,flesh),pen=max(uPitch*.17,1.),fold=0.,halo=0.;vec2 one=pen/uSize;
   for(int i=0;i<8;i++){float a=float(i)*TAU/8.;vec2 d=vec2(cos(a),sin(a));vec4 g=texture(uForm,uv+d*one);
     fold=max(fold,g.a*(smoothstep(.17,.40,distance(g.xy,f.xy))*.9+smoothstep(.028,.070,abs(g.z-f.z))));halo=max(halo,texture(uForm,uv+d*one*3.1).a);}
-  fold=clamp(fold,0.,1.)*body;halo=halo*(1.-body);
+  fold=clamp(fold,0.,1.)*body;halo=smoothstep(.0,.85,halo)*(1.-body);
+  if(flesh>0.){float deep=0.;for(int i=0;i<4;i++){float a=float(i)*TAU/8.;vec2 d=vec2(cos(a),sin(a))*one;vec4 g=texture(uForm,uv+d),l=texture(uForm,uv-d);deep=max(deep,smoothstep(.030,.070,abs(g.z+l.z-2.*f.z))*step(.7,min(g.a,l.a)));}fold=mix(fold,max(deep,fold*.30),flesh);}
   /* Painted first, then inked. The paint keeps its colour in the dark: only the pen is black. */
   float M=max(c.r,max(c.g,c.b)),g0=dot(c,vec3(.32,.5,.18));vec3 paint=max(mix(vec3(g0),c,1.16),0.);
   float steps=mix(6.,9.,body),q0=M*steps,q1=(floor(q0)+smoothstep(.25,.75,fract(q0)))/steps;paint*=mix(1.,q1/(M+.001),.55);
-  float paper=N(px/uPitch*.021).a*.6+N(px/uPitch*.0061+.3).g*.4;paint*=.88+.24*paper;paint=mix(paint,paint*paint*(3.-2.*paint),.45);
+  float paper=N(px/uPitch*.021).a*.6+N(px/uPitch*.0061+.3).g*.4;paint*=mix(.88+.24*paper,.97+.06*paper,flesh);paint=mix(paint,paint*paint*(3.-2.*paint),.45);
   float k=pow(clamp((L-.015)/mix(.30,.26,body),0.,1.),.8),pitch=uPitch*mix(.86,.50,step(.5,body));
   float v=hatch(px,k,pitch,mix(.9,1.15,step(.5,body)),uBoil);
   float cross_=hatch(px+31.,clamp(k*1.5,0.,1.),pitch*1.02,-.55,uBoil+3.);v=mix(v,min(v,cross_),smoothstep(.40,.05,k)*.7);
-  float pen_=(1.-v)*mix(.52,.62,body)*(1.-.75*uFocus*(1.-body));
+  float pen_=(1.-v)*mix(.52,.62,body)*(1.-.75*uFocus*(1.-body));pen_*=mix(1.,.62*smoothstep(.62,.22,k),flesh);
   pen_=max(pen_,fold*(1.-.35*smoothstep(.8,1.,L)));pen_=max(pen_,halo*.94);
   vec3 o=mix(paint,INK,pen_);
   if(uVoid>0.){float g=dot(o,vec3(.333));vec3 z=mix(PALE,INK,smoothstep(.25,.6,g));vec3 y=mix(INK,PALE,smoothstep(.3,.6,g));o=mix(o,uVoid>1.?z:y,min(uVoid,1.)*step(o.r-o.b,.35));}

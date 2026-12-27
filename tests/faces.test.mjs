@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AIRS, airOfHour, airOfPlace, FIGHT_AIR, STAR_AIR } from "../src/js/airs.js";
-import { createFace, LOOKS, MODEL, MOODS } from "../src/js/faces.js";
+import { createFace, LOOKS, MODEL, MOODS, MUSCLES } from "../src/js/faces.js";
 import { FIGHTS } from "../src/js/fights.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { BACKS, board, cast, FRAMES, HEARS, LIGHTS } from "../src/js/shots.js";
@@ -73,12 +73,12 @@ test("lips move while a line is said, close at the end, and stay closed for whoe
   const face = createFace();
   const jaws = [];
   face.say("suri", "calm", "Il ne manque personne. Si ?");
-  for (let i = 0; i < 240; i++) (face.live(1 / 60, i / 60), jaws.push(face.pose().uMouth[0]));
-  assert.ok(Math.max(...jaws) > 0.06, "open");
-  assert.ok(!face.speaking() && jaws.at(-1) < -0.04, "closed");
+  for (let i = 0; i < 240; i++) (face.live(1 / 60, i / 60), jaws.push(face.pose().uMuscle[0]));
+  assert.ok(Math.max(...jaws) > 0.1, "open");
+  assert.ok(!face.speaking() && jaws.at(-1) < 0.01, "closed");
   face.say("suri", "sad", "");
   for (let i = 0; i < 60; i++) face.live(1 / 60, i / 60);
-  assert.ok(face.pose().uMouth[0] < -0.04);
-  assert.ok(face.pose().uMouth[1] < -0.5, "the corners of a sad mouth fall");
+  assert.ok(face.pose().uMuscle[0] < 0.01);
+  assert.ok(face.pose().uMuscle[MUSCLES.indexOf("frown")] > 0.35, "the corners of a sad mouth fall");
   assert.equal(MODEL.child, "lou");
 });

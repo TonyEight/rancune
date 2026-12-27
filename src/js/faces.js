@@ -2,77 +2,73 @@
  * Faces that act: the program that moves and paints them, what each person looks like, and what each mood
  * does to a brow, a lid or a mouth.
  *
- * A bust is one sculpted model. The program knows where tools/sculpt.py put the eyes, the lips and the brows
- * (all skulls share these places) and moves the points around them: the jaw turns, the lids slide over the
- * eyeball, the neck bends. Skin, iris, brows and lips are painted from the same places, so they follow.
+ * The seven heads are one mesh with seven shapes (people.js), so one set of muscles moves them all, and one point
+ * is the same corner of the mouth for everybody. The paint is laid on the average face for that reason: skin,
+ * iris, brows and lips stay on their features whatever the face does. Hair and clothes are models of their own.
  */
 import { chase, clamp, mix } from "./math.js";
 import { LIGHT } from "./shaders.js";
 
-/** Program of the busts. Places are those of the function head() of tools/sculpt.py. */
-export const FACE = {
-  attributes: ["aAt", "aShade", "aNormal"],
-  vertex: `
-in vec3 aAt;in vec2 aShade;in vec4 aNormal;
-uniform mat4 uView,uModel;uniform float uScale;
-uniform vec4 uSkull,uMouth,uLids,uBrow,uNeck;uniform vec2 uYoung;
-out vec3 vRest,vWorld,vNormal,vRound;out vec2 vShade;out float vKind;
+/** Movement of the heads, shared by the picture and by the shadows. The heads come from people.js. */
+const MOVE = `
+in vec3 aAt;in vec2 aShade;in vec4 aNormal;in vec3 aRest;in float aBind;
+uniform mat4 uView,uModel,uSun;uniform float uScale,uHead,uTotal,uMuscle[12];uniform highp sampler2D uMuscles;
+uniform vec4 uNeck,uBrow;
+out vec3 vRest,vWorld,vNormal,vRound;out vec2 vShade;out float vKind;out vec3 vSun;
 void turn(inout vec2 v,float a){float c=cos(a),s=sin(a);v=vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
+vec3 pull(int line,int id){int i=line*int(uTotal)+id;return texelFetch(uMuscles,ivec2(i&1023,i>>10),0).xyz;}
 void main(){
-  vec3 p=aAt*uScale,n=aNormal.xyz;float kind=aNormal.w,wide=uSkull.x,small=uSkull.y;
-  vec3 q=vec3(p.x/wide,p.y<0.?p.y*small:p.y,p.z);vRest=q;float way=q.x<0.?-1.:1.;q.x=abs(q.x);vec3 r=q;
-  float skin=1.-smoothstep(.25,.6,abs(kind)),hair=smoothstep(.4,.6,kind);
-  /* Brows, cheeks, corners of the mouth, lips. */
-  float b=exp(-pow((r.y-.205)/.085,2.))*smoothstep(.095,.150,r.y)*smoothstep(.15,.35,r.z)*skin,in_=1.-smoothstep(.05,.27,r.x);
-  float lone=uBrow.w*way;
-  q.y+=b*(uBrow.x*.055+max(lone,0.)*.05+uBrow.y*.060*in_-uBrow.z*.038*in_);q.x-=b*uBrow.z*.022*in_*smoothstep(.0,.09,r.x);q.z+=b*uBrow.z*.012*in_;
-  float ch=exp(-dot(r-vec3(.29,-.17,.40),r-vec3(.29,-.17,.40))/.018)*skin;q.y+=ch*max(uMouth.y,0.)*.034;q.z+=ch*max(uMouth.y,0.)*.018;
-  float face=smoothstep(.30,.46,r.z)*max(skin,hair*uSkull.z);
-  vec3 co=r-vec3(.172,-.450,.500);float c=exp(-dot(co,co)/.0085)*face;q+=c*uMouth.y*vec3(.022,uMouth.y>0.?.046:.036,-.008);
-  float lip=exp(-(r.x*r.x/.034+pow((r.y+.434)/.095,2.)))*face;q.x*=1.-.42*uMouth.z*lip;q.z+=.040*uMouth.z*lip;
-  float up=exp(-(r.x*r.x/.020+pow((r.y+.392)/.034,2.)))*smoothstep(.555,.59,r.z+r.x*.5)*face;q.y+=up*uMouth.w*.026;
-  /* Jaw: everything under the line of the lips turns around the ears, with a soft border in the cheeks. */
-  float d=-.434-.6*r.x*r.x-r.y,k=mix(.004,.17,smoothstep(.085,.30,r.x))+.05*smoothstep(.10,.17,r.x),w=smoothstep(-k,k,d);
-  w*=smoothstep(.06,.34,r.z+.15*smoothstep(-.35,-.6,r.y))*smoothstep(-.98,-.80,r.y)*max(skin,hair*uSkull.z);
-  vec2 j=vec2(q.z+.10,q.y+.05);turn(j,-uMouth.x*w);q.z=j.x-.10;q.y=j.y-.05;turn(n.zy,-uMouth.x*w);
-  /* The upper teeth come down a little when the mouth opens: behind the lip, nobody would see them. */
-  float row=step(abs(r.z-.545+2.1*r.x*r.x),.0225)*step(r.x,.127)*step(-.004,-d)*step(-d,.07)*skin;q.y-=row*.036*smoothstep(.0,.10,uMouth.x)*(1.-smoothstep(.045,.105,r.x));
-  /* Lids: they slide over the ball. The ball itself does not move. */
-  vec3 e=r-vec3(.215,.018,.405);float R=length(e),lid=smoothstep(.1312,.1340,R)*(1.-smoothstep(.165,.235,R))*step(0.,e.z)*skin;
-  if(lid>0.){float a=atan(e.y,e.z),l=length(e.yz),open=clamp(1.-pow(e.x/.150,2.),0.,1.),shut=way>0.?uLids.y:uLids.x;
-    float m=a>.05?-shut*(1.-smoothstep(.38,1.15,a)):uLids.z*(1.-smoothstep(.26,.95,-a));float to=a+m*open;
-    q.yz+=l*(vec2(sin(to),cos(to))-vec2(sin(a),cos(a)))*lid;}
-  /* Larger eyes, and for a child a smaller nose, a fuller cheek and less chin. */
-  vec3 ec=vec3(.215,.018,.405);q+=(r-ec)*vec3(1.,1.,.35)*uYoung.x*exp(-dot(r-ec,r-ec)/.034)*(1.-step(.5,abs(kind)));
-  if(uYoung.y>0.){float no=exp(-(r.x*r.x/.014+pow((r.y+.17)/.13,2.)))*step(.4,r.z);q.z-=.085*uYoung.y*no;q.y+=.030*uYoung.y*no;
-    vec3 cc=r-vec3(.30,-.30,.34);q+=vec3(.55,-.05,.6)*.075*uYoung.y*exp(-dot(cc,cc)/.030)*skin;float chin=smoothstep(-.52,-.72,r.y)*smoothstep(.1,.4,r.z)*skin;q.y+=.055*chin*uYoung.y;q.z-=.03*chin*uYoung.y;
-    float lipk=exp(-(r.x*r.x/.05+pow((r.y+.434)/.10,2.)))*face;q.x*=1.-.20*uYoung.y*lipk;}
-  q.x*=way;
-  p=vec3(q.x*wide,q.y<0.?q.y/small:q.y,q.z);
+  vec3 p=aAt*uScale,n=aNormal.xyz;float kind=aNormal.w,cloth=(1.-uHead)*step(kind,-.4);vRest=uHead>.5?aRest:p;
+  /* The hair follows the skull. A beard is fastened to the point of the jaw under it. */
+  int id=int(aBind)-1;
+  if(id>=0)for(int i=0;i<12;i++){float w=uMuscle[i];if(i==8)w+=max(uBrow.w*sign(vRest.x),0.);
+    if(abs(w)>.002){vec3 d=pull(2*i,id);p+=w*d;n+=w*pull(2*i+1,id);
+      /* A lid turns around the ball: halfway, a straight line would cut through it. */
+      if(i==5)p+=normalize(vec3(abs(vRest.x),vRest.yz)-vec3(.216,.018,.405))*vec3(sign(vRest.x),1.,1.)*length(d)*.9*w*(1.-w);}}
   /* The head turns on its neck, the coat stays. */
-  float h=smoothstep(-1.12,-.70,aAt.y*uScale)*(1.-smoothstep(.3,.5,-kind));vec3 v=p-vec3(0.,-.72,-.16);
+  float h=smoothstep(-1.12,-.70,vRest.y)*(1.-cloth);vec3 v=p-vec3(0.,-.72,-.16);
   turn(v.yz,uNeck.x*h);turn(n.yz,uNeck.x*h);turn(v.zx,uNeck.y*h);turn(n.zx,uNeck.y*h);turn(v.xy,uNeck.z*h);turn(n.xy,uNeck.z*h);
-  vec3 egg=vec3(r.x*way*1.25,(r.y-.05)*.45,r.z+.12);turn(egg.yz,uNeck.x*h);turn(egg.zx,uNeck.y*h);turn(egg.xy,uNeck.z*h);vRound=mat3(uModel)*egg;
-  p=v+vec3(0.,-.72,-.16);p.y-=.20*uYoung.y*h;p.y+=uNeck.w*smoothstep(-1.7,-.9,p.y);
-  vec4 at=uModel*vec4(p,1.);vWorld=at.xyz;vNormal=mat3(uModel)*n;vShade=aShade;vKind=kind;gl_Position=uView*at;
-}`,
+  vec3 egg=vec3(vRest.x*1.25,(vRest.y-.05)*.45,vRest.z+.12);turn(egg.yz,uNeck.x*h);turn(egg.zx,uNeck.y*h);turn(egg.xy,uNeck.z*h);vRound=mat3(uModel)*egg;
+  p=v+vec3(0.,-.72,-.16);p.y+=uNeck.w*smoothstep(-1.7,-.9,p.y);
+  vec4 at=uModel*vec4(p,1.);vWorld=at.xyz;vNormal=mat3(uModel)*n;vShade=aShade;vKind=kind;
+  vSun=(uSun*vec4(vWorld+normalize(vNormal)*.020*length(uModel[0].xyz),1.)).xyz;gl_Position=uView*at;
+}`;
+
+/** Names of the locations of the program. */
+const PLACES = ["aAt", "aShade", "aNormal", "aRest", "aBind"];
+
+/** What the light sees: only how far each point is from it. */
+export const FACE_SHADOW = { attributes: PLACES, vertex: MOVE, fragment: "void main(){}" };
+
+/** Program of the busts. Whatever is painted on a face is placed on the average face of people.js. */
+export const FACE = {
+  attributes: PLACES,
+  vertex: MOVE,
   fragment: `${LIGHT}
-in vec3 vRest,vWorld,vNormal,vRound;in vec2 vShade;in float vKind;
+precision highp sampler2DShadow;
+in vec3 vRest,vWorld,vNormal,vRound,vSun;in vec2 vShade;in float vKind;
 uniform vec3 uEye,uKeyWay,uKeyLight,uFillWay,uFillLight,uRimLight;uniform float uTime;
 uniform vec3 uSkin,uHair,uTips,uCloth,uTrim,uIris,uIris2,uLips,uBrowInk;
-uniform vec4 uSkull,uMouth,uLids,uBrow,uPaint,uGaze,uMarks;uniform float uLine;
+uniform vec2 uSkull;uniform vec4 uLids,uBrow,uPaint,uGaze,uMarks;uniform float uChild,uCrease,uLine,uLash,uHead,uSlot;uniform sampler2DShadow uShade;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 float stroke(float d,float w){return smoothstep(w,w*.25,abs(d));}
+/* Share of the light stopped by the rest of the person: hair on the brow, nose on the cheek, chin on the neck. */
+float veil(){vec3 q=vSun*.5+.5;if(any(lessThan(q,vec3(.01)))||any(greaterThan(q,vec3(.99))))return 0.;q.x=(q.x+uSlot)*.5;q.z-=.0065;float s=0.;
+  for(int i=0;i<4;i++)s+=texture(uShade,q+vec3(float(i&1)-.5,float(i>>1)-.5,0.)*vec3(.0007,.0014,0.));return 1.-s*.25;}
 void main(){
   vec3 r=vRest,n=normalize(vNormal),v=normalize(uEye-vWorld);float way=r.x<0.?-1.:1.,x=abs(r.x),ao=vShade.x;
-  vec3 e=vec3(x,r.y,r.z)-vec3(.215,.018,.405);float R=length(e);
-  bool hair=vKind>.5,cloth=vKind<-.4,ball=!hair&&!cloth&&R<.1325&&e.z>.0;
+  vec3 e=vec3(x,r.y,r.z)-vec3(.216,.018,.405);float R=length(e);
+  bool head=uHead>.5,hair=!head&&vKind>.5,cloth=!head&&vKind<-.4,ball=head&&vKind>5.5&&vKind<6.5;
+  /* Long hair hides the ears. */
+  if(head&&vKind<.5&&uSkull.x<.5&&x>.50&&r.z<.12&&r.y>-.40&&r.y<.30)discard;
+  /* Lashes: ink, cut in points. */
+  if(head&&vKind>6.5){float cut_=abs(fract(x*38.)-.5)*.030;if(R>.128+.010*uLash+.045*uLash-cut_)discard;color=vec4(uBrowInk*.12,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),.86);return;}
   vec4 g=N(r.xy*.55+.13)*.6+N(r.zy*.55+.4)*.4;float fine=N(r.xy*2.3).a*.5+N(r.zy*2.3+.2).a*.5;
-  vec3 base,shadow,add=vec3(0.);float round_=0.,gloss=0.,sharp=20.,soft=.10,wrap=0.,flesh=0.;
+  vec3 base,shadow,add=vec3(0.);float roots=9.,gloss_=0.,round_=0.,gloss=0.,sharp=20.,soft=.10,wrap=0.,flesh=0.;
   if(ball){
     /* The eye is painted on its ball: white, iris with its fibres, pupil, then the light it catches. */
-    vec3 look=normalize(vec3(uGaze.x*way,uGaze.y,1.));look.x+=.05;vec3 dir=e/R;float a=length(dir-normalize(look));
-    float I=.435*uPaint.w,P=uGaze.z*I;vec2 f=(dir-look).xy;float an=atan(f.y,f.x)/TAU;
+    vec3 look=normalize(vec3(uGaze.x*way,uGaze.y,1.));look.x+=.03;vec3 dir=e/R;float a=length(dir-normalize(look));
+    float I=.42*uPaint.w,P=uGaze.z*I;vec2 f=(dir-look).xy;float an=atan(f.y,f.x)/TAU;
     float fib=N(vec2(an*4.,a*.9)).b;vec3 iris=mix(uIris,uIris*2.6+.05,smoothstep(.2,.95,fib)*smoothstep(I,P,a)+.35*smoothstep(-.02,-.2,f.y));
     bool own=uMarks.x>.5&&way*uMarks.x>.0&&r.x>0.;if(own)iris=uIris2*(.5+1.2*fib);
     iris*=1.-.80*smoothstep(I*.78,I,a);float pupil=own?length(f*vec2(3.4,.75)):a;
@@ -81,50 +77,70 @@ void main(){
     if(own)white=vec3(.05,.045,.055);
     base=mix(white,iris,smoothstep(I*1.03,I*.97,a));
     /* The upper lid throws its shadow on the ball. */
-    float edge=.36-uLids.x;float over=smoothstep(edge-.02,edge-.24,atan(e.y,e.z));base*=.34+.66*over;
+    float edge=.30-uLids.x;float over=smoothstep(edge,edge-.20,atan(e.y,e.z));base*=.34+.66*over;
     vec3 c=base*(uKeyLight*(.35+.65*clamp(dot(n,uKeyWay)+.35,0.,1.))+uFillLight*.5);
     float hi=smoothstep(.115,.085,length(dir-normalize(vec3(way*uGaze.x*.5+way*-.16,.17,1.))))+.5*smoothstep(.06,.035,length(dir-normalize(vec3(way*.17,-.15,1.))));
     c+=vec3(1.5,1.5,1.45)*hi*(own?.5:1.)*step(.02,over);if(own)c+=uIris2*1.5*smoothstep(I,P,a)*(.4+fib);
     color=vec4(c,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),1.);return;
   }
   /* Shaved or tight hair is painted on the skull, down to its own line. */
-  if(!cloth&&!hair&&R>.17){float line=max(uLine-1.15*max(x-.30,0.)-1.3*max(.24-r.z,0.),mix(-.40,-.06,smoothstep(-.34,.06,r.z)))+.05*(N(vec2(r.x*2.8+r.z*2.,.3)).a-.5);hair=r.y>line+.02*fine&&vShade.y<.3&&(x<.50||r.z<-.17||r.y>.13);}
+  if(head&&vKind<.5&&r.y<-1.42)discard;
+  if(head&&vKind<.5&&uMarks.w<.5){float line=max(uLine-.92*x*x-1.3*max(.24-r.z,0.),mix(-.40,-.06,smoothstep(-.34,.06,r.z)))+.03*(N(vec2(r.x*2.8+r.z*2.,.3)).a-.5);roots=line-r.y;hair=r.y>line+.02*fine&&(x<.505||length(vec2((r.z+.15)/.27,(r.y+.06)/.19))>1.);}
   if(hair){
+    if(head)ao=max(ao,.86);
     /* Strands: noise stretched along the lock, two sheens, tips of another colour. */
-    vec2 lock=abs(vKind)<.5?vec2(r.x*2.2,r.z*.10+r.y*.10):vec2(r.x*1.9+r.z*1.3,r.y*.13+r.z*.09);float s=N(lock).a*.6+N(lock*vec2(2.4,1.6)+.3).b*.4;if(uMarks.w>.5)s=.5+.28*sin((r.y*60.+r.x*14.)+g.r*5.)*.35+.35*(fine-.5);
-    base=mix(uHair,uTips,uMarks.w>.5?smoothstep(.52,.6,N(r.xy*.8+r.z*.3).r)*.8:smoothstep(-.1,-.75,r.y)*.9)*(.55+.95*s);shadow=base*vec3(.20,.22,.32);
-    float band=dot(n,normalize(uKeyWay+v));gloss=(uMarks.w>.5?.10:1.1)*smoothstep(.54,.62,g.a*.55+s*.45);sharp=14.;add=uFillLight*pow(max(dot(n,normalize(uFillWay+v)),0.),12.)*s*.5;soft=.16;wrap=.12+.0*band;
+    /* A ribbon knows its own way: across it, and along it. */
+    bool ribbon=!head&&vKind>.585;float along=(vKind-.6)/.4,across=vShade.y-.5;
+    vec2 lock=head||!ribbon?vec2(r.x*2.2,r.z*.10+r.y*.12):vec2(across*.42+r.x*.35,along*.14+r.z*.05);
+    float s=N(lock).a*.6+N(lock*vec2(2.4,1.6)+.3).b*.4;if(uMarks.w>.5)s=.5+.28*sin((r.y*60.+r.x*14.)+g.r*5.)*.35+.35*(fine-.5);
+    base=mix(uHair,uTips,uMarks.w>.5?smoothstep(.52,.6,N(r.xy*.8+r.z*.3).r)*.8:smoothstep(-.1,-.75,r.y)*.9)*(.55+.95*s);if(ribbon)base*=mix(.62,1.08,smoothstep(.5,.30,abs(across)))*(.74+.26*smoothstep(0.,.3,along));shadow=base*vec3(.20,.22,.32);
+    float band=dot(n,normalize(uKeyWay+v));gloss_=s;gloss=(uMarks.w>.5?.10:ribbon?.85:.35)*smoothstep(.50,.60,s*.90+g.a*.10-.10*abs(across))*(.6+.8*s);sharp=ribbon?9.:14.;add=uFillLight*pow(max(dot(n,normalize(uFillWay+v)),0.),12.)*s*.5;soft=.16;wrap=.12+.0*band;
   }else if(cloth){
-    float weave=.86+.14*sin(r.x*230.)*sin(r.y*230.);base=mix(uCloth,uTrim,abs(uPaint.z)*smoothstep(.012,.0,abs(x-.30-.10*(r.y+1.2))-.018)*step(r.y,-.95)*step(0.,r.z));
+    float weave=.86+.14*sin(r.x*230.)*sin(r.y*230.);base=mix(uCloth,uTrim,abs(uPaint.z)*smoothstep(.012,.0,abs(x-.30-.10*(r.y+1.2))-.010)*step(r.y,-1.06)*step(0.,r.z));
     base*=weave*(.65+.6*g.g)*(1.-.25*smoothstep(.55,.75,g.b));shadow=base*vec3(.13,.14,.22);gloss=.10;sharp=9.;soft=.05;
     if(vShade.y>.5){base=uTrim;gloss=.9;}
-  }else if(vShade.y>.45){base=uTrim;shadow=base*.35;gloss=1.4;sharp=40.;}
+  }else if(!head){base=uTrim;shadow=base*.35;gloss=1.4;sharp=40.;}
+  else if(vKind>.5){
+    /* Inside the mouth: teeth, tongue, then the dark. */
+    bool tooth=vKind>2.5&&vKind<4.5;float gap_=smoothstep(.40,.50,abs(fract(x*29.*(1.-.6*x)+.5)-.5));
+    base=tooth?vec3(.92,.88,.80)*(1.-.30*gap_):vKind>4.5?vec3(.50,.17,.16):vec3(.16,.025,.03);shadow=base*vec3(.55,.42,.44);soft=.2;gloss=tooth?.25:.12;wrap=tooth?.45:.1;ao=tooth?.85:mix(.62,ao,.4);}
   else{
-    flesh=1.;round_=.55*smoothstep(-.85,-.6,r.y);base=uSkin;
+    flesh=1.;round_=.34*smoothstep(-.85,-.6,r.y);base=uSkin;
     /* Blood under the skin: nose, cheeks, ears, lids. Then pores, freckles, tired eyes. */
     float blood=.55*exp(-(x*x/.012+pow((r.y+.215)/.075,2.)))+.55*exp(-(pow((x-.29)/.13,2.)+pow((r.y+.17)/.11,2.)))+.6*smoothstep(.47,.56,x)*step(r.y,.25)+.25*smoothstep(.21,.13,R);
-    base=mix(base,base*vec3(1.10,.70,.64),blood*uPaint.x);base*=.985+.03*fine;
+    base=mix(base,base*vec3(1.10,.70,.64),blood*uPaint.x);
+    /* Three bands, as painters see a face: golden on the brow, red in the middle, cold around the mouth. */
+    base*=mix(vec3(1.),vec3(1.03,1.01,.90),smoothstep(.20,.42,r.y));base*=mix(vec3(1.),vec3(.92,.965,1.02),smoothstep(-.34,-.52,r.y)*(1.-smoothstep(-.70,-.80,r.y)));
+    float pore=N(r.xy*4.6+r.z*.7).a,mottle=N(r.xy*.9+.6).g;base*=.965+.03*pore+.035*mottle;
+    /* The first hairs come out of the skin one by one. */
+    float need=mix(.18,.82,clamp(roots/.095,0.,1.)),tuft=smoothstep(need,need+.12,N(vec2(r.x*7.+r.z*5.,r.y*.55)).a)*step(roots,.12)*step(-.02,roots);base=mix(base,uHair*.75,tuft*(1.-uMarks.w));
     float dots=smoothstep(.70,.78,N(r.xy*1.7+.3).a)*exp(-(pow((x-.20)/.20,2.)+pow((r.y+.13)/.10,2.)));base*=1.-.35*dots*uMarks.z;
     float bag=exp(-(pow((x-.205)/.10,2.)+pow((r.y+.075)/.035,2.)));base*=1.-vec3(.22,.30,.24)*bag*uMarks.y;
     /* Lips, and the dark of the mouth behind them. */
-    float line=-.434-.6*x*x,ly=r.y-line,lw=sqrt(clamp(1.-pow(x/.178,2.),0.,1.));
-    float lipU=smoothstep(.052*lw,.036*lw,ly)*step(0.,ly),lipL=smoothstep(.064*lw,.044*lw,-ly)*step(ly,0.),lips=(lipU+lipL)*step(.44,r.z)*step(x,.175);
-    base=mix(base,uLips*(lipU>.0?.82:1.05)*(.9+.2*fine),lips*.85);gloss=.05+.07*lipL*lips;sharp=22.;
-    float arch=.545-2.1*x*x,inside=smoothstep(.030,.008,r.z-arch)*smoothstep(.150,.120,x)*step(abs(ly),.085)*step(.2,r.z);
-    float tooth=step(abs(r.z-arch),.024)*(1.-smoothstep(.075,.105,x))*step(.0015,abs(ly))*(1.-.45*smoothstep(.40,.50,abs(fract(x*17.+.5)-.5)));
-    if(inside>0.){vec3 deep=mix(vec3(.10,.012,.016),vec3(.34,.09,.09),smoothstep(-.02,-.07,ly)*step(r.z,.50));base=mix(base,mix(deep,vec3(.78,.74,.66),tooth),inside);ao=mix(ao,.62+.3*tooth,inside);gloss*=1.-inside*.5;round_*=1.-inside;}
+    float line=-.462-.3*x*x,ly=r.y-line,lw=sqrt(clamp(1.-pow(x/.166,2.),0.,1.));
+    float bow=.066+.009*exp(-pow((x-.036)/.022,2.))-.008*exp(-pow(x/.014,2.));
+    float lipU=smoothstep(bow*lw,bow*lw*.86,ly)*step(0.,ly),lipL=smoothstep(.078*lw,.064*lw,-ly)*step(ly,0.),lips=(lipU+lipL)*step(.40,r.z)*step(x,.166);
+    base=mix(base,uLips*(lipU>.0?.72:1.06)*(.9+.2*N(vec2(x*5.,r.y*.8)).a),lips*.80);
+    /* Skin shines where it is stretched: ridge and tip of the nose, cheekbones, brow, lower lip. */
+    float tight=exp(-(x*x/.0012+pow((r.y+.10)/.15,2.)))+.8*exp(-(pow((x-.30)/.10,2.)+pow((r.y+.09)/.05,2.)))+.5*exp(-(x*x/.030+pow((r.y-.36)/.10,2.)));
+    gloss=(.05+.36*tight)*(.65+.6*pore)*(1.-lips)+.50*lipL*lips*smoothstep(.35,.6,N(vec2(x*5.,r.y*.8)).a);sharp=20.;
+    /* Under the nose and under the lower lip, a drawn shadow. */
+    float pit=smoothstep(1.,.35,length(vec3(x-.068,r.y+.283,r.z-.60)/vec3(.034,.024,.060)));base*=1.-.80*pit;
+    base*=1.-.30*exp(-(x*x/.0075+pow((ly+.100)/.018,2.)))*step(.40,r.z);
     /* Brows, drawn hair by hair. */
-    float bt=clamp((x-.055)/.355,0.,1.),by=.148+.118*sin(bt*2.35)*uSkull.w-.040*bt*bt,bw=uPaint.y*(.060-.044*bt)*smoothstep(0.,.10,bt+.05);
-    float hairs=N(vec2(x*2.6-r.y*2.2,r.y*3.1+x*.6)).a;float brow=smoothstep(bw,bw*.45,abs(r.y-by)+.022*(hairs-.5))*step(.05,x)*step(x,.42)*step(.25,r.z);
+    float bt=clamp((x-.055)/.355,0.,1.),by=.128+.098*sin(bt*2.25)*uSkull.y-.030*bt*bt,bw=uPaint.y*(.052-.038*bt)*smoothstep(-.06,.14,bt);
+    float hairs=N(vec2(x*3.4-r.y*3.0,r.y*1.6+x*.9)).a*.5+N(vec2(x*7.-r.y*6.,r.y*2.+x)).a*.5;float brow=smoothstep(bw,bw*.45,abs(r.y-by)+.022*(.25+.75*min(uPaint.y,1.))*(hairs-.5))*smoothstep(.045,.085,x-.05*(r.y-.13)+.02*(hairs-.5))*step(x,.42)*step(.25,r.z);
     base=mix(base,uBrowInk*.7,brow);
-    /* Lashes and the fold of the lid. */
-    float a=atan(e.y,e.z),dx=e.x+.0,top=asin(clamp((.052-1.5*(dx+.01)*(dx+.01)+dx*.10)/.147,-1.,1.)),low=asin(clamp((-.036+1.*(dx-.01)*(dx-.01)+dx*.06)/.147,-1.,1.));
-    float near=step(R,.162)*step(.1325,R)*step(abs(dx),.126)*step(0.,e.z);
-    float lash=near*max(smoothstep(.13,.06,abs(a-top-.02)),.55*smoothstep(.07,.03,abs(a-low+.02))*step(0.,dx));base=mix(base,uBrowInk*.35,lash);
+    /* The edge of the lids, the fold above, and a lid slightly made up. */
+    float dx=x-.230,top=r.y-(.046-4.2*dx*dx),low_=r.y-(-.023+3.2*(x-.222)*(x-.222)),near=step(.40,r.z)*smoothstep(.115,.095,abs(dx));
+    float rimU=smoothstep(.007+.009*uLash,.002+.006*uLash,abs(top-.003-.004*uLash)),rimL=.55*smoothstep(.007,.002,abs(low_+.002))*smoothstep(-.03,.05,dx);
+    base=mix(base,uBrowInk*.30,near*max(rimU,rimL));
+    base*=1.-.42*near*stroke(top-.034+.6*max(dx,0.)*.1,.0062)*smoothstep(-.085,-.03,dx);
+    base*=1.-vec3(.20,.32,.28)*uLash*near*smoothstep(.0,.012,top)*smoothstep(.052,.022,top);
     /* What an emotion folds: the brow, between the eyes, beside the mouth. */
-    float lift=max(uBrow.x+uBrow.y*.6,0.),fold=0.;for(int i=0;i<3;i++)fold=max(fold,stroke(r.y-.315-.062*float(i)-.012*sin(r.x*9.+float(i)),.0075)*smoothstep(.34,.12,x));base*=1.-.42*fold*clamp(lift,0.,1.);
+    float worn=clamp(1.-.75*uLash-.8*uChild+.55*uMarks.y,0.,1.),lift=max(uBrow.x+uBrow.y*.6,0.)*worn,fold=0.;for(int i=0;i<3;i++)fold=max(fold,stroke(r.y-.315-.062*float(i)-.012*sin(r.x*9.+float(i)),.0075)*smoothstep(.34,.12,x));base*=1.-.42*fold*clamp(lift,0.,1.);
     base*=1.-.60*stroke(x-.040-.03*(r.y-.17),.0075)*smoothstep(.055,.02,abs(r.y-.165))*clamp(uBrow.z,0.,1.);
-    float laugh=stroke(x-.170-.20*(-.24-r.y)-.45*pow(max(-.24-r.y,0.),2.),.010)*smoothstep(-.20,-.27,r.y)*smoothstep(-.50,-.42,r.y);base*=1.-.38*laugh*clamp(abs(uMouth.y)+uMouth.w*.6,0.,1.);
+    float laugh=stroke(x-.170-.20*(-.24-r.y)-.45*pow(max(-.24-r.y,0.),2.),.010)*smoothstep(-.20,-.27,r.y)*smoothstep(-.50,-.42,r.y);base*=1.-.38*worn*laugh*uCrease;
     if(uMarks.x>.5&&r.x>0.){
       /* The pact, in black ink: the draught marks of a hull. A line that comes down through the eye, and the water rising. */
       float cx=r.x-.232-.02*sin(r.y*7.),mark=smoothstep(.016,.010,abs(cx)-.010*smoothstep(.20,.42,r.y)+.024*smoothstep(.40,.56,r.y)+.020*smoothstep(-.40,-.62,r.y))*(step(.19,r.y)+step(r.y,-.115))*step(-.62,r.y)*step(r.y,.56);
@@ -132,42 +148,46 @@ void main(){
       if(uMarks.x>1.5){mark=0.;for(int i=0;i<3;i++){float k=.050-.011*float(i),yy=-.190-.105*float(i);vec2 q=vec2(r.x-.215-.022*float(i),r.y-yy);mark=max(mark,smoothstep(k*.42,k*.30,abs(q.x)+abs(q.y)*.42));}
         mark=max(mark,smoothstep(.013,.008,abs(r.y-.330-.35*(r.x-.215))+.05*smoothstep(.05,.17,abs(r.x-.215)))*step(abs(r.x-.215),.17));mark=max(mark,smoothstep(.013,.008,abs(r.y-.385-.35*(r.x-.215))+.05*smoothstep(.02,.11,abs(r.x-.215)))*step(abs(r.x-.215),.11));}
       else for(int i=0;i<4;i++){float yy=-.165-.072*float(i),long_=.185-.040*float(i);mark=max(mark,smoothstep(.017,.011,abs(r.y-yy+.10*cx)+.010*smoothstep(long_*.5,long_,cx))*step(-.01,cx)*step(cx,long_));}
-      mark*=step(.135,R)*step(.0,r.z)*(1.-.25*step(.62,fine));base=mix(base,vec3(.028,.024,.034),mark);
-      float ve=smoothstep(.945,.985,ridge(r.xy*.95+.2))*smoothstep(.34,.15,length(r.xy-vec2(.215,.02)))*step(.1345,R);add+=uIris2*ve*(.55+.25*sin(uTime*2.6));}
-    if(uPaint.z<0.)base*=1.-.30*smoothstep(.35,.7,N(r.xy*3.7).a)*smoothstep(-.28,-.42,r.y)*(1.-lips)*(1.-inside);
-    shadow=base*vec3(.60,.45,.48);soft=.045;wrap=.06;
+      mark*=step(.0,r.z)*(1.-.25*step(.62,fine));base=mix(base,vec3(.028,.024,.034),mark);
+      float ve=smoothstep(.945,.985,ridge(r.xy*.95+.2))*smoothstep(.34,.15,length(r.xy-vec2(.215,.02)));add+=uIris2*ve*(.55+.25*sin(uTime*2.6));}
+    if(uPaint.z<0.)base*=1.-vec3(.30,.27,.22)*(.55+.9*smoothstep(.40,.68,N(vec2(r.x*8.,r.y*5.)).a))*smoothstep(-.28,-.42,r.y)*(1.-lips);
+    shadow=base*vec3(.60,.45,.48);soft=.065;wrap=.06;
   }
   /* A drawn face has simple shadows: its relief is mixed with the one of an egg. */
   n=normalize(mix(n,normalize(vRound),round_));
-  float h=(g.b-.5)*.006*(1.-flesh);vec3 dX=dFdx(vWorld),dY=dFdy(vWorld),r1=cross(dY,n),r2=cross(n,dX);float det=dot(dX,r1);
+  float h=mix((g.b-.5)*.006,(N(r.xy*4.6+r.z*.7).a-.5)*.0011,flesh);vec3 dX=dFdx(vWorld),dY=dFdy(vWorld),r1=cross(dY,n),r2=cross(n,dX);float det=dot(dX,r1);
   n=normalize(abs(det)*n-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)+1e-6);
   /* Skin stays skin: it takes only a part of the colour of the light. */
   vec3 key=mix(uKeyLight,vec3(max(uKeyLight.r,max(uKeyLight.g,uKeyLight.b))*.94),.42*flesh);
   /* Two tones with a clean border, as a painted cel; the border bleeds red on skin. */
-  float nl=dot(n,uKeyWay)+wrap-(1.-ao)*.62,lit=smoothstep(-soft*.4,soft*1.6,nl),half_=smoothstep(.30,.62,nl);
-  vec3 c=mix(shadow*(key*.52+uFillLight*mix(.85,.55,flesh)),base*key*(1.+.22*flesh)*(.92+.16*half_),lit);
+  float drop=veil()*(head&&vKind>.5?.35:1.);
+  float nl=mix(dot(n,uKeyWay)+wrap-(1.-ao)*.62,-.3,drop),lit=smoothstep(-soft*.4,soft*1.6,nl),half_=smoothstep(.30,.62,nl);
+  vec3 c=mix(shadow*(key*.52+mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.45*flesh)*mix(.85,.55,flesh)),base*key*(1.+.22*flesh)*(.80+.24*half_),lit);
   c+=base*vec3(.55,.07,.04)*flesh*exp(-pow((nl-.015)/.045,2.))*.30;
-  vec3 back=mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.35*flesh);c+=base*back*pow(max(dot(n,uFillWay),0.),1.4)*(1.-.6*lit)*(.4+.6*ao)*1.3;
+  float inner=(head?vKind>.5:vKind>.5&&vKind<.585&&!gl_FrontFacing)?.12:1.;
+  vec3 back=inner*mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.35*flesh+(hair?.45:0.));c+=base*back*pow(max(dot(n,uFillWay),0.),1.4)*(1.-.6*lit)*(.4+.6*ao)*1.3;
   c*=mix(.42,1.,smoothstep(.05,.75,ao));
   float s=pow(max(dot(n,normalize(uKeyWay+v)),0.),sharp);c+=uKeyLight*gloss*smoothstep(.25,.6,s)*lit*.8;
-  float rim=pow(1.-max(dot(n,v),0.),2.6)*smoothstep(-.15,.45,dot(n,normalize(uFillWay*vec3(1.,.2,-.6)))) ;c+=uRimLight*smoothstep(.22,.42,rim)*(.45+.55*ao);
-  c+=add;color=vec4(c,1.);vec3 z=normalize(vNormal);form=vec4(z.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),1.);
+  float rim=pow(1.-max(dot(n,v),0.),2.6)*smoothstep(-.15,.45,dot(n,normalize(uFillWay*vec3(1.,.2,-.6)))) ;c+=inner*uRimLight*smoothstep(.22,.42,rim)*(.45+.55*ao)*(hair?.12+.55*smoothstep(.45,.70,gloss_):1.);
+  c+=add;color=vec4(c,1.);vec3 z=normalize(vNormal);form=vec4(z.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),flesh>.0?.86:1.);
 }`,
 };
 
 /** What a look does not say. */
 const COMMON = {
-  /* Width of the skull, length of the lower face, whether the beard follows the jaw, arch of the brows. */
-  uSkull: [1, 1, 0, 1],
+  /* Whether the ears show, arch of the brows. */
+  uSkull: [1, 1],
   /* Redness, thickness of the brows, trim of the coat (under zero: stubble), size of the iris. */
   uPaint: [0.6, 1, 0, 1],
   /* Whether an eye belongs to a star, tiredness, freckles, whether the hair is a scarf. */
   uMarks: [0, 0, 0, 0],
   uIris2: [0, 0, 0],
-  /* Larger eyes, then how much of a child is left in the face. */
-  uYoung: [0.14, 0],
+  /* How much of a child is left in the face. */
+  uChild: 0,
   /* Height of the hairline painted on the skull. */
-  uLine: 0.6,
+  uLine: 0.55,
+  /* Length of the lashes. */
+  uLash: 0,
 };
 
 /** Everyone who has a face. The colours are those of the light they send back, from 0 to 1. */
@@ -188,41 +208,44 @@ export const LOOKS = {
   },
   nova: {
     ...COMMON,
-    uYoung: [0.2, 0.15],
+    uChild: 0.12,
     uLine: 0.56,
-    uSkull: [0.95, 1, 0, 0.85],
-    uSkin: [0.82, 0.6, 0.5],
+    uLash: 1,
+    uSkull: [0, 0.82],
+    uSkin: [0.8, 0.55, 0.45],
     uHair: [0.3, 0.052, 0.035],
     uTips: [0.72, 0.17, 0.05],
     uCloth: [0.2, 0.05, 0.055],
     uTrim: [0.75, 0.7, 0.62],
     uIris: [0.1, 0.17, 0.12],
     uIris2: [1.5, 0.22, 0.08],
-    uLips: [0.62, 0.24, 0.23],
+    uLips: [0.7, 0.2, 0.2],
     uBrowInk: [0.16, 0.04, 0.03],
-    uPaint: [0.75, 0.85, 0.6, 1],
-    uMarks: [2, 0.55, 1, 0],
+    uPaint: [0.95, 0.64, 0, 1.1],
+    uMarks: [2, 0.2, 0.6, 0],
   },
   suri: {
     ...COMMON,
-    uYoung: [0.18, 0.1],
-    uSkull: [0.97, 1, 0, 1.05],
+    uChild: 0.1,
+    uLash: 0.75,
+    uSkull: [1, 1.05],
     uSkin: [0.34, 0.185, 0.12],
     uHair: [0.055, 0.04, 0.045],
     uTips: [0.085, 0.06, 0.065],
     uCloth: [0.1, 0.42, 0.4],
     uTrim: [1, 0.68, 0.22],
     uIris: [0.09, 0.05, 0.03],
-    uLips: [0.4, 0.14, 0.13],
+    uLips: [0.29, 0.1, 0.09],
     uBrowInk: [0.03, 0.02, 0.02],
-    uPaint: [0.45, 0.8, 0.8, 1.05],
+    uPaint: [0.45, 0.62, 0.8, 1.08],
     uMarks: [0, 0.3, 0, 0],
   },
   dorn: {
     ...COMMON,
-    uLine: 0.6,
-    uSkull: [0.96, 1, 0, 0.75],
-    uSkin: [0.76, 0.56, 0.47],
+    uLine: 0.56,
+    uLash: 0.45,
+    uSkull: [1, 0.85],
+    uSkin: [0.7, 0.5, 0.41],
     uHair: [0.42, 0.42, 0.45],
     uTips: [0.62, 0.61, 0.62],
     uCloth: [0.065, 0.07, 0.11],
@@ -235,21 +258,23 @@ export const LOOKS = {
   },
   awa: {
     ...COMMON,
+    uChild: 0.05,
+    uLash: 0.5,
     uSkin: [0.31, 0.165, 0.105],
     uHair: [0.1, 0.13, 0.42],
     uTips: [0.95, 0.55, 0.12],
     uCloth: [0.12, 0.2, 0.46],
     uTrim: [1, 0.7, 0.25],
     uIris: [0.08, 0.045, 0.03],
-    uLips: [0.36, 0.13, 0.12],
+    uLips: [0.26, 0.1, 0.09],
     uBrowInk: [0.05, 0.04, 0.04],
     uPaint: [0.4, 0.7, 0.7, 1.05],
     uMarks: [0, 0.3, 0, 1],
   },
   josue: {
     ...COMMON,
-    uLine: 0.58,
-    uSkull: [1.04, 1, 1, 0.9],
+    uLine: 0.53,
+    uSkull: [1, 0.9],
     uSkin: [0.52, 0.32, 0.215],
     uHair: [0.36, 0.35, 0.35],
     uTips: [0.55, 0.54, 0.53],
@@ -263,9 +288,9 @@ export const LOOKS = {
   },
   lou: {
     ...COMMON,
-    uYoung: [0.34, 1],
-    uSkull: [0.95, 1.16, 0, 0.8],
-    uSkin: [0.83, 0.6, 0.47],
+    uChild: 1,
+    uSkull: [0, 0.8],
+    uSkin: [0.78, 0.54, 0.41],
     uHair: [0.15, 0.085, 0.06],
     uTips: [0.24, 0.13, 0.08],
     uCloth: [1, 0.33, 0.04],
@@ -331,8 +356,8 @@ const SOUNDS = {
   v: [0.12, 0, 0.1],
 };
 
-/** Angle of the jaw that closes the sculpted lips, then the one of a wide open mouth. */
-const JAW = [-0.047, 0.2];
+/** The muscles of tools/people.py, in the order of the program. */
+export const MUSCLES = ["open", "round", "smile", "frown", "bare", "shut", "wide", "squint", "up", "inner", "knit", "stretch"];
 
 /** Seconds that a spoken letter lasts. */
 const LETTER = 0.052;
@@ -440,7 +465,21 @@ export function createFace() {
     const lid = mix(n.lid - 0.0, 0.5, shut);
     const beat = f.speaking() ? Math.sin(f.said * 0.42) * 0.5 + Math.sin(f.said * 0.19) * 0.5 : 0;
     return {
-      uMouth: [mix(JAW[0], JAW[1], clamp(f.jaw, 0, 1.2)), n.smile + f.wide * 0.35, f.round, n.bare + f.jaw * 0.25],
+      uMuscle: Float32Array.of(
+        clamp(f.jaw, 0, 1.3) * 0.55,
+        f.round * 0.75,
+        Math.max(n.smile, 0) * 0.85,
+        Math.max(-n.smile, 0) * 0.85,
+        n.bare * 0.6,
+        clamp(lid * 1.5 + shut * 0.25),
+        clamp(-lid * 4),
+        clamp(mix(n.low, 0, shut) * 2.4),
+        (n.up + beat * 0.14) * 0.9,
+        n.in * 0.9,
+        n.knit * 0.9,
+        f.wide * 0.6,
+      ),
+      uCrease: clamp(Math.abs(n.smile + f.wide * 0.35) + (n.bare + f.jaw * 0.25) * 0.6),
       uLids: [lid, lid, mix(n.low, 0.1, shut), 0],
       uBrow: [n.up + beat * 0.14, n.in, n.knit, n.lone],
       uGaze: [n.ex + f.dart[0], n.ey + f.dart[1], n.pupil, 0],

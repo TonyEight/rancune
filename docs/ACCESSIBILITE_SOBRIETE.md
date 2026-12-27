@@ -29,11 +29,11 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 2,9 Mo, soit 2,0 Mo transférés après compression. Elle porte plus de visages que la 3.0.2 et pèse 0,7 Mo de moins, parce que les modèles voyagent maintenant rangés et compressés dans la page.
+La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,0 Mo, soit 2,1 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
 
 | Contenu | Poids approximatif |
 | --- | --- |
-| Modèles sculptés, rangés et compressés | 2,4 Mo |
+| Modèles et visages, rangés et compressés | 2,4 Mo |
 | Programme, récit, dessin et musique compris | 420 Ko |
 | Polices | 60 Ko |
 

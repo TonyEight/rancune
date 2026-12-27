@@ -23,13 +23,13 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés qui laissent une relique, serments prêtés avant un combat.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
-- **Lire les visages** : quatorze humeurs, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
+- **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
 - **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
 - **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.
 - **Régler la difficulté** : quatre niveaux et trois réglages fins, modifiables à tout moment.
 
 <p align="center">
-  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la page de chapitre avec le but et les faits connus, un dialogue où Josué parle et où Ilan écoute, la carte de la nuit, une décision et l'accueil.">
+  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la page de chapitre avec le but et les faits connus, un dialogue où Ilan répond à Josué, vu de dos, la carte de la nuit, une décision et l'accueil.">
 </p>
 
 ## L'art book
@@ -79,4 +79,4 @@ npm test           # règles, récit, sauvegarde, page livrée, documentation
 
 ## Licence
 
-Le code et les dessins sont sous [licence GNU GPL 3](LICENSE). Les polices Shippori Mincho B1 et Barlow gardent leur licence SIL Open Font, dans `src/fonts/`.
+Le code et les dessins sont sous [licence GNU GPL 3](LICENSE). Les polices Shippori Mincho B1 et Barlow gardent leur licence SIL Open Font, dans `src/fonts/`. Les têtes des personnages partent des données de [MakeHuman](https://github.com/makehumancommunity/makehuman), dans le domaine public (CC0), et sont préparées avec Blender.

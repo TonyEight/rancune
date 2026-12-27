@@ -19,8 +19,8 @@ import { brain, heroOf, nightOf } from "../tests/robot.mjs";
 const canvas = document.createElement("canvas");
 canvas.style.cssText = "position:fixed;left:-9999px;top:0;display:block";
 document.body.append(canvas);
-const bytes = Uint8Array.from(atob(window.MODELS), (c) => c.charCodeAt(0));
-const stage = createStage(canvas, bytes.buffer);
+const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+const stage = createStage(canvas, bytes(window.MODELS).buffer, bytes(window.PEOPLE));
 
 /** Takes the picture that is on the canvas. */
 const keep = () => canvas.toDataURL("image/png");
