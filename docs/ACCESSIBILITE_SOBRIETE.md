@@ -8,7 +8,8 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 - Un premier écran annonce les éclats lumineux et propose de les réduire, avant toute image rapide. Il prévient aussi que le récit parle de deuil et de culpabilité. Si l'appareil demande déjà moins de mouvement, le jeu commence dans ce mode.
 - Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire.
-- Les secousses se dosent de zéro au maximum.
+- Les secousses se dosent de zéro au maximum. Les vibrations se coupent dans les réglages, et aucune information n'en dépend.
+- Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite.
 - "Réduire les éclats" retire aussi les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.
 - L'expression d'un visage n'est jamais la seule source d'une information : le texte la porte toujours.
 - Trois façons de jouer : pouce, souris, clavier.

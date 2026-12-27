@@ -299,7 +299,8 @@ small {
 #cry[data-kind="eclipse"] strong {
   color: var(--pale);
 }
-#cry[data-kind="esquive"] strong,
+#cry[data-kind="riposte"] strong,
+#cry[data-kind="frole"] strong,
 #cry[data-kind="blade"] strong {
   font-size: clamp(2.2rem, 11vmin, 4.5rem);
 }

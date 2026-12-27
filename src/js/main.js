@@ -1,4 +1,5 @@
 /** Entry point: puts the pieces together, runs the clock and tells the story in order. */
+import { createBuzz } from "./buzz.js";
 import { createAudio } from "./audio.js";
 import { createControls } from "./controls.js";
 import { createDirector } from "./director.js";
@@ -56,6 +57,7 @@ async function start() {
   const audio = createAudio(save.settings);
   const director = createDirector(stage, taste);
   const controls = createControls(canvas, () => stage);
+  const buzz = createBuzz(save.settings);
   const hud = createHud(controls, save);
   const screens = createScreens({ save, audio, taste, director, pose: (place) => pose(place) });
   director.show = hud.cry;
@@ -111,6 +113,7 @@ async function start() {
         step(world, controls.read(world));
         director.watch(world);
         audio.watch(world);
+        buzz.watch(world);
         hud.watch(world);
         const over = world.events.find((e) => e.type === "won" || e.type === "over");
         world.events.length = 0;

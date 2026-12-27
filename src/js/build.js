@@ -18,8 +18,11 @@ export const SHARDS = {
   string: { name: "Corde de Véga", text: "Un tir qui touche un ennemi marqué blesse aussi tous les autres marqués." },
   ash: { name: "Cendre tiède", text: "Une syzygie rend une vie, une fois par combat." },
   lid: { name: "Paupière d'os", text: "L'instant juste d'une frappe dure presque deux fois plus longtemps." },
-  marrow: { name: "Moelle vive", text: "L'esquive revient deux fois plus vite." },
-  mirror: { name: "Miroir noir", text: "Esquiver au dernier moment marque les trois ennemis les plus proches." },
+  marrow: { name: "Moelle vive", text: "La percée revient deux fois plus vite." },
+  mirror: {
+    name: "Miroir noir",
+    text: "Percer au dernier moment, ou vers un ennemi qui se ramasse, marque les trois ennemis les plus proches.",
+  },
   nail: { name: "Clou froid", text: "Les marques tiennent deux fois plus longtemps." },
   breath: { name: "Souffle long", text: "Le temps figé s'épuise plus lentement." },
   hunger: { name: "Faim calme", text: "Chaque ennemi abattu fait baisser l'emprise." },

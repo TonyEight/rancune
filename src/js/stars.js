@@ -101,7 +101,7 @@ export const STARS = {
   vesper: {
     ...STAR,
     title: "Vesper",
-    life: 7200,
+    life: 7500,
     r: 1.6,
     size: 2.05,
     bound: 6,
@@ -173,7 +173,7 @@ const ACTS = {
     if (s.step === 0 && s.clock >= 0.75) {
       s.step = 1;
       const rays = [[0], [-0.42, 0.42, 0], [-0.75, -0.36, 0, 0.36, 0.75]][s.phase - 1];
-      rays.forEach((d, i) => beam(w, s.x, s.y, s.aim + d, 0.62, 0.6 + i * 0.12, 0.55));
+      rays.forEach((d, i) => beam(w, s, s.aim + d, 0.62, 0.6 + i * 0.12, 0.55));
       say(w, "lock", { x: s.x, y: s.y });
     }
     if (s.clock < (s.phase === 3 ? 2.1 : 1.9)) return;
@@ -211,8 +211,19 @@ const ACTS = {
       s.step = 2;
       s.aim = toward(w, from.x, from.y);
       s.goal = [w.me.x + Math.cos(s.aim) * 1.2, w.me.y + Math.sin(s.aim) * 1.2];
-      threat(w, { shape: "line", x: from.x, y: from.y, x2: s.goal[0], y2: s.goal[1], r: 0.55, warn: 0.55, last: 0.16, slash: true });
-      threat(w, { shape: "circle", x: s.goal[0], y: s.goal[1], r: 1.15, warn: 0.55, last: 0.16, claw: true });
+      threat(w, {
+        by: s.id,
+        shape: "line",
+        x: from.x,
+        y: from.y,
+        x2: s.goal[0],
+        y2: s.goal[1],
+        r: 0.55,
+        warn: 0.55,
+        last: 0.16,
+        slash: true,
+      });
+      threat(w, { by: s.id, shape: "circle", x: s.goal[0], y: s.goal[1], r: 1.15, warn: 0.55, last: 0.16, claw: true });
       say(w, "lock", { x: from.x, y: from.y });
     }
     if (s.step === 2 && s.clock > 1.02) {
@@ -297,7 +308,7 @@ const ACTS = {
     s.pan = s.step === 0 ? Math.sign(w.me.x) || 1 : -s.pan;
     if (s.step && between(w, 0, 1) < 0.25) s.pan *= -1;
     s.step++;
-    threat(w, { shape: "line", x: s.pan * 2.5, y: 9.5, x2: s.pan * 2.5, y2: -9.5, r: 2.35, warn: 0.95, last: 0.2, scale: true });
+    threat(w, { by: s.id, shape: "line", x: s.pan * 2.5, y: 9.5, x2: s.pan * 2.5, y2: -9.5, r: 2.35, warn: 0.95, last: 0.2, scale: true });
     fan(w, { x: -s.pan * 2.6, y: s.y + 1 }, s.phase + 1, 0.5, 4.4);
     say(w, "scale", { side: s.pan });
   },
@@ -309,8 +320,8 @@ const ACTS = {
     if (s.clock < 0.42) return;
     s.clock = 0;
     const a = -Math.PI / 2 + s.way * (-0.85 + (1.7 * s.step) / (count - 1));
-    beam(w, s.x, s.y, a, 0.4, 0.75, 0.34);
-    if (s.phase > 1) beam(w, s.x, s.y, -Math.PI - a, 0.4, 0.75, 0.34);
+    beam(w, s, a, 0.4, 0.75, 0.34);
+    if (s.phase > 1) beam(w, s, -Math.PI - a, 0.4, 0.75, 0.34);
     s.step++;
     say(w, "tick", { x: s.x, y: s.y });
   },
@@ -326,7 +337,7 @@ const ACTS = {
         return [x, clamp(w.me.y + between(w, -1.4, 2.6), -7, -0.5), 1.35 - 0.1 * s.phase];
       });
       s.shade = safe;
-      threat(w, { shape: "gaze", safe, x: s.x, y: s.y, warn: 1.9, last: 0.35, after: 0.3 });
+      threat(w, { by: s.id, shape: "gaze", safe, x: s.x, y: s.y, warn: 1.9, last: 0.35, after: 0.3 });
       say(w, "regard", { x: s.x, y: s.y, safe });
     }
     if (s.clock < 2.7) return;
@@ -344,7 +355,7 @@ const ACTS = {
       w.me.x + Math.cos(from + (i / sides) * TAU) * 1.9,
       w.me.y + Math.sin(from + (i / sides) * TAU) * 1.9,
     ]);
-    threat(w, { shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
+    threat(w, { by: s.id, shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
     fan(w, s, 3 + s.phase, 1.2, 4.2);
     say(w, "cage", { x: w.me.x, y: w.me.y });
   },
@@ -363,7 +374,7 @@ Object.assign(ACTS, {
     const from = (s.step % 2 ? 0.5 : 0) * (TAU / rays) - Math.PI / 2;
     for (let i = 0; i < rays; i++) {
       const a = from + (i / rays) * TAU;
-      if (Math.sin(a) < 0.2) beam(w, s.x, s.y, a, 0.36, 0.8, 0.26);
+      if (Math.sin(a) < 0.2) beam(w, s, a, 0.36, 0.8, 0.26);
     }
     s.step++;
     say(w, "lock", { x: s.x, y: s.y });
@@ -375,7 +386,7 @@ Object.assign(ACTS, {
     if (s.clock < 0.42) return;
     s.clock = 0;
     s.step++;
-    threat(w, { shape: "circle", x: w.me.x, y: w.me.y, r: 1 + 0.12 * s.phase, warn: 0.95, last: 0.7, after: 0.3, claw: true });
+    threat(w, { by: s.id, shape: "circle", x: w.me.x, y: w.me.y, r: 1 + 0.12 * s.phase, warn: 0.95, last: 0.7, after: 0.3, claw: true });
     if (s.step % 3 === 0) crown(w, { x: w.me.x * -0.8, y: 6.4 }, 10 + 2 * s.phase, 3.1, between(w, 0, 1));
     say(w, "tick", { x: s.x, y: s.y });
   },
@@ -391,7 +402,7 @@ Object.assign(ACTS, {
       w.me.x + Math.cos(from + (i / sides) * TAU) * r,
       w.me.y + Math.sin(from + (i / sides) * TAU) * r,
     ]);
-    threat(w, { shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.1 + 0.12 * s.step, last: 0.16, after: 0.25 });
+    threat(w, { by: s.id, shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.1 + 0.12 * s.step, last: 0.16, after: 0.25 });
     fan(w, s, 3 + s.phase, 1.1, 4.4);
     s.step++;
     say(w, "cage", { x: w.me.x, y: w.me.y });
@@ -415,7 +426,19 @@ Object.assign(ACTS, {
         const a = between(w, -0.5, 0.5);
         const [x, y] = [w.me.x, w.me.y];
         const [c, d] = [Math.cos(a) * 10, Math.sin(a) * 10];
-        threat(w, { shape: "line", x: x - c, y: y - d, x2: x + c, y2: y + d, r: 0.5, warn: 0.75, last: 0.16, after: 0.2, slash: true });
+        threat(w, {
+          by: s.id,
+          shape: "line",
+          x: x - c,
+          y: y - d,
+          x2: x + c,
+          y2: y + d,
+          r: 0.5,
+          warn: 0.75,
+          last: 0.16,
+          after: 0.2,
+          slash: true,
+        });
       }
     } else if (hue === "pale") {
       // Needles that turn toward the ship.
@@ -425,7 +448,7 @@ Object.assign(ACTS, {
           orb(w, from.x, from.y, toward(w, from.x, from.y) + side * 0.25, 4.6, { shape: 1, r: 0.14, turn: side * -0.18 });
         }
     } else if (hue === "gold") {
-      if (k % 22 === 1 && k < 80) for (const d of [-0.5, 0, 0.5]) beam(w, s.x, s.y, toward(w, s.x, s.y) + d, 0.42, 0.75, 0.3);
+      if (k % 22 === 1 && k < 80) for (const d of [-0.5, 0, 0.5]) beam(w, s, toward(w, s.x, s.y) + d, 0.42, 0.75, 0.3);
     } else if (hue === "violet") {
       // A ring closes around the ship, with one way out.
       if (k === 1 || k === 50) {
@@ -444,15 +467,15 @@ Object.assign(ACTS, {
 /**
  * Announces a beam of light.
  * @param {object} w
- * @param {number} x
- * @param {number} y
+ * @param {object} s the star it comes from
  * @param {number} a
  * @param {number} r
  * @param {number} warn
  * @param {number} last
  */
-function beam(w, x, y, a, r, warn, last) {
-  threat(w, { shape: "line", x, y, x2: x + Math.cos(a) * 24, y2: y + Math.sin(a) * 24, r, warn, last, beam: true });
+function beam(w, s, a, r, warn, last) {
+  const { x, y } = s;
+  threat(w, { by: s.id, shape: "line", x, y, x2: x + Math.cos(a) * 24, y2: y + Math.sin(a) * 24, r, warn, last, beam: true });
 }
 
 /** Where the bodies bound to each star stand. grown: from 0 to 1 while they come out. */

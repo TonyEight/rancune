@@ -2,6 +2,17 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 3.5.0, des combats qui répondent
+
+### Évolutions
+
+- **La percée remplace l'esquive** : lève et repose le pouce, clique ou appuie sur espace, et le vaisseau traverse les tirs et les ennemis. Avec trois marques ou plus, la constellation ne change pas. Le geste vif, le clic droit et la touche majuscule disparaissent.
+- **La riposte** : un ennemi touché pendant qu'il se ramasse perd son attaque et reste ouvert un instant. Les boss y résistent mieux.
+- **Des ennemis vivants** : tous les corps se ramassent, se détendent, reculent et se fendent sous les coups. Presque vaincus, ils accélèrent.
+- Le téléphone vibre pour les frappes, les ripostes et les blessures. Un réglage coupe les vibrations.
+- Un cercle clair montre l'ennemi que la percée peut interrompre, un petit arc le temps qu'elle met à revenir.
+- Le serment "Sans recul" et les éclats "Moelle vive" et "Miroir noir" parlent de la percée.
+
 ## 27/12/2026 - Version 3.4.1, une documentation à jour
 
 ### Corrections

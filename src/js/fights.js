@@ -159,8 +159,8 @@ export const FIGHTS = {
     beats: [
       { go: row("mask", 3, 5.8, { pace: 3.6 }), hint: "mark" },
       { go: row("mask", 5, 6.2) },
-      { go: pair("horned", 2.2, 6), hint: "dodge" },
-      { go: both(row("mask", 4, 5.6, { shots: 3 }), line("horned", [[0, 6.6]])) },
+      { go: pair("horned", 2.2, 6), hint: "pierce" },
+      { go: both(row("mask", 4, 5.6, { shots: 3 }), line("horned", [[0, 6.6]])), hint: "counter" },
       { go: both(line("pilgrim", [[0, 4.8]]), pair("mask", 3.4, 5.6)), left: 1 },
       { go: ring(7, 4.2, 2.6), hint: "seven" },
     ],

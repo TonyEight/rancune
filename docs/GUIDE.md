@@ -7,7 +7,7 @@
 | Voler et tirer | garder le pouce posé et le déplacer | déplacer la souris | flèches ou ZQSD |
 | Figer le temps | lever le pouce | maintenir le clic | maintenir espace |
 | Frapper | reposer le pouce | relâcher le clic | relâcher espace |
-| Esquiver | un geste vif | clic droit | majuscule |
+| Percer, avec moins de trois marques | lever puis reposer le pouce | cliquer | appuyer sur espace |
 | Appeler un rite | toucher son bouton | clic du milieu pour le premier | 1 et 2, ou E et R |
 | Mettre en pause | bouton en haut à gauche | bouton en haut à gauche | échap |
 
@@ -33,7 +33,21 @@ Chaque ennemi touché porte une marque pendant huit secondes. Dès trois marques
 - **5 ou 6 marques, la Méduse** : tous les ennemis visibles deviennent pierre, tous les tirs tombent en cendre.
 - **7 marques ou plus, l'éclipse** : pendant cinq secondes et demie, chaque tir trouve sa cible et rien ne peut te toucher.
 
-Avec moins de trois marques, lever le pouce ralentit seulement le temps. La barre en bas de l'écran montre la réserve : elle remonte en jouant, en frôlant les tirs et avec chaque frappe juste.
+Avec moins de trois marques, lever le pouce ralentit seulement le temps, et le reposer lance une percée. La barre en bas de l'écran montre la réserve : elle remonte en jouant, en frôlant les tirs et avec chaque frappe juste.
+
+## La percée et la riposte
+
+C'est le même geste que pour frapper : lever, reposer. Avec moins de trois marques, le vaisseau s'élance à travers les tirs et les ennemis, que rien ne peut arrêter. Il revient en une seconde environ, et un petit arc se referme autour du coeur du vaisseau pendant l'attente.
+
+- **Un ennemi se ramasse avant d'attaquer**, et un cercle clair se resserre autour de lui quand il est à portée. La percée va droit sur lui, puis le vaisseau revient sous ton pouce.
+- **La riposte** : toucher un ennemi à ce moment, par une percée ou une constellation, annule son attaque. Il reste ouvert un instant et prend moitié plus de dégâts.
+- **Les boss résistent mieux** : ils restent ouverts moins longtemps, prennent un quart de dégâts en plus, et ne peuvent plus être interrompus pendant sept secondes.
+- **Au dernier moment**, une percée qui frôle un tir ralentit le temps et recharge la réserve.
+- **Sans ennemi prêt à attaquer**, la percée part dans le sens de ton mouvement : c'est ta façon de sortir d'un mauvais pas.
+
+## Lire un ennemi
+
+Aucune barre de vie sur les ennemis ordinaires : regarde leur corps. Il recule sous les coups, se fend, puis perd des morceaux. Presque vaincu, il s'enflamme et accélère. Achève-le, ou prends tes distances.
 
 ## Les rites
 
@@ -75,12 +89,12 @@ Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouv
 | Ennemi | Ce qu'il fait | Comment répondre |
 | --- | --- | --- |
 | Masque | tire en éventail | le marquer en passant |
-| Cornu | vise, puis fonce tout droit | sortir de la ligne rouge |
+| Cornu | vise, puis fonce tout droit | sortir de la ligne rouge, ou le percer pendant qu'il vise |
 | Pèlerin | déroule une spirale de tirs | tourner dans le même sens qu'elle |
 | Lanterne | protège des aiguilles les ennemis proches | frapper pendant ses deux secondes d'ombre |
 | Cloche | envoie des cercles de tirs et presse les autres | passer par l'ouverture du cercle |
 | Fileuse | tend des fils qui coupent | l'abattre, ses fils tombent avec elle |
-| Veilleur | esquive et tire trois fois de suite | l'attirer d'un côté, revenir de l'autre |
+| Veilleur | change de place et tire trois fois de suite | l'attirer d'un côté, revenir de l'autre |
 
 D'autres attendent plus loin dans l'histoire :
 

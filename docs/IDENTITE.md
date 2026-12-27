@@ -89,6 +89,7 @@ Verre noir taillé à plat, arêtes d'acier, lumière froide. Une lame fendue, d
 
 - Le trait est redessiné douze fois par seconde, comme un dessin animé tourné à la main, pendant que la caméra reste fluide.
 - Un coup fort arrête l'image, puis montre un ou deux dessins en deux couleurs avant de reprendre.
+- **Un corps parle avant d'agir.** Il se ramasse avant l'attaque, se détend quand elle part, recule sous les coups, se fend en s'affaiblissant. Le bleu pâle autour de lui veut toujours dire la même chose : c'est à toi.
 - Le caractère 怨 (rancune) couvre l'écran à la mort d'un boss, à ce moment seulement.
 - **Le jour** échange l'encre et l'os dans l'interface : fond clair, texte noir. Le rouge du danger ne bouge pas, et le bleu pâle du joueur devient un bleu profond pour rester lisible.
 

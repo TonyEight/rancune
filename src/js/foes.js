@@ -124,7 +124,7 @@ const ACTS = {
     }
   },
 
-  // A pilot of the Watch: strafes, dodges what comes, fires three needles in a row.
+  // A pilot of the Watch: strafes, slips away from what comes, fires three needles in a row.
   watcher(w, f, dt) {
     f.clock += dt;
     if (f.clock > 0.9 && !f.burst) {
@@ -248,6 +248,7 @@ const ACTS = {
       f.seen = 1;
       const a = toward(w, f.x, f.y);
       threat(w, {
+        by: f.id,
         shape: "line",
         x: f.x,
         y: f.y,
@@ -307,6 +308,7 @@ const ACTS = {
     } else if (f.t > (f.stay ?? 15)) {
       f.y -= (3 + (f.t - (f.stay ?? 15)) * 6) * dt;
       f.x += Math.sign(w.me.x - f.x) * 1.4 * dt;
+      f.charge = 0;
       if (f.y < -10) f.left = true;
       return;
     } else settle(f, dt);
@@ -347,6 +349,7 @@ const ACTS = {
     if (f.clock > (f.pace ?? 2.3) / Math.sqrt(w.hard) && f.t > 1) {
       Object.assign(f, { state: "aim", clock: 0, aim: toward(w, f.x, f.y) });
       threat(w, {
+        by: f.id,
         shape: "line",
         x: f.x,
         y: f.y,

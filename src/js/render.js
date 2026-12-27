@@ -42,6 +42,10 @@ const PLAIN = {
   seed: 0,
   bump: 1,
   wave: 0,
+  /** From -1 to 1: the body springs, or gathers. */
+  coil: 0,
+  /** From 0 to 1: how much of its life the body has lost. */
+  wear: 0,
 };
 
 /** Settings of the picture at rest. The director changes them, the stage only reads them. */
@@ -500,6 +504,8 @@ export function createStage(canvas, modelData, peopleData) {
           uSeed: m.seed,
           uBump: m.bump,
           uWave: m.wave,
+          uCoil: m.coil,
+          uWear: m.wear,
         });
         gl.bindVertexArray(models[name].vao);
         gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, 0);

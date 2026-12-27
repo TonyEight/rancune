@@ -8,6 +8,7 @@
 import { createActing } from "./acting.js";
 import { airCopy, AIRS, FIGHT_AIR, STAR_AIR } from "./airs.js";
 import { FINGERS, fingertip } from "./bosses.js";
+import { OPEN, windup } from "./counter.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
 import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, smooth, TAU } from "./math.js";
@@ -16,7 +17,7 @@ import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
-import { LANDING } from "./world.js";
+import { constellation, LANDING, prey } from "./world.js";
 
 /** Colour of each star: its fire, its flares and the light of its edges. The places have their own, in airs.js. */
 export const TINTS = {
@@ -331,15 +332,39 @@ export function createDirector(stage, taste) {
         power: 2,
       });
     },
-    dash(e) {
-      cut(e.x + e.way[0] * 0.8, e.y + e.way[1] * 0.8, Math.atan2(e.way[1], e.way[0]), 1.9, 0.35, { life: 0.25 });
-      sparks(e.x, e.y, 6, 9, { angle: Math.atan2(-e.way[1], -e.way[0]), hue: HUE.pale });
+    pierce(e) {
+      const [a, l] = [Math.atan2(e.way[1], e.way[0]), Math.hypot(e.to[0] - e.x, e.to[1] - e.y)];
+      const [mx, my] = [(e.x + e.to[0]) / 2, (e.y + e.to[1]) / 2];
+      bit(FX.trail, mx, my, { w: l / 2 + 0.6, h: 0.42, a, life: 0.3, hue: HUE.pale, power: 1.5 });
+      cut(mx, my, a, l / 2 + 1.4, 0.34, { life: 0.3, power: 1.6 });
+      sparks(e.x, e.y, 9, 11, { angle: a + Math.PI, hue: HUE.pale });
+      tremble(0.14, e.way[0] * 0.3, e.way[1] * 0.3);
       if (e.close) {
         shock(e.x, e.y, 0.8);
         d.hold = 0.8;
         freeze(0.05);
-        d.show?.("esquive");
+        d.show?.("frole");
       }
+    },
+    counter(e) {
+      // The attack breaks like glass, and the world stops long enough to see it.
+      for (let i = 0; i < 6; i++) cut(e.x, e.y, (i / 6) * TAU + any(0.4), any(3.4, 1.6), 0.22, { hue: HUE.pale, life: 0.3, power: 1.7 });
+      bit(FX.wave, e.x, e.y, { w: 1.2, h: 1.2, life: 0.4, hue: HUE.pale, grow: 3, power: 1.6, z: 1 });
+      chips(e.x, e.y, e.boss ? 9 : 4, e.boss ? 0.7 : 0.4);
+      lamp(e.x, e.y, 1.6, [0.9, 1.3, 1.7], 0.3);
+      shock(e.x, e.y, e.boss ? 1.5 : 0.8, 2.2);
+      tremble(e.boss ? 0.6 : 0.3);
+      freeze(e.boss ? 0.14 : 0.08);
+      if (e.boss) strike(1);
+      d.show?.("riposte");
+    },
+    rage(e) {
+      sparks(e.x, e.y, e.boss ? 40 : 10, 12, { hue: enemy(), size: 1.3 });
+      bit(FX.wave, e.x, e.y, { w: 0.8, h: 0.8, life: 0.4, hue: enemy(), grow: 3, power: 1.2 });
+      if (!e.boss) return;
+      shock(e.x, e.y, 1.5, 1.8);
+      tremble(0.7);
+      d.show?.("rage");
     },
     spit(e) {
       bit(FX.glow, e.x, e.y - 0.2, { w: 0.6, h: 0.6, life: 0.12, power: 0.6 });
@@ -829,6 +854,7 @@ export function createDirector(stage, taste) {
     d.set = fight === star ? FACING : { ...ROAD, ...SCENES[fight] };
     Object.assign(d, {
       marks: new Map(),
+      muscles: new Map(),
       halves: [],
       ghosts: [],
       eye: null,
@@ -953,27 +979,97 @@ export function createDirector(stage, taste) {
   };
 
   /**
-   * Draws a common enemy or a boss.
+   * How a body moves by itself: it gathers before an attack, springs when the attack leaves, and gives way
+   * under the blows. Looks only: the rules never read it.
    * @param {object} w
    * @param {object} f
+   * @param {number} dt
    */
-  const body = (w, f) => {
+  const muscle = (w, f, dt) => {
+    let m = d.muscles.get(f.id);
+    if (!m) d.muscles.set(f.id, (m = { coil: 0, v: 0, x: 0, y: 0, lean: 0, wound: 0, life: f.life }));
+    m.seen = d.time;
+    if (f.stone > 0) return m;
+    const wound = windup(w, f);
+    // The attack has just left: everything that was held is let go at once.
+    if (m.wound > 0.6 && wound < 0.1 && !(f.open > 0)) m.v = -15;
+    m.wound = wound;
+    const lost = (m.life - f.life) / f.full;
+    m.life = f.life;
+    if (lost > 0) {
+      const [dx, dy] = [f.x - w.me.x, f.y - w.me.y];
+      const l = Math.hypot(dx, dy) || 1;
+      const force = Math.min(0.75, 0.07 + lost * 1.5) * (f.boss ? 0.6 : 1);
+      m.x = clamp(m.x + (dx / l) * force, -0.8, 0.8);
+      m.y = clamp(m.y + (dy / l) * force, -0.8, 0.8);
+      m.lean = clamp(m.lean + (f.id % 2 ? 1 : -1) * force * 0.9, -0.7, 0.7);
+    }
+    const goal = f.open > 0 ? -0.35 : wound > 0 ? 0.25 + 0.75 * wound : 0;
+    const h = Math.min(dt, 0.033);
+    m.v += ((goal - m.coil) * 210 - m.v * 17) * h;
+    m.coil = clamp(m.coil + m.v * h, -1, 1.1);
+    m.x = chase(m.x, 0, 9, dt);
+    m.y = chase(m.y, 0, 9, dt);
+    m.lean = chase(m.lean, f.open > 0 ? Math.sin(d.time * 9) * 0.22 : 0, 8, dt);
+    return m;
+  };
+
+  /**
+   * Radius of the circles drawn around a body, wide enough to leave it whole.
+   * @param {object} f
+   */
+  const guard = (f) => (f.star ? 1.05 * f.r + 0.3 : f.boss ? 1.9 : 1.1 + 0.6 * f.r);
+
+  /**
+   * Draws a common enemy or a boss, moved by its own muscles.
+   * @param {object} w
+   * @param {object} f
+   * @param {number} dt
+   */
+  const body = (w, f, dt) => {
+    const m = muscle(w, f, dt);
+    const angry = f.raging && !(f.stone > 0) ? 0.035 : 0;
+    // The rules keep the true place: only the drawing moves.
+    const seen = Object.create(f, {
+      x: { value: f.x + m.x + any(angry, -angry) },
+      y: { value: f.y + m.y + any(angry, -angry) },
+      turn: { value: (f.turn || 0) + m.lean },
+    });
+    if (f.open > 0 && !f.away) {
+      // Open: the guard is down for as long as the arc lasts.
+      const r = guard(f);
+      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, f.open / (f.boss ? OPEN.boss : OPEN.foe), HUE.pale, 1, -0.055);
+    }
+    paint(w, seen, m, clamp(1 - f.life / f.full));
+  };
+
+  /**
+   * Draws a body where its muscles have put it.
+   * @param {object} w
+   * @param {object} f
+   * @param {{ coil: number, wound: number }} m
+   * @param {number} wear share of its life already lost
+   */
+  const paint = (w, f, m, wear) => {
     const t = f.t;
     const stone = f.stone > 0 ? 1 : 0;
-    const heat = 1 + (f.charge || 0) * 2.4;
+    const heat = (1 + Math.max(f.charge || 0, m.wound) * 2.4) * (f.raging && !stone ? 1.5 + 0.5 * Math.sin(d.time * 19) : 1);
     // Each kind has its own paint. On the night of ashes, only the shots keep a colour.
-    const paint = d.tint === HUE.bone ? GREY : (PIGMENTS[f.kind === "moon" ? f.look : f.kind] ?? GREY);
-    const own = f.kind === "nova" || f.kind === "echo" ? GLOWS[HUE.red] : paint;
-    const hue = paint.hue;
+    const coat = d.tint === HUE.bone ? GREY : (PIGMENTS[f.kind === "moon" ? f.look : f.kind] ?? GREY);
+    const own = f.kind === "nova" || f.kind === "echo" ? GLOWS[HUE.red] : coat;
+    const hue = coat.hue;
     const look = {
       flash: f.hit * 0.55,
       stone,
       seed: f.id * 0.137,
-      tint: paint.tint,
-      stain: paint.stain,
+      tint: coat.tint,
+      stain: coat.stain,
       glow: own.glow.map((v) => v * heat),
       rim: own.rim,
+      coil: m.coil,
+      wear,
     };
+    if (f.raging && !stone && !f.away && !f.star) aura(f.x, f.y + 0.2, 0.75 * (f.size ?? 1), 4, hue, 1.1, d.time * 2 + f.id);
     if (f.elite) sworn(f);
     if (f.lit > 0) stage.signs.add(f.x, f.y, 0.5, 0.95, 0.95, 0, 0, SIGN.ring, 0, HUE.bone, 0.6, 0.012);
     if (NEW[f.kind]) return NEW[f.kind](w, f, look, hue);
@@ -984,7 +1080,7 @@ export function createDirector(stage, taste) {
         x: f.x,
         y: f.y,
         size: 0.72 * smooth(0, 0.7, t),
-        look: { uTint: HUE.gold, uOpen: -1, uReach: 1.3, uHot: 1.2 + f.hit },
+        look: { uTint: HUE.gold, uOpen: -1, uReach: 1.3, uHot: 1.2 + f.hit, uCrack: wear },
       });
     } else if (shape === "vertebra" || shape === "sting") {
       stage.model(
@@ -1001,7 +1097,7 @@ export function createDirector(stage, taste) {
       if (f.away) return;
       if (shape === "echo") {
         if (!stone) exhaust(f.x, f.y, 0.62, 0.7, HUE.red, Math.PI);
-        ship([f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI], 0.62, 1.6, {
+        ship([f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI + f.turn], 0.62, 1.6, {
           ...HERS,
           ...look,
           tint: HERS.tint,
@@ -1055,7 +1151,7 @@ export function createDirector(stage, taste) {
         [0.25, clamp(f.turn * 0.8, -0.7, 0.7), Math.PI + f.turn],
         0.95,
         3,
-        { ...HERS, flash: look.flash, stone, seed: 3 },
+        { ...HERS, flash: look.flash, stone, seed: 3, coil: look.coil, wear },
         Math.sin(t * 5) * 0.5 + 0.5,
       );
       if (f.state === "cuts" || any() < 0.06) lightning(f.x, f.y, 2.2, { life: 0.1 });
@@ -1063,7 +1159,7 @@ export function createDirector(stage, taste) {
       const beat = 1 + Math.sin(t * 2.2) * 0.012 + (f.charge || 0) * 0.05;
       const suck = f.state === "collapse" && f.step < 2 ? smooth(0, 1, f.charge) : 0;
       const wide = (f.size / 2.4) * 2.05;
-      d.crack = chase(d.crack || 0, d.crackWanted || 0, 3, 1 / 60);
+      d.crack = chase(d.crack || 0, Math.max(d.crackWanted || 0, wear * 1.15), 3, 1 / 60);
       if (f.state === "comet" && f.clock > 0.6)
         for (let i = 0; i < 4; i++)
           stage.fx.add(
@@ -1083,12 +1179,12 @@ export function createDirector(stage, taste) {
       stage.discs.push({
         x: f.x,
         y: f.y,
-        size: wide * beat * (1 - suck * 0.28) * (1 - 0.4 * (f.hidden || 0)),
+        size: wide * beat * (1 - m.coil * 0.1) * (1 - suck * 0.28) * (1 - 0.4 * (f.hidden || 0)),
         look: {
           uOpen: (d.lid ?? f.lid ?? 0) * (f.state === "regard" ? 1.25 : 1),
           uLook: f.look_ || [0, 0],
           uPupil: 0.12 - 0.07 * (f.charge || 0),
-          uHot: 0.95 + 0.6 * (f.charge || 0) + f.hit * 0.25,
+          uHot: 0.95 + 0.6 * Math.max(f.charge || 0, m.wound) + f.hit * 0.25 + (f.raging ? 0.3 + 0.2 * Math.sin(d.time * 13) : 0),
           uReach: 0.75 + 0.35 * (f.phase || 1) - suck * 0.8 + (f.state === "regard" ? f.charge * 1.4 : 0),
           uCrack: d.crack,
           uFade: 1 - (f.hidden || 0) * 0.97,
@@ -1209,10 +1305,17 @@ export function createDirector(stage, taste) {
       const tip = fingertip(h, i);
       const long = 2.65 * FINGERS[i][3];
       const flat = Math.hypot(tip[0] - from[0], tip[1] - from[1]);
-      const bulge = Math.sqrt(Math.max(0, long * long - flat * flat)) * 0.55 + 0.15;
+      const bulge = Math.sqrt(Math.max(0, long * long - flat * flat)) * 0.55 + 0.15 + 0.5 * Math.max(0, look.coil);
       const joint = (t) => [mix(from[0], tip[0], t), mix(from[1], tip[1], t), Math.sin(t * Math.PI) * bulge];
       const joints = [joint(0), joint(0.42), joint(0.74), joint(1)];
-      const l = { ...look, flash: Math.max(look.flash, f.hit * 0.6), stone: f.stone > 0 || look.stone ? 1 : 0, seed: i };
+      const l = {
+        ...look,
+        flash: Math.max(look.flash, f.hit * 0.6),
+        stone: f.stone > 0 || look.stone ? 1 : 0,
+        seed: i,
+        wear: clamp(1 - f.life / f.full),
+        coil: 0,
+      };
       stage.model("phalanx", along(joints[0], joints[1], 1.35), l);
       stage.model("phalanx", along(joints[1], joints[2], 1.15), l);
       stage.model("claw", multiply(along(joints[2], joints[3], 1.15), place([0, 0, 0], [0, 0, 0], [1, 0.78, 1])), l);
@@ -1341,7 +1444,9 @@ export function createDirector(stage, taste) {
     if (w) {
       me = d.puppet || w.me;
       const lead = ahead * w.flow * (frozen ? 0 : 1);
-      for (const f of w.foes) body(w, f);
+      for (const f of w.foes) body(w, f, dt * flow);
+      for (const [id, m] of d.muscles) if (m.seen < d.time) d.muscles.delete(id);
+      aimed(w);
       spectacle.draw(w);
       for (const x of w.shots)
         stage.fx.add(x.x + x.vx * lead, x.y + x.vy * lead, 0.2, 0.62, 0.115, Math.atan2(x.vy, x.vx), 0, FX.trail, 0, HUE.pale, 1.25, x.x);
@@ -1368,8 +1473,7 @@ export function createDirector(stage, taste) {
         striking && w.strike.i < w.strike.links.length
           ? (me.face ?? 0) - Math.PI / 2
           : (me.roll ?? clamp(-(me.vx || 0) * 0.022, -0.4, 0.4));
-      const bank =
-        clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.dashWay?.[0] || 1) * (1 - me.dash / 0.3) * TAU : 0);
+      const bank = clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.way?.[0] || 1) * (1 - me.dash / 0.28) * TAU : 0);
       const gone = w?.spells.some((q) => q.id === "absence");
       const look3 = { ...OURS, flash: striking ? 0.18 : 0, ...(me.look || {}) };
       if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], tint: [0.12, 0.08, 0.2], bump: 0 });
@@ -1720,6 +1824,22 @@ export function createDirector(stage, taste) {
         stage.signs.add(x, y, 0, 0.42, 0.42, 0, 0, SIGN.sigil, 0, HUE.red, 1, i * 0.2);
       });
     }
+  };
+
+  /** Where a breakthrough would go, and how long before the next one. */
+  const aimed = (w) => {
+    const { me } = w;
+    if (w.mode !== "fight" || w.seized > 0 || w.oaths.has("still") || d.scripted) return;
+    if (me.dashWait > 0) {
+      const all = w.build.dashWait + 0.3;
+      stage.signs.add(me.x, me.y + 0.1, 0.3, 0.34, 0.34, 0, 0, SIGN.arc, 1 - me.dashWait / all, HUE.pale, 0.7, 0);
+      return;
+    }
+    const f = prey(w);
+    // With three marks, the same gesture opens a constellation: the circle would lie.
+    if (!f || constellation(w).length > 2) return;
+    const r = guard(f) + 0.7 * (1 - windup(w, f));
+    stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.02);
   };
 
   /** Marks, lines of the constellation and the circle that closes. */

@@ -26,18 +26,20 @@ export const MESH = {
   attributes: ["aAt", "aShade", "aNormal"],
   vertex: `
 in vec3 aAt;in vec2 aShade;in vec4 aNormal;
-uniform mat4 uView,uModel;uniform float uScale,uTime,uWave;
+uniform mat4 uView,uModel;uniform float uScale,uTime,uWave,uCoil;
 out vec3 vAt,vWorld,vNormal;out vec2 vShade;out float vKind;
 void main(){
   vAt=aAt*uScale;vec3 p=vAt;
   p.x+=uWave*sin(uTime*3.+p.y*2.)*p.y*p.y*.05;
+  /* Above zero the body gathers: shorter, wider, head and tail toward the eye. Below zero it springs. */
+  p*=vec3(1.+.20*uCoil,1.-.26*uCoil,1.+.20*uCoil);p.z+=uCoil*.20*p.y*p.y;
   vec4 w=uModel*vec4(p,1.);vWorld=w.xyz;vNormal=mat3(uModel)*aNormal.xyz;vShade=aShade;vKind=aNormal.w;gl_Position=uView*w;
 }`,
   fragment: `${LIGHT}
 in vec3 vAt,vWorld,vNormal;in vec2 vShade;in float vKind;
 uniform vec3 uCloth,uLacquer,uEye,uTint,uStain,uSky,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
-uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump;
+uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 void main(){
   vec3 w=abs(normalize(vNormal));w/=w.x+w.y+w.z;
@@ -45,8 +47,10 @@ void main(){
   vec4 g=N(q.yz)*w.x+N(q.zx)*w.y+N(q.xy)*w.z;
   float edge=1.;
   if(uCut.w<90.){float c=dot(vAt.xy,uCut.xy)-uCut.z+(g.a-.5)*.10;if(c*uCut.w<0.)discard;edge=smoothstep(0.,.10,abs(c));}
-  if(uBurn>0.){float b=g.r*.75+g.b*.25-uBurn*1.25+.12;if(b<0.)discard;edge=min(edge,smoothstep(0.,.10,b));}
-  float glass=smoothstep(.35,.75,abs(vKind)),h=(g.b*.6+g.a*.4+.9*ridge(q.xy*1.3+q.z))*.034*uBump*(1.-glass);
+  /* Burnt away when it dies, chipped when it is nearly beaten. */
+  float lost=max(uBurn,uWear>.6?.33+(uWear-.6)*.42:0.);
+  if(lost>0.){float b=g.r*.75+g.b*.25-lost*1.25+.12;if(b<0.)discard;edge=min(edge,smoothstep(0.,.10,b));}
+  float glass=smoothstep(.35,.75,abs(vKind)),rift=ridge(q.xy*1.3+q.z),h=(g.b*.6+g.a*.4+.9*rift)*.034*uBump*(1.-glass);
   vec3 n=normalize(vNormal);if(!gl_FrontFacing&&uCut.w<90.)n=-n;
   vec3 dx=dFdx(vWorld),dy=dFdy(vWorld),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
   n=normalize(abs(det)*n-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)+1e-6);
@@ -69,6 +73,8 @@ void main(){
   float tone=max(l.r,max(l.g,l.b));l*=mix(1.,(smoothstep(.16,.30,tone)*.55+smoothstep(.62,.86,tone)*.40+.18)/(tone+.05)*max(tone,.35),.45);
   vec3 c=base*(l*(.30+.70*ao)*sqrt(ao+.02)*1.75+uSky*.55*(.4+.6*ao)+.07)+uRim*smoothstep(.10,.40,rim)*(.35+.65*ao);
   c+=uGlow*vShade.y*2.2;
+  /* Wounds: black cracks that widen as life goes, with the fire of the body at the bottom of them. */
+  if(uWear>0.){float deep=smoothstep(1.-.20*uWear,1.-.09*uWear,rift);c=mix(c,vec3(.012,.008,.010),deep*.92)+uGlow*smoothstep(1.-.10*uWear,1.-.02*uWear,rift)*(.35+.75*uWear);}
   if(uStone>0.){float s=smoothstep(uStone*1.5-.35,uStone*1.5-.45,g.r*.6+(vAt.y*.18+.3));float cr=smoothstep(.93,.985,ridge(q.xy*2.2+q.z));vec3 st=vec3(.42,.45,.48)*(.15+dot(l,vec3(.33))*ao*.9)*(1.-cr*.9)+cold(cr*.5*uStone);c=mix(c,st,s);}
   c+=(uCut.w<90.?bone(1.6):uGlow*1.4+bone(.4))*(1.-edge);
   c=mix(c,vec3(1.6,1.5,1.35)*(.35+.65*ao),uFlash);
@@ -305,7 +311,7 @@ void main(){
   else if(kind==4){float th=.014+vSeed,f=fwidth(r)*1.2;a=smoothstep(th+f,th,abs(r-.94));}
   else if(kind==5){float f=fwidth(vP.x);float st=step(.5,fract(vP.x*vHalf.x*1.1-uTime*2.4));a=(.16+.20*st)*smoothstep(1.,.6,abs(vP.y))*t;}
   else if(kind==6){a=smoothstep(1.,.96,r)*t*(.45+.55*step(.5,fract((vP.x*vHalf.x+vP.y*vHalf.y)*2.2)));a+=smoothstep(.05,.03,abs(r-.95));}
-  else if(kind==7){float th=.10,f=fwidth(r)*1.2;float an=fract(atan(vP.x,vP.y)/TAU+1.);a=smoothstep(th+f,th,abs(r-.86))*step(an,t);}
+  else if(kind==7){float th=.10+vSeed,f=fwidth(r)*1.2;float an=fract(atan(vP.x,vP.y)/TAU+1.);a=smoothstep(th+f,th,abs(r-.86))*step(an,t);}
   a*=vLook.w;color=vec4(c*a,a);
 }`,
 };

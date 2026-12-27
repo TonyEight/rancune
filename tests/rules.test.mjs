@@ -2,7 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildOf } from "../src/js/build.js";
-import { blowOf, constellation, ECLIPSE, inZone, newWorld, orb, reach, RING, SEIZED, spawn, step, wound } from "../src/js/world.js";
+import { blowOf, constellation, ECLIPSE, inZone, newWorld, orb, prey, reach, RING, SEIZED, spawn, step, wound } from "../src/js/world.js";
+import { counter, OPEN, ready, windup } from "../src/js/counter.js";
+import { STARS } from "../src/js/stars.js";
 import { TIERS } from "../src/js/boosts.js";
 import { FIGHTS } from "../src/js/fights.js";
 import { LEVELS } from "../src/js/levels.js";
@@ -121,19 +123,120 @@ test("a shot takes one life, then leaves a moment to recover", () => {
   assert.equal(w.me.lives, lives - 1);
 });
 
-test("a dodge goes through shots, and a last moment one gives frozen time", () => {
+test("without three marks, a thumb put back pierces through shots and enemies", () => {
   const w = quiet();
   w.charge = 10;
+  w.me.way = [0, 1];
+  const mask = dummy(w, w.me.x, w.me.y + 1.6, { mark: 0, life: 1e5 });
   orb(w, w.me.x + 0.6, w.me.y, Math.PI, 3);
-  const lives = w.me.lives;
-  step(w, { dx: 0, dy: 0, hold: true, flick: [1, 0] });
-  const e = w.events.find((x) => x.type === "dash");
+  const [lives, from] = [w.me.lives, w.me.y];
+  step(w, { ...up, press: true });
+  const e = w.events.find((x) => x.type === "pierce");
   assert.equal(e.close, true);
-  assert.ok(w.charge > 30);
-  run(w, 0.3);
+  assert.ok(w.charge > 30, "at the last moment, frozen time comes back");
+  run(w, 0.4);
   assert.equal(w.me.lives, lives);
-  step(w, { dx: 0, dy: 0, hold: true, flick: [1, 0] });
-  assert.ok(!w.events.some((x) => x.type === "dash"), "it does not return at once");
+  assert.ok(w.me.y > from + 2, "it goes the way of the last movement");
+  assert.ok(mask.life < 1e5 && mask.mark > 0, "what it crosses is hurt and marked");
+  step(w, { ...up, press: true });
+  assert.ok(!w.events.some((x) => x.type === "pierce"), "it does not return at once");
+  run(w, 1.4);
+  step(w, { ...up, press: true });
+  assert.ok(w.events.some((x) => x.type === "pierce"));
+});
+
+test("with three marks, the same gesture still opens a constellation", () => {
+  const w = quiet();
+  for (const x of [-2, 0, 2]) dummy(w, x, 5 + Math.abs(x) / 2, { life: 1e5 });
+  const seen = run(w, 0.3, up);
+  step(w, { ...up, press: true });
+  assert.equal(w.mode, "strike");
+  assert.ok(![...seen, ...w.events].some((e) => e.type === "pierce"));
+});
+
+test("a breakthrough goes for the enemy about to attack, cuts its attack and comes back", () => {
+  const w = quiet();
+  const horned = spawn(w, "horned", 1, 2, { tx: 1, ty: 2, life: 1e5 });
+  horned.full = 1e5;
+  while (!(windup(w, horned) > 0.5)) run(w, 1 / 60);
+  assert.ok(w.zones.some((z) => z.by === horned.id));
+  assert.equal(prey(w), horned);
+  const at = [w.me.x, w.me.y];
+  step(w, { ...up, press: true });
+  const seen = [...w.events, ...run(w, 0.4)];
+  assert.ok(seen.some((e) => e.type === "counter" && e.id === horned.id));
+  assert.ok(!w.zones.some((z) => z.by === horned.id), "what it announced is erased");
+  assert.ok(Math.hypot(w.me.x - at[0], w.me.y - at[1]) < 0.2);
+  assert.ok(horned.open > 0);
+  const { life } = horned;
+  wound(w, horned, 10);
+  assert.equal(life - horned.life, 15, "an open enemy takes half as much again");
+  assert.ok(!run(w, OPEN.foe / 2).some((e) => e.type === "rush"));
+});
+
+test("a constellation also cuts the attacks of those it strikes", () => {
+  const w = quiet();
+  const foes = [-2, 0, 2].map((x) => Object.assign(dummy(w, x, 5 + Math.abs(x) / 2, { life: 1e5 }), { t: 5, clock: 2.2, pace: 2.4 }));
+  step(w, { dx: 0, dy: 0, hold: true });
+  assert.ok(foes.every((f) => windup(w, f) > 0.3));
+  step(w, up);
+  for (let i = 0; i < 12; i++) step(w, up);
+  step(w, { ...up, press: true });
+  const seen = run(w, 1);
+  assert.equal(seen.filter((e) => e.type === "counter").length, 3);
+});
+
+test("every enemy that attacks shows it first, and can be cut there", () => {
+  const kinds = ["mask", "horned", "pilgrim", "lantern", "bell", "weaver", "wagon", "mistress", "quill", "watcher", "echo"];
+  for (const kind of [...kinds, "hand", "nova", "shade", ...Object.keys(STARS).filter((k) => STARS[k].star)]) {
+    const w = quiet();
+    const f = spawn(w, kind, 0, 4, { tx: 0, ty: 4, way: 1, speed: 0.1, life: 1e6 });
+    f.full = 1e6;
+    w.me.safe = 1e9;
+    for (let i = 0; i < 60 * 60 && !ready(w, f); i++) {
+      if (i % 200 === 0) w.tally.strikes++;
+      run(w, 1 / 60);
+    }
+    assert.ok(ready(w, f), `${kind} never gathers`);
+    assert.ok(counter(w, f), kind);
+    assert.equal(windup(w, f), 0, kind);
+    assert.ok(f.open > 0, kind);
+    run(w, 12);
+    assert.ok(!(f.open > 0), `${kind} stays open`);
+  }
+});
+
+test("a boss stays open for less time, and holds firm for a while", () => {
+  const w = quiet();
+  const hand = spawn(w, "hand", 0, 5, { life: 1e6 });
+  hand.full = 1e6;
+  w.me.safe = 1e9;
+  while (!ready(w, hand)) run(w, 1 / 60);
+  assert.ok(counter(w, hand));
+  assert.ok(hand.open < OPEN.foe);
+  run(w, OPEN.boss + 0.1);
+  hand.state = "slam";
+  Object.assign(hand, { step: 0, clock: 0.3 });
+  assert.ok(windup(w, hand) > 0 && !ready(w, hand));
+  run(w, OPEN.firm);
+  assert.ok(!(hand.firm > 0));
+});
+
+test("nearly beaten, an enemy hurries once and for all", () => {
+  const times = [1, 0.2].map((share) => {
+    const w = quiet();
+    const mask = Object.assign(dummy(w, 0, 6, { mark: 0 }), { life: 1e5 * share, full: 1e5, clock: 0, pace: 4, t: 2 });
+    const seen = [];
+    let n = 0;
+    while (!seen.some((e) => e.type === "spit") && n++ < 600) seen.push(...run(w, 1 / 60));
+    assert.equal(seen.filter((e) => e.type === "rage").length, share < 1 ? 1 : 0);
+    assert.equal(Boolean(mask.raging), share < 1);
+    return n;
+  });
+  assert.ok(times[1] < times[0] * 0.8, `${times}`);
+  const w = quiet();
+  spawn(w, "soul", 0, 6, { tx: 0 }).life = 0.001;
+  assert.ok(!run(w, 1).some((e) => e.type === "rage"), "people in the air are not enemies");
 });
 
 test("at a hundred, the beast takes over, then costs one life but never the last", () => {
@@ -316,8 +419,8 @@ test("oaths take what they announce and bring more ashes", () => {
   assert.equal(quiet({ oaths: ["fast"] }).tier, 3);
   assert.equal(quiet({ oaths: ["one", "fast"] }).reward, 2);
   const still = quiet({ oaths: ["still"] });
-  step(still, { dx: 0, dy: 0, hold: true, flick: [1, 0] });
-  assert.ok(!still.events.some((e) => e.type === "dash"));
+  step(still, { ...up, press: true });
+  assert.ok(!still.events.some((e) => e.type === "pierce"));
   const bare = quiet({ oaths: ["bare"], hero: { worn: ["crown"], rites: { crown: 1 } } });
   step(bare, { dx: 0, dy: 0, hold: true, rite: 0 });
   assert.ok(!bare.events.some((e) => e.type === "rite"));

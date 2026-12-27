@@ -1,6 +1,6 @@
 /** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
 import { FIGHTS } from "../src/js/fights.js";
-import { newWorld, step, STEP, RING, inZone } from "../src/js/world.js";
+import { newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
 import { chance, newChance } from "../src/js/math.js";
 
 /** Three ways to play: clumsy, usual, expert. */
@@ -22,7 +22,7 @@ export function brain(w, seed, level = "usual") {
   let [goal, tick, will] = [[0, -5], 0, 0];
   return () => {
     tick++;
-    const input = { dx: 0, dy: 0, hold: true, press: false, flick: null };
+    const input = { dx: 0, dy: 0, hold: true, press: false };
     if (w.mode === "held") {
       input.hold = false;
       if (!will) will = RING + 0.12 + (chance(luck) < skill.aim ? (chance(luck) - 0.5) * 0.08 : 0.25 + chance(luck) * 0.2);
@@ -72,9 +72,15 @@ export function brain(w, seed, level = "usual") {
           const c = cost(x, y);
           if (c < best) [best, goal] = [c, [x, y]];
         }
-        if (best > 14 && w.me.dashWait <= 0 && chance(luck) < skill.see) input.flick = [goal[0] - w.me.x || 0.1, goal[1] - w.me.y];
+        // The same gesture as a player: with three marks the thumb opens a constellation, without them it pierces.
+        const pressed = best > 14 ? chance(luck) < skill.see : target(w) && chance(luck) < skill.aim;
+        if (pressed && w.me.dashWait <= 0) {
+          if (marked < 3) input.press = true;
+          else if (w.charge > 22 && w.seized <= 0) input.hold = false;
+        }
       }
-      const [gx, gy] = [goal[0] - w.me.x, goal[1] - w.me.y];
+      const [hx, hy] = w.me.leap?.home ?? [w.me.x, w.me.y];
+      const [gx, gy] = [goal[0] - hx, goal[1] - hy];
       const l = Math.hypot(gx, gy) || 1;
       const m = Math.min(l, skill.speed * STEP);
       [input.dx, input.dy] = [(gx / l) * m, (gy / l) * m];

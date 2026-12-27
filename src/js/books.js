@@ -57,7 +57,18 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
             strong("Frappe."),
             " Un cercle rouge se referme. Repose le pouce quand il touche le cercle clair : c'est la syzygie, tes dégâts sont multipliés par deux et demi.",
           ),
-          h("li", {}, strong("Esquive."), " Un geste vif te fait traverser les tirs. Au dernier moment, il recharge le temps figé."),
+          h(
+            "li",
+            {},
+            strong("Perce."),
+            " Avec moins de trois marques, lève et repose le pouce : le vaisseau traverse les tirs et les ennemis. Au dernier moment, tu recharges le temps figé.",
+          ),
+          h(
+            "li",
+            {},
+            strong("Riposte."),
+            " Un ennemi se ramasse avant d'attaquer, et un cercle clair l'entoure. Perce ou frappe à cet instant : son attaque est annulée et il reste ouvert.",
+          ),
           h(
             "li",
             {},
@@ -78,7 +89,7 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
           text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
         }),
         h("p", {
-          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clic droit pour esquiver, touches 1 et 2 pour les rites. Au clavier : flèches, espace, majuscule, 1 et 2.",
+          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clique pour percer, touches 1 et 2 pour les rites. Au clavier : flèches, espace à la place du clic, 1 et 2.",
         }),
       ),
 
@@ -166,7 +177,7 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
           (v) => (s.pace = 2 - v),
           (v) => PACES[v * 2],
         ),
-        h("h3", { text: "Son et image" }),
+        h("h3", { text: "Son, image et toucher" }),
         mix("Musique", "music", () => audio.mix()),
         mix("Effets sonores", "sound", () => audio.mix()),
         mix("Secousses", "shake", () => (taste.shake = s.shake)),
@@ -175,6 +186,17 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
           {},
           h("input", { type: "checkbox", checked: s.calm, onchange: (e) => ((s.calm = taste.calm = e.target.checked), keep()) }),
           h("span", {}, strong("Réduire les éclats"), h("small", { text: "Retire les images d'impact et adoucit les lignes de vitesse." })),
+        ),
+        h(
+          "label.toggle",
+          {},
+          h("input", { type: "checkbox", checked: s.buzz, onchange: (e) => ((s.buzz = e.target.checked), keep()) }),
+          h(
+            "span",
+            {},
+            strong("Vibrations"),
+            h("small", { text: "Pour les frappes, les ripostes et les blessures. Sans effet si ton appareil ne les gère pas." }),
+          ),
         ),
         keeper.section(),
         installable() && button("Installer le jeu sur cet appareil", () => putHome(save, panels)),

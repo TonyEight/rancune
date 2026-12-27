@@ -19,6 +19,8 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 ## Ce qu'on y fait
 
 - **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
+- **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
+- **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.
 - **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation.
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés qui laissent une relique, serments prêtés avant un combat.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.

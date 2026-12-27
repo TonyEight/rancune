@@ -150,10 +150,17 @@ export function createAudio(levels) {
     // Each new mark climbs the scale: the ear counts for the player.
     mark: (e) => play("mark", { gain: 0.34, note: note(e.n - 1), pan: side(e), wet: 0.5 }),
     graze: (e) => play("tick", { gain: 0.3, pan: side(e), rate: 1.4, every: 0.04 }),
-    dash: (e) => (
+    pierce: (e) => (
       play("dash", { gain: 0.6, pan: side(e) }),
       e.close && (play("bell", { gain: 0.3, note: 7, wet: 0.6 }), play("kick", { gain: 0.7 }))
     ),
+    // An attack cut short: the metal of the blade, then the breath that was missing.
+    counter: (e) => (
+      play("metal", { gain: 0.6, note: 7, pan: side(e), wet: 0.6 }),
+      play("slash", { gain: 0.7, rate: 1.25, pan: side(e), wet: 0.3 }),
+      play("impact", { gain: e.boss ? 0.9 : 0.5, rate: 1.35, wet: 0.4 })
+    ),
+    rage: (e) => play("roar", { gain: e.boss ? 0.7 : 0.22, rate: e.boss ? 0.8 : 1.7, pan: side(e), wet: 0.5, every: 0.15 }),
     kill: (e) => (
       play("kill", { gain: e.boss ? 1 : 0.55, pan: side(e), rate: 0.85 + Math.random() * 0.3, every: 0.03 }),
       e.stone && play("break", { gain: 0.35, pan: side(e), rate: 1.2, every: 0.08 })

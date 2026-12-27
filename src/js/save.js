@@ -59,13 +59,14 @@ export const newSave = () => ({
     pacts: {},
   },
   oaths: [],
-  learned: { strike: 0, dodge: 0, rite: 0, set: 0 },
+  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
     calm: false,
     shake: 1,
     music: 0.7,
     sound: 0.8,
+    buzz: true,
     text: 1,
     pace: 1,
     warned: false,
@@ -231,6 +232,7 @@ export function repair(from) {
   for (const k of ["shake", "music", "sound"]) if (Number.isFinite(settings[k])) s.settings[k] = clamp(settings[k]);
   // Whether the page may still offer to be installed.
   s.settings.home = settings.home !== false;
+  s.settings.buzz = settings.buzz !== false;
   if (Number.isFinite(settings.text)) s.settings.text = clamp(settings.text, 0.85, 1.6);
   if (Number.isFinite(settings.pace)) s.settings.pace = clamp(settings.pace, 0, 2);
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;

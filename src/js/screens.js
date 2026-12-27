@@ -189,6 +189,7 @@ export function createScreens(game) {
               {},
               line("Abattus", tally.kills),
               line("Frappes justes", `${tally.perfect} sur ${tally.strikes}`),
+              line("Ripostes", tally.counters),
               line("Meilleure suite", tally.longest),
               people ? line("Âmes attrapées", `${tally.saved} sur ${people}`) : line("Tirs frôlés", tally.grazes),
             ),

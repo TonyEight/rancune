@@ -25,7 +25,7 @@ export const RELICS = {
 export const OATHS = {
   one: { name: "Une seule vie", text: "Tu pars avec une vie. Tes dégâts augmentent de moitié." },
   bare: { name: "Mains nues", text: "Aucun rite. Tes constellations frappent deux fois plus fort." },
-  still: { name: "Sans recul", text: "Aucune esquive. Tes aiguilles font un tiers de dégâts en plus." },
+  still: { name: "Sans recul", text: "Aucune percée. Tes aiguilles font un tiers de dégâts en plus." },
   short: { name: "Souffle court", text: "Le temps figé s'épuise deux fois plus vite. Une syzygie rend une vie." },
   fast: { name: "Jeûne", text: "Aucune braise. Tu commences en Transe et tu la perds au premier coup reçu." },
   host: { name: "Cortège", text: "Deux fois plus d'ennemis jurés, donc deux fois plus de reliques." },

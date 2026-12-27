@@ -11,7 +11,9 @@ const CRIES = {
   medusa: "Méduse",
   eclipse: "Éclipse",
   syzygie: "Syzygie",
-  esquive: "Frôlé",
+  frole: "Frôlé",
+  riposte: "Riposte",
+  rage: "Dernière rage",
   bete: "La bête",
   dette: "Une vie de moins",
   phase2: "La couronne se fend",
@@ -20,12 +22,13 @@ const CRIES = {
 
 /** What each new enemy asks for, whatever the way to play. */
 const HINTS = {
+  counter: "Un cercle clair entoure l'ennemi qui va attaquer. Perce à cet instant : son attaque est annulée.",
   lantern: "Tant qu'une lanterne brille, elle protège les autres. Frappe quand elle s'éteint.",
   sworn: "Une auréole d'os : ennemi juré, plus dur. Il laisse une relique.",
   soul: "Ceux-là ne se combattent pas. Va les chercher.",
   weaver: "Les fils coupent. Passe avant qu'ils se tendent, ou abats la tisseuse.",
   bell: "La cloche sonne trois fois. Reste entre les ondes.",
-  watcher: "Des pilotes, comme toi. Ils esquivent : fige-les.",
+  watcher: "Des pilotes, comme toi. Ils changent de place : fige-les.",
   buoy: "Une bouée touchée par un tir éclate. Coupe-la avec une frappe, ou passe au large.",
   wagon: "Le train ne s'arrête pas. Casse un wagon et passe par le trou.",
   mistress: "Quand elle se retourne, ne bouge plus. Elle tire sur ce qui bouge.",
@@ -42,21 +45,21 @@ const ADVICE = {
     fly: "Garde le pouce posé : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Lève le pouce.",
     strike: "Repose-le quand les deux cercles se touchent.",
-    dodge: "Un geste vif pour esquiver. Tu passes à travers les tirs.",
+    pierce: "Lève et repose le pouce : tu perces à travers les tirs et les ennemis.",
     start: "Pose le pouce",
   },
   mouse: {
     fly: "Déplace la souris : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens le clic.",
     strike: "Relâche quand les deux cercles se touchent.",
-    dodge: "Clic droit pour esquiver. Tu passes à travers les tirs.",
+    pierce: "Clique : tu perces à travers les tirs et les ennemis.",
     start: "",
   },
   keys: {
     fly: "Flèches pour voler : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens espace.",
     strike: "Relâche quand les deux cercles se touchent.",
-    dodge: "Majuscule pour esquiver. Tu passes à travers les tirs.",
+    pierce: "Appuie sur espace : tu perces à travers les tirs et les ennemis.",
     start: "",
   },
 };
@@ -192,14 +195,23 @@ export function createHud(controls, save) {
         if (e.type === "release" && e.perfect) hud.whisper("syzygy", 0.35);
         if (e.type === "blow" && e.blow !== "blade") hud.whisper(e.blow, 0.45);
         if (e.type === "release") save.learned.strike++;
-        if (e.type === "dash") save.learned.dodge++;
+        if (e.type === "pierce") save.learned.pierce++;
+        if (e.type === "counter") save.learned.counter++;
         if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
         if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
         if (e.type === "beat") {
           const now = performance.now();
-          const hint = e.hint ?? (w.rites.length && save.learned.rite + save.learned.set < 2 && e.i === 1 ? "rite" : null);
-          const known = { dodge: save.learned.dodge > 2, mark: true, seven: true }[hint] ?? save.cycle > 1;
+          const { learned } = save;
+          // Gestures never made yet are told in any fight, for those who come back to an older game.
+          const missing =
+            e.i === 1
+              ? w.rites.length && learned.rite + learned.set < 2
+                ? "rite"
+                : w.fight !== "quay" && !learned.pierce && "pierce"
+              : e.i === 2 && w.fight !== "quay" && !learned.counter && "counter";
+          const hint = e.hint ?? (missing || null);
+          const known = { pierce: learned.pierce > 2, counter: learned.counter > 2, mark: true, seven: true }[hint] ?? save.cycle > 1;
           if (hint && !known) [advice, adviceEnd] = [hint, now + 5500];
         }
         if (e.type === "phase" && e.phase) el.boss.dataset.phase = e.phase;

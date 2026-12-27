@@ -24,6 +24,8 @@ for (const robot of Object.keys(LEVELS))
       frappes: mean((r) => r.tally.strikes),
       justes: mean((r) => r.tally.perfect),
       éclipse: mean((r) => r.events["blow:eclipse"] || 0),
+      percées: mean((r) => r.tally.pierces),
+      ripostes: mean((r) => r.tally.counters),
       rites: mean((r) => r.tally.rites),
       braises: mean((r) => r.tally.embers),
       sauvés: mean((r) => r.tally.saved),

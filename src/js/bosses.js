@@ -7,7 +7,7 @@ import { between, orb, say, spawn, threat, toward } from "./world.js";
 export const BOSSES = {
   hand: { life: 1900, r: 1.15, xp: 120, embers: 14, size: 1.5, boss: true, title: "La Main" },
   finger: { life: 230, r: 0.62, xp: 12, size: 0.9, share: 0.35, limb: true, embers: 3 },
-  nova: { life: 1300, r: 0.8, xp: 160, embers: 14, size: 1.1, boss: true, title: "Nova" },
+  nova: { life: 1390, r: 0.8, xp: 160, embers: 14, size: 1.1, boss: true, title: "Nova" },
   shade: { life: 1500, r: 0.8, xp: 220, embers: 14, size: 1, boss: true, title: "Ton ombre" },
 };
 
@@ -79,7 +79,7 @@ const ACTS = {
         if (h.clock > 0.55) {
           h.step = 1;
           h.clock = 0;
-          threat(w, { shape: "line", x: h.x, y: 9, x2: h.x, y2: -4.6, r: 1.45, warn: 0.6, last: 0.22 });
+          threat(w, { by: h.id, shape: "line", x: h.x, y: 9, x2: h.x, y2: -4.6, r: 1.45, warn: 0.6, last: 0.22 });
           say(w, "lock", { x: h.x, y: h.y });
         }
       } else if (h.step === 1) {
@@ -105,7 +105,7 @@ const ACTS = {
       if (h.clock > 0.62 && h.spots < (angry ? 5 : 3)) {
         h.clock = 0;
         h.spots++;
-        threat(w, { shape: "circle", x: w.me.x, y: w.me.y, r: 1.5, warn: 0.85, last: 0.16, after: 0.3, claw: true });
+        threat(w, { by: h.id, shape: "circle", x: w.me.x, y: w.me.y, r: 1.5, warn: 0.85, last: 0.16, after: 0.3, claw: true });
       }
       h.x = chase(h.x, 0, 2, dt);
       h.turn = Math.sin(h.t * 22) * 0.05;
@@ -156,7 +156,9 @@ const ACTS = {
           const [px, py] = [w.me.x + between(w, -0.8, 0.8), w.me.y + between(w, -0.6, 0.8) + (i === 0 ? 0 : between(w, -1.5, 1.5))];
           return { x: px - Math.cos(a) * 9, y: py - Math.sin(a) * 9, x2: px + Math.cos(a) * 9, y2: py + Math.sin(a) * 9, a };
         });
-        n.cuts.forEach((c, i) => threat(w, { shape: "line", ...c, r: 0.42, warn: 0.85 + i * 0.22, last: 0.14, after: 0.2, slash: true }));
+        n.cuts.forEach((c, i) =>
+          threat(w, { by: n.id, shape: "line", ...c, r: 0.42, warn: 0.85 + i * 0.22, last: 0.14, after: 0.2, slash: true }),
+        );
         n.away = true;
         say(w, "vanish", { x: n.x, y: n.y });
       }
@@ -186,7 +188,7 @@ const ACTS = {
           w.me.x + Math.cos(from + (i / sides) * TAU) * 1.9,
           w.me.y + Math.sin(from + (i / sides) * TAU) * 1.9,
         ]);
-        threat(w, { shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
+        threat(w, { by: n.id, shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
         say(w, "cage", { x: w.me.x, y: w.me.y });
       }
       if (n.clock > 1.5) go("drift");
@@ -218,7 +220,7 @@ ACTS.shade = (w, s, dt) => {
   s.clock += dt * Math.sqrt(w.hard);
   s.split ??= 0;
   s.struck ??= w.tally.strikes;
-  s.dodged ??= 0;
+  s.crossed ??= 0;
   const angry = s.life < s.full * 0.5;
   // Its own reflections are what lets a constellation close on it.
   if (s.split < 3 && s.life < s.full * [0.9, 0.6, 0.3][s.split] && !w.foes.some((f) => f.kind === "echo" && !f.dead)) {
@@ -243,18 +245,29 @@ ACTS.shade = (w, s, dt) => {
       w.me.x + Math.cos(from + (i / sides) * TAU) * 2,
       w.me.y + Math.sin(from + (i / sides) * TAU) * 2,
     ]);
-    threat(w, { shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
+    threat(w, { by: s.id, shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
     say(w, "cage", { x: w.me.x, y: w.me.y });
   }
-  // A dodge is answered by a cut across the way.
-  if (w.me.dash > 0.2 && s.dodged <= 0) {
-    s.dodged = 1.6;
+  // A breakthrough is answered by a cut across the way.
+  if (w.me.dash > 0.2 && s.crossed <= 0) {
+    s.crossed = 2.4;
     const a = toward(w, s.x, s.y);
     const [cos, sin] = [Math.cos(a), Math.sin(a)];
-    threat(w, { shape: "line", x: s.x, y: s.y, x2: s.x + cos * 20, y2: s.y + sin * 20, r: 0.42, warn: 0.6, last: 0.14, slash: true });
+    threat(w, {
+      by: s.id,
+      shape: "line",
+      x: s.x,
+      y: s.y,
+      x2: s.x + cos * 20,
+      y2: s.y + sin * 20,
+      r: 0.42,
+      warn: 0.85,
+      last: 0.14,
+      slash: true,
+    });
     say(w, "lock", { x: s.x, y: s.y });
   }
-  s.dodged -= dt;
+  s.crossed -= dt;
   const was = s.x;
   s.x = chase(s.x, w.me.x * (angry ? 1 : -1), 5, dt);
   s.y = chase(s.y, clamp(-w.me.y * 0.9, 3, 6.6), 3.4, dt);

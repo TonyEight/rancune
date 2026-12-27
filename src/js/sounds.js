@@ -293,7 +293,7 @@ export const RECIPES = {
       );
     });
   },
-  /** Quick dodge. */
+  /** Breakthrough. */
   dash(r) {
     const n = hiss();
     const b = band(r);

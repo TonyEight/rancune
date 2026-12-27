@@ -15,6 +15,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | --- | --- | --- |
 | | `main.js` | relie tout, tient l'horloge, déroule l'histoire dans l'ordre |
 | Règles | `world.js` | vol, tirs, marques, temps figé, frappes, emprise |
+| | `counter.js` | le moment avant chaque attaque, la riposte, la dernière rage |
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |
@@ -34,6 +35,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
 | | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
 | | `audio.js`, `sounds.js`, `music.js` | qui sonne et où, recettes des sons, morceaux |
+| | `buzz.js` | ce que le téléphone fait sentir à la main |
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
 | | `panels.js` | ce dont chaque menu est fait |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
@@ -57,6 +59,13 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 5. Les signes utiles au jeu (tirs ennemis, marques, dangers) se posent après l'encre pour rester lisibles.
 
 Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.
+
+## Une attaque, étape par étape
+
+1. `windup()` (`counter.js`) dit où en est l'attaque de chaque ennemi, de 0 à 1. C'est la seule source.
+2. La mise en scène plie le corps avec ce nombre : ramassé, puis détendu. Les règles s'en servent pour autoriser la riposte. Ce que le joueur voit est donc exactement ce qu'il peut interrompre.
+3. `counter()` annule l'attaque, efface les zones que cet ennemi avait annoncées et l'ouvre un instant.
+4. Les corps reculent et se fendent dans la carte graphique, à partir des mêmes modèles : `uCoil` pour la posture, `uWear` pour l'usure.
 
 ## Un visage, de MakeHuman au jeu
 
@@ -82,7 +91,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 ## Où changer quoi
 
 - **Un combat** : `fights.js`, une ligne par arrivée. Lancer ensuite les robots.
-- **Un ennemi** : ses valeurs et son comportement dans `foes.js`, son dessin dans la fonction `body` de `director.js`.
+- **Un ennemi** : ses valeurs et son comportement dans `foes.js`, la montée de son attaque dans `WINDS` (`counter.js`), son dessin dans la fonction `paint` de `director.js`. Un test vérifie que chaque ennemi annonce son attaque et peut être interrompu.
+- **La percée, la riposte, la rage** : `PIERCE` (`world.js`), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
 - **Un lieu, une réponse, une réplique** : voir [Récit et décisions](RECIT.md).
@@ -103,6 +113,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 | --- | --- | --- |
 | Tout dessiner en direct | une seule main pour toute l'image, et des combats jamais deux fois identiques | la carte graphique travaille en continu |
 | Des règles sans écran | des robots mesurent la difficulté au lieu de la deviner | tout effet visible doit être annoncé par un événement |
+| Un seul geste pour percer et pour frapper | le pouce ne quitte jamais son rôle, et rien n'est à chercher à l'écran | avec trois marques, le joueur ne peut pas percer |
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |
