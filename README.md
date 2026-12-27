@@ -23,7 +23,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés qui laissent une relique, serments prêtés avant un combat.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
-- **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
+- **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs dessinées jusque dans l'encre, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
 - **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
 - **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.
 - **Régler la difficulté** : quatre niveaux et trois réglages fins, modifiables à tout moment.

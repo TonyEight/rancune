@@ -47,7 +47,7 @@ Le jeu s'inspire des mangas de combat occulte pour le rythme : la mise en place,
 - **Lou**, un gilet orange trop grand. Parle peu, compte ses pas, ne reproche rien.
 - **Josué**, le seul du quai encore en vie. Poli jusqu'au bout.
 
-Chaque visage se reconnaît à sa silhouette : mèches et queue nouée pour Ilan, cheveux longs et rouges, mèches devant l'oeil cédé pour Nova, tresses et chignon pour Suri, raie au milieu et lunettes pour Dorn.
+Chaque visage se reconnaît à sa silhouette : mèches en désordre pour Ilan, cheveux rouges aux épaules et mèches devant l'oeil cédé pour Nova, tresses et chignon haut pour Suri, cheveux d'argent tirés et lunettes d'or pour Dorn, foulard noué pour Awa, barbe grise pour Josué, frange et gilet orange pour l'enfant.
 
 ## Le dessin
 

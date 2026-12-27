@@ -92,7 +92,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **Une musique** : `music.js`, où chaque tambour est une ligne de "X" et de points.
 - **Un modèle** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
-- **Une expression** : `MOODS` (`faces.js`) pour les muscles, `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
+- **Une expression** : `MOODS` (`faces.js`) pour les muscles et pour l'encre (`weary` sous les yeux et dans l'ombre, `gloom` sur le front, `flush` sur les joues), `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
 - **Un personnage** : ses traits dans `PEOPLE` (`tools/people.py`), ses cheveux et ses vêtements dans `tools/wardrobe.py`, ses couleurs dans `LOOKS` (`faces.js`). Puis `MAKEHUMAN=dossier npm run people -- nom`, environ trois minutes pour tout le monde. Il faut une copie de MakeHuman et le module `bpy` de Blender : les commandes sont en tête du fichier.
 - **Les lettres du titre** : `python3 tools/lettering.py` (Python avec numpy et shapely), puis `node tools/icons.mjs`.
 - **L'art book et les images du README** : `node tools/artbook.mjs`, planches décrites dans `tools/artbook-plates.mjs`.

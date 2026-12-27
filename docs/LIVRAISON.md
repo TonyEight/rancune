@@ -9,7 +9,7 @@
 | `npm run test:a11y` | une trentaine d'écrans en trois tailles, de nuit et de jour : contrastes, noms, taille des boutons, débordements | 1 minute |
 | `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 5 minutes |
 
-Les deux suites du navigateur se lancent l'une après l'autre : elles demandent toutes les deux le processeur. Sur une machine sans carte graphique, elles reçoivent les ordres de dessin sans les exécuter. `PHOTOS=dossier npm run test:e2e` les exécute et garde les images.
+Les deux suites du navigateur se lancent l'une après l'autre : elles demandent toutes les deux le processeur. Les parcours se jouent quatre par quatre. Après un échec, rejouer seulement celui qui est concerné : `node tests/e2e.mjs "une partie de son nom"`. Sur une machine sans carte graphique, elles reçoivent les ordres de dessin sans les exécuter. `PHOTOS=dossier npm run test:e2e` les exécute et garde les images.
 
 ## Le numéro de version
 
@@ -42,7 +42,7 @@ Ouvert comme un simple fichier, le jeu ne demande rien à personne, ne s'install
 
 ## Livrer
 
-1. Décrire la livraison en tête de `CHANGELOG.md`, sous un titre `## JJ/MM/AAAA - Version x.y.z, sujet`. Le numéro se corrige tout seul. Les trois premiers titres en gras deviennent l'annonce faite au joueur : courts, en mots simples.
+1. Décrire la livraison en tête de `CHANGELOG.md`, sous un titre `## JJ/MM/AAAA - Version x.y.z, sujet`. Le numéro se corrige tout seul. Les trois premiers titres en gras du journal deviennent l'annonce faite au joueur : courts, en mots simples. Si l'entrée en a moins de trois, l'annonce continue avec ceux de la précédente. Une livraison sans effet pour le joueur n'en porte aucun.
 2. `npm run build`, puis les trois suites de tests. Les robots aussi si une règle ou un nombre a changé.
 3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone. Si le dessin a changé, refaire l'art book et les images du README (`node tools/artbook.mjs`, une à deux minutes), puis regarder chaque planche.
 4. Faire le commit et envoyer `main`.

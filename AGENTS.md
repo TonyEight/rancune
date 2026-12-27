@@ -6,7 +6,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 
 - Build the page: `npm run build`. Never edit `index.html` by hand, change `src/`.
 - Quick check, 10 seconds: `npm test`. One test: `node --test --test-name-pattern="part of its name" tests/rules.test.mjs`.
-- Whole journeys in a browser, two minutes each: `npm run test:e2e`, `npm run test:a11y` (every menu). One journey: `node tests/e2e.mjs "part of its name"`. Run them one after the other: both need the processor.
+- Whole journeys in a browser, two minutes each: `npm run test:e2e`, `npm run test:a11y` (every menu). One journey: `node tests/e2e.mjs "part of its name"`. After a failure, run that one again, not the whole suite: the owner asked for it. Run them one after the other: both need the processor.
 - Difficulty: `npm run test:bots -- 24 [fight or all] [tale, fair, cruel or dawnless]` plays with three robots and prints how they end.
 - Play: `npm start`, then the address shown.
 - Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
@@ -42,6 +42,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
 - `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
+- Ink strokes on skin are straight and all go the same way: bent or level, they read as wrinkles and age the face.
 - Blending is off while faces are drawn: the alpha of their colour carries the matter for the ink.
 - The build refuses a page over 4 MB. Make room first; raising the limit is the owner's decision.
 - Prettier breaks `src/index.html`: format with `npx prettier@3 --write` on scripts and styles only.
@@ -61,7 +62,7 @@ Reopen one only for a new fact, and name that fact.
 - Difficulty never closes a place, a rite or an ending.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act, a ship of black glass. The owner found the former picture monotonous and the bone ship soft.
 - The art book never shows the last two nights: no `ash` nor `noon` air.
-- Faces, 27/12/2026: the heads start from MakeHuman (public domain, CC0) and are prepared in Blender, at the request of the owner, who found the ones sculpted by formulas erratic and Nova not feminine. Real proportions first, then one exaggerated feature per person. Only its data, never its code (AGPL).
+- Faces, 27/12/2026: the heads start from MakeHuman (public domain, CC0) and are prepared in Blender, at the request of the owner, who found the ones sculpted by formulas erratic and Nova not feminine. Real proportions first, then one exaggerated feature per person. Only its data, never its code (AGPL). The owner approved the result in 3.4.0, ink of the emotions included: it is the reference for a new face.
 - Everything is drawn and synthesised by the page: no image and no audio file. It is what keeps the picture in one hand and the weight low.
 - No runtime dependency, no measurement of the player, no compulsory account. One other site is allowed since 27/12/2026, at the request of the owner: the Google Drive of the player, only if `site.json` carries an identifier and only when the player asks. Never a server of ours, never a wider right than `drive.appdata`, never a client secret in the repository.
 - The version number is computed at each commit by `hooks/pre-commit`, from the share of code changed since `origin/main`: never write it by hand. `npm install` enables the hook.

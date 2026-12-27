@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.4.1, une documentation à jour
+
+### Corrections
+
+- L'identité décrit les coiffures des sept personnages telles qu'elles sont dans le jeu.
+- Les guides disent comment régler l'encre d'une humeur, comment se choisit l'annonce d'une version et comment rejouer un seul parcours.
+
 ## 27/12/2026 - Version 3.4.0, l'encre des émotions
 
 ### Évolutions
