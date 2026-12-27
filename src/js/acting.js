@@ -112,7 +112,8 @@ export function createActing(stage, taste) {
     const x = -side * aside * free.wide + side * f.push[1] * still * (Math.exp(-t * 0.4) - 0.5) * free.wide * 0.25;
     const head = free.y + f.y * free.high - (eyes ? 0.03 : -0.02) * size;
     // A bust ends at the chest: its cut always stays under the words.
-    const y = Math.min(head, free.low + 1.42 * size);
+    // Whoever speaks keeps their mouth in the picture, even when the head is too large to fit: the hair leaves first.
+    const y = Math.min(eyes ? head : Math.max(head, free.low + 0.76 * size), free.low + 1.42 * size);
     const base = place([x, y, z], [f.nod, side * f.turn, side * f.roll], size);
     const actor = face(who);
     const pose = actor.pose();

@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.2.1, des gros plans qui montrent la bouche
+
+### Corrections
+
+- **Les lèvres restent visibles en gros plan** : le cadre coupait la bouche de celui qui parle.
+- **Le col de Dorn** ne traverse plus son menton quand la caméra la regarde d'en bas.
+
 ## 27/12/2026 - Version 3.2.0, des visages humains
 
 ### Évolutions

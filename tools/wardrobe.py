@@ -420,7 +420,7 @@ def coat_suri(d):
 def coat_dorn(d):
     """Closed to the chin: a uniform that nobody asked her to keep."""
     c = neckline(d, cloth(d, 0.070, 34, 0.011), -0.92)
-    c = smin(c, collar(d, 0.400, 0.026, -0.98, -0.60, 0.05, 0.10, 0.5), 0.015)
+    c = smin(c, collar(d, 0.400, 0.026, -0.98, -0.70, 0.05, 0.10, 0.5), 0.015)
     x, z = d.p[..., 0], d.p[..., 2]
     c = smax(c, -np.maximum(np.abs(x - 0.10) - 0.010, -z), 0.01)
     return seams(d, c, ((0.74, -0.96, 0.05), (0.80, -1.25, 0.28), (0.78, -1.62, 0.32)))
