@@ -1,7 +1,7 @@
 {
   "name": "rancune",
-  "version": "2.0.0",
-  "description": "Space shooter vertical et RPG sauvegardé, dans un manga occulte où les étoiles mortes réclament leur dû",
+  "version": "3.0.0",
+  "description": "R4NCūN3 : jeu de tir vertical et de rôle sauvegardé, dans un manga gravé où les étoiles meurent et tombent",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",

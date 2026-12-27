@@ -1,4 +1,4 @@
-# Rancune
+# R4NCūN3
 
 Vertical space shooter with a saved role-playing layer: one autonomous page, `index.html`, drawn in real time as an engraved manga. This file only holds what the code and `docs/` do not say. Start with `docs/ARCHITECTURE.md`, which gives the modules, the reasons behind them and where to change what.
 
@@ -6,9 +6,10 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 
 - Build the page: `npm run build`. Never edit `index.html` by hand, change `src/`.
 - Quick check, 10 seconds: `npm test`. One test: `node --test --test-name-pattern="part of its name" tests/rules.test.mjs`.
-- Whole journeys in a browser, under a minute each: `npm run test:e2e`, `npm run test:a11y` (every menu). One journey: `node tests/e2e.mjs "part of its name"`. Run them one after the other: both need the processor.
+- Whole journeys in a browser, two minutes each: `npm run test:e2e`, `npm run test:a11y` (every menu). One journey: `node tests/e2e.mjs "part of its name"`. Run them one after the other: both need the processor.
 - Difficulty: `npm run test:bots -- 24 [fight or all] [tale, fair, cruel or dawnless]` plays with three robots and prints how they end.
 - Play: `npm start`, then the address shown.
+- Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Fonts: `tools/fonts.py`, only for a missing letter.
 - Models: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification).
 
 ## Done means
@@ -16,6 +17,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Code: build, then the three suites pass. Documentation alone: `npm test` passes.
 - Rules or numbers: the robots were run before and after, the change was compared, and the table of `docs/EQUILIBRAGE.md` was updated.
 - Story: what the player says has a cost on both sides, and `docs/RECIT.md` still tells the truth.
+- A new place: its page in `src/js/pages.js`, and its fact in `FACTS` when the plot moves.
 - Delivery: the steps of `docs/LIVRAISON.md` were followed.
 - Picture: the changed moment was looked at, on a computer and at phone size, not only the resting screen.
 - Docs: `README.md`, `docs/` and `CHANGELOG.md` are updated in the same commit and describe the present state.
@@ -30,6 +32,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - A new effect must stay legible: enemy shots are drawn after the ink, red with a black outline whatever the colour of the night. Keep them there.
 - A line of dialogue that describes a rule ("cut the one who stretches the threads") must be true in the rules: nothing checks it.
 - A change of shape in the save needs its conversion in `save.js` and a test on a save of the former version: a game in progress is never lost.
+- The day exchanges ink and paper: a colour written by hand in the style sheet disappears there. Use the variables.
+- A list that can be taller than a small phone is never centred with `justify-content`: its top becomes unreachable.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
 - The build refuses a page over 4 MB. Make room first; raising the limit is the owner's decision.
 - Prettier breaks `src/index.html`: format with `npx prettier@3 --write` on scripts and styles only.
@@ -38,14 +42,17 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 
 Reopen one only for a new fact, and name that fact.
 
-- The world of Rancune is its own: names, characters and drawings are ours. The manga that inspired it gives a tone, never an element.
+- The name is written R4NCūN3, exact case. The repository, the files and the key of the save keep `rancune`: renaming the key would lose every game.
+- Story, 27/12/2026: the plot must be clear first. One new fact per scene, in plain words, then the emotion. The owner found the former version confusing.
+- The last two nights and the false end are a surprise: README, manifest and announcements never mention them.
+- The world of the game is its own: names, characters and drawings are ours. The manga that inspired it gives a tone, never an element.
 - Only the technical structure comes from Heure de perm, nothing of its story or its look.
 - The weight limit of Heure de perm (310 KB) does not apply here: the owner asked to raise it for this game.
 - Adults, grief and debt: no jokes for children, no comic onomatopoeia.
 - The story is about a lie, not about good and evil: no moral label, no visible morality score, no character who is simply right.
 - Difficulty never closes a place, a rite or an ending.
 - Everything is drawn and synthesised by the page: no image and no audio file. It is what keeps the picture in one hand and the weight low.
-- No runtime dependency, no request to any other site, no account, no measurement of the player.
+- No runtime dependency, no measurement of the player, no compulsory account. One other site is allowed since 27/12/2026, at the request of the owner: the Google Drive of the player, only if `site.json` carries an identifier and only when the player asks. Never a server of ours, never a wider right than `drive.appdata`, never a client secret in the repository.
 - The version number is computed at each commit by `hooks/pre-commit`, from the share of code changed since `origin/main`: never write it by hand. `npm install` enables the hook.
 
 ## Git

@@ -52,6 +52,8 @@ export const restingLook = () => ({
   impact: 0,
   hold: 0,
   void: 0,
+  /** 1: the ink and the paper change places, colours stay. */
+  day: 0,
   bars: 0,
   wipe: 0,
   wipeWay: 0,
@@ -391,6 +393,7 @@ export function createStage(canvas, modelData) {
       uGain: look.gain,
       uImpact: look.impact,
       uVoid: look.void,
+      uDay: look.day,
       uBars: look.bars,
       uWipe: look.wipe,
       uWipeWay: look.wipeWay,
@@ -407,7 +410,7 @@ export function createStage(canvas, modelData) {
 
     gl.enable(gl.BLEND);
     gl.useProgram(signs.p);
-    set(gl, signs.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat });
+    set(gl, signs.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat, uDay: look.day });
     stage.signs.draw();
     if (look.gaze) {
       gl.useProgram(gaze.p);

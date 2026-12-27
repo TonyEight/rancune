@@ -7,8 +7,13 @@ const TYPES = {
   "index.html": "text/html; charset=utf-8",
   "sw.js": "text/javascript",
   "rancune.webmanifest": "application/manifest+json",
+  "icone.svg": "image/svg+xml",
   "icone-192.png": "image/png",
   "icone-512.png": "image/png",
+  "icone-ronde-512.png": "image/png",
+  "icone-apple-180.png": "image/png",
+  "docs/images/accueil.jpg": "image/jpeg",
+  "docs/images/combat.jpg": "image/jpeg",
 };
 
 /**
@@ -27,4 +32,4 @@ export async function serve(port = 0, change = (page) => page) {
   return { url: `http://localhost:${server.address().port}/`, stop: () => (server.closeAllConnections(), server.close()) };
 }
 
-if (process.argv[1] === import.meta.filename) console.log(`Rancune : ${(await serve(8080)).url}`);
+if (process.argv[1] === import.meta.filename) console.log(`R4NCūN3 : ${(await serve(8080)).url}`);

@@ -15,9 +15,15 @@ Seul le petit cercle clair au centre du vaisseau peut être touché. Les ailes t
 
 ## Une nuit
 
-L'histoire compte cinq nuits, une par étoile. Chaque nuit donne quelques heures et propose plus de lieux que tu ne peux en voir. Un lieu coûte une ou deux heures. Certains se gagnent en combattant, d'autres se passent en paroles.
+L'histoire t'oppose à cinq étoiles, une par nuit. Chaque nuit s'ouvre sur une page de chapitre : ce que tu cherches ce soir, ce que tu sais déjà, ce que tu ne sais pas encore. Le but reste écrit en haut de la carte, et le carnet garde tout le fil.
+
+Chaque nuit donne quelques heures et propose plus de lieux que tu ne peux en voir. Un lieu coûte une ou deux heures. Certains se gagnent en combattant, d'autres se passent en paroles.
 
 Quand tu appelles l'étoile, les lieux qui restent sont perdus pour cette partie. Les heures gardées te rendent chacune une vie.
+
+## Les dialogues
+
+Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
 
 ## Le temps figé
 
@@ -76,6 +82,15 @@ Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouv
 | Fileuse | tend des fils qui coupent | l'abattre, ses fils tombent avec elle |
 | Veilleur | esquive et tire trois fois de suite | l'attirer d'un côté, revenir de l'autre |
 
+D'autres attendent plus loin dans l'histoire :
+
+| Ennemi | Ce qu'il fait | Comment répondre |
+| --- | --- | --- |
+| Bouée | éclate quand un tir la touche | la couper avec une frappe, ou passer au large |
+| Wagon | avance sans s'arrêter, en ligne | en casser un et passer par le trou |
+| Maîtresse | se retourne et tire sur ce qui bouge | ne plus bouger quand elle regarde |
+| Plume | dessine des traits qui coupent | l'abattre, ses traits s'effacent |
+
 Un ennemi juré est plus rapide, plus lourd ou plus rancunier que les autres.
 
 ## L'emprise d'Algol
@@ -94,7 +109,13 @@ Une défaite fait recommencer le combat, sans perdre la nuit.
 
 ## Tes réponses
 
-Le jeu n'annonce pas ce qu'une réponse changera plus tard. Elle peut ouvrir un lieu trois nuits après, le fermer, ou faire parler quelqu'un d'autre à ta place. Devant une étoile vaincue, dévorer ou apaiser est définitif. L'histoire a quatre fins.
+Le jeu n'annonce pas ce qu'une réponse changera plus tard. Elle peut ouvrir un lieu trois nuits après, le fermer, ou faire parler quelqu'un d'autre à ta place. Devant une étoile vaincue, dévorer ou apaiser est définitif. L'histoire a dix fins. Le carnet garde celles que tu as trouvées, sans dire où sont les autres.
+
+## Ton livre
+
+À la fin, ta partie devient un livre : chaque nuit, chaque lieu vu, chaque réponse et ce qu'elle a entraîné. Tu peux le lire tout de suite, l'enregistrer en une page qui s'ouvre et s'imprime partout, et le retrouver dans le carnet, qui garde les douze derniers. Il se lit aussi en cours de partie, jusqu'où tu en es.
+
+Recommencer garde ton niveau, tes rites et tes éclats. Les nuits deviennent plus dures.
 
 ## La difficulté
 
@@ -111,9 +132,25 @@ Trois réglages fins s'ajoutent à n'importe quel niveau : vitesse des tirs, nom
 
 ## Ma partie
 
-La partie se sauvegarde toute seule dans le navigateur, à chaque lieu. Pour continuer sur un autre appareil : réglages, "Continuer sur un autre appareil", copier le code, puis le coller sur l'autre. Effacer les données du navigateur efface la partie : garde ton code si tu y tiens.
+La partie s'enregistre toute seule après chaque lieu et chaque choix, à deux endroits du navigateur : si l'un est vidé, l'autre la rend. Si tu joues dans deux onglets, l'ancien s'arrête et te le dit.
+
+**Pour continuer sur un autre appareil**, ouvre les réglages, puis "Sauvegarde" :
+
+- **Enregistrer un fichier**, l'envoyer sur l'autre appareil et l'y ouvrir ;
+- ou **copier le texte** et le coller de l'autre côté ;
+- ou **relier ton Google Drive**, si le site l'a ouvert. Le jeu n'y voit que son propre dossier.
+
+Quand les deux appareils ont chacun une partie, le jeu les montre toutes les deux et te laisse choisir. Celle que tu remplaces reste dans "Parties remplacées".
+
+Effacer toutes les données du navigateur efface la partie : garde un fichier si tu y tiens.
 
 Une partie commencée avec la première version garde ses niveaux, ses éclats et ses réglages. L'histoire reprend à la première nuit, car elle a été réécrite.
+
+Une partie de la version 2 garde tout ce qu'elle a : niveaux, rites, décisions et nuit en cours.
+
+## Installer le jeu
+
+Sur un site, l'écran d'accueil propose "Installer le jeu". Une fois installé, il s'ouvre en plein écran et marche sans réseau. Sur iPhone, le jeu installé ne voit pas la partie du navigateur : les étapes te font d'abord copier ta partie, puis la reprendre avec "J'ai déjà une partie".
 
 ## Une nouvelle version
 

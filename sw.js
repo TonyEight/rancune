@@ -5,7 +5,7 @@
  */
 const NAME = "rancune";
 /** Everything the game needs. The page carries its models, its fonts and its music. */
-const FILES = ["./", "rancune.webmanifest", "icone-192.png", "icone-512.png"];
+const FILES = ["./", "rancune.webmanifest", "icone.svg", "icone-192.png", "icone-512.png", "icone-ronde-512.png", "icone-apple-180.png"];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

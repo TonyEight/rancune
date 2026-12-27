@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { SHARDS } from "../src/js/build.js";
 import {
   apply,
+  asks,
   decide,
   dusk,
   encounter,
@@ -17,6 +18,7 @@ import {
   placesOf,
   raise,
   rest,
+  thread,
   waysOut,
 } from "../src/js/fate.js";
 import { FIGHTS } from "../src/js/fights.js";
@@ -50,10 +52,21 @@ function wander(seed, seen) {
   const haste = chance(luck) < 0.2 ? 0.4 : 0.03;
   const save = newSave();
   openNight(save);
+  // Some devour everything, others hesitate.
+  const tooth = chance(luck) < 0.5 ? "devour" : "soothe";
   const say = (lines) => {
     for (const l of lines || []) if (holds(save, l[2])) seen.add(l);
   };
-  for (let turn = 0; turn < 60; turn++) {
+  const over = (id) => {
+    seen.add(`end ${id}`);
+    say(story.ENDINGS[id].lines);
+    const { cycle } = save;
+    finish(save, id);
+    assert.deepEqual([save.cycle, save.night, save.step, save.flags.length], [cycle + 1, 1, "opening", 0]);
+    assert.equal(save.shelf.at(-1).end, id);
+    return save;
+  };
+  for (let turn = 0; turn < 90; turn++) {
     const night = nightAt(save.night);
     if (save.step === "opening") {
       const { event } = dusk(save);
@@ -81,6 +94,7 @@ function wander(seed, seen) {
         seen.add(full);
         apply(save, answer.do);
         say(full.after);
+        if (answer.do?.end) return over(answer.do.end);
       }
       leavePlace(save, id, answer?.i);
       continue;
@@ -89,16 +103,13 @@ function wander(seed, seen) {
     const words = story.STARS_SAY[night.star];
     say(words.before);
     say(words.beaten);
+    for (const f of [...thread(save).facts, ...thread(save).questions]) seen.add(f);
     if (save.night === LAST_NIGHT) {
       for (const e of waysOut(save)) if (e.open) (seen.add(`end ${e.id}`), say(story.ENDINGS[e.id].lines));
-      const id = pick(waysOut(save).filter((e) => e.open)).id;
-      const { cycle } = save;
-      finish(save, id);
-      assert.deepEqual([save.cycle, save.night, save.step, save.flags.length], [cycle + 1, 1, "opening", 0]);
-      return save;
+      return over(pick(waysOut(save).filter((e) => e.open)).id);
     }
-    const choice = pick(["devour", "soothe"]);
-    say(words[choice]);
+    const choice = asks(night.star) ? pick([tooth, tooth, tooth, "soothe"]) : null;
+    if (choice) say(words[choice]);
     for (const g of decide(save, choice)) seen.add(`got ${g.kind}`);
     for (const id of Object.keys(save.hero.rites)) seen.add(`rite ${id}`);
   }
@@ -116,11 +127,12 @@ test("every place, every answer, every event and every line can be met", () => {
       for (const a of place.answers || []) if (!seen.has(a)) missing.push(`answer ${i + 1}.${id}: ${a.name}`);
     }
   for (const e of NIGHTS.flatMap((n) => n.events || [])) if (!seen.has(e)) missing.push(`event ${e.when}`);
+  for (const f of [...story.FACTS, ...story.QUESTIONS]) if (!seen.has(f.text)) missing.push(`fact ${f.text}`);
   for (const l of LINES) if (!seen.has(l) && !story.PROLOGUE.includes(l)) missing.push(`line ${l[1]}`);
   assert.deepEqual(missing, []);
 });
 
-test("the four endings and the fifteen rites are within reach of one story or another", () => {
+test("the ten endings and the fifteen rites are within reach of one story or another", () => {
   for (const id of Object.keys(story.ENDINGS)) assert.ok(seen.has(`end ${id}`), id);
   assert.deepEqual(
     Object.keys(RITES).filter((id) => !seen.has(`rite ${id}`)),
@@ -136,29 +148,31 @@ test("nobody can see a whole night", () => {
 });
 
 test("conditions only name what an answer can write", () => {
-  const written = new Set(["roll", "early"]);
+  const written = new Set(["roll", "early", "devoured"]);
   const uses = [];
   const read = (o) => {
     if (Array.isArray(o) && typeof o[2] === "string") uses.push(o[2]);
     if (!o || typeof o !== "object") return;
     for (const f of o.flags || []) written.add(f);
-    for (const k of ["when", "need"]) if (typeof o[k] === "string") uses.push(o[k]);
+    for (const k of ["when", "need", "until"]) if (typeof o[k] === "string") uses.push(o[k]);
     Object.values(o).forEach(read);
   };
   read(NIGHTS);
-  read(story.ENDINGS);
+  for (const o of [story.ENDINGS, story.FACTS, story.QUESTIONS]) read(o);
   read(story.STARS_SAY);
   for (const word of uses.flatMap((u) => u.split(/[ |]/)))
-    if (!/^\w+(>=|<)-?\d+$/.test(word)) assert.ok(written.has(word.replace("!", "")), word);
+    if (word.includes(".")) assert.ok(NIGHTS[word[0] - 1].places[word.slice(2)], word);
+    else if (!/^\w+(>=|<)-?\d+$/.test(word)) assert.ok(written.has(word.replace("!", "")), word);
 });
 
 test("what the story gives exists", () => {
   const gifts = NIGHTS.flatMap((n) => Object.values(n.places).flatMap((p) => [p.gives, ...(p.answers || []).map((a) => a.do)])).filter(
     Boolean,
   );
-  const known = ["flags", "trust", "voices", "voice", "more", "rite", "ashes", "shard", "heal", "hours", "grip"];
+  const known = ["flags", "trust", "voices", "voice", "more", "rite", "ashes", "shard", "heal", "hours", "grip", "lose", "end"];
   for (const g of gifts) {
     for (const k of Object.keys(g)) assert.ok(known.includes(k), k);
+    if (g.end) assert.ok(story.ENDINGS[g.end], g.end);
     if (g.rite) assert.ok(RITES[g.rite], g.rite);
     for (const v of [g.voice, ...(g.voices || [])].filter(Boolean)) assert.ok(story.VOICES[v], v);
   }

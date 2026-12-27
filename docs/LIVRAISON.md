@@ -4,10 +4,10 @@
 
 | Commande | Ce qu'elle contrôle | Durée |
 | --- | --- | --- |
-| `npm test` | règles du combat, récit, sauvegarde, numéro de version, page livrée, documentation du code | 10 secondes |
-| `npm run test:e2e` | 12 parcours complets dans un navigateur, du premier lancement à une fin | 1 minute |
-| `npm run test:a11y` | 16 écrans en trois tailles : contrastes, noms, taille des boutons, débordements | 1 minute |
-| `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 2 minutes |
+| `npm test` | règles du combat, récit, livre, sauvegarde, copies entre appareils, numéro de version, page livrée, documentation du code | 10 secondes |
+| `npm run test:e2e` | 20 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive | 2 minutes |
+| `npm run test:a11y` | une trentaine d'écrans en trois tailles, de nuit et de jour : contrastes, noms, taille des boutons, débordements | 1 minute |
+| `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 5 minutes |
 
 Les deux suites du navigateur se lancent l'une après l'autre : elles demandent toutes les deux le processeur. Sur une machine sans carte graphique, elles reçoivent les ordres de dessin sans les exécuter. `PHOTOS=dossier npm run test:e2e` les exécute et garde les images.
 
@@ -34,7 +34,7 @@ Les deux suites du navigateur se lancent l'une après l'autre : elles demandent 
 4. "Mettre à jour" recharge la page, qui confirme ensuite le nouveau numéro.
 5. Les réglages montrent le numéro installé et cherchent une mise à jour à la demande.
 
-Ouvert comme un simple fichier, le jeu ne demande rien à personne et ne s'annonce aucune mise à jour.
+Ouvert comme un simple fichier, le jeu ne demande rien à personne, ne s'installe pas et n'annonce aucune mise à jour.
 
 ## La sauvegarde d'une version à l'autre
 
@@ -46,5 +46,5 @@ Ouvert comme un simple fichier, le jeu ne demande rien à personne et ne s'annon
 2. `npm run build`, puis les trois suites de tests. Les robots aussi si une règle ou un nombre a changé.
 3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone.
 4. Faire le commit et envoyer `main`.
-5. Poser l'étiquette (`v2.0.0`) et créer la release GitHub avec le texte du journal.
-6. Remplacer la page là où le jeu est servi, puis vérifier le numéro affiché dans les réglages.
+5. Poser l'étiquette du numéro (`v` puis le numéro) et créer la release GitHub avec le texte du journal.
+6. Attendre que le site se mette à jour ([Mise en ligne](MISE_EN_LIGNE.md)), puis vérifier le numéro affiché dans les réglages.

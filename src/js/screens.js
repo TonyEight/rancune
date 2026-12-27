@@ -6,26 +6,38 @@ import { easier, LEVELS } from "./levels.js";
 import { createMap, nightName } from "./map.js";
 import { nightAt } from "./nights.js";
 import { createPanels } from "./panels.js";
-import { ENDINGS, NAMES } from "./story.js";
+import { home, installable, putHome } from "./home.js";
+import { linked } from "./drive.js";
+import { createKeeper, lasted } from "./keeper.js";
+import { mark } from "./mark.js";
+import { createReader } from "./reader.js";
+import { ENDINGS, FALSE_END } from "./story.js";
+import { createTalk } from "./talk.js";
 import { NEWS, NUMBER, state, update } from "./updates.js";
 
-/** Time between two letters of a dialogue, in milliseconds. */
-const LETTER = 20;
+/** The name of the game, whose fourth letter is its mark. Read aloud as the word it hides. */
+export const logo = () =>
+  h("h1.logo", {}, h("span.sr", { text: "Rancune" }), h("span", { "aria-hidden": "true" }, "R4NC", mark("mark"), "N3"));
 
 /**
  * Creates the menus.
  * @param {{ save: object, audio: object, taste: object, director: object, pose: (place: string) => void }} game
  */
 export function createScreens(game) {
-  const { save, audio, taste, director } = game;
+  const { save, audio, taste } = game;
   const panels = createPanels(game);
   const { button, hide, keep, main, show } = panels;
-  const books = createBooks(game, panels);
+  const keeper = createKeeper(game, panels);
+  const reader = createReader(game, panels);
+  const books = createBooks(game, panels, keeper, reader);
 
   const screens = {
     ...panels,
     ...books,
     ...createMap(game, panels, books),
+    ...createTalk(game, panels),
+    whisper: keeper.whisper,
+    sync: keeper.sync,
 
     /** Warning about bright flashes, before anything moves fast. */
     warning: () =>
@@ -42,7 +54,7 @@ export function createScreens(game) {
           "warning",
           h("h1.small", { text: "Avant de commencer" }),
           h("p", {
-            text: "Rancune contient des éclats lumineux et des secousses. Ils peuvent gêner les personnes sensibles à la lumière. Le récit parle de deuil et de culpabilité.",
+            text: "Le jeu contient des éclats lumineux et des secousses. Ils peuvent gêner les personnes sensibles à la lumière. Le récit parle de deuil et de culpabilité.",
           }),
           h("p", { text: "Tu peux jouer sans les éclats. Ce choix se change à tout moment dans les réglages." }),
           h(
@@ -81,11 +93,14 @@ export function createScreens(game) {
         ),
       ),
 
-    /** Title. Resolves when the player goes in. */
-    title: () =>
+    /**
+     * Title. Resolves when the player goes in.
+     * @param {string} said what the title says under the name, when it lies
+     */
+    title: (said = "Les étoiles meurent. Leur haine arrive avant la nuit.") =>
       new Promise((done) => {
         const night = nightAt(save.night);
-        const where = `${nightName(save.night)}, ${save.step === "verdict" ? "devant l'étoile" : `${save.hours} h avant ${night.name}`}`;
+        const where = `${nightName(save.night)}, ${save.step === "verdict" ? "devant l'étoile" : `${save.hours} h avant ${night.day ? "le soir" : night.name}`}`;
         const news = h("div.news");
         /** A newer version online, or what this one brings to someone who knew the previous one. */
         const tell = () => {
@@ -100,9 +115,26 @@ export function createScreens(game) {
               button("Compris", () => ((save.seen = NUMBER), keep(), news.replaceChildren())),
             );
         };
+        /** Offered after the first place, never again once refused. */
+        const invite = h("div.invite");
+        const offer = () => {
+          const wanted = installable() && save.settings.home && Object.keys(save.done).length + save.endings.length > 0;
+          invite.replaceChildren(
+            ...(wanted
+              ? [
+                  button("Installer le jeu", () => putHome(save, panels)),
+                  button("Plus tard", () => ((save.settings.home = false), keep(), offer()), {
+                    "aria-label": "Ne plus proposer d'installer",
+                  }),
+                ]
+              : []),
+          );
+        };
+        home.change = offer;
+        offer();
         state.change = tell;
         const go = () => {
-          state.change = () => 0;
+          state.change = home.change = () => 0;
           save.seen = NUMBER;
           hide();
           done();
@@ -110,70 +142,19 @@ export function createScreens(game) {
         tell();
         show(
           "title",
-          h("div.name", {}, h("h1", {}, "Rancune"), h("p", { text: "Les étoiles meurent. Leur haine arrive avant la nuit." })),
+          h("div.name", {}, logo(), h("p", { text: said })),
           h(
             "div.choices",
             {},
             news,
             main(save.started ? "Reprendre" : "Signer", go, { cue: "seal" }),
             save.started && h("p.where", { text: `${where}. Niveau ${save.hero.level}.` }),
+            !save.started && button("J'ai déjà une partie", keeper.resume),
+            linked() && button("Synchroniser avec Drive", () => keeper.sync()),
             h("div.row", {}, button("Comment jouer", books.rules), button("Réglages", books.settings)),
+            invite,
           ),
         );
-      }),
-
-    /**
-     * Plays a dialogue, one line at a time.
-     * @param {Array<[string | null, string]>} lines
-     */
-    talk: (lines) =>
-      new Promise((done) => {
-        if (!lines.length) return done();
-        let [i, letters, timer] = [-1, 0, 0];
-        const who = h("p.who");
-        const words = h("p.words");
-        const next = () => {
-          if (i >= 0 && letters < lines[i][1].length) return finish();
-          if (++i >= lines.length) return end();
-          const [speaker, text] = lines[i];
-          director.speak(speaker);
-          audio.cue("line");
-          box.dataset.who = speaker || "none";
-          who.textContent = speaker ? NAMES[speaker] : "";
-          letters = 0;
-          words.replaceChildren(
-            h("span.sr", { text }),
-            h("span", { "aria-hidden": "true" }),
-            h("span.rest", { "aria-hidden": "true", text }),
-          );
-          clearInterval(timer);
-          timer = setInterval(() => {
-            letters += 1;
-            words.children[1].textContent = text.slice(0, letters);
-            words.children[2].textContent = text.slice(letters);
-            if (letters >= text.length) clearInterval(timer);
-          }, LETTER);
-        };
-        const finish = () => {
-          clearInterval(timer);
-          letters = lines[i][1].length;
-          words.children[1].textContent = lines[i][1];
-          words.children[2].textContent = "";
-        };
-        const end = () => {
-          clearInterval(timer);
-          director.speak(null);
-          hide();
-          done();
-        };
-        const box = h("div.talk", { "aria-live": "polite" }, who, words);
-        show(
-          "dialogue",
-          h("button.skip", { type: "button", onclick: end }, "Passer"),
-          box,
-          h("button.next", { type: "button", "data-first": true, "aria-label": "Suite", onclick: next }),
-        );
-        next();
       }),
 
     /**
@@ -276,32 +257,59 @@ export function createScreens(game) {
         );
       }),
 
+    /** The end that is not one: white, short, polite. Resolves when the player leaves. */
+    falseEnd: () =>
+      new Promise((done) =>
+        show(
+          "chapter",
+          h(
+            "div.panel.closing",
+            {},
+            h("h1.small", { text: FALSE_END.name }),
+            FALSE_END.text.map((text) => h("p", { text })),
+            h("p.aim", { text: "Fin" }),
+            main("Revenir à l'accueil", () => (hide(), done()), { cue: "seal" }),
+          ),
+        ),
+      ),
+
     /**
-     * Last page of a story.
+     * Last page of a story: how it ended, how long it took, and the book it became.
      * @param {string} id
      */
     theEnd: (id) =>
-      new Promise((done) =>
+      new Promise((done) => {
+        const story = save.shelf.at(-1);
+        const left = Object.keys(ENDINGS).length - save.endings.length;
+        const line = (name, value) => h("div", {}, h("dt", { text: name }), h("dd", { text: value }));
         show(
-          "defeat",
+          "chapter",
           h(
             "div.panel",
             {},
+            h("p.kicker", { text: "Fin" }),
             h("h1.small", { text: ENDINGS[id].name }),
+            h(
+              "dl.tally",
+              {},
+              line("Cette histoire", lasted(story.time)),
+              line("Depuis le début", lasted(save.time.all)),
+              line("Lieux vus", Object.keys(story.done).length),
+              line("Fins trouvées", `${save.endings.length} sur ${Object.keys(ENDINGS).length}`),
+            ),
+            h("p", { text: "Tout ce que tu as décidé tient dans un livre. Il reste dans ton carnet." }),
+            main("Lire ton histoire", () => reader.read(story), { cue: "seal" }),
             h("p", {
-              text: `Fin ${save.endings.length} sur ${Object.keys(ENDINGS).length}. Ce que tu as choisi reste écrit dans ton carnet.`,
-            }),
-            h("p", {
-              text: "Tu peux tout recommencer avec ton niveau, tes rites et tes éclats. Les nuits seront plus dures, et les lieux que tu n'as pas vus t'attendent.",
+              text: `Tu peux recommencer avec ton niveau, tes rites et tes éclats. Les nuits seront plus dures et plus longues.${left ? ` Il reste ${left} ${left > 1 ? "fins" : "fin"} à trouver.` : " Tu as vu toutes les fins."}`,
             }),
             h(
               "div.choices",
               {},
-              main("Revenir au premier soir", () => (hide(), done()), { cue: "launch" }),
+              button("Revenir au premier soir", () => (hide(), done()), { cue: "launch" }),
             ),
           ),
-        ),
-      ),
+        );
+      }),
 
     /** Pause. Resolves with "play" or "leave". */
     paused: () =>

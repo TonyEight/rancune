@@ -7,7 +7,7 @@ import { buildOf, SHARDS } from "./build.js";
 import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
 import { RANK_MAX, rankCost } from "./rites.js";
-import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
+import { ENDINGS, FACTS, QUESTIONS, VOICES, VOICES_NEEDED } from "./story.js";
 
 /** Rite left by each star: when it is devoured, when it is soothed. */
 export const HEIRLOOMS = {
@@ -17,9 +17,15 @@ export const HEIRLOOMS = {
   capella: { devour: "suns", soothe: "scales" },
 };
 
+/** The four stars that can be devoured or soothed. The three others have another way to end. */
+const FOUR = Object.keys(HEIRLOOMS);
+
+/** Hours that each new story adds to the nights, and the most they can add. */
+const LONGER = [1, 2];
+
 /**
  * Whether the story allows something. Conditions are words separated by spaces, all needed; "a|b" is one or
- * the other, "!a" the opposite, "suri>=2" the trust of someone.
+ * the other, "!a" the opposite, "suri>=2" the trust of someone, "ashes>=60" a number, "2.tower" a place seen.
  * @param {object} save
  * @param {string | undefined} when
  */
@@ -27,8 +33,13 @@ export function holds(save, when) {
   if (!when) return true;
   const one = (word) => {
     const [, who, sign, n] = word.match(/^(\w+)(>=|<)(-?\d+)$/) || [];
-    if (who) return sign === "<" ? save.trust[who] < Number(n) : save.trust[who] >= Number(n);
+    if (who) {
+      const value = { ashes: save.ashes, night: save.night, voices: save.voices.length }[who] ?? save.trust[who];
+      return sign === "<" ? value < Number(n) : value >= Number(n);
+    }
     if (word.startsWith("!")) return !one(word.slice(1));
+    if (word.includes(".")) return word in save.done;
+    if (word === "devoured") return FOUR.every((star) => save.hero.pacts[star] === "devour");
     if (word === "roll") return save.voices.length >= VOICES_NEEDED && save.flags.includes("confessed");
     // Told on the very first evening, before anything asked for it.
     if (word === "early") return save.flags.includes("confessed") && save.done[`1.quay`] === 2;
@@ -43,6 +54,22 @@ export function holds(save, when) {
  * @param {Array<[string | null, string, string?]>} lines
  */
 export const heard = (save, lines = []) => lines.filter(([, , when]) => holds(save, when)).map(([who, text]) => [who, text]);
+
+/**
+ * What the player knows, and what remains to be understood.
+ * @param {object} save
+ */
+export const thread = (save) => ({
+  facts: FACTS.filter((f) => holds(save, f.when)).map((f) => f.text),
+  questions: QUESTIONS.filter((q) => holds(save, q.when) && !holds(save, q.until)).map((q) => q.text),
+});
+
+/**
+ * Hours of a night: more of them each time the story starts again.
+ * @param {number} night
+ * @param {number} cycle
+ */
+export const hoursOf = (night, cycle) => nightAt(night).hours + Math.min(LONGER[1], (cycle - 1) * LONGER[0]);
 
 /**
  * Places of the night, with their state: open, done, closed (not enough hours) or hidden from the player.
@@ -93,6 +120,7 @@ export function apply(save, what = {}) {
       save.voices.push(id);
       got.push({ kind: "voice", id });
     }
+  for (let i = 0; i < (what.lose ?? 0); i++) got.push(...forget(save));
   if (what.rite) got.push(learn(save, what.rite));
   if (what.ashes) {
     save.ashes += what.ashes;
@@ -119,6 +147,17 @@ export function apply(save, what = {}) {
     got.push({ kind: "grip", n: what.grip });
   }
   return got;
+}
+
+/**
+ * Takes one name out of the notebook: the last one found, never the one Suri holds.
+ * @param {object} save
+ */
+function forget(save) {
+  const lost = save.voices.filter((v) => v !== "awa").at(-1);
+  if (!lost) return [];
+  save.voices = save.voices.filter((v) => v !== lost);
+  return [{ kind: "lost", id: lost }];
 }
 
 /**
@@ -174,21 +213,18 @@ export function mend(save) {
 }
 
 /**
- * Seals the choice made in front of a beaten star, and opens the next night.
+ * Leaves a beaten star and opens the next night. Only the first four stars ask for a choice.
  * @param {object} save
- * @param {"devour" | "soothe"} choice
+ * @param {"devour" | "soothe" | null} choice
  */
 export function decide(save, choice) {
   const { star } = nightAt(save.night);
-  save.hero.pacts[star] = choice;
-  const got = [learn(save, HEIRLOOMS[star][choice])];
-  if (choice === "devour") {
-    // She also swallows a name: the last one found, never the one Suri holds.
-    const lost = save.voices.filter((v) => v !== "awa").at(-1);
-    if (lost) {
-      save.voices = save.voices.filter((v) => v !== lost);
-      got.push({ kind: "lost", id: lost });
-    }
+  const got = [];
+  if (choice) {
+    save.hero.pacts[star] = choice;
+    got.push(learn(save, HEIRLOOMS[star][choice]));
+    // Devouring also swallows a name.
+    if (choice === "devour") got.push(...forget(save));
   }
   save.night++;
   openNight(save);
@@ -196,29 +232,57 @@ export function decide(save, choice) {
 }
 
 /**
+ * Whether a star can be devoured or soothed.
+ * @param {string} star
+ */
+export const asks = (star) => star in HEIRLOOMS;
+
+/**
  * Prepares the night written in the save.
  * @param {object} save
  */
 export function openNight(save) {
-  Object.assign(save, { hours: nightAt(save.night).hours, lives: null, grip: 0, step: "opening", place: null });
+  Object.assign(save, { hours: hoursOf(save.night, save.cycle), lives: null, grip: 0, step: "opening", place: null });
   save.best.night = Math.max(save.best.night, save.night);
 }
 
 /**
- * Ways out that the last night offers, with those that stay closed and why.
+ * Ways out that the last night offers, with those that stay closed and why. One end is not among them: it
+ * happens a night earlier, at a table.
  * @param {object} save
  */
-export const waysOut = (save) => Object.entries(ENDINGS).map(([id, e]) => ({ id, ...e, open: holds(save, e.need) }));
+export const waysOut = (save) =>
+  Object.entries(ENDINGS)
+    .filter(([id]) => id !== "stay")
+    .map(([id, e]) => ({ id, ...e, open: holds(save, e.need) }))
+    .sort((a, b) => b.open - a.open);
+
+/** Finished stories kept on the shelf. Beyond that, the oldest one leaves. */
+export const SHELF = 12;
 
 /**
- * Writes an ending, then starts the story again harder, with everything the hero has become.
+ * Writes an ending, puts the story on the shelf, then starts again harder, with everything the hero has become.
  * @param {object} save
  * @param {string} id
  */
 export function finish(save, id) {
   if (!save.endings.includes(id)) save.endings.push(id);
+  save.shelf.push({
+    end: id,
+    cycle: save.cycle,
+    night: save.night,
+    done: save.done,
+    trips: save.trips,
+    pacts: { ...save.hero.pacts },
+    known: save.known,
+    level: save.settings.level,
+    time: save.time.story,
+  });
+  save.shelf = save.shelf.slice(-SHELF);
+  save.time.story = 0;
   Object.assign(save, {
     cycle: save.cycle + 1,
+    trips: {},
     night: 1,
     done: {},
     flags: [],
@@ -226,6 +290,7 @@ export function finish(save, id) {
     // Giving the names away to the day means having to find them again.
     voices: id === "dawn" ? [] : save.voices,
   });
+  save.known = [...save.voices];
   save.hero.pacts = {};
   openNight(save);
 }

@@ -26,11 +26,15 @@ const HINTS = {
   weaver: "Les fils coupent. Passe avant qu'ils se tendent, ou abats la tisseuse.",
   bell: "La cloche sonne trois fois. Reste entre les ondes.",
   watcher: "Des pilotes, comme toi. Ils esquivent : fige-les.",
+  buoy: "Une bouée touchée par un tir éclate. Coupe-la avec une frappe, ou passe au large.",
+  wagon: "Le train ne s'arrête pas. Casse un wagon et passe par le trou.",
+  mistress: "Quand elle se retourne, ne bouge plus. Elle tire sur ce qui bouge.",
+  quill: "La plume dessine des traits qui coupent. Abats-la : ils s'effacent.",
   rite: "Un rite t'attend en bas de l'écran. Touché pendant le temps figé, il frappe deux fois plus fort.",
 };
 
 /** Titles written above the name of a boss. */
-const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé" };
+const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé", shade: "Ce qui te ressemble" };
 
 /** Advice for each way to play. */
 const ADVICE = {
@@ -146,7 +150,7 @@ export function createHud(controls, save) {
       const text = CRIES[what] ?? more;
       el.cry.replaceChildren(h("strong", { text }), what === "syzygie" && more > 1 ? h("span", { text: `${more} de suite` }) : "");
       el.cry.dataset.kind = what;
-      el.cry.dataset.hue = what === "rite" ? title : what === "tier" || what === "relic" ? "gold" : "";
+      el.cry.dataset.hue = what === "rite" || what === "mirror" ? title : what === "tier" || what === "relic" ? "gold" : "";
       replay(el.cry, "on");
     },
 

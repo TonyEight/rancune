@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { FINE, LEVELS } from "../src/js/levels.js";
+import { PAGES, STAR_PAGES } from "../src/js/pages.js";
 import { OATHS, RELICS } from "../src/js/boosts.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { RITES } from "../src/js/rites.js";
@@ -24,14 +25,15 @@ test("one page, locked by its CSP, without any remote address", () => {
     const [, body] = html.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
     assert.ok(csp.includes(createHash("sha256").update(body).digest("base64")), `empreinte ${tag}`);
   }
-  assert.ok(!/unsafe|https?:/.test(csp));
+  assert.ok(!/unsafe|http:/.test(csp));
   assert.match(csp, /default-src 'none'/);
   const hosts = [...html.matchAll(/https?:\/\/[^"'`\s)]+/g)].map((m) => new URL(m[0]).host);
-  assert.deepEqual(
-    [...new Set(hosts)].filter((h) => h !== "www.w3.org"),
-    [],
-  );
-  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/.test(html));
+  // The Drive of the player, asked for by the owner on 27/12/2026, is the only door. site.json opens it: without
+  // an identifier the policy above refuses even that one.
+  assert.deepEqual([...new Set(hosts)].filter((h) => h !== "www.w3.org").sort(), ["accounts.google.com", "www.googleapis.com"]);
+  assert.match(csp, /connect-src 'self'(;| https:\/\/www\.googleapis\.com;)/);
+  assert.equal(html.match(/\bfetch\(/g).length, 1, "a single place speaks to the network");
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|XMLHttpRequest|WebSocket|sendBeacon/.test(html));
   assert.ok(Buffer.byteLength(html) < 4_000_000, "budget de poids : 4 Mo");
 });
 
@@ -42,6 +44,7 @@ test("house typography: plain dashes, quotes and dots, no ampersand between word
     "AGENTS.md",
     "rancune.webmanifest",
     "src/index.html",
+    "site.json",
     ...(await readdir("docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`),
     ...(await readdir("src/js")).map((f) => `src/js/${f}`),
   ];
@@ -53,9 +56,9 @@ test("house typography: plain dashes, quotes and dots, no ampersand between word
 
 test("every character of the texts exists in the embedded fonts", () => {
   const texts =
-    JSON.stringify([story, NIGHTS, RITES, SHARDS, OATHS, RELICS, LEVELS, FINE]) +
+    JSON.stringify([story, PAGES, STAR_PAGES, NIGHTS, RITES, SHARDS, OATHS, RELICS, LEVELS, FINE]) +
     html.replace(/<script[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>/g, "");
-  const strange = [...new Set(texts)].filter((c) => !/[\u0020-\u007e\u00a0\u00b0\u00c0-\u00ff\u0152\u0153\u00d7\n\r\t]|怨/.test(c));
+  const strange = [...new Set(texts)].filter((c) => !/[\u0020-\u007e\u00a0\u00b0\u00c0-\u00ff\u0152\u0153\u016b\u00d7\n\r\t]|怨/.test(c));
   assert.deepEqual(strange, []);
 });
 

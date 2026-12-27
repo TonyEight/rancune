@@ -2,25 +2,39 @@
 import { createAudio } from "./audio.js";
 import { createControls } from "./controls.js";
 import { createDirector } from "./director.js";
-import { $, pause } from "./dom.js";
+import { dressed } from "./books.js";
+import { $, h, pause } from "./dom.js";
+import { comeBack } from "./drive.js";
+import { listen } from "./home.js";
 import { createHud } from "./hud.js";
 import { createStage } from "./render.js";
-import { apply, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest } from "./fate.js";
+import { apply, asks, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest } from "./fate.js";
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
 import { nightAt } from "./nights.js";
-import { fall, load, win } from "./save.js";
+import { fall, latest, load, win } from "./save.js";
 import { createScreens } from "./screens.js";
-import { DEFEAT, ENDINGS, PROLOGUE, STARS_SAY } from "./story.js";
+import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
+import { lasting, reflection } from "./vault.js";
 import { newWorld, step, STEP } from "./world.js";
 
 /** Longest slice of time handled at once: after a slow picture, the fight slows down instead of jumping. */
 const LONGEST = 0.05;
 
+/** Without a gesture for this long, in milliseconds, the time played stops. */
+const IDLE = 120_000;
+
+/** After such an absence, in milliseconds, the game says again where the story was. */
+const AWAY = 12 * 3600_000;
+
 /** Starts the game. */
 async function start() {
-  const save = load();
+  listen();
+  const back = comeBack();
+  const save = latest(load(), await reflection());
+  const away = save.at > 0 && Date.now() - save.at > AWAY;
+  dressed(save.settings);
   // The system asks for less movement: the game follows until the player says otherwise.
   if (!save.settings.warned && matchMedia("(prefers-reduced-motion: reduce)").matches)
     Object.assign(save.settings, { calm: true, shake: 0.3 });
@@ -43,7 +57,12 @@ async function start() {
   const screens = createScreens({ save, audio, taste, director, pose: (place) => pose(place) });
   director.show = hud.cry;
   director.sound = audio.cue;
-  for (const event of ["pointerdown", "keydown"]) addEventListener(event, () => audio.wake(), { capture: true });
+  for (const event of ["pointerdown", "keydown"])
+    addEventListener(event, () => ((touched = performance.now()), audio.wake()), { capture: true });
+  addEventListener("pointermove", () => (touched = performance.now()), { passive: true });
+
+  /** Instant of the last gesture. */
+  let touched = 0;
 
   /** The fight in progress, or null in the menus. */
   let world = null;
@@ -76,6 +95,7 @@ async function start() {
     if (paused || document.hidden) return;
     const dt = Math.min(LONGEST, Math.max(0.001, real));
     if (real < 0.2) adapt(real, now);
+    if (save.started && real < 1 && now - touched < IDLE) for (const k of ["story", "all"]) save.time[k] += real;
     if (world && running) {
       const waiting = director.flight || !controls.ready;
       if (!waiting) spare += dt;
@@ -125,7 +145,26 @@ async function start() {
       halt();
     }
   });
-  document.addEventListener("visibilitychange", () => (document.hidden ? (halt(), audio.sleep()) : paused || audio.wake()));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return paused || audio.wake();
+    halt();
+    audio.sleep();
+    // The page may never come back: what is known now is written now.
+    if (save.started) screens.keep();
+  });
+  // Another tab went further with the same game: this one must not write over it.
+  addEventListener("storage", async (e) => {
+    if (e.key !== "rancune" || screens.stopped()) return;
+    const at = JSON.parse(e.newValue ?? "null")?.at ?? 0;
+    if (!screens.isBehind(at)) return;
+    screens.stop();
+    halt();
+    await screens.dialog(
+      "La partie continue ailleurs",
+      h("p", { text: "Tu as joué dans un autre onglet. Celui-ci va reprendre la partie là où elle en est." }),
+    );
+    location.reload();
+  });
 
   /** Puts the ship in front of the camera, for the menus. */
   const pose = (place) => {
@@ -139,8 +178,7 @@ async function start() {
       Object.assign(director, { starSize: wide ? 0.27 : 0.2, starAt: wide ? 0.62 : 0.33, starOpen: 1 });
     } else if (place !== "hull") {
       // The map and the dialogues: the city of the night, and its star that rises as the hours go.
-      const { hours } = nightAt(save.night);
-      const near = 1 - save.hours / hours;
+      const near = 1 - Math.min(1, save.hours / nightAt(save.night).hours);
       director.hideShip = true;
       Object.assign(director.aim, { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 1.4 });
       Object.assign(director, { starSize: (wide ? 0.16 : 0.1) + 0.07 * near, starAt: 0.79 - 0.02 * near, starOpen: near > 0.7 ? 1 : 0 });
@@ -266,6 +304,21 @@ async function start() {
     }
   };
 
+  /**
+   * Ends the story: last words, book, first evening again.
+   * @param {string} id
+   */
+  const close = async (id) => {
+    const lines = heard(save, ENDINGS[id].lines);
+    finish(save, id);
+    screens.keep();
+    director.strike(3, 1);
+    await talk(lines);
+    pose("talk");
+    await screens.theEnd(id);
+    told = "";
+  };
+
   /** What happens once a place is reached or won: words, gifts, question, consequence. Written at the end only. */
   const settle = async () => {
     const id = save.place;
@@ -282,7 +335,11 @@ async function start() {
       if (got.length) (pose("map"), await screens.gains(got));
     }
     leavePlace(save, id, answer?.i);
+    if (answer?.do?.end) return close(answer.do.end);
     screens.keep();
+    screens.whisper();
+    // Once something has been lived here, the browser is asked not to clean it away.
+    lasting();
   };
 
   /** Goes to the star of the night. */
@@ -304,15 +361,19 @@ async function start() {
     director.open(star, star);
     await talk(heard(save, words.beaten));
     pose("talk");
-    if (save.night === LAST_NIGHT) {
-      const id = await screens.ending();
-      const lines = heard(save, ENDINGS[id].lines);
-      finish(save, id);
+    if (save.night === LAST_NIGHT) return close(await screens.ending());
+    if (!asks(star)) {
+      // Beaten stars that nobody can devour or soothe: the story turns by itself.
+      const { day } = nightAt(save.night + 1);
+      decide(save, null);
       screens.keep();
-      director.strike(3, 1);
-      await screens.talk(lines);
-      await screens.theEnd(id);
-      told = "";
+      if (!day) return;
+      dress();
+      audio.score(null);
+      director.open(nightAt(save.night).star);
+      pose("title");
+      await screens.falseEnd();
+      await screens.title(FALSE_END.title);
       return;
     }
     const choice = await screens.verdict();
@@ -324,17 +385,23 @@ async function start() {
     director.shock(0, 0, 2, 1.4);
     await screens.talk(lines);
     await screens.gains(got);
+    screens.whisper();
   };
 
   install();
   requestAnimationFrame(frame);
-  const night = () => director.open(nightAt(save.night).star);
+  /** The sixth night is a day: the ink and the paper change places, in the menus as in the picture. */
+  const dress = () => $("html").classList.toggle("day", Boolean(nightAt(save.night).day));
+  const night = () => (dress(), director.open(nightAt(save.night).star));
   night();
   pose("title");
   if (!save.settings.warned) await screens.warning();
   if (justUpdated()) screens.notice(`C'est fait : version ${VERSION}.`);
   audio.score("title", 0.5);
-  await screens.title();
+  if (back === "ok") screens.sync();
+  if (back === "refused") screens.notice("Google n'a pas donné l'accès. Ta partie reste enregistrée sur cet appareil.");
+  await screens.title(nightAt(save.night).day ? FALSE_END.title : undefined);
+  let recall = away && save.step === "map";
 
   if (!save.started) {
     pose("talk");
@@ -353,6 +420,11 @@ async function start() {
     }
     night();
     audio.score("camp", 0.5);
+    if (save.step === "opening" || recall) {
+      pose("map");
+      await screens.chapter();
+      recall = false;
+    }
     if (save.step === "opening") {
       const { lines, event } = dusk(save);
       await talk(lines);

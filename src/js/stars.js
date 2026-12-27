@@ -1,14 +1,16 @@
 /**
- * The five stars. They share a body, an eyelid and a few old gestures; each one then has its own law.
+ * The seven stars. They share a body, an eyelid and a few old gestures; each one then has its own law.
  *
  * Betelgeuse throws out her own flesh. Antares strikes with a tail. Mira goes out and comes back. Capella
- * weighs: one side of the field or the other. Algol looks, and only her sister's shadow protects from it.
+ * weighs: one side of the field or the other. Algol looks, and only her sister's shadow protects from it. The painted sun
+ * strikes noon. Vesper knows the player: she closes figures, and calls their own rites by their name.
  */
 import { crown, fan } from "./foes.js";
 import { chase, clamp, TAU } from "./math.js";
+import { RITES } from "./rites.js";
 import { between, orb, say, spawn, threat, toward } from "./world.js";
 
-/** What the five stars have in common. */
+/** What the stars have in common. */
 const STAR = { r: 1.95, size: 2.4, boss: true, star: true, xp: 400, embers: 14 };
 
 /**
@@ -81,6 +83,34 @@ export const STARS = {
       ["regard", "rings", "cage", "closed"],
       ["cage", "regard", "spiral", "gaze", "regard"],
       ["regard", "collapse", "cage", "regard", "gaze"],
+    ],
+  },
+  sol: {
+    ...STAR,
+    title: "Le soleil peint",
+    life: 6400,
+    bound: 6,
+    look: "mask",
+    xp: 600,
+    acts: [
+      ["noon", "rings", "closed", "blot"],
+      ["blot", "noon", "tears", "closed", "noon"],
+      ["noon", "blot", "collapse", "noon", "spiral"],
+    ],
+  },
+  vesper: {
+    ...STAR,
+    title: "Vesper",
+    life: 7200,
+    r: 1.6,
+    size: 2.05,
+    bound: 6,
+    look: "echo",
+    xp: 900,
+    acts: [
+      ["figure", "rings", "closed", "mirror"],
+      ["mirror", "figure", "spiral", "closed", "regard"],
+      ["figure", "mirror", "regard", "collapse", "mirror"],
     ],
   },
   /** A body bound to a star: mask, vertebra, sting, sun or echo. */
@@ -319,6 +349,97 @@ const ACTS = {
     say(w, "cage", { x: w.me.x, y: w.me.y });
   },
 };
+
+/** Gestures of the painted sun and of Vesper. */
+Object.assign(ACTS, {
+  // Noon strikes: rays all around, then the same ones shifted by half a step.
+  noon(w, s) {
+    const strikes = 3 + s.phase;
+    s.charge = clamp(s.clock / 0.8);
+    if (s.step >= strikes) return void (s.clock > 1.2 && go(s, "rest"));
+    if (s.clock < (s.step ? 0.85 : 0.3)) return;
+    s.clock = 0;
+    const rays = 9 + s.phase;
+    const from = (s.step % 2 ? 0.5 : 0) * (TAU / rays) - Math.PI / 2;
+    for (let i = 0; i < rays; i++) {
+      const a = from + (i / rays) * TAU;
+      if (Math.sin(a) < 0.2) beam(w, s.x, s.y, a, 0.36, 0.8, 0.26);
+    }
+    s.step++;
+    say(w, "lock", { x: s.x, y: s.y });
+  },
+  // The sky drips where the ship stands: stay, and the stain takes it.
+  blot(w, s) {
+    const drops = 6 + s.phase * 2;
+    if (s.step >= drops) return void (s.clock > 1.2 && go(s, "rest"));
+    if (s.clock < 0.42) return;
+    s.clock = 0;
+    s.step++;
+    threat(w, { shape: "circle", x: w.me.x, y: w.me.y, r: 1 + 0.12 * s.phase, warn: 0.95, last: 0.7, after: 0.3, claw: true });
+    if (s.step % 3 === 0) crown(w, { x: w.me.x * -0.8, y: 6.4 }, 10 + 2 * s.phase, 3.1, between(w, 0, 1));
+    say(w, "tick", { x: s.x, y: s.y });
+  },
+
+  // Vesper closes three marks around the ship, then five, then seven.
+  figure(w, s) {
+    if (s.step >= Math.min(3, s.phase + 1)) return void (s.clock > 1.4 && go(s, "rest"));
+    if (s.clock < (s.step ? 1 : 0.3)) return;
+    s.clock = 0;
+    const sides = [3, 5, 7][s.step];
+    const [from, r] = [between(w, 0, TAU), 1.7 + 0.45 * s.step];
+    const points = Array.from({ length: sides }, (_, i) => [
+      w.me.x + Math.cos(from + (i / sides) * TAU) * r,
+      w.me.y + Math.sin(from + (i / sides) * TAU) * r,
+    ]);
+    threat(w, { shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.1 + 0.12 * s.step, last: 0.16, after: 0.25 });
+    fan(w, s, 3 + s.phase, 1.1, 4.4);
+    s.step++;
+    say(w, "cage", { x: w.me.x, y: w.me.y });
+  },
+  // Vesper casts what the player wears. Each colour of rite has its own answer.
+  mirror(w, s) {
+    if (s.step === 0) {
+      s.step = 1;
+      s.calls = (s.calls ?? -1) + 1;
+      const worn = w.rites.length ? w.rites : [{ id: "witness" }, { id: "swarm" }];
+      s.rite = worn[s.calls % worn.length].id;
+      say(w, "mirror", { id: s.rite, x: s.x, y: s.y });
+    }
+    s.charge = clamp(s.clock / 0.9);
+    if (s.clock < 0.9) return;
+    const k = s.step++;
+    const { hue } = RITES[s.rite];
+    if (hue === "red") {
+      // A hand, a sting, a call: something crosses the field, three times.
+      if (k % 26 === 1 && k < 80) {
+        const a = between(w, -0.5, 0.5);
+        const [x, y] = [w.me.x, w.me.y];
+        const [c, d] = [Math.cos(a) * 10, Math.sin(a) * 10];
+        threat(w, { shape: "line", x: x - c, y: y - d, x2: x + c, y2: y + d, r: 0.5, warn: 0.75, last: 0.16, after: 0.2, slash: true });
+      }
+    } else if (hue === "pale") {
+      // Needles that turn toward the ship.
+      if (k % 5 === 1 && k < 70)
+        for (const side of [-1, 1]) {
+          const from = { x: side * 4.6, y: 6 - (k / 70) * 6 };
+          orb(w, from.x, from.y, toward(w, from.x, from.y) + side * 0.25, 4.6, { shape: 1, r: 0.14, turn: side * -0.18 });
+        }
+    } else if (hue === "gold") {
+      if (k % 22 === 1 && k < 80) for (const d of [-0.5, 0, 0.5]) beam(w, s.x, s.y, toward(w, s.x, s.y) + d, 0.42, 0.75, 0.3);
+    } else if (hue === "violet") {
+      // A ring closes around the ship, with one way out.
+      if (k === 1 || k === 50) {
+        const gap = between(w, 0, TAU);
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * TAU;
+          if (Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap))) < 0.55) continue;
+          orb(w, w.me.x + Math.cos(a) * 3.6, w.me.y + Math.sin(a) * 3.6, a + Math.PI, 0.5, { push: 1.1, life: 2.6 });
+        }
+      }
+    } else if (k % 18 === 1 && k < 80) crown(w, s, 24, 3.4 + k * 0.02, k * 0.11, { gap: toward(w, s.x, s.y) + (k % 36 < 18 ? 0.4 : -0.4) });
+    if (s.clock > 2.9) go(s, "rest");
+  },
+});
 
 /**
  * Announces a beam of light.

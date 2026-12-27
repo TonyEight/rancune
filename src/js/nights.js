@@ -1,40 +1,56 @@
 /**
- * The five nights: their places, who waits there, what can be decided.
+ * The seven nights: their places, who waits there, what can be decided.
  *
  * A place takes one hour or two out of those that remain before the star. Nobody can see them all in one
  * story. Lines and answers may carry a condition, read by fate.js: "awa", "!awa", "suri>=2".
  *
- * An answer changes things through do: flags, trust in someone, voices found, ashes, hold, rite, hours.
+ * An answer changes things through do: flags, trust in someone, voices found or lost, ashes, hold, rite, hours.
+ *
+ * What the player must not guess too early is said in docs/RECIT.md: who sat on the sixtieth seat, what the
+ * second ferry found, and which star comes before the night.
  */
 
-/** Nights in order. chart: where a place stands on the map of the night, in hundredths. */
+/**
+ * Nights in order. title: chapter of the book. aim: what the night is about, always shown on the map.
+ * chart: where a place stands on the map, in hundredths.
+ */
 export const NIGHTS = [
   {
     star: "betelgeuse",
     name: "Bételgeuse",
-    hours: 5,
+    title: "Le suivant arrive",
+    aim: "Retrouver la trace des quarante et une personnes restées sur le quai.",
+    hours: 7,
     opening: [
-      ["dorn", "Port-Sel est vide. Ce qui bouge là-bas n'est plus quelqu'un."],
-      ["algol", "Cinq heures avant que l'étoile se lève. Tu ne verras pas tout. Personne ne voit tout."],
+      ["dorn", "Port-Sel est vide depuis deux ans. Ce qui bouge encore là-bas n'est plus quelqu'un. Nous appelons ça des rancunes."],
+      ["ilan", "Des rancunes ?"],
+      ["dorn", "C'est ce qui reste d'une personne quand plus personne ne se souvient d'elle. Ne leur parlez pas. Abattez-les."],
+      ["algol", "Première étoile : Bételgeuse. Elle se lève dans quelques heures."],
+      ["algol", "Chaque endroit que tu visites te prend une heure. Tu ne verras pas tout. Personne ne voit tout."],
     ],
     places: {
       quay: {
         name: "L'embarcadère",
-        chart: [50, 82],
+        chart: [50, 88],
         first: true,
-        teaser: "Le quai où tu chargeais le bac. Personne n'y est revenu.",
+        teaser: "Le quai où tu chargeais le bac. Personne n'y est revenu depuis.",
         fight: "quay",
         intro: [
-          ["suri", "Suri Kanté. Je couvre ta gauche. Tu voles comme quelqu'un qui n'a pas prévu de rentrer."],
-          ["ilan", "On entre, on sort les gens, on compte après."],
+          ["suri", "Suri Kanté. Je vole à ta gauche. Avant, j'étais infirmière dans cette ville."],
+          ["ilan", "Ilan. On entre, on cherche des survivants, on compte après."],
           ["suri", "Et si le compte n'est pas bon ?"],
         ],
-        after: [["suri", "Il y a des valises sur le quai. Fermées, bien alignées. Comme si on leur avait dit de ne pas s'inquiéter."]],
-        ask: "Suri attend une explication.",
+        after: [
+          ["suri", "Il y a des valises sur le quai. Fermées, bien alignées. Une quarantaine."],
+          ["suri", "Les gens qui les ont posées là avaient l'air tranquilles. On ne range pas sa valise quand on a peur."],
+          ["suri", "Tu étais secouriste, toi. Tu sais pourquoi ils ont attendu ici, au lieu de partir à la nage ?"],
+          [null, "Elle ne sait pas que c'était toi, l'homme au gilet orange."],
+        ],
+        ask: "Que réponds-tu à Suri ?",
         answers: [
           {
             name: "Ils ont cru qu'un autre bac venait",
-            text: "C'est vrai. Ce n'est pas tout.",
+            text: "C'est vrai. Tu ne dis pas qui le leur a fait croire.",
             do: { flags: ["half"], trust: { suri: 1 } },
             after: [
               ["suri", "Qui leur a dit ça ?"],
@@ -44,15 +60,17 @@ export const NIGHTS = [
           },
           {
             name: "Je ne sais pas",
-            text: "Personne ne te demandera rien de plus.",
+            text: "Elle ne te demandera rien de plus. Pour l'instant.",
             do: { flags: ["lied"], grip: 12, rite: "witness" },
             after: [["algol", "Voilà. Ça, c'est bon. Tiens, regarde comme je vois bien quand tu me nourris."]],
           },
           {
             name: "C'est moi qui le leur ai dit",
-            text: "Et il n'y avait pas d'autre bac.",
+            text: "Et tu savais qu'il n'y avait pas d'autre bac.",
             do: { flags: ["confessed"], trust: { suri: -1 }, grip: -10 },
             after: [
+              ["suri", "C'est toi."],
+              ["ilan", "Il restait quarante et une personnes et pas une place. Je leur ai dit que le suivant arrivait. Ils se sont assis."],
               ["suri", "Le premier soir. Tu me dis ça le premier soir."],
               ["ilan", "Tu as demandé."],
               ["suri", "Ne me parle plus avant demain."],
@@ -62,24 +80,31 @@ export const NIGHTS = [
       },
       market: {
         name: "La halle",
-        chart: [21, 62],
+        chart: [19, 75],
         teaser: "Des lumières bougent sous le marché couvert. Hier, tout était éteint.",
         fight: "market",
-        intro: [["algol", "Des lanternes. Tant que l'une brille, tes aiguilles glissent sur les autres. Attends qu'elle respire."]],
+        intro: [
+          ["suri", "C'est là que je faisais mes courses. Enfin, je crois. Je me souviens des étals, pas de qui portait le panier."],
+          ["algol", "Attention aux lanternes. Tant que l'une brille, elle protège les autres. Attends qu'elle s'éteigne, et frappe."],
+        ],
         after: [
           [null, "Des étals intacts. Un carnet de crédit ouvert à la dernière page : 'Awa K., deux pains, paiera demain.'"],
-          [null, "Au fond, un groupe électrogène tourne encore. Il peut éclairer la halle, ou nourrir ta coque."],
+          ["ilan", "Awa K. Ça te dit quelque chose ?"],
+          ["suri", "Non. Kanté commence par un K, si c'est ta question. On est plus d'un dans l'annuaire."],
+          [null, "Au fond, un groupe électrogène tourne encore. Il peut éclairer la halle, ou nourrir ton vaisseau."],
         ],
         ask: "Il n'y a de courant que pour l'un des deux.",
         gives: { rite: "swarm" },
         answers: [
           {
             name: "Rallumer la halle",
-            text: "Au cas où quelqu'un regarderait encore.",
+            text: "La lumière se verra de toute la ville. Si quelqu'un y vit encore, il saura.",
             do: { flags: ["josue"], trust: { suri: 1 } },
             after: [
-              [null, "Dix minutes plus tard, en face, une fenêtre s'allume. Un homme vivait là depuis deux ans."],
-              ["suri", "Il s'appelle Josué. Il était sur le quai. Il ne te quitte pas des yeux."],
+              [null, "Dix minutes plus tard, en face, une fenêtre s'allume. Un homme y vit seul, depuis deux ans."],
+              ["suri", "Il s'appelle Josué. Il dit qu'il était sur le quai, la nuit du bac. Il a nagé."],
+              ["ilan", "Un survivant."],
+              ["suri", "Le seul. Il ne te quitte pas des yeux. Vous vous connaissez ?"],
             ],
           },
           {
@@ -92,16 +117,20 @@ export const NIGHTS = [
       },
       clinic: {
         name: "La clinique",
-        chart: [80, 60],
+        chart: [81, 75],
         teaser: "Suri y travaillait. Elle n'en parle pas.",
         fight: "clinic",
         intro: [
-          ["suri", "J'étais infirmière ici. Il en reste en l'air. Ne tire pas dessus : va les chercher."],
-          ["algol", "Ils sont morts depuis deux ans."],
-          ["suri", "Alors explique-moi pourquoi ils pèsent encore quelque chose."],
+          ["suri", "Je travaillais ici. Regarde : des gens tombent encore du toit, lentement, depuis deux ans."],
+          ["suri", "Ceux-là, ne tire pas dessus. Va les chercher en vol."],
+          ["algol", "Ils sont morts depuis longtemps."],
+          ["suri", "Alors explique-moi pourquoi ils pèsent encore quelque chose dans mes bras."],
         ],
-        after: [[null, "Dans un tiroir, une photo : Suri, et une femme plus âgée qui rit. Au dos, une tache blanche à la place du nom."]],
-        ask: "Suri range ses affaires. Elle n'a rien vu.",
+        after: [
+          [null, "Dans son ancien vestiaire, une photo : Suri, et une femme plus âgée qui rit. Elles ont les mêmes mains."],
+          [null, "Au dos, il y avait un nom. Il ne reste qu'une tache blanche, comme si l'encre avait eu honte."],
+        ],
+        ask: "Suri range ses affaires à côté. Elle n'a pas vu la photo.",
         gives: { rite: "suture", voice: "serac" },
         answers: [
           {
@@ -109,13 +138,15 @@ export const NIGHTS = [
             text: "Elle ne reconnaîtra peut-être pas la femme.",
             do: { flags: ["photo"], trust: { suri: 1 } },
             after: [
+              ["suri", "C'est qui ? Elle me tient par l'épaule. On dirait qu'on se connaît bien."],
+              ["ilan", "Elle te ressemble."],
               ["suri", "Je ne connais pas cette femme."],
               ["suri", "Ilan. Pourquoi est-ce que je pleure ?"],
             ],
           },
           {
             name: "Garder la photo",
-            text: "Le temps de comprendre.",
+            text: "Tu veux comprendre avant de lui en parler.",
             do: { flags: ["photoKept"], grip: 6 },
             after: [["algol", "Tu gardes beaucoup de choses. Je commence à manquer de place."]],
           },
@@ -123,14 +154,18 @@ export const NIGHTS = [
       },
       lighthouse: {
         name: "Le phare",
-        chart: [27, 27],
+        chart: [22, 24],
         teaser: "Le gardien notait tout. Son registre est peut-être encore là.",
         after: [
-          [null, "Le registre du phare. La nuit du bac, une ligne : '23 h 40, radio de Dorn. Pas de second bac. Vesper confirme.'"],
-          ["ilan", "Vesper, c'est moi."],
-          ["algol", "Belle page. Bien sèche."],
+          [
+            null,
+            "Le gardien notait tout. Voici la nuit du bac : '23 h 40, radio de la commandante Dorn. Pas de second bac. Vesper confirme.'",
+          ],
+          ["ilan", "Vesper, c'est moi. C'est l'heure où je l'ai su."],
+          [null, "'23 h 55. Vesper annonce aux gens que le suivant arrive. Je laisse la lampe allumée, au cas où ce serait vrai.'"],
+          ["algol", "Belle page. La seule preuve écrite que tu as menti. Bien sèche, elle brûlerait en trois secondes."],
         ],
-        ask: "C'est la seule preuve écrite.",
+        ask: "Que fais-tu de cette page ?",
         gives: { voice: "pinel" },
         answers: [
           {
@@ -138,8 +173,11 @@ export const NIGHTS = [
             text: "Elle écoute peut-être.",
             do: { flags: ["novaHeard"], trust: { nova: 1 }, rite: "call" },
             after: [
-              [null, "Un grésillement. Puis une voix que tu n'as pas entendue depuis deux ans."],
+              ["ilan", "Nova, si tu m'entends. J'ai trouvé le registre du phare. Je te le lis."],
+              [null, "Tu lis tout. Un grésillement. Puis une voix que tu n'as pas entendue depuis deux ans."],
               ["nova", "Tu l'as gardée combien de temps, avant de la lire ?"],
+              ["ilan", "Nova ! Tu es où ?"],
+              [null, "Elle a déjà coupé. Mais elle est vivante."],
             ],
           },
           {
@@ -158,21 +196,130 @@ export const NIGHTS = [
       },
       pier: {
         name: "La jetée",
-        chart: [72, 25],
+        chart: [78, 24],
         hours: 2,
         danger: 2,
         teaser: "Quelque chose tient la jetée. De loin, on dirait des doigts.",
         fight: "pier",
         intro: [
-          ["dorn", "Cette main, nous l'avons déjà vue. Une pilote lui a tenu tête, seule."],
-          ["ilan", "Nova."],
-          ["dorn", "Elle n'est pas rentrée. Elle ne s'est pas perdue non plus."],
+          ["dorn", "Une Main tient la jetée. C'est le nom des plus grosses rancunes : elles serrent quelque chose et ne le lâchent plus."],
+          ["dorn", "Une pilote lui a tenu tête il y a deux ans, seule. Votre soeur."],
+          ["ilan", "Et après ?"],
+          ["dorn", "Elle n'est pas rentrée. Son vaisseau non plus. Je n'ai jamais dit qu'elle était morte."],
         ],
         after: [
-          [null, "La main s'ouvre. Dans la paume, un ticket de bac. Numéro soixante et un."],
-          ["algol", "Le premier de ceux qui sont restés. À une place près."],
+          [null, "La Main s'ouvre. Dans la paume, un ticket de bac. Numéro soixante et un."],
+          ["ilan", "Le bac avait soixante places."],
+          ["algol", "Le premier de ceux qui sont restés, donc. À une place près."],
+          [null, "Au dos, un nom presque effacé : Paul Arnoux. Tu le recopies vite, avant qu'il disparaisse."],
         ],
         gives: { rite: "grasp", voice: "arnoux", ashes: 25 },
+      },
+      tickets: {
+        name: "La billetterie",
+        chart: [50, 62],
+        teaser: "Un guichet, un tampon, un carnet à souches. Le port tenait ses comptes.",
+        after: [
+          [null, "Le carnet à souches de cette nuit-là. Un talon par billet donné, places assises ou non. Tu les comptes : cent deux."],
+          ["ilan", "On était cent un. J'ai compté les gens moi-même, trois fois."],
+          [null, "Tu recommences. Cent deux. Quelqu'un était sur ce quai, et tu ne t'en souviens pas."],
+          [null, "Le talon soixante est déchiré de travers. Au dos, on a dessiné un bateau au crayon de couleur."],
+        ],
+        ask: "Qui était la cent deuxième personne ?",
+        gives: { voice: "mercier" },
+        answers: [
+          {
+            name: "Garder le talon soixante",
+            text: "Le bateau a une seule passagère. Elle fait signe.",
+            do: { flags: ["stub"] },
+            after: [
+              ["algol", "Qu'est-ce que tu veux faire de ça ? Ce n'est qu'un bout de papier."],
+              ["algol", "Jette-le."],
+            ],
+          },
+          {
+            name: "Brûler le carnet",
+            text: "Quarante cendres. Les comptes sont faux, de toute façon.",
+            do: { ashes: 40, grip: 5 },
+            after: [["algol", "Bien. Je n'aime pas les gens qui recomptent."]],
+          },
+        ],
+      },
+      car: {
+        name: "Ta voiture",
+        chart: [19, 48],
+        teaser: "Elle est restée sur le parking du port, portière ouverte. La clé est dessus.",
+        after: [
+          [null, "Ça sent encore le café. Une veste, une carte marine. À l'arrière, un siège d'enfant, et des miettes de biscuit."],
+          ["suri", "Tu as des enfants ?"],
+          ["ilan", "Non."],
+          ["suri", "Alors ce siège, c'est à qui ?"],
+        ],
+        ask: "La question est simple. Tu mets longtemps à répondre.",
+        answers: [
+          {
+            name: "Je ne sais pas",
+            text: "C'est la vérité. Elle te fait peur.",
+            do: { flags: ["seat"], trust: { suri: 1 }, grip: 4 },
+            after: [
+              ["suri", "Comment ça, tu ne sais pas ? C'est ta voiture."],
+              ["ilan", "Je sais. Je le regarde, et il n'y a rien. Comme toi avec la photo.", "photo"],
+              ["ilan", "Je sais. Je le regarde, et il n'y a rien.", "!photo"],
+              ["algol", "Elle était d'occasion. Tu l'as achetée d'occasion. Dis-lui, et changeons de sujet."],
+            ],
+          },
+          {
+            name: "Elle était d'occasion",
+            text: "Ça doit être ça.",
+            do: { flags: ["lied"], grip: 8 },
+            after: [[null, "Suri hoche la tête. Dans la boîte à gants, la facture dit : neuve."]],
+          },
+          {
+            name: "Siphonner le réservoir",
+            text: "Quarante cendres, et on ne parle plus de la voiture.",
+            do: { ashes: 40 },
+            after: [["suri", "D'accord. On ne parle plus de la voiture."]],
+          },
+        ],
+      },
+      tank: {
+        name: "Le château d'eau",
+        chart: [81, 48],
+        teaser: "De là-haut, on voit l'autre rive. Neuf mille personnes, et leurs lumières.",
+        fight: "tank",
+        intro: [
+          ["algol", "Regarde en face, de l'autre côté de l'eau. Les neuf mille. Ils dorment."],
+          ["ilan", "Ce sont ceux qu'on a évacués avant. Et les soixante du bac."],
+          ["algol", "Ils ne savent même pas ce que tu leur coûtes. Ni ce qu'ils t'ont coûté."],
+        ],
+        after: [
+          [null, "En face, une seule fenêtre clignote. Trois coups brefs, une pause. Trois coups brefs."],
+          ["suri", "Un faux contact."],
+          ["ilan", "Non. C'est un signal. On apprend ça aux enfants, sur les bateaux : trois coups, je suis là."],
+          ["suri", "On l'apprend à qui ? Tu m'as dit que tu n'avais pas d'enfant."],
+        ],
+        ask: "Ça recommence. Trois coups, une pause.",
+        gives: { voice: "petit" },
+        answers: [
+          {
+            name: "Répondre avec tes phares",
+            text: "Trois coups. Pour voir.",
+            do: { flags: ["signal"], grip: -5 },
+            after: [
+              [null, "La fenêtre s'éteint d'un coup. Puis elle se rallume, et elle ne clignote plus."],
+              ["ilan", "On dirait que ça l'a surpris."],
+            ],
+          },
+          {
+            name: "Couper tes feux",
+            text: "Une lumière attire les étoiles. Trente cendres sur les épaves du toit.",
+            do: { ashes: 30 },
+            after: [
+              ["algol", "Voilà. Reste avec moi."],
+              [null, "En face, ça clignote encore longtemps."],
+            ],
+          },
+        ],
       },
     },
   },
@@ -180,22 +327,38 @@ export const NIGHTS = [
   {
     star: "antares",
     name: "Antarès",
-    hours: 4,
+    title: "Ce que mange une étoile",
+    aim: "Découvrir qui a effacé les noms des quarante et un, et pourquoi.",
+    hours: 7,
     opening: [
-      ["dorn", "Treize pilotes refusent de décoller. Ils disent qu'on les appelle par leur prénom."],
-      ["ilan", "Qui ?"],
-      ["dorn", "Personne dont ils se souviennent. C'est bien le problème."],
-      ["suri", "Je t'écoute. Je n'ai pas dit que je te parlais.", "confessed"],
+      [null, "Bételgeuse est tombée. Les gens que tu as entendus dans son feu étaient ceux du quai. Tu en es sûr."],
+      ["ilan", "Commandante, j'ai cherché leurs noms partout. Il n'y en a nulle part. Ni registre, ni avis de recherche."],
+      ["dorn", "Treize pilotes refusent de décoller, ce soir. Ils disent qu'on les appelle par leur prénom."],
+      ["ilan", "Vous ne m'avez pas répondu."],
+      ["dorn", "Non. Antarès se lève dans quelques heures. Bonne nuit, Vesper."],
+      ["suri", "Je vole avec toi. Je n'ai pas dit que je te parlais.", "confessed"],
+      [
+        "suri",
+        "Quarante valises et pas un seul nom. On n'oublie pas quarante personnes, Ilan. Pas toute une ville en même temps.",
+        "!confessed",
+      ],
     ],
     places: {
       tunnel: {
         name: "Le tunnel",
-        chart: [22, 78],
+        chart: [19, 75],
         teaser: "La seule route pour sortir de la ville. Elle n'a jamais été dégagée.",
         fight: "tunnel",
-        intro: [["algol", "Des cornes. Ils foncent droit devant. Ils ont toujours foncé droit devant."]],
-        after: [[null, "Des voitures vides, toutes tournées vers la mer. Sur un pare-brise, au doigt : 'POUSSEZ PAS, IL Y A UN ENFANT.'"]],
-        ask: "Les portières sont ouvertes. Les papiers sont restés dans les boîtes à gants.",
+        intro: [
+          ["suri", "C'était la seule route pour sortir de la ville. Elle s'est bouchée en une heure."],
+          ["algol", "Des cornes. Ils foncent droit devant. Ils ont toujours foncé droit devant."],
+        ],
+        after: [
+          [null, "Des voitures vides, toutes tournées vers la mer. Leurs occupants ont fini à pied. Certains sont arrivés jusqu'au quai."],
+          [null, "Sur un pare-brise, au doigt : 'POUSSEZ PAS, IL Y A UN ENFANT.'"],
+          ["ilan", "Les papiers sont restés dans les boîtes à gants. Il y a encore des noms lisibles."],
+        ],
+        ask: "Des noms qu'on peut encore sauver, ou de l'essence.",
         answers: [
           {
             name: "Relever les noms, voiture par voiture",
@@ -213,19 +376,24 @@ export const NIGHTS = [
       },
       cranes: {
         name: "Les grues",
-        chart: [78, 74],
+        chart: [81, 75],
         teaser: "Des fils tendus entre les flèches. On dirait que quelqu'un recoud le port.",
         fight: "cranes",
         intro: [["suri", "Ne touche pas les fils. Ils coupent. Passe entre deux, ou coupe celle qui les tend."]],
         after: [
-          ["suri", "Ma mère cousait comme ça. Très serré."],
-          ["suri", "Je ne sais pas pourquoi j'ai dit ça. Je n'ai pas de mère."],
+          [null, "Les fils retombent. Quelqu'un avait recousu les voiles, les bâches, les filets. Des points minuscules, très serrés."],
+          ["suri", "Ma mère cousait comme ça."],
+          ["ilan", "Tu ne m'as jamais parlé de ta mère."],
+          [
+            "suri",
+            "Je ne sais pas pourquoi j'ai dit ça. Je n'ai pas de mère. Enfin, tout le monde en a une. Mais moi, je n'en trouve pas.",
+          ],
         ],
         ask: "Elle regarde ses mains.",
         gives: { rite: "web" },
         answers: [
           {
-            name: "Lui demander son prénom",
+            name: "Lui demander le prénom de sa mère",
             text: "Doucement.",
             do: { flags: ["mother"], trust: { suri: 1 } },
             after: [["suri", "Je l'avais sur le bout de la langue. Il y a un trou, exactement de la taille d'un prénom."]],
@@ -240,16 +408,21 @@ export const NIGHTS = [
       },
       register: {
         name: "La salle des signatures",
-        chart: [52, 52],
+        chart: [50, 62],
         teaser: "Le livre où signent les Veilleurs. Dorn ne le laisse jamais ouvert.",
         fight: "register",
-        intro: [["algol", "J'ai signé ici aussi. Avec ta main, mais c'était moi."]],
-        after: [
-          [null, "Quarante et une lignes écrites la même nuit, de la même main. En face de chacune, un seul mot : 'Réglé.'"],
-          ["ilan", "Ce n'est pas une liste de recrues."],
-          ["algol", "Non. C'est une addition."],
+        intro: [
+          ["suri", "On cambriole notre propre commandante. Tu cherches quoi, exactement ?"],
+          ["ilan", "Une liste. Quarante et un noms, qui n'existent nulle part ailleurs."],
+          ["algol", "J'ai signé dans ce livre aussi. Avec ta main, mais c'était moi."],
         ],
-        ask: "L'encre des noms a blanchi. Il en reste un, presque lisible.",
+        after: [
+          [null, "Quarante et une lignes, écrites la même nuit, de la même main. En face de chacune, un seul mot : 'Réglé.'"],
+          ["suri", "Ce n'est pas une liste de pilotes."],
+          ["algol", "Non. C'est une addition."],
+          [null, "L'encre des noms a blanchi, comme au dos de la photo. Il en reste un seul, presque lisible."],
+        ],
+        ask: "C'est l'écriture de Dorn. Que fais-tu de la page ?",
         answers: [
           {
             name: "Arracher la page",
@@ -267,23 +440,30 @@ export const NIGHTS = [
       },
       tower: {
         name: "La tour",
-        chart: [26, 30],
+        chart: [24, 24],
         teaser: "Dorn y vit, toutes lampes allumées. Elle t'a laissé la porte ouverte.",
         after: [
-          ["dorn", "Vous voulez savoir ce que mange une étoile. Un nom."],
-          ["dorn", "J'en donne un. Tout le monde oublie la personne. L'étoile se calme, et le jour se lève."],
-          ["ilan", "Qui choisit ?"],
-          ["dorn", "Qui choisissait, sur votre quai ?"],
+          ["ilan", "Quarante et un noms dans votre livre, et le mot 'réglé'. Expliquez-moi."],
+          ["dorn", "Asseyez-vous. Vous savez comment on arrête une étoile en se battant. Il y a une autre façon."],
+          ["dorn", "On lui donne un nom. Celui d'une vraie personne. L'étoile le mange, et elle s'arrête de tomber."],
+          ["ilan", "Et la personne ?"],
+          ["dorn", "Tout le monde l'oublie. Ses amis, ses enfants, les registres. Et au bout d'une minute, elle s'efface aussi."],
+          ["dorn", "La nuit du bac, une étoile tombait sur les neuf mille. Je n'avais plus un seul pilote en l'air."],
+          ["ilan", "Vous avez donné les quarante et un du quai."],
+          ["dorn", "Vous leur aviez dit d'attendre. Moi, je les ai comptés."],
         ],
         ask: "Elle ne baisse pas les yeux.",
         answers: [
           {
-            name: "Vous avez donné les quarante et un",
+            name: "Vous les avez tués",
             text: "Le dire à voix haute.",
             do: { flags: ["accused"], trust: { dorn: -1, nova: 1 }, grip: -5 },
             after: [
               ["dorn", "Quarante et un contre neuf mille. Vous auriez fait le même calcul."],
-              ["dorn", "D'ailleurs, vous l'avez fait. Moi, je n'ai fait que ranger derrière vous."],
+              [
+                "dorn",
+                "D'ailleurs, vous l'avez fait. Soixante places, et vous avez choisi qui montait. Moi, je n'ai fait que ranger derrière vous.",
+              ],
             ],
           },
           {
@@ -298,20 +478,29 @@ export const NIGHTS = [
             do: { flags: ["dornName"], trust: { dorn: 1 } },
             after: [
               ["dorn", "Je l'ai donné en premier. Il fallait bien vérifier que ça marchait."],
-              ["dorn", "Dorn, c'est le quai où l'on m'a trouvée. Capella, c'est elle. Il ne reste que l'adresse et l'employeur."],
+              ["dorn", "Dorn, c'est le quai où l'on m'a trouvée. Capella, c'est mon étoile. Il ne me reste que l'adresse et l'employeur."],
+              ["ilan", "Et quelqu'un vous cherche ?"],
+              ["dorn", "Si quelqu'un me cherche, il ne sait pas qui."],
             ],
           },
         ],
       },
       dinner: {
         name: "Chez Suri",
-        chart: [76, 28],
+        chart: [76, 24],
         when: "suri>=0",
         teaser: "Elle a dit : viens, j'ai encore fait trop à manger.",
         after: [
-          [null, "Deux assiettes, deux verres. Elle t'apporte une troisième assiette."],
-          ["suri", "Celle-là n'est pas pour toi. J'en mets toujours une de trop."],
-          ["suri", "Je ne sais pas pour qui."],
+          ["suri", "Assieds-toi. Ce n'est pas un rendez-vous, c'est du riz."],
+          [null, "Elle a mis deux assiettes. Puis elle en sort une troisième, la pose, et la regarde."],
+          ["suri", "Celle-là n'est pas pour toi. J'en mets toujours une de trop. Tous les soirs, depuis deux ans."],
+          ["ilan", "Pour qui ?"],
+          ["suri", "Je ne sais pas. C'est idiot. Je crois que j'attends quelqu'un."],
+          [
+            null,
+            "Toi, tu sais ce que font les étoiles, maintenant. Tu sais ce que veut dire cette assiette.",
+            "accused|understood|dornName",
+          ],
         ],
         ask: "La soupe refroidit.",
         gives: { heal: true },
@@ -343,26 +532,173 @@ export const NIGHTS = [
           },
         ],
       },
+      dam: {
+        name: "L'usine des eaux",
+        chart: [19, 48],
+        hours: 2,
+        danger: 2,
+        teaser: "Les bassins sont pleins. Algol n'aime pas les miroirs, elle insiste pour y aller.",
+        fight: "dam",
+        intro: [
+          ["algol", "J'ai vu ta nuit, tu sais. En entier. C'est mon métier, de voir."],
+          ["algol", "L'eau garde bien les images. Occupe-toi de ceux qui flottent, et je te montre quelque chose."],
+        ],
+        after: [
+          [null, "L'eau se calme. Dans le bassin, on voit le quai, il y a deux ans. Toi, en gilet orange, tout au bord."],
+          [null, "Dans ta main, il y a une autre main. Toute petite."],
+          ["ilan", "C'est qui ?"],
+          ["algol", "Tu veux que je continue ?"],
+        ],
+        ask: "L'image tremble. Elle attend ta réponse.",
+        gives: { shard: true },
+        answers: [
+          {
+            name: "Continue",
+            text: "Même si elle choisit ce qu'elle montre.",
+            do: { flags: ["hand"], grip: 10 },
+            after: [
+              [null, "La petite main lâche la tienne. Quelqu'un monte la passerelle sans se retourner."],
+              [null, "Parce que tu lui as dit de ne pas se retourner."],
+              ["ilan", "Qui ? Algol, qui est-ce qui monte ?"],
+              ["algol", "Là, tu as fermé les yeux. Alors moi aussi, je n'ai plus rien."],
+            ],
+          },
+          {
+            name: "Arrête",
+            text: "L'emprise d'Algol recule.",
+            do: { grip: -10 },
+            after: [
+              ["algol", "C'est exactement ce que tu m'as dit la première fois."],
+              ["ilan", "Quelle première fois ?"],
+              [null, "Elle ne répond pas."],
+            ],
+          },
+        ],
+      },
+      dormitory: {
+        name: "Le dortoir",
+        chart: [81, 48],
+        teaser: "Les pilotes écrivent sur les murs avant de dormir. Au réveil, ils relisent.",
+        after: [
+          [
+            null,
+            "Un pacte mange aussi la mémoire. Alors les pilotes écrivent sur les murs, avant de dormir, ce qu'ils ne veulent pas perdre.",
+          ],
+          [null, "'J'ai un frère.' 'Je n'aime pas le lait.' 'La femme de la photo s'appelle' et la suite est blanche."],
+          [null, "Près de l'interrupteur, une écriture que tu connais. La tienne."],
+          [null, "'Demande à Algol ce que tu lui as vraiment donné.'"],
+        ],
+        ask: "Tu ne te souviens pas d'avoir écrit ça.",
+        answers: [
+          {
+            name: "Demander à Algol",
+            text: "Puisque c'est écrit.",
+            do: { flags: ["asked"], grip: 8 },
+            after: [
+              ["ilan", "Qu'est-ce que je t'ai donné, le soir où j'ai signé ?"],
+              ["algol", "Un oeil. Tu étais là."],
+              ["ilan", "Seulement l'oeil ?"],
+              ["algol", "Tu voles bien, ce soir. Ne gâche pas tout."],
+            ],
+          },
+          {
+            name: "Recopier les murs",
+            text: "Deux voix dans la marge, d'une main qui tremblait.",
+            do: { voices: ["benali", "ruiz"], grip: 5 },
+            after: [[null, "Tu ajoutes la date. Tu ajoutes aussi ton nom, au cas où."]],
+          },
+          {
+            name: "Effacer ta phrase",
+            text: "L'emprise d'Algol recule.",
+            do: { flags: ["wiped"], grip: -14 },
+            after: [
+              ["algol", "Merci."],
+              [null, "C'est la première fois qu'elle dit ce mot."],
+            ],
+          },
+        ],
+      },
+      broker: {
+        name: "Le revendeur",
+        chart: [50, 88],
+        teaser: "Un ancien Veilleur. Il achète des noms, il en vend. Il n'a gardé que son prix.",
+        after: [
+          [null, "Il pèse des bouts de papier sur une balance de cuisine. Sur chacun, un nom. Les courts ne sont pas les moins lourds."],
+          [null, "'Il y a toujours une étoile qui a faim, et toujours quelqu'un pour payer. Moi, je fais l'intermédiaire.'"],
+          ["ilan", "Vous vendez des gens."],
+          [null, "'Je vends des morts. Ce sont les vivants qui n'aiment pas ça.' Il pousse la balance vers toi."],
+        ],
+        ask: "Achètes-tu, vends-tu, ou pars-tu ?",
+        answers: [
+          {
+            name: "Acheter deux noms",
+            text: "Soixante cendres. Ils viennent du quai, il en est sûr.",
+            need: "ashes>=60",
+            do: { ashes: -60, voices: ["odru", "ferrer"] },
+            after: [[null, "Il les écrit sur ton carnet lui-même, très vite, comme on arrache un pansement."]],
+          },
+          {
+            name: "Vendre un nom",
+            text: "Quatre-vingt-dix cendres. Le dernier de ton carnet.",
+            need: "voices>=1",
+            do: { lose: 1, ashes: 90, flags: ["sold"], grip: 6 },
+            after: [
+              [null, "'Celui-là, je le connais', dit-il. Puis : 'Non. Je confonds.'"],
+              ["algol", "Quatre-vingt-dix. Tu t'es fait avoir."],
+            ],
+          },
+          {
+            name: "Demander ce qu'il a de plus cher",
+            text: "Par curiosité.",
+            do: { flags: ["priced"] },
+            after: [
+              [null, "'Un prénom en trois lettres. Je ne sais plus lequel. Une étoile l'avait déjà mangé quand on me l'a proposé.'"],
+              [null, "'Le vendeur pleurait. Il avait un gilet orange.'"],
+            ],
+          },
+          {
+            name: "Partir",
+            text: "Sans rien toucher.",
+            do: { grip: -6 },
+            after: [["suri", "J'ai eu envie de lui demander le prix du mien."]],
+          },
+        ],
+      },
     },
   },
 
   {
     star: "mira",
     name: "Mira",
-    hours: 4,
+    title: "La deuxième assiette",
+    aim: "Retrouver ta soeur Nova, et savoir pourquoi elle n'est jamais rentrée.",
+    hours: 7,
     opening: [
-      ["dorn", "Mira disparaît une bonne partie de l'année. À chaque fois qu'elle revient, on l'a oubliée. Ce soir, elle revient."],
-      ["suri", "Quelqu'un a dormi chez moi. Le lit était refait. Au carré, comme à l'hôpital."],
+      ["dorn", "Un vaisseau tourne autour du bac échoué depuis deux nuits. Il ne répond pas. Il est immatriculé au nom de Vesper."],
+      ["ilan", "Nova."],
+      ["dorn", "Ou ce qu'il en reste. Mira se lève dans quelques heures. C'est l'étoile de ceux qu'on oublie."],
+      [
+        "suri",
+        "Quelqu'un a dormi chez moi. Le lit était refait au carré, comme à l'hôpital. Je crois que c'est moi. Je ne m'en souviens pas.",
+      ],
+      ["algol", "Elle a un trou de la taille d'une personne, ton amie. Tu devrais regarder dedans."],
     ],
     places: {
       school: {
         name: "L'école",
-        chart: [24, 80],
+        chart: [19, 75],
         teaser: "La cloche sonne à huit heures. Il n'y a plus de courant depuis deux ans.",
         fight: "school",
-        intro: [["algol", "Quand elle sonne, les autres se pressent. Comme avant. C'est émouvant, si on ne fait pas attention."]],
-        after: [[null, "Au tableau, la date de la nuit du bac. En dessous, à la craie : 'Demain, sortie à la mer.'"]],
-        ask: "Sur le bureau, le cahier d'appel.",
+        intro: [
+          ["suri", "La cloche sonne à huit heures. Il n'y a plus de courant depuis deux ans."],
+          ["algol", "Quand elle sonne, les autres se pressent. Comme avant. C'est émouvant, si on ne fait pas attention."],
+        ],
+        after: [
+          [null, "Au tableau, la date de la nuit du bac. En dessous, à la craie : 'Demain, sortie à la mer.'"],
+          ["ilan", "Ils y sont allés un jour trop tôt."],
+          [null, "Sur le bureau, le cahier d'appel de Rose Delmas, institutrice. Vingt-trois noms, de sa plus belle écriture."],
+        ],
+        ask: "Le cahier est déjà en train de pâlir.",
         gives: { rite: "toll" },
         answers: [
           {
@@ -384,12 +720,14 @@ export const NIGHTS = [
       },
       archives: {
         name: "Les archives",
-        chart: [77, 78],
+        chart: [81, 75],
         teaser: "Un nom effacé laisse une fiche blanche. Quelqu'un les a rangées par ordre alphabétique.",
         after: [
-          [null, "Des tiroirs de fiches blanches. À la lettre K, l'une d'elles n'est pas tout à fait vide."],
-          [null, "'Awa Kan... 57 ans, couturière. Une fille, infirm...'"],
-          ["algol", "Elle met deux assiettes, et tu tiens la deuxième."],
+          [null, "Quand un nom est donné à une étoile, sa fiche devient blanche. Quelqu'un les a rangées, par ordre alphabétique."],
+          [null, "À la lettre K, l'une d'elles n'est pas tout à fait vide. 'Awa Kan... 57 ans, couturière. Une fille, infirm...'"],
+          ["ilan", "Kanté. Une fille infirmière. C'est la mère de Suri."],
+          ["ilan", "Elle portait un manteau bleu. Elle m'a demandé si j'étais sûr, pour le second bac. J'ai dit oui."],
+          ["algol", "Suri met une assiette de trop tous les soirs. Et c'est toi qui sais pour qui."],
         ],
         ask: "Suri est à la radio. Elle demande si tu as trouvé quelque chose.",
         answers: [
@@ -398,9 +736,10 @@ export const NIGHTS = [
             text: "Et où elle attendait.",
             do: { flags: ["awa", "confessed"], trust: { suri: 2 }, voice: "awa", grip: -14 },
             after: [
+              ["ilan", "Suri. L'assiette, c'est pour ta mère. Elle s'appelait Awa."],
               ["suri", "Awa."],
-              ["suri", "Elle était sur le quai ?"],
-              ["ilan", "Elle disait que sa fille allait arriver. Je lui ai répondu qu'il y avait un second bac."],
+              ["suri", "Awa. Oui. Elle a les mains froides et elle chante faux. Elle était où ? Elle était sur le quai ?"],
+              ["ilan", "Elle t'attendait. Elle m'a demandé si le second bac venait. Je lui ai dit oui, et je savais que non."],
               ["suri", "Tu me l'avais dit, le premier soir. Je n'avais pas compris que c'était à moi que tu le disais.", "early"],
               ["suri", "Raccroche. Raccroche, s'il te plaît."],
             ],
@@ -424,15 +763,17 @@ export const NIGHTS = [
       },
       josue: {
         name: "La fenêtre de Josué",
-        chart: [51, 58],
+        chart: [50, 62],
         when: "josue",
         teaser: "Le seul du quai qui soit encore vivant. Il veut te parler seul à seul.",
         after: [
-          ["josue", "Je vous ai entendu, ce soir-là. Vous parliez à une vieille dame."],
-          ["josue", "Vous avez dit : 'Le suivant arrive, madame, gardez bien votre place.'"],
-          ["josue", "Moi, j'ai gardé la mienne. J'étais trop poli pour partir à la nage avant quatre heures."],
+          ["josue", "Entrez, monsieur Vesper. Je vous ai reconnu dès que la halle s'est allumée."],
+          ["josue", "J'étais juste derrière une vieille dame. Vous lui avez dit : 'Le suivant arrive, madame, gardez bien votre place.'"],
+          ["ilan", "Et vous l'avez cru."],
+          ["josue", "Jusqu'à quatre heures. Après, j'ai nagé. Je leur ai proposé de venir. Ils ne voulaient pas perdre leur place."],
+          ["josue", "Je suis le seul à me souvenir d'eux. Je crois que c'est parce que j'étais dans l'eau."],
         ],
-        ask: "Il n'a pas l'air en colère.",
+        ask: "Il n'a pas l'air en colère. Il attend de voir ce que tu vas demander.",
         answers: [
           {
             name: "Dites-le à tout le monde",
@@ -453,32 +794,38 @@ export const NIGHTS = [
       },
       ferry: {
         name: "Le bac",
-        chart: [24, 34],
+        chart: [22, 24],
         hours: 2,
         danger: 3,
         teaser: "Il est couché devant le quai. Nova tourne autour depuis deux nuits.",
         fight: "ferry",
         intro: [
-          ["nova", "Tu voles avec la menteuse."],
-          ["ilan", "Rentre avec moi."],
-          ["nova", "Elle a mangé sa propre soeur. Elle te l'a dit, ça ?"],
+          [null, "Le bac est couché sur le flanc, devant le quai. Un vaisseau rouge tourne autour. Il a les yeux de ta soeur."],
+          ["ilan", "Nova ! C'est moi. Rentre avec moi."],
+          ["nova", "Tu voles avec Algol. Tu sais qu'elle a mangé sa propre soeur ? Elle te l'a dit, ça ?"],
           ["algol", "Il n'a jamais demandé."],
+          ["nova", "Alors on va voir ce qu'elle a fait de toi. Défends-toi."],
         ],
         after: [
-          ["nova", "Il est revenu, ton bac."],
-          ["nova", "Le pilote t'avait entendu. Il t'a cru. Il a déposé ses soixante, et il a fait demi-tour pour être le suivant."],
-          ["nova", "Quand il est arrivé, il n'y avait plus personne sur le quai."],
+          ["nova", "Ça va. C'est encore toi. Un peu."],
+          ["ilan", "Deux ans, Nova. Pourquoi tu n'es jamais rentrée ?"],
+          ["nova", "Parce que je sais ce qui s'est passé ici, et que toi, tu ne le sais pas. Regarde ce bac."],
+          ["nova", "C'est le tien. Il est revenu. Le pilote, Sofiane, t'avait entendu promettre un second bac. Il t'a cru."],
+          ["nova", "Il a déposé ses soixante passagers en face, et il a fait demi-tour. Pour que ce soit vrai."],
+          ["ilan", "Et les autres ? Il les a trouvés ?"],
+          ["nova", "Le quai était vide, Ilan. Je ne sais pas encore pourquoi."],
         ],
-        ask: "Elle a coupé ses moteurs. Elle attend.",
+        ask: "Elle a coupé ses moteurs. Elle attend la phrase que tu ne lui as jamais dite.",
         gives: { voice: "bel", ashes: 30 },
         answers: [
           {
-            name: "Je savais qu'il n'y en avait pas",
+            name: "J'ai menti, cette nuit-là. Je savais",
             text: "Sans rien ajouter.",
             do: { flags: ["confessed", "novaTruth"], trust: { nova: 2 }, grip: -10 },
             after: [
               ["nova", "Deux ans pour une phrase."],
-              ["nova", "Je ne suis pas morte, Ilan. J'étais restée pour entendre si tu la dirais."],
+              ["ilan", "C'est pour ça que tu n'es pas montée ?"],
+              ["nova", "Oui. J'étais à côté de toi. Je voulais rester avec ceux à qui tu mentais. Et entendre si tu finirais par le dire."],
             ],
           },
           {
@@ -491,15 +838,102 @@ export const NIGHTS = [
       },
       hush: {
         name: "Le stade",
-        chart: [76, 32],
+        chart: [78, 24],
         teaser: "Il a servi d'hôpital. On y parle encore, tout bas.",
         fight: "hush",
-        intro: [["suri", "Ils sont beaucoup, cette fois. Tu ne les auras pas tous. Prends ceux que tu peux."]],
+        intro: [
+          ["suri", "Le stade a servi d'hôpital, avant l'évacuation. Ils sont beaucoup, cette fois."],
+          ["suri", "Tu ne les auras pas tous. Prends ceux que tu peux, et ne regarde pas les autres tomber. C'est ce que je fais."],
+        ],
         after: [
           ["suri", "Il y en a un qui m'a dit merci, madame. Comme si je faisais mon service."],
           ["ilan", "Tu le faisais."],
+          [
+            "suri",
+            "Le soir du bac, j'étais là-haut, à la clinique. J'ai pris une double garde. J'aurais pu être sur le quai, avec... avec quelqu'un.",
+          ],
         ],
         gives: { voice: "castan", shard: true, trust: { suri: 1 } },
+      },
+      playground: {
+        name: "L'aire de jeux",
+        chart: [19, 48],
+        teaser: "Une balançoire bouge. Il n'y a pas de vent.",
+        after: [
+          [null, "Une balançoire bouge toute seule. Sous le toboggan, un dessin protégé par du plastique."],
+          [null, "Trois personnes se tiennent la main : un grand, une petite, et une femme aux cheveux d'un seul côté."],
+          ["suri", "La femme, c'est ta soeur. Le grand, c'est toi, on a même dessiné ton gilet. Mais la petite, c'est qui ?"],
+          [null, "En bas, il y avait une signature. Trois lettres. Il ne reste qu'une tache blanche."],
+          ["suri", "Une tache blanche. Comme pour ma photo. Ilan, quelqu'un a donné le nom de cette enfant."],
+        ],
+        ask: "La petite, sur le dessin, n'a pas de visage. Le papier est usé à cet endroit.",
+        answers: [
+          {
+            name: "Le garder contre toi",
+            text: "Tu ne sais pas pourquoi. Tu le fais quand même.",
+            do: { flags: ["drawing"], trust: { nova: 1 } },
+            after: [
+              ["algol", "Tu fais comme la dernière fois. Tu avais mis dix minutes à le reposer."],
+              ["ilan", "Quelle dernière fois ? Je ne suis jamais venu ici."],
+              [null, "Algol ne dit plus rien de la soirée."],
+            ],
+          },
+          {
+            name: "Le reposer où il était",
+            text: "Quelqu'un reviendra peut-être le chercher.",
+            do: { grip: -10 },
+            after: [["algol", "Dix minutes. Comme l'autre fois."]],
+          },
+        ],
+      },
+      chapel: {
+        name: "La chapelle des marins",
+        chart: [81, 48],
+        teaser: "Quelqu'un y allume des bougies. Une par personne restée sur le quai.",
+        fight: "chapel",
+        intro: [["suri", "Ne fais pas trop de vent. Il a mis longtemps à les allumer."]],
+        after: [
+          [null, "Quarante et une bougies, une par personne restée sur le quai. Quelqu'un de patient les rallume chaque soir."],
+          [null, "Devant l'autel, une bougie neuve, posée à part. Un mot dessous : 'Il me semble qu'il en manque une.'"],
+          ["ilan", "Cent deux talons à la billetterie, et cent un dans mon souvenir.", "stub"],
+          ["suri", "Quarante et un sont restés. Soixante sont montés. Ça fait cent un. Il ne manque personne. Si ?"],
+        ],
+        ask: "Allumes-tu une bougie pour quelqu'un dont personne ne se souvient ?",
+        gives: { voice: "odru", heal: true },
+        answers: [
+          {
+            name: "Allumer la quarante-deuxième",
+            text: "Sans savoir pour qui.",
+            do: { flags: ["candle"], trust: { suri: 1 }, grip: -6 },
+            after: [
+              ["algol", "Souffle. Souffle ça tout de suite."],
+              [null, "C'est la première fois que tu entends de la peur dans sa voix."],
+            ],
+          },
+          {
+            name: "Emporter la cire",
+            text: "Quarante-cinq cendres.",
+            do: { ashes: 45, trust: { suri: -1 } },
+            after: [["suri", "Je vais les rallumer. Pars devant."]],
+          },
+        ],
+      },
+      islet: {
+        name: "L'îlot",
+        chart: [50, 88],
+        hours: 2,
+        danger: 3,
+        teaser: "Une bouée y sonne depuis deux ans. Quelque chose la serre.",
+        fight: "islet",
+        intro: [["dorn", "La Main, encore. Celle-ci ne garde pas un ticket. Elle garde un journal de bord."]],
+        after: [
+          [null, "La Main serrait un journal de bord. Celui du bac, tenu par Sofiane Bel."],
+          [null, "'Quatre heures dix. Je reviens à vide, comme promis. Je vois le quai. Je vois les gens, ils me font signe !'"],
+          [null, "'Quatre heures douze. Le quai est vide. Il n'y a jamais eu personne. Pourquoi est-ce que je suis là ?'"],
+          ["ilan", "Il les a vus. Ils étaient encore là. Et deux minutes plus tard, plus rien."],
+          ["ilan", "Qu'est-ce qui s'est passé à quatre heures onze ?"],
+        ],
+        gives: { shard: true, ashes: 40, trust: { nova: 1 } },
       },
     },
   },
@@ -507,10 +941,14 @@ export const NIGHTS = [
   {
     star: "capella",
     name: "Capella",
-    hours: 4,
+    title: "Quatre heures onze",
+    aim: "Comprendre ce qui s'est passé sur le quai à quatre heures onze.",
+    hours: 7,
     opening: [
-      ["dorn", "Cette nuit, c'est mon étoile. Elle n'a plus rien à manger. Elle m'a demandé un nom que je n'ai pas."],
-      ["algol", "Je te l'avais dit. C'est une addition. Un jour, on n'a plus de monnaie."],
+      [null, "Tu sais maintenant que le bac est revenu, et qu'il a trouvé le quai vide."],
+      [null, "Tu sais aussi que Dorn a effacé quarante et un noms cette nuit-là. Il te manque une seule chose : l'heure."],
+      ["dorn", "Cette nuit, c'est mon étoile qui tombe. Capella. Elle me demande un nom, et je n'en ai plus à lui donner."],
+      ["algol", "C'est le problème, avec les additions. Un jour, on n'a plus de monnaie."],
     ],
     /** What the past brings back by itself. The first event whose condition holds happens. */
     events: [
@@ -537,11 +975,13 @@ export const NIGHTS = [
     places: {
       office: {
         name: "Le bureau de Dorn",
-        chart: [27, 80],
+        chart: [19, 75],
         teaser: "Elle t'attend. Elle a sorti deux verres.",
         after: [
-          ["dorn", "Je suis fatiguée, Ilan. Il faut quelqu'un pour tenir le livre après moi."],
-          ["dorn", "Vous savez mentir à des gens pour leur bien. C'est tout le métier."],
+          ["dorn", "Entrez. J'ai sorti deux verres, je ne sais plus quand."],
+          ["dorn", "Mon étoile tombe ce soir. Si vous l'abattez, je n'aurai plus de pacte. Il faudra quelqu'un pour tenir le livre."],
+          ["ilan", "Pour choisir qui on oublie."],
+          ["dorn", "Oui. Vous savez mentir à des gens pour leur bien. C'est tout le métier."],
         ],
         ask: "La clé de la tour est posée entre les deux verres.",
         answers: [
@@ -568,10 +1008,13 @@ export const NIGHTS = [
       },
       guard: {
         name: "Le hangar",
-        chart: [76, 80],
+        chart: [81, 75],
         teaser: "Les derniers pilotes de Dorn ont l'ordre de te barrer la route.",
         fight: "guard",
-        intro: [["algol", "Des gens, cette fois. Enfin, ce qu'il en reste. Ils volent mieux que tes monstres."]],
+        intro: [
+          ["suri", "Les derniers pilotes de Dorn. Ils ont l'ordre de t'empêcher d'entrer dans la tour."],
+          ["algol", "Des gens, cette fois. Enfin, ce qu'il en reste. Ils volent mieux que tes monstres."],
+        ],
         after: [[null, "Le plus jeune a dix-neuf ans. Il a signé pour payer les études de son frère. Il ne sait plus le prénom du frère."]],
         ask: "Son étoile bat encore dans la coque.",
         answers: [
@@ -591,16 +1034,21 @@ export const NIGHTS = [
       },
       names: {
         name: "Sous la tour",
-        chart: [52, 56],
+        chart: [50, 62],
         danger: 2,
         teaser: "La chambre où Dorn range ce qu'elle a donné. Elle n'y descend plus.",
         fight: "names",
-        intro: [["suri", "Il fait froid. On dirait une salle d'attente."]],
-        after: [
-          [null, "Des milliers de fiches blanches. À part, dans une boîte à chaussures, quarante et une."],
-          [null, "Celles-là, elle ne les a jamais mélangées aux autres."],
+        intro: [
+          ["ilan", "C'est ici qu'elle garde les noms qu'elle a donnés."],
+          ["suri", "Il fait froid. On dirait une salle d'attente."],
         ],
-        ask: "La boîte ne pèse rien.",
+        after: [
+          [null, "Des milliers de fiches blanches. Dorn n'a pas commencé avec le quai. Elle fait ça depuis trente ans."],
+          [null, "À part, dans une boîte à chaussures, quarante et une fiches. Celles-là, elle ne les a jamais mélangées aux autres."],
+          ["suri", "Elle les a gardées. Pourquoi garder ce qu'on a effacé ?"],
+          ["ilan", "Pour que quelqu'un les trouve."],
+        ],
+        ask: "Des noms lisibles encore, pour quelques nuits. La boîte ne pèse rien.",
         answers: [
           {
             name: "Emporter la boîte",
@@ -618,7 +1066,7 @@ export const NIGHTS = [
       },
       valises: {
         name: "Le quai, encore",
-        chart: [25, 32],
+        chart: [22, 24],
         teaser: "Suri est assise au milieu des valises. Elle les compte.",
         after: [
           ["suri", "Quarante et une. J'en ai ouvert une. Il y avait un pyjama et une boîte à couture.", "awa|mother"],
@@ -630,13 +1078,14 @@ export const NIGHTS = [
         answers: [
           {
             name: "Tout lui dire",
-            text: "Le quai, la radio, le second bac.",
+            text: "Ton mensonge, et le nom de celui qui l'a dit.",
             need: "!confessed",
             do: { flags: ["confessed", "late"], trust: { suri: 1 }, grip: -15 },
             after: [
-              ["suri", "Tu aurais pu le dire le premier soir."],
-              ["ilan", "Oui."],
-              ["suri", "Bon. Au moins, celle-là, tu ne l'as pas arrangée."],
+              ["ilan", "L'homme qui leur a promis un second bac, c'est moi. Je savais qu'il n'y en avait pas."],
+              ["suri", "Je me demandais quand tu le dirais."],
+              ["ilan", "Tu savais ?"],
+              ["suri", "J'avais deviné. Tu aurais pu le dire le premier soir. Bon. Au moins, celle-là, tu ne l'as pas arrangée."],
             ],
           },
           {
@@ -655,15 +1104,20 @@ export const NIGHTS = [
       },
       radio: {
         name: "Une fréquence",
-        chart: [76, 34],
+        chart: [78, 24],
         when: "nova>=1",
         teaser: "Un grésillement sur une bande que personne n'utilise. Tu connais ce souffle.",
         after: [
-          ["nova", "Deux étoiles. La petite a mangé la grosse, et c'est elle qui brille maintenant. C'est écrit dans tous les livres."],
-          ["nova", "Elle ne veut pas ton corps, Ilan. Elle cherche quelqu'un qui ait fait pareil. Pour ne plus être la seule."],
-          ["algol", "Elle a toujours été la plus fine des deux."],
+          ["nova", "C'est moi. J'ai cherché ce qu'est Algol, vraiment. Tu veux savoir ?"],
+          ["ilan", "Dis."],
+          ["nova", "Ce sont deux étoiles, collées l'une à l'autre. La petite a vidé la grande, et c'est elle qui brille maintenant."],
+          [
+            "nova",
+            "Elle ne veut pas ton corps. Elle cherche quelqu'un qui ait fait pareil qu'elle : sacrifié les siens. Pour ne plus être la seule.",
+          ],
+          ["algol", "Elle a toujours été la plus fine de vous deux."],
         ],
-        ask: "Demain, il ne restera qu'une étoile à abattre.",
+        ask: "Demain, la dernière étoile, ce sera Algol. Que dis-tu à Nova ?",
         gives: { rite: "call" },
         answers: [
           {
@@ -680,29 +1134,156 @@ export const NIGHTS = [
           },
         ],
       },
+      tapes: {
+        name: "La salle des bandes",
+        chart: [50, 88],
+        teaser: "La tour enregistre toutes les fréquences. Même celles qu'elle préfère oublier.",
+        after: [
+          [null, "La tour enregistre toutes les radios. Voici la bande du port, la nuit du bac. Quatre heures dix."],
+          [null, "'Ici Sofiane Bel, sur le bac. Je reviens les chercher ! Je suis à deux cents mètres, je les vois.'"],
+          [null, "Un silence. On entend un stylo. Quatre heures onze."],
+          [null, "'Capitainerie ? Il n'y a personne sur ce quai.' Et la voix de Dorn : 'Il n'y a jamais eu personne, Sofiane. Rentrez.'"],
+          [null, "Derrière lui, sur la bande, quarante et une voix l'appellent. Il ne les entend déjà plus."],
+          ["ilan", "Le second bac est venu. Ils allaient être sauvés. Ce que je leur ai dit était vrai."],
+          ["algol", "Oui. Tu croyais mentir, et tu disais vrai. Et Dorn les a effacés une minute trop tôt."],
+        ],
+        ask: "La bande tourne encore. Ils appellent toujours.",
+        answers: [
+          {
+            name: "Écouter jusqu'au silence",
+            text: "Onze minutes.",
+            do: { flags: ["tape"], voices: ["caron"], trust: { nova: 1 }, grip: 8 },
+            after: [
+              [null, "Vers la fin, une voix de garçon : 'Il fait demi-tour. Il nous a vus, non ? Il nous a forcément vus.'"],
+              ["ilan", "Ils étaient vivants quand elle a donné leurs noms. Une minute de plus, et ils montaient à bord."],
+            ],
+          },
+          {
+            name: "Emporter la bande chez Dorn",
+            text: "Elle doit l'entendre avec toi.",
+            do: { flags: ["tape", "shown"], trust: { dorn: 1 } },
+            after: [
+              [null, "Dorn écoute debout, jusqu'au bout. Elle ne s'assied qu'après."],
+              ["dorn", "J'ai signé à quatre heures onze. L'étoile tombait. Je ne savais pas qu'il revenait."],
+              ["ilan", "Vous l'avez entendu, sur la bande."],
+              ["dorn", "J'avais coupé la radio pour ne pas les entendre, eux. Je vous demande de ne pas me croire."],
+            ],
+          },
+          {
+            name: "Effacer la bande",
+            text: "Personne n'a besoin d'entendre ça. L'emprise d'Algol recule.",
+            do: { flags: ["tapeGone"], grip: -20 },
+            after: [["algol", "Le silence te va bien."]],
+          },
+        ],
+      },
+      camp: {
+        name: "Les soixante",
+        chart: [19, 48],
+        teaser: "Ceux du bac vivent dans un gymnase, sur l'autre rive. Ils veulent te remercier.",
+        after: [
+          [null, "'C'est vous, le monsieur du quai ! Vous nous avez sauvé la vie !' On te serre la main. On t'offre du café."],
+          [null, "'Une chose bizarre, quand même. Vous aviez dit soixante. On s'est comptés en arrivant, trois fois : cinquante-neuf.'"],
+          [null, "'Et puis il y a la petite. Tous les matins, une enfant attend devant le réfectoire. On lui demande son nom.'"],
+          [null, "'Tous les matins. Le lendemain, on ne se rappelle plus l'avoir vue. C'est elle qui nous l'a expliqué.'"],
+          ["ilan", "Une enfant que tout le monde oublie."],
+        ],
+        ask: "Ils sourient. Ils ne voient pas pourquoi tu t'es assis.",
+        answers: [
+          {
+            name: "Demander à la voir",
+            text: "Elle doit être dans la cour.",
+            do: { flags: ["child"], grip: 6 },
+            after: [
+              [null, "Il n'y a plus personne dans la cour. Sur le banc, un mot, au crayon de couleur."],
+              [null, "'Je sais qui tu es. Toi non. C'est pas grave, j'ai l'habitude.'"],
+            ],
+          },
+          {
+            name: "Accepter leur cadeau",
+            text: "Ils ont fait une collecte : soixante cendres.",
+            do: { ashes: 60, heal: true },
+            after: [[null, "Ils applaudissent. Tu ne sais pas où regarder. Au fond de la salle, une chaise d'enfant est vide."]],
+          },
+          {
+            name: "Leur parler des quarante et un",
+            text: "Ils ont le droit de savoir à quoi ressemble leur chance.",
+            do: { flags: ["toldSixty", "confessed"], trust: { nova: 1 }, voices: ["benali"], grip: -8 },
+            after: [
+              [null, "Personne ne parle. Une femme se lève et te tend une liste. 'On a gardé leurs sacs. Il y a des étiquettes dessus.'"],
+            ],
+          },
+        ],
+      },
+      viaduct: {
+        name: "Le viaduc",
+        chart: [81, 48],
+        hours: 2,
+        danger: 3,
+        teaser: "Un convoi de noms part cette nuit vers une autre tour. Il roule sans lumière.",
+        fight: "viaduct",
+        intro: [
+          ["nova", "Un convoi quitte la ville cette nuit. Des noms, pour d'autres tours, d'autres étoiles."],
+          ["ilan", "D'autres tours ?"],
+          ["nova", "Tu croyais que c'était notre histoire à nous ? Il y a une Dorn dans chaque port."],
+        ],
+        after: [
+          [null, "Quarante wagons. Sur chacun, le nom d'un port. Tu en connais trois. Les autres ont été évacués aussi, à ce qu'on dit."],
+          ["nova", "On ne perd pas des villes. On les dépense."],
+        ],
+        ask: "Le convoi est arrêté au-dessus du vide.",
+        gives: { ashes: 30 },
+        answers: [
+          {
+            name: "Ouvrir les wagons",
+            text: "Les noms rentreront chez eux, s'ils retrouvent le chemin.",
+            do: { flags: ["convoy"], more: 1, trust: { nova: 1, dorn: -1 } },
+            after: [
+              [null, "Des milliers de feuilles s'envolent. Le lendemain, dans quarante ports, des gens mettront une assiette de plus."],
+            ],
+          },
+          {
+            name: "Le laisser passer",
+            text: "Au bout du viaduc, il y a une ville entière qui dort. Quatre-vingts cendres.",
+            do: { flags: ["passed"], ashes: 80, trust: { dorn: 1 }, grip: 8 },
+            after: [["dorn", "Vous apprenez vite. J'aurais préféré que non."]],
+          },
+        ],
+      },
     },
   },
 
   {
     star: "algol",
     name: "Algol",
-    hours: 2,
+    title: "Celle qui regarde",
+    aim: "Arrêter la dernière étoile : Algol, celle qui te porte.",
+    hours: 5,
     opening: [
-      [null, "Ce soir, aucune étoile n'est tombée."],
+      [null, "Ce soir, aucune étoile n'est tombée. Le ciel est noir d'un bord à l'autre."],
       ["algol", "Tu as remarqué ? Il ne reste que moi."],
-      ["ilan", "C'était toi, depuis le début ?"],
-      ["algol", "Non. C'était toi. Moi, je regardais."],
+      ["ilan", "C'est toi, la cinquième."],
+      ["algol", "Dorn l'a toujours su. Elle attendait que tu aies fini les autres. Je tombe aussi, Ilan. Comme tout le monde."],
+      ["ilan", "Et tu m'as laissé voler avec toi pendant quatre nuits."],
+      ["algol", "Tu voles bien. Et tu as encore quelque chose à me demander, je crois. Va voir chez toi, avant de m'appeler."],
     ],
     places: {
       house: {
         name: "La maison Vesper",
-        chart: [26, 72],
-        teaser: "La lumière du couloir est allumée.",
+        chart: [22, 76],
+        teaser: "La maison où tu as grandi avec Nova. La lumière du couloir est allumée.",
         fight: "house",
-        intro: [["ilan", "Notre père la laissait toute la nuit. Pour qu'on sache qu'il y avait quelqu'un."]],
+        intro: [
+          ["ilan", "Notre père laissait cette lumière toute la nuit. Pour qu'on sache qu'il y avait quelqu'un."],
+          ["algol", "Il n'y a plus personne. Et pourtant, elle est allumée."],
+        ],
         after: [
-          [null, "Sur le mur du couloir, l'écriture de Nova : 'Je ne suis pas restée pour mourir. Je suis restée parce que tu mentais.'"],
-          [null, "Et plus bas, plus petit : 'Il fallait bien que quelqu'un leur dise la vérité. Ils l'ont mieux prise que toi.'"],
+          [null, "Sur le mur du couloir, l'écriture de Nova. Elle est revenue ici, après le bac."],
+          [null, "'Je ne suis pas restée sur le quai pour mourir. Je suis restée parce que tu mentais.'"],
+          [
+            null,
+            "Et plus bas, plus petit : 'Je leur ai dit la vérité. Ils l'ont mieux prise que toi. Ils ont dit que tu avais l'air épuisé.'",
+          ],
         ],
         ask: "L'interrupteur est à ta gauche.",
         gives: { voice: "oriol" },
@@ -713,44 +1294,49 @@ export const NIGHTS = [
             do: { flags: ["light"], trust: { nova: 1 }, heal: true },
             after: [["algol", "On la voit de très loin, tu sais. Même moi, je la voyais."]],
           },
-          {
-            name: "Éteindre",
-            text: "L'emprise d'Algol recule.",
-            do: { grip: -25 },
-            after: [["ilan", "Il n'y a plus personne ici."]],
-          },
+          { name: "Éteindre", text: "L'emprise d'Algol recule.", do: { grip: -25 }, after: [["ilan", "Il n'y a plus personne ici."]] },
         ],
       },
       water: {
         name: "L'eau",
-        chart: [74, 70],
+        chart: [78, 76],
         danger: 3,
         teaser: "À cet endroit, la mer est plate. Ils sont en dessous.",
         fight: "water",
-        intro: [["suri", "Descends tout doucement. On n'entre pas chez les gens en courant."]],
+        intro: [
+          ["suri", "C'est ici qu'ils sont. En dessous. Ceux que tu cherches depuis la première nuit."],
+          ["suri", "Descends tout doucement. On n'entre pas chez les gens en courant."],
+        ],
         after: [
+          [null, "Quarante et une silhouettes, debout au fond, bien rangées. Elles attendent encore. Elles t'ont reconnu."],
           [null, "'On vous a entendu, monsieur. On vous a cru. C'était gentil.'"],
-          ["ilan", "Ce n'était pas gentil."],
-          [null, "'On sait. On le savait déjà. Vous aviez l'air tellement fatigué.'"],
+          ["ilan", "Ce n'était pas gentil. Je croyais vous mentir."],
+          [null, "'On sait. On l'avait compris. Vous aviez l'air tellement fatigué.'"],
         ],
         gives: { more: 2, ashes: 40, shard: true },
       },
       microphone: {
         name: "Le micro du port",
-        chart: [50, 32],
+        chart: [50, 27],
         teaser: "Il fonctionne encore. Toute la côte peut l'entendre.",
         after: [
-          [null, "Un voyant rouge. Neuf mille personnes dorment à portée de voix."],
+          [null, "Un voyant rouge. Neuf mille personnes dorment à portée de voix, de l'autre côté de l'eau."],
+          [null, "Aucune ne sait que quarante et une autres ont existé. Tu es le seul à pouvoir le leur dire."],
           ["algol", "Tu ne vas quand même pas faire ça maintenant."],
         ],
         ask: "Le micro est ouvert.",
         answers: [
           {
             name: "Dire ce que tu as fait",
-            text: "Ton nom, le quai, le second bac.",
+            text: "Ton nom, le quai, le mensonge, les quarante et un.",
             do: { flags: ["public", "confessed"], trust: { suri: 1, nova: 1 }, grip: -30 },
             after: [
-              ["ilan", "Ici Ilan Vesper. Je chargeais le bac. Il n'y avait pas de second bac, et je le savais."],
+              [
+                "ilan",
+                "Ici Ilan Vesper. Je chargeais le bac de Port-Sel. Quarante et une personnes sont restées, et on vous les a fait oublier.",
+              ],
+              ["ilan", "Je leur ai dit qu'un second bac venait. Je pensais que c'était faux. Je l'ai dit pour qu'ils se taisent."],
+              ["ilan", "Il est venu, ce bac. Trop tard d'une minute. Vous avez le droit de le savoir.", "tape"],
               [null, "Personne ne répond. Puis, sur la côte, une fenêtre s'allume. Puis dix."],
             ],
           },
@@ -765,6 +1351,517 @@ export const NIGHTS = [
             text: "Les laisser dormir.",
             do: { grip: 15, flags: ["silent"] },
             after: [["algol", "Voilà. Ne réveille personne. C'est ce que tu fais de mieux."]],
+          },
+        ],
+      },
+      bedroom: {
+        name: "La porte du fond",
+        chart: [22, 50],
+        when: "stub|seat|hand|asked|priced|drawing|candle|child|signal",
+        teaser: "Dans le couloir de ta maison, le papier peint fait une bosse. De la taille d'une porte.",
+        after: [
+          [null, "Derrière le papier peint, une porte. Derrière la porte, une chambre d'enfant. Le lit est fait."],
+          [null, "Sur le chambranle, des traits au crayon, un par anniversaire. Le dernier dit : sept ans."],
+          ["ilan", "On n'a jamais eu d'enfant dans cette maison."],
+          ["algol", "Le soir où tu as signé, je t'ai demandé un oeil. Tu as répondu : prends plutôt ce qui pèse le plus."],
+          ["algol", "Et tu m'as tendu un prénom. Trois lettres. Le meilleur que j'aie jamais goûté."],
+          ["ilan", "Le siège dans la voiture. Le talon en trop. La petite main."],
+          ["algol", "Tu ne pouvais pas voler en y pensant. Je t'ai rendu service, et tu as oublié. C'est comme ça que ça marche."],
+        ],
+        ask: "Sur l'oreiller, il y a encore un creux.",
+        answers: [
+          {
+            name: "Rends-le-moi",
+            text: "Elle prendra autre chose à la place.",
+            do: { flags: ["lou"], grip: 25, trust: { nova: 1 } },
+            after: [
+              ["algol", "Lou."],
+              [null, "Ça revient d'un seul coup, comme on tombe. Son rire. Ses dents. Sa main qui lâche la tienne."],
+              ["ilan", "Lou. Ma fille s'appelle Lou."],
+              ["ilan", "Elle est montée. Avec le soixantième billet. Elle est vivante, de l'autre côté."],
+              ["algol", "Oui. Et depuis deux ans, personne ne se souvient d'elle plus d'une journée. C'est ce que tu as signé."],
+            ],
+          },
+          {
+            name: "Qu'est-ce que je lui avais dit ?",
+            text: "Avant de lui lâcher la main.",
+            do: { flags: ["promise"], grip: 10 },
+            after: [
+              ["ilan", "Il y avait quelqu'un. Un enfant. Qu'est-ce que je lui ai dit, avant de lui lâcher la main ?"],
+              ["algol", "'Monte. Ne te retourne pas. Je prends le suivant.'"],
+              [null, "Le même mensonge que pour les autres. Tu restes longtemps debout, une main à hauteur du dernier trait."],
+            ],
+          },
+          {
+            name: "Recoller le papier peint",
+            text: "L'emprise d'Algol recule beaucoup.",
+            do: { flags: ["sealed"], grip: -35 },
+            after: [["algol", "Voilà. On était bien, tous les deux."]],
+          },
+        ],
+      },
+      roof: {
+        name: "Le toit de la clinique",
+        chart: [78, 50],
+        teaser: "Suri t'attend là-haut. Elle n'a pas mis sa combinaison de vol.",
+        fight: "roof",
+        intro: [["suri", "Il en vient encore. Après, il faudra que je te dise quelque chose."]],
+        after: [
+          ["suri", "Moi aussi, j'ai un pacte. Avec Véga. Ce soir, elle me demande un deuxième nom."],
+          ["ilan", "Et le premier, c'était qui ?"],
+          ["suri", "Ma mère. J'ai payé avec ma mère sans le savoir : elle avait déjà disparu, Véga n'a pris que le trou.", "awa"],
+          ["suri", "Je ne sais plus. C'est le principe.", "!awa"],
+          ["suri", "Je peux lui rendre ses ailes. Je ne volerai plus. Je n'aurai plus qu'une vie, comme tout le monde."],
+        ],
+        ask: "Elle ne demande pas ton avis. Elle attend quand même que tu le donnes.",
+        gives: { ashes: 25 },
+        answers: [
+          {
+            name: "Rends-les",
+            text: "Tu voleras seul demain.",
+            do: { flags: ["freed"], trust: { suri: 2 } },
+            after: [
+              ["suri", "Merci. J'avais peur que tu dises autre chose."],
+              [null, "Au-dessus de vous, une étoile bleue s'éteint sans faire d'histoires."],
+            ],
+          },
+          {
+            name: "J'ai besoin de toi demain",
+            text: "C'est vrai aussi. Toutes tes vies reviennent.",
+            do: { flags: ["leaned"], trust: { suri: -1 }, heal: true, ashes: 40 },
+            after: [["suri", "Je sais. C'est toujours vrai, ce que tu dis. C'est ça qui est fatigant."]],
+          },
+        ],
+      },
+      abyss: {
+        name: "La fosse",
+        chart: [50, 90],
+        hours: 2,
+        danger: 3,
+        teaser: "Sous le quai, le fond descend d'un coup. La dernière Main s'y cache.",
+        fight: "abyss",
+        intro: [["nova", "J'ai laissé quelqu'un là-dessous. Enfin, je crois. J'ai laissé quelque chose."]],
+        after: [
+          [null, "Dans la Main, un billet de bac plié en huit. Numéro soixante, au nom de Nova Vesper."],
+          ["nova", "Mon billet. Je l'avais donné. J'ai donné ma place à quelqu'un, et je ne sais plus à qui."],
+          ["ilan", "Tu étais restée pour les autres. Tu me l'as dit."],
+          ["nova", "Aussi, oui. Mais quelqu'un est monté à ma place. C'est ça qui me réveille : ne pas savoir pour qui je suis restée."],
+        ],
+        gives: { more: 2, ashes: 50, shard: true, trust: { nova: 1 } },
+      },
+    },
+  },
+
+  {
+    star: "sol",
+    name: "le coucher du soleil",
+    title: "Le jour",
+    aim: "Il fait beau. Profiter de la journée.",
+    /** The day after the false ending: ink on paper. */
+    day: true,
+    hours: 5,
+    opening: [
+      [null, "Il fait jour."],
+      [null, "Des volets qu'on ouvre, des mouettes, une odeur de pain. Port-Sel est plein de monde."],
+      ["suri", "Tu as dormi tard ! Viens, ma mère a fait à manger."],
+      ["nova", "Tu parlais, cette nuit. Tu comptais des gens."],
+      ["ilan", "J'ai fait un cauchemar. Il n'y avait qu'un seul bac."],
+      ["nova", "Un seul ? Regarde par la fenêtre, idiot. Il y en a deux."],
+    ],
+    places: {
+      table: {
+        name: "À table",
+        chart: [50, 86],
+        first: true,
+        teaser: "Awa Kanté a mis la nappe. Tout le monde est là.",
+        after: [
+          ["awa", "Asseyez-vous, monsieur Vesper. Je le disais à tout le monde, sur le quai : ce monsieur ne ment pas."],
+          ["suri", "Elle te trouve très bien élevé."],
+          ["awa", "Le suivant est arrivé dix minutes après. On était tous à la maison avant l'aube."],
+          [null, "Tout ce que tu voulais. Une nappe, de la soupe, des gens qui rient. Sept assiettes."],
+          [null, "Vous êtes six. Personne ne regarde la septième."],
+        ],
+        ask: "La soupe est chaude. Elle ne refroidit pas.",
+        answers: [
+          {
+            name: "Demander pour qui est la septième",
+            text: "Doucement. Ils ont l'air si heureux.",
+            do: { flags: ["plate"] },
+            after: [
+              ["awa", "Pour personne. C'est une habitude."],
+              [null, "Tout le monde sourit en même temps, et s'arrête en même temps."],
+            ],
+          },
+          {
+            name: "Manger",
+            text: "Toutes tes vies reviennent.",
+            do: { flags: ["ate"], heal: true, grip: -15 },
+            after: [[null, "C'est la meilleure soupe que tu aies mangée. Tu ne lui trouves aucun goût."]],
+          },
+        ],
+      },
+      noon: {
+        name: "Le quai, à midi",
+        chart: [20, 70],
+        teaser: "Sofiane Bel vend des billets pour l'autre rive. Il y a de la place pour tous.",
+        after: [
+          [null, "Ils sont tous là. Paul Arnoux, Rose Delmas, les jumeaux Marchal. Ils te serrent la main l'un après l'autre."],
+          ["ilan", "Vous allez bien ? Tous ?"],
+          [null, "'Grâce à vous, monsieur.' Ils le disent ensemble, sur le même ton."],
+          [null, "Georges Pinel, du phare, tient le registre. 'Cent un, monsieur Vesper. Le compte est bon. Le compte est bon.'"],
+        ],
+        ask: "Le compte est bon. Il l'a dit deux fois.",
+        answers: [
+          {
+            name: "Recompter",
+            text: "Tu l'as déjà fait. Tu avais trouvé autre chose.",
+            do: { flags: ["count"] },
+            after: [
+              ["ilan", "Il devrait y en avoir cent deux."],
+              [null, "Ils se tournent tous vers toi. Aucun ne cligne des yeux."],
+            ],
+          },
+          {
+            name: "Prendre un billet",
+            text: "Aller simple. Soixante cendres au fond de ta poche.",
+            do: { ashes: 60, grip: 5 },
+            after: [[null, "Le bac fait le tour de la rade et revient au même quai. 'Terminus', dit Sofiane. 'Tout le monde monte.'"]],
+          },
+        ],
+      },
+      beach: {
+        name: "La plage",
+        chart: [80, 70],
+        teaser: "Midi. Personne n'a d'ombre. Sauf toi.",
+        fight: "beach",
+        intro: [
+          [null, "Il est midi. Sur le sable, les gens n'ont pas d'ombre. Toi, si."],
+          [null, "Tu fais un pas. Elle reste où elle est."],
+        ],
+        after: [
+          ["ilan", "Elle volait comme moi. Geste pour geste."],
+          [null, "À la place de l'ombre, une phrase tracée au doigt dans le sable : 'Rien de tout ça n'existe. Tu es dans son oeil.'"],
+          ["ilan", "L'oeil d'Algol. Elle ne m'a pas laissé gagner. Elle m'a endormi."],
+        ],
+        gives: { shard: true, ashes: 40 },
+      },
+      checkup: {
+        name: "La clinique, ouverte",
+        chart: [20, 43],
+        teaser: "Suri a repris son service. Elle tient à examiner ton oeil.",
+        after: [
+          ["suri", "Ton oeil va très bien. Les deux, d'ailleurs. Tu vois ? Il n'y a jamais rien eu."],
+          ["ilan", "Et Algol ?"],
+          ["suri", "Qui ça ?"],
+          [null, "Tu tends l'oreille. Personne ne répond dans ta tête. C'est la première fois depuis que tu as signé."],
+          [null, "Tu avais oublié ce que ça fait."],
+        ],
+        ask: "Le silence est très confortable.",
+        answers: [
+          {
+            name: "L'appeler quand même",
+            text: "Tu n'en reviens pas de le faire.",
+            do: { flags: ["called"], grip: 12 },
+            after: [
+              ["ilan", "Algol. Je sais que c'est toi. Où on est ?"],
+              [
+                "algol",
+                "Pas si fort. Je tiens la paupière fermée, et c'est lourd. Tu es dans mon oeil. C'est ce que je sais faire de mieux.",
+              ],
+              ["ilan", "Pourquoi ?"],
+              ["algol", "Tu étais tellement fatigué. J'ai pensé que ça te ferait plaisir."],
+            ],
+          },
+          {
+            name: "Profiter du silence",
+            text: "L'emprise tombe presque à rien.",
+            do: { flags: ["quiet"], grip: -60 },
+            after: [
+              ["suri", "Repose-toi. Tu l'as bien mérité."],
+              [null, "Dans la salle d'attente, le même homme tourne la même page."],
+            ],
+          },
+        ],
+      },
+      outing: {
+        name: "La sortie à la mer",
+        chart: [80, 43],
+        teaser: "Rose Delmas emmène sa classe à la plage. Ils sont vingt-trois. Une vingt-quatrième suit, un peu en retrait.",
+        fight: "outing",
+        intro: [
+          [null, "Rose Delmas emmène sa classe à la mer. Ils sont vingt-trois. Une vingt-quatrième suit, un peu en retrait."],
+          ["child", "Attention. Quand la maîtresse se retourne, tout s'arrête. Toi aussi, sinon elle te voit."],
+        ],
+        after: [
+          ["child", "Tu me vois, toi ?"],
+          ["ilan", "Bien sûr que je te vois."],
+          ["child", "Les autres me voient seulement le matin. Le soir, ils ont oublié."],
+          [null, "Elle a un gilet orange beaucoup trop grand. C'est le tien."],
+          ["ilan", "Qu'est-ce que tu fais ici ? C'est un rêve, ici."],
+          ["child", "Mon nom est dans le ventre de l'étoile. Alors, la nuit, moi aussi."],
+        ],
+        ask: "Elle est la seule, dans cette ville, à avoir une ombre.",
+        answers: [
+          {
+            name: "Comment tu t'appelles ?",
+            text: "Tu as envie de le savoir plus que tout.",
+            do: { flags: ["met"] },
+            after: [
+              ["child", "Tu le sais. Enfin, tu le savais."],
+              ["ilan", "Lou.", "lou"],
+              ["child", "Ah. Ça fait drôle. Personne ne l'avait dit depuis le bac.", "lou"],
+              ["child", "C'est pas grave. Cherche. J'écris tout en attendant.", "!lou"],
+            ],
+          },
+          {
+            name: "Tu attends quelqu'un ?",
+            text: "Elle a l'air d'attendre.",
+            do: { flags: ["met", "waiting"] },
+            after: [
+              ["child", "Le suivant. On m'a dit qu'il arrivait."],
+              [null, "Elle le dit sans reproche. C'est ce qu'il y a de plus dur à entendre."],
+            ],
+          },
+        ],
+      },
+      edge: {
+        name: "La sortie de la ville",
+        chart: [50, 58],
+        hours: 2,
+        danger: 3,
+        teaser: "La route monte, tourne, et revient au port. Si on insiste, elle s'arrête.",
+        fight: "edge",
+        intro: [
+          [null, "La route sort de la ville, monte, tourne, et revient au port. Tu insistes."],
+          [null, "Après le dernier virage, les immeubles n'ont plus de fenêtres. Puis plus de murs. Seulement des traits."],
+        ],
+        after: [
+          [null, "Au bout de la route, le dessin s'arrête. Dessous, on voit le papier."],
+          [null, "Quelqu'un a écrit dans la marge, tout petit, au crayon de couleur : 'Ici, il a compris.'"],
+          ["ilan", "Qui écrit ça ? Qui raconte tout ça ?"],
+          [null, "Bonne question."],
+        ],
+        gives: { flags: ["margin"], ashes: 70, shard: true },
+      },
+      chair: {
+        name: "La septième chaise",
+        chart: [50, 30],
+        when: "plate|ate|met|count",
+        teaser: "La table est toujours mise. La soupe est toujours chaude. Personne ne t'oblige à repartir.",
+        after: [
+          ["awa", "Vous n'allez pas repartir déjà ? Il reste de tout."],
+          ["nova", "Reste. Pour une fois, reste."],
+          [null, "Ils savent, eux aussi. Ils savent que ce n'est pas vrai, et ils s'en moquent."],
+          ["algol", "Tu peux. Je tiendrai la paupière aussi longtemps que tu voudras. Dehors, il fera nuit, et tu ne le sauras pas."],
+        ],
+        ask: "Si tu t'assieds, l'histoire s'arrête ici.",
+        answers: [
+          {
+            name: "Rester debout",
+            text: "Quelqu'un attend, de l'autre côté. Toutes tes vies reviennent.",
+            do: { flags: ["stood"], heal: true, grip: -10 },
+            after: [
+              ["awa", "Alors emportez au moins du pain, monsieur."],
+              [null, "Elle l'enveloppe dans un torchon. Dehors, il ne restera rien du pain. Tu gardes le geste."],
+            ],
+          },
+          { name: "T'asseoir, et rester", text: "Une fin. Tu ne verras pas la suite.", do: { end: "stay" }, after: [] },
+        ],
+      },
+    },
+  },
+
+  {
+    star: "vesper",
+    name: "Vesper",
+    title: "Le quai",
+    aim: "Revivre la nuit du bac, et la finir autrement.",
+    hours: 4,
+    opening: [
+      [null, "Vingt-trois heures quarante. Il pleut un peu. C'est le quai, il y a deux ans."],
+      ["ilan", "On est où ?"],
+      ["algol", "Dans ce que j'ai vu cette nuit-là. On sort par là où on est entré : c'est la seule porte que j'aie."],
+      [null, "Cent deux personnes attendent. Un bac, soixante places. Au bord de l'eau, un homme en gilet orange compte des gens."],
+      ["ilan", "C'est moi."],
+      ["algol", "Oui. Regarde comme il est seul. Personne n'était là pour le lui dire. Maintenant, si."],
+    ],
+    places: {
+      queue: {
+        name: "La file d'attente",
+        chart: [50, 84],
+        first: true,
+        teaser: "Ils sont encore vivants. Ils attendent leur tour, bien rangés.",
+        fight: "queue",
+        intro: [
+          [null, "Ils sont vivants. Ils attendent leur tour, bien rangés, avec leurs valises."],
+          ["suri", "Ma mère est là. Je la vois. Ilan, je la vois."],
+          ["algol", "Les rancunes arrivent aussi. Elles étaient déjà sur le quai, cette nuit-là. Personne ne les avait vues."],
+        ],
+        after: [
+          [null, "Une dame te touche la manche. Un manteau bleu, une boîte à couture sous le bras."],
+          ["awa", "Pardon, monsieur. Vous êtes sûr qu'il y en a un autre, après celui-là ?"],
+          [null, "La même dame. La même question. Tu connais la suite."],
+        ],
+        ask: "Cette fois, que réponds-tu ?",
+        answers: [
+          {
+            name: "Oui, madame. Il arrive",
+            text: "C'est vrai, cette fois. Tu le sais, maintenant.",
+            do: { flags: ["again"] },
+            after: [["awa", "Alors j'attends. Ma fille va être contente, elle s'inquiète pour un rien."]],
+          },
+          {
+            name: "Je ne sais pas",
+            text: "C'est ce que tu aurais dû répondre.",
+            do: { flags: ["confessed", "honest"], trust: { suri: 1 }, grip: -20 },
+            after: [
+              ["awa", "Ah."],
+              ["awa", "Merci. On va attendre quand même, mais on va s'asseoir."],
+            ],
+          },
+          {
+            name: "Votre fille s'appelle Suri. Elle est là",
+            text: "Lui montrer la vitre du cockpit.",
+            need: "awa",
+            do: { flags: ["reunited"], trust: { suri: 2 }, grip: -10 },
+            after: [
+              ["awa", "Mon Dieu, comme elle a l'air fatiguée. Elle mange, au moins ?"],
+              ["suri", "Oui, maman. Je mange."],
+            ],
+          },
+        ],
+      },
+      gangway: {
+        name: "La passerelle",
+        chart: [21, 58],
+        teaser: "Cinquante-neuf personnes à bord. Il reste une place, et elle est à Nova.",
+        after: [
+          [null, "Cinquante-neuf personnes à bord. Il reste une place, et le billet est à Nova."],
+          [null, "Nova sort son billet, le regarde, et le met dans la main d'une enfant de sept ans."],
+          ["nova", "Tiens, puce. Moi, j'ai le mal de mer."],
+          [null, "L'homme en gilet orange s'accroupit. Il lui met son gilet, et remonte la fermeture éclair jusqu'au menton."],
+          [null, "'Monte. Ne te retourne pas. Je prends le suivant.'"],
+        ],
+        ask: "C'est ta fille. Tu es à trois mètres. Tu pourrais la toucher.",
+        answers: [
+          {
+            name: "Dire son prénom",
+            text: "Tu l'as payé assez cher.",
+            need: "lou",
+            do: { flags: ["named"], trust: { nova: 1 }, grip: -15 },
+            after: [
+              ["ilan", "Lou."],
+              [null, "Elle se retourne. Dans ton souvenir, elle ne s'était pas retournée."],
+              ["lou", "Tu vas mettre longtemps ?"],
+              ["ilan", "Oui. Mais j'arrive."],
+            ],
+          },
+          {
+            name: "Marcher à côté d'elle",
+            text: "Jusqu'à la dernière planche.",
+            do: { flags: ["lou"], grip: 15 },
+            after: [
+              [null, "Elle compte ses pas à voix basse. Au soixantième, elle dit : 'Lou Vesper, présente', et elle saute à bord."],
+              ["ilan", "Lou."],
+              ["algol", "Bon. Tu l'as retrouvé tout seul. Je suis presque vexée."],
+            ],
+          },
+          {
+            name: "Détourner les yeux",
+            text: "Comme la première fois.",
+            do: { flags: ["averted"], grip: 5 },
+            after: [["algol", "Je n'ai jamais compris pourquoi tu me demandais de regarder à ta place."]],
+          },
+        ],
+      },
+      second: {
+        name: "Quatre heures dix",
+        chart: [79, 58],
+        teaser: "Un moteur, au large. Tu connais ce bruit. Tu l'as attendu toute ta vie.",
+        fight: "second",
+        intro: [
+          [null, "Quatre heures. Un moteur, au large. Tu connais ce bruit : tu l'attends depuis deux ans."],
+          [null, "Samuel Petit, douze ans, baisse ses jumelles. 'Il arrive ! Monsieur, il arrive ! Vous aviez raison !'"],
+        ],
+        after: [
+          [null, "Le bac est à deux cents mètres. Quarante et une personnes font de grands gestes. Certaines pleurent de joie."],
+          [null, "Quatre heures onze. Dans la tour, quelqu'un pose un stylo. Le pilote cligne des yeux. Pour lui, le quai est vide."],
+          ["ilan", "Il s'en va. Ils crient, et il ne les entend pas."],
+        ],
+        ask: "Il commence à tourner. Dans deux minutes, il sera trop loin.",
+        answers: [
+          {
+            name: "Allumer tes phares",
+            text: "Trois coups brefs, une pause.",
+            need: "signal|light|candle",
+            do: { flags: ["seen"], trust: { nova: 1 }, voices: ["bel"] },
+            after: [
+              [null, "Le pilote ne voit personne. Mais il voit une lumière qui compte."],
+              [null, "Il coupe le moteur. Il attend. C'est tout ce qu'il peut faire, et c'est énorme."],
+            ],
+          },
+          {
+            name: "Monter à bord du bac",
+            text: "Pour voir ce qu'il a vu.",
+            do: { flags: ["aboard"], voices: ["bel"], grip: 5 },
+            after: [
+              [null, "De là, le quai est vraiment vide. Quarante et une valises. Pas une âme."],
+              [null, "Sofiane Bel pleure sans savoir pourquoi. Il pleurera tous les matins pendant deux ans."],
+            ],
+          },
+          {
+            name: "Le laisser partir",
+            text: "Il ne t'entendra pas. Quarante cendres d'écume.",
+            do: { ashes: 40, grip: 8 },
+            after: [[null, "'Il nous a vus, non ?' demande Samuel. 'Il nous a forcément vus.'"]],
+          },
+        ],
+      },
+      ledger: {
+        name: "La tour, quatre heures onze",
+        chart: [50, 32],
+        teaser: "Une femme seule, un livre, un stylo. Une étoile au-dessus de neuf mille personnes.",
+        fight: "ledger",
+        intro: [
+          [null, "La tour, quatre heures dix. Une femme seule, un livre, un stylo. Au-dessus de la mer, une étoile qui tombe."],
+          ["dorn", "Je ne sais pas qui vous êtes. Ne me jugez pas pendant que j'écris. Après, tant que vous voudrez."],
+        ],
+        after: [
+          ["ilan", "Ils sont vivants. Un bac arrive. Il est à deux cents mètres."],
+          [
+            "dorn",
+            "Et l'étoile tombe dans une minute sur neuf mille personnes. Il me faut quarante et un noms. Ou un seul, qui pèse autant.",
+          ],
+          [null, "Sa main tremble. Elle a déjà écrit la première lettre."],
+        ],
+        ask: "Tu sais comment ça finit. Elle, pas encore.",
+        answers: [
+          {
+            name: "Lui proposer le tien",
+            text: "Vesper. Ça devrait suffire.",
+            do: { flags: ["offered"], trust: { dorn: 2 }, grip: 10 },
+            after: [
+              ["dorn", "Vous ne pouvez pas le donner ici. C'est déjà fait. Mais gardez l'idée."],
+              ["algol", "Non. Ne garde pas l'idée."],
+            ],
+          },
+          {
+            name: "Lui prendre le stylo",
+            text: "Pour voir ce que fait une nuit sans prix.",
+            do: { flags: ["pen"], trust: { nova: 1, dorn: -1 } },
+            after: [
+              [null, "Le stylo est très léger. L'étoile, elle, continue de descendre."],
+              ["dorn", "Et maintenant ? Allez-y. Je vous écoute. J'aurais tellement voulu que quelqu'un sache."],
+            ],
+          },
+          {
+            name: "Rester à côté d'elle",
+            text: "Elle était seule, elle aussi.",
+            do: { flags: ["witness"], trust: { dorn: 1 }, heal: true },
+            after: [
+              ["dorn", "Lisez-les avec moi, alors. Qu'on soit deux à les avoir lus."],
+              [null, "Quarante et un noms. Vous mettez toute la minute."],
+            ],
           },
         ],
       },

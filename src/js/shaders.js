@@ -224,9 +224,9 @@ out vec2 vP;flat out vec4 vLook;flat out float vSeed;flat out vec2 vHalf;
 void main(){vP=aCorner.xy;vLook=aLook;vSeed=aSeed;vHalf=aBox.xy;float c=cos(aBox.z),s=sin(aBox.z);vec2 q=aCorner.xy*aBox.xy;
   gl_Position=uView*vec4(aAt+vec3(q.x*c-q.y*s,q.x*s+q.y*c,0.),1.);}`,
   fragment: `${LIGHT}
-in vec2 vP;flat in vec4 vLook;flat in float vSeed;flat in vec2 vHalf;out vec4 color;uniform float uTime,uBeat;
+in vec2 vP;flat in vec4 vLook;flat in float vSeed;flat in vec2 vHalf;out vec4 color;uniform float uTime,uBeat,uDay;
 const vec3 INK=vec3(.028,.027,.031),BONE=vec3(.95,.92,.85),RED=vec3(.85,.07,.075),PALE=vec3(.82,.91,.97),GOLD=vec3(.93,.66,.18),VIOLET=vec3(.60,.40,.88),JADE=vec3(.27,.70,.55);
-vec3 ofHue(float c){return c<.5?RED:c<1.5?PALE:c<2.5?BONE:c<3.5?INK:c<4.5?GOLD:c<5.5?VIOLET:JADE;}
+vec3 ofHue(float c){if(uDay>.5&&c>.5&&c<3.5)return c<1.5?vec3(.07,.25,.42):c<2.5?INK:BONE;return c<.5?RED:c<1.5?PALE:c<2.5?BONE:c<3.5?INK:c<4.5?GOLD:c<5.5?VIOLET:JADE;}
 void main(){
   int kind=int(vLook.x+.5);float t=vLook.y,r=length(vP),w=fwidth(r)*1.2;vec3 c=ofHue(vLook.z);float a=0.;
   if(kind==0){
@@ -286,7 +286,7 @@ export const INK = {
   fragment: `${LIGHT}${HATCH}
 in vec2 vUv;out vec4 color;
 uniform sampler2D uScene,uNear,uWide,uForm;uniform vec2 uSize;uniform vec4 uShock[3];uniform vec3 uSpeed,uShatter;
-uniform float uTime,uBoil,uPitch,uGain,uImpact,uFreeze,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade;
+uniform float uTime,uBoil,uPitch,uGain,uImpact,uFreeze,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade,uDay;
 vec2 cell(vec2 p,out float edge){vec2 g=floor(p),best=vec2(0.);float d1=9.,d2=9.;
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=g+vec2(x,y);vec2 o=N(c*.0371+.21).rg;float d=distance(p,c+.5+(o-.5)*.95);if(d<d1){d2=d1;d1=d;best=c;}else if(d<d2)d2=d;}
   edge=d2-d1;return best;}
@@ -323,6 +323,10 @@ void main(){
     if(uImpact<1.5)o=mix(BONE,INK,s);else if(uImpact<2.5)o=mix(RED,INK,s);else o=mix(INK,BONE,s);}
   if(uShatter.z>0.)o=mix(mix(o,INK,gone),BONE,crack*(1.-gone));
   if(uWipe>0.){float n=N(vUv*vec2(uAspect,1.)*.55).r*.6+N(vUv*vec2(uAspect,1.)*1.7).b*.25;float d=mix(vUv.y,1.-vUv.y,uWipeWay)*.85+n*.5;float e=d-uWipe*1.6+.02;o=mix(INK,o,smoothstep(0.,.012,e));}
+  /* In full daylight the plate is printed the other way round: paper for ink, ink for bone. Colours stay, a
+     little darker, and the pale blue of the player becomes a deep one. */
+  if(uDay>0.){float M=max(o.r,max(o.g,o.b)),s=(M-min(o.r,min(o.g,o.b)))/(M+.001),blue=smoothstep(.02,.10,o.b-o.r);
+    vec3 z=mix(BONE,mix(INK,vec3(.07,.25,.42),blue),clamp((M-.03)/.87,0.,1.));o=mix(o,mix(z,o*.86,smoothstep(.30,.5,s)*smoothstep(.12,.3,M)),uDay);}
   float bar=step(vUv.y,uBars)+step(1.-uBars,vUv.y);o=mix(o,INK,min(bar,1.));
   o*=uFade;o+=(fract(sin(dot(px,vec2(12.98,78.23))+uBoil)*43758.5)-.5)*.022;
   color=vec4(o,1.);

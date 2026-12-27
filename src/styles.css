@@ -22,7 +22,10 @@
 }
 
 :root {
-  --ink: #070708;
+  --night: 7 7 8;
+  --ink: rgb(var(--night));
+  --sheet: #0d0d0f;
+  --lift: #17171a;
   --bone: #ece4d5;
   --ash: #b3aa9b;
   --blood: #cc1213;
@@ -32,7 +35,25 @@
   --violet: #b592f0;
   --jade: #56c9a5;
   --line: rgb(236 228 213 / 24%);
+  /* Size of what is read, chosen in the settings. */
+  --text: 1;
   color-scheme: dark;
+}
+/* The sixth night is a day: the ink and the paper change places, colours darken to stay readable. */
+.day {
+  --night: 236 228 213;
+  --bone: #070708;
+  --sheet: #f3ecdf;
+  --lift: #fbf7ef;
+  --ash: #4f483d;
+  --blood: #cc1213;
+  --ember: #a80d0e;
+  --pale: #1c4468;
+  --gold: #744600;
+  --violet: #55309a;
+  --jade: #0b5c45;
+  --line: rgb(7 7 8 / 30%);
+  color-scheme: light;
 }
 
 * {
@@ -184,7 +205,7 @@ small {
   top: 30%;
   height: 34%;
   width: 6px;
-  background: rgb(7 7 8 / 70%);
+  background: rgb(var(--night) / 70%);
   box-shadow: 0 0 0 1px var(--line);
 }
 #grip b {
@@ -217,7 +238,7 @@ small {
   right: 20%;
   bottom: calc(env(safe-area-inset-bottom) + 12px);
   height: 4px;
-  background: rgb(7 7 8 / 70%);
+  background: rgb(var(--night) / 70%);
   box-shadow: 0 0 0 1px var(--line);
 }
 #charge b {
@@ -509,6 +530,10 @@ button:active {
   transform: translateY(1px);
 }
 
+.title .name p {
+  width: fit-content;
+  margin-inline: auto;
+}
 .title {
   justify-content: space-between;
   align-items: center;
@@ -518,8 +543,45 @@ button:active {
   margin-top: 3vh;
 }
 .title h1 {
-  -webkit-text-stroke: 14px var(--ink);
+  -webkit-text-stroke: 10px var(--ink);
   paint-order: stroke fill;
+}
+/* The mark is the fourth letter: it stands on the same line as the others. */
+.logo {
+  white-space: nowrap;
+  font-size: clamp(3rem, 17.4vmin, 10rem);
+  margin-bottom: 0.12em;
+}
+.logo .mark {
+  display: inline-block;
+  height: 0.98em;
+  width: auto;
+  margin: 0 0.03em;
+  vertical-align: -0.035em;
+  overflow: visible;
+}
+.mark .hull,
+.mark .lid {
+  fill: var(--bone);
+  stroke: var(--ink);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.mark .eye,
+.mark .tear {
+  fill: var(--blood);
+  stroke: var(--ink);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+.mark .ribs,
+.mark .slit {
+  fill: var(--ink);
+}
+.title .name p,
+.where {
+  padding: 2px 10px;
+  background: rgb(var(--night) / 72%);
 }
 .title .name p {
   font-size: 1.125rem;
@@ -534,17 +596,23 @@ button:active {
     0 0 3px var(--ink);
 }
 .title .row button {
-  background: rgb(7 7 8 / 72%);
+  background: rgb(var(--night) / 72%);
 }
 .warning,
 .paused,
 .defeat,
 .choice {
-  justify-content: center;
   align-items: center;
   gap: 18px;
   text-align: center;
-  background: rgb(7 7 8 / 84%);
+  background: rgb(var(--night) / 84%);
+}
+/* Centred by margins: a list longer than the screen can still be scrolled up to its top. */
+:is(.warning, .paused, .defeat, .choice) > :first-child {
+  margin-top: auto;
+}
+:is(.warning, .paused, .defeat, .choice) > :last-child {
+  margin-bottom: auto;
 }
 .warning p {
   max-width: 40ch;
@@ -553,45 +621,111 @@ button:active {
   background: var(--ink);
 }
 
-.dialogue {
+/* Dialogues: a plain sheet under the faces, one line in full, the previous one above it. */
+#screen.dialogue {
   justify-content: flex-end;
+  padding: 0;
 }
-.dialogue {
-  background: linear-gradient(transparent 50%, rgb(7 7 8 / 92%) 74%);
+.sheet {
+  --voice: var(--bone);
+  position: relative;
+  width: 100%;
+  background: var(--ink);
+  border-top: 3px solid var(--voice);
+  padding: 14px max(20px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.sheet > * {
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+[data-who="none"] {
+  --voice: var(--ash);
+}
+[data-who="algol"] {
+  --voice: var(--pale);
+}
+[data-who="nova"] {
+  --voice: var(--ember);
+}
+[data-who="suri"],
+[data-who="awa"] {
+  --voice: var(--jade);
+}
+[data-who="dorn"] {
+  --voice: var(--gold);
+}
+[data-who="child"],
+[data-who="lou"] {
+  --voice: var(--violet);
 }
 .talk {
-  width: min(100%, 720px);
-  margin: 0 auto;
-  min-height: 31vh;
-  padding-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--text) * 13.4rem);
+  cursor: pointer;
+}
+.before {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex: none;
+  /* Always the room of two lines: what is being read never moves. */
+  height: 2.8em;
+  font-size: calc(var(--text) * 0.9375rem);
+  line-height: 1.4;
+  color: var(--ash);
 }
 .who {
+  padding-top: 12px;
   font:
-    800 1.2rem/1.3 Shippori,
+    800 calc(var(--text) * 1.2rem) / 1.3 Shippori,
     serif;
-  color: var(--ash);
-  min-height: 1.4em;
-  text-shadow: 0 0 6px var(--ink);
-}
-.talk[data-who="algol"] .who,
-.talk[data-who="algol"] .words {
-  color: var(--pale);
-}
-.talk[data-who="nova"] .who {
-  color: var(--ember);
+  color: var(--voice);
 }
 .words {
-  font:
-    800 clamp(1.45rem, 5.4vmin, 2.2rem)/1.35 Shippori,
-    serif;
+  font-size: calc(var(--text) * 1.3125rem);
+  line-height: 1.45;
+  max-width: 36em;
   text-wrap: pretty;
-  text-shadow:
-    0 0 10px var(--ink),
-    0 0 4px var(--ink),
-    0 0 2px var(--ink);
+}
+/* What is told has no voice: a line in the margin says so, and the letters are lighter. */
+[data-who="none"] .words {
+  padding-left: 14px;
+  border-left: 3px solid var(--ash);
+  font-weight: 400;
 }
 .rest {
   opacity: 0;
+}
+.tools {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.tools button {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-weight: 600;
+  color: var(--ash);
+}
+.tools button:hover {
+  color: var(--bone);
+}
+.tools .back {
+  margin-left: -12px;
+}
+.tools button:disabled {
+  visibility: hidden;
+}
+.count {
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--ash);
+  font-variant-numeric: tabular-nums;
 }
 .next {
   position: absolute;
@@ -600,35 +734,140 @@ button:active {
   height: 100%;
   animation: none !important;
 }
-.next::after {
-  content: "";
-  position: absolute;
-  right: 26px;
-  bottom: max(26px, env(safe-area-inset-bottom));
-  border: 8px solid transparent;
-  border-top-color: var(--blood);
-  border-bottom: 0;
-  animation: nod 1s steps(2) infinite;
-}
 .next:focus-visible {
   outline-offset: -8px;
 }
-@keyframes nod {
-  to {
-    transform: translateY(8px);
-  }
+.next:focus-visible ~ .sheet .words {
+  outline: 3px solid var(--pale);
+  outline-offset: 8px;
 }
-.skip {
-  position: absolute;
-  z-index: 1;
-  top: max(10px, env(safe-area-inset-top));
-  right: 12px;
-  min-height: 48px;
-  padding: 8px 14px;
+.said {
+  margin: 0 0 14px;
+  font-size: calc(var(--text) * 1.0625rem);
+}
+.said strong {
+  display: block;
+  color: var(--voice, var(--bone));
+}
+.said[data-who="none"] {
+  padding-left: 12px;
+  border-left: 2px solid var(--ash);
+  font-weight: 400;
+}
+
+/* Opening of a night, and last pages */
+.chapter {
+  background: rgb(var(--night) / 93%);
+}
+.chapter .panel {
+  margin: auto;
+  gap: 14px;
+}
+.chapter h2 {
+  margin-top: 8px;
+  font-size: 1.25rem;
+}
+.chapter ul,
+.thread {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.chapter li,
+.thread li {
+  padding-left: 14px;
+  border-left: 3px solid var(--ash);
+  font-size: calc(var(--text) * 1.0625rem);
+}
+.kicker {
   font-weight: 600;
-  text-shadow:
-    0 0 6px var(--ink),
-    0 0 2px var(--ink);
+  color: var(--gold);
+}
+.aim {
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.chapter .aim {
+  font-size: 1.1875rem;
+}
+.closing {
+  text-align: center;
+  gap: 22px;
+}
+.closing .main {
+  padding-inline: 34px;
+  justify-self: center;
+}
+dialog .aim strong {
+  display: block;
+  font-size: 1.4rem;
+}
+
+/* The book */
+.book {
+  max-width: 34em;
+  font-size: calc(var(--text) * 1.0938rem);
+  line-height: 1.6;
+}
+.book h2 {
+  margin: 2.4em 0 1em;
+  line-height: 1.15;
+}
+.book h2 small {
+  font:
+    600 1rem Barlow,
+    sans-serif;
+  color: var(--gold);
+}
+.book p {
+  margin: 0;
+  text-indent: 1.3em;
+}
+.book h2 + p,
+.book h3 + p {
+  text-indent: 0;
+}
+.book .sign {
+  margin-top: 2em;
+  text-align: right;
+}
+.keep {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.steps {
+  padding-left: 1.4em;
+  display: grid;
+  gap: 14px;
+}
+.steps strong {
+  font:
+    600 1.0625rem Barlow,
+    sans-serif;
+}
+dialog .file {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--ash);
+  font-weight: 600;
+  cursor: pointer;
+}
+.sr:focus-visible + .file {
+  outline: 3px solid var(--pale);
+  outline-offset: 3px;
+}
+.invite:empty {
+  display: none;
+}
+.invite {
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  background: rgb(var(--night) / 82%);
 }
 
 .panel {
@@ -640,7 +879,7 @@ button:active {
 .camp .panel,
 .result .panel {
   padding-top: 36px;
-  background: linear-gradient(transparent, rgb(7 7 8 / 88%) 60px);
+  background: linear-gradient(transparent, rgb(var(--night) / 88%) 60px);
 }
 .level {
   display: flex;
@@ -739,7 +978,7 @@ button:active {
   padding: 10px 14px;
   min-height: 60px;
   border: 1px solid var(--line);
-  background: rgb(7 7 8 / 72%);
+  background: rgb(var(--night) / 72%);
 }
 .shard strong {
   font-size: 1.15rem;
@@ -748,7 +987,7 @@ button:active {
 .shard:hover,
 .shard[aria-pressed="true"] {
   border-color: var(--pale);
-  background: #14181c;
+  background: var(--lift);
 }
 .shard[aria-pressed="true"] strong::after {
   content: " (serti)";
@@ -791,7 +1030,7 @@ button:active {
   padding: 24px 20px;
   text-align: left;
   border: 2px solid var(--blood);
-  background: rgb(7 7 8 / 80%);
+  background: rgb(var(--night) / 80%);
 }
 .verdict strong {
   font-size: 2.2rem;
@@ -816,12 +1055,12 @@ dialog {
   margin: auto;
   padding: 0 20px 20px;
   border: 1px solid var(--ash);
-  background: #0d0d0f;
+  background: var(--sheet);
   color: var(--bone);
   overflow-y: auto;
 }
 dialog::backdrop {
-  background: rgb(7 7 8 / 78%);
+  background: rgb(var(--night) / 78%);
 }
 dialog header {
   position: sticky;
@@ -832,7 +1071,7 @@ dialog header {
   align-items: center;
   margin: 0 -20px 12px;
   padding: 8px 8px 8px 20px;
-  background: #0d0d0f;
+  background: var(--sheet);
   border-bottom: 1px solid var(--line);
 }
 dialog h2 {
@@ -842,6 +1081,7 @@ dialog p {
   margin: 12px 0;
 }
 dialog .close {
+  flex: none;
   width: 48px;
   padding: 0;
   font-size: 1.8rem;
@@ -958,7 +1198,7 @@ noscript p {
   .camp .panel,
   .result .panel {
     margin: auto 6vw auto auto;
-    background: rgb(7 7 8 / 82%);
+    background: rgb(var(--night) / 82%);
     padding: 24px;
   }
   .title {
@@ -966,14 +1206,17 @@ noscript p {
     text-align: left;
     padding: 5vh 6vw;
   }
+  .talk {
+    min-height: calc(var(--text) * 9.6rem);
+  }
+  .title .name p {
+    margin-inline: 0;
+  }
   .title .row {
     justify-content: flex-start;
   }
   .pair {
     grid-template-columns: 1fr 1fr;
-  }
-  .talk {
-    min-height: 26vh;
   }
 }
 @media (max-height: 720px) and (max-width: 759px) {
@@ -982,8 +1225,7 @@ noscript p {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #screen > *,
-  .next::after {
+  #screen > * {
     animation: none;
   }
 }
@@ -1024,7 +1266,7 @@ noscript p {
   place-items: center;
   border-radius: 50%;
   border: 2px solid var(--hue);
-  background: rgb(7 7 8 / 58%);
+  background: rgb(var(--night) / 58%);
   color: var(--bone);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1036,7 +1278,7 @@ noscript p {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(rgb(7 7 8 / 82%) calc(var(--v, 0) * 360deg), transparent 0);
+  background: conic-gradient(rgb(var(--night) / 82%) calc(var(--v, 0) * 360deg), transparent 0);
 }
 #rites span {
   position: relative;
@@ -1056,8 +1298,8 @@ noscript p {
   border-style: dashed;
 }
 #rites button.held {
-  box-shadow: 0 0 0 5px rgb(7 7 8 / 60%);
-  background: rgb(7 7 8 / 88%);
+  box-shadow: 0 0 0 5px rgb(var(--night) / 60%);
+  background: rgb(var(--night) / 88%);
 }
 #rites button.set {
   background: var(--hue);
@@ -1074,7 +1316,7 @@ noscript p {
   right: 30%;
   bottom: calc(env(safe-area-inset-bottom) + 21px);
   height: 4px;
-  background: rgb(7 7 8 / 70%);
+  background: rgb(var(--night) / 70%);
 }
 #fervor b {
   display: block;
@@ -1122,7 +1364,12 @@ noscript p {
 
 /* Map of the night */
 .night {
-  background: linear-gradient(rgb(7 7 8 / 30%), rgb(7 7 8 / 55%) 45%, rgb(7 7 8 / 92%) 62%);
+  background: linear-gradient(
+    rgb(var(--night) / 90%) 120px,
+    rgb(var(--night) / 40%) 210px,
+    rgb(var(--night) / 55%) 45%,
+    rgb(var(--night) / 92%) 62%
+  );
 }
 .sky {
   flex: 1;
@@ -1295,7 +1542,7 @@ noscript p {
     align-self: end;
   }
   .night {
-    background: linear-gradient(90deg, rgb(7 7 8 / 45%) 50%, rgb(7 7 8 / 90%) 66%);
+    background: linear-gradient(90deg, rgb(var(--night) / 45%) 50%, rgb(var(--night) / 90%) 66%);
   }
 }
 
@@ -1317,7 +1564,7 @@ noscript p {
   padding: 14px 18px;
   min-height: 64px;
   border: 1px solid var(--ash);
-  background: rgb(7 7 8 / 80%);
+  background: rgb(var(--night) / 80%);
 }
 .answer strong {
   display: block;
@@ -1329,7 +1576,7 @@ noscript p {
   margin-top: 3px;
 }
 .answer:hover {
-  background: #17171a;
+  background: var(--lift);
   border-color: var(--bone);
 }
 .answer.earned {
@@ -1348,7 +1595,7 @@ noscript p {
 
 /* What is received, rites and names */
 .gains {
-  background: linear-gradient(transparent, rgb(7 7 8 / 90%) 40%);
+  background: linear-gradient(transparent, rgb(var(--night) / 90%) 40%);
 }
 .gain {
   padding: 12px 0 12px 16px;
@@ -1383,7 +1630,7 @@ dialog .rite .wear {
   color: var(--hue);
 }
 .wear[aria-pressed="true"] {
-  background: #17171a;
+  background: var(--lift);
   box-shadow: inset 4px 0 0 var(--hue);
 }
 .wear[aria-pressed="true"] strong::after {
@@ -1479,7 +1726,7 @@ output {
   font-variant-numeric: tabular-nums;
 }
 .news {
-  background: rgb(7 7 8 / 82%);
+  background: rgb(var(--night) / 82%);
 }
 .news:not(:empty) {
   padding: 10px 14px 2px;

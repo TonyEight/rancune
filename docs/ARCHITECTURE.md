@@ -1,6 +1,6 @@
 # Architecture
 
-Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de `src/`. Modèles, polices, dessin et musique voyagent dedans. `sw.js` garde une copie pour jouer hors réseau quand un site sert le jeu.
+Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de `src/`. Modèles, polices, dessin et musique voyagent dedans. `site.json` porte le seul réglage propre à un site : l'identifiant Google. `sw.js` garde une copie pour jouer hors réseau quand un site sert le jeu.
 
 ## Le principe : quatre couches qui ne se mélangent pas
 
@@ -16,14 +16,15 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `main.js` | relie tout, tient l'horloge, déroule l'histoire dans l'ordre |
 | Règles | `world.js` | vol, tirs, marques, temps figé, frappes, emprise |
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
-| | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main et Nova, puis les cinq étoiles |
+| | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |
 | | `boosts.js` | braises et ferveur, reliques, serments |
 | | `build.js`, `levels.js` | progression et difficulté, traduites en nombres pour les règles |
-| Récit | `nights.js` | les cinq nuits, leurs lieux, leurs réponses |
-| | `story.js` | prologue, étoiles, voix, fins, murmures |
+| Récit | `nights.js` | les sept nuits, leurs lieux, leurs réponses |
+| | `story.js` | prologue, étoiles, voix, fins, faits connus et questions ouvertes |
+| | `pages.js`, `book.js` | ce que le livre dit de chaque lieu, puis la partie réécrite en roman |
 | | `fate.js` | conditions, conséquences, heures, fins |
-| | `save.js` | sauvegarde, réparation, conversion, code de transfert |
+| | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
 | | `spectacle.js` | rites, braises, reliques, âmes |
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
@@ -31,7 +32,14 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
 | | `panels.js` | ce dont chaque menu est fait |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
-| | `updates.js` | numéro installé, nouvelle version |
+| | `talk.js` | les dialogues : rythme, retour, relecture |
+| | `reader.js` | lire le livre, l'enregistrer, le ranger |
+| | `mark.js` | le dessin de l'icône et du titre |
+| Partie et appareil | `vault.js` | seconde copie de la partie, et parties remplacées |
+| | `keeper.js` | fichier, texte, choix entre deux parties |
+| | `drive.js` | copie dans le Google Drive du joueur |
+| | `home.js` | installer le jeu, selon l'appareil |
+| Interface | `updates.js` | numéro installé, nouvelle version |
 | | `dom.js`, `math.js` | petits outils |
 
 ## Une image, étape par étape
@@ -59,6 +67,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
 - **Un lieu, une réponse, une réplique** : voir [Récit et décisions](RECIT.md).
 - **Un niveau de difficulté** : `levels.js`, voir [Équilibrage](EQUILIBRAGE.md).
+- **L'icône** : `mark.js`, puis `node tools/icons.mjs`.
+- **Une lettre qui manque dans une police** : `tools/fonts.py`.
 - **Une musique** : `music.js`, où chaque tambour est une ligne de "X" et de points.
 - **Un modèle** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
 
@@ -68,14 +78,20 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 | --- | --- | --- |
 | Tout dessiner en direct | une seule main pour toute l'image, et des combats jamais deux fois identiques | la carte graphique travaille en continu |
 | Des règles sans écran | des robots mesurent la difficulté au lieu de la deviner | tout effet visible doit être annoncé par un événement |
-| Un récit en données | un test peut jouer 6 000 histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
+| Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
+| Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |
 | Aucune bibliothèque dans la page | rien à mettre à jour, rien d'inconnu dans le fichier | le moteur de dessin est à notre charge |
 
 ## La sauvegarde
 
-Un seul objet, sous la clé `rancune` du navigateur. `repair()` reconstruit une partie valide à partir de n'importe quoi : un fichier abîmé ne bloque jamais le jeu. `shape` donne la version du format, et `convert()` traduit les parties de la première version.
+Un seul objet, sous la clé `rancune` du navigateur, daté à chaque écriture (`at`). `repair()` reconstruit une partie valide à partir de n'importe quoi : un fichier abîmé ne bloque jamais le jeu. `shape` donne la version du format, et `convert()` traduit les parties plus anciennes.
+
+1. `keep()` écrit dans la mémoire simple du navigateur, puis en double dans sa base de données (`vault.js`).
+2. Au lancement, la plus récente des deux gagne.
+3. Un autre onglet qui écrit arrête celui-ci : deux pages ne se marchent jamais dessus.
+4. Avec Drive, `settleCopies()` compare trois dates : ici, là-bas, et la dernière copie commune. Si les deux ont avancé, le joueur choisit. La partie remplacée est toujours gardée.
 
 ## La page livrée
 
-Elle est verrouillée par une politique de sécurité à empreintes : seuls le script et le style assemblés par `build.mjs` peuvent s'exécuter, et aucune adresse extérieure n'est joignable. Les tests vérifient ces deux points, ainsi que le poids.
+Elle est verrouillée par une politique de sécurité à empreintes : seuls le script et le style assemblés par `build.mjs` peuvent s'exécuter, et aucune adresse extérieure n'est joignable. Une seule exception, si `site.json` porte un identifiant Google : l'adresse de Drive. Les tests vérifient ces deux points, ainsi que le poids.

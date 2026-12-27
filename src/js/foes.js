@@ -15,6 +15,10 @@ const KINDS = {
   lantern: { life: 120, r: 0.8, xp: 18, size: 0.95, embers: 5 },
   bell: { life: 260, r: 0.95, xp: 24, size: 1, embers: 7 },
   weaver: { life: 150, r: 0.8, xp: 20, size: 0.95, embers: 5 },
+  buoy: { life: 46, r: 0.7, xp: 8, size: 0.85, embers: 2 },
+  wagon: { life: 170, r: 0.85, xp: 12, size: 1, embers: 3 },
+  mistress: { life: 520, r: 0.95, xp: 40, size: 1.15, embers: 9 },
+  quill: { life: 130, r: 0.7, xp: 16, size: 0.95, embers: 4 },
   soul: { life: 1e9, r: 0.6, xp: 0, size: 0.8, embers: 0, unmarked: true, limb: true, touch: false },
 };
 
@@ -193,6 +197,103 @@ const ACTS = {
     });
     if (f.count % 2 === 0) fan(w, f, 3, 0.7, 4.6);
     f.tx = clamp(-f.tx + between(w, -0.8, 0.8), -3.8, 3.8);
+    say(w, "thread", { x: f.x, y: f.y });
+  },
+
+  // A mine of the harbour. Needles make it burst; the blade opens it without a sound.
+  buoy(w, f, dt) {
+    f.x = chase(f.x, f.tx + Math.sin(f.t * 0.7 + f.id) * 0.8, 1.5, dt);
+    f.y = chase(f.y, f.ty + Math.sin(f.t * 1.2 + f.id * 2) * 0.3 - Math.max(0, f.t - 6) * 0.35, 1.4, dt);
+    f.turn = Math.sin(f.t * 1.4 + f.id) * 0.3;
+    f.charge = 0.5 + 0.5 * Math.sin(f.t * 5);
+    if (f.y < -9.5) f.left = true;
+  },
+
+  // One car of a train: it crosses the field, comes back from the other side, and empties itself on the way.
+  wagon(w, f, dt) {
+    f.x += f.way * (f.speed ?? 3.4) * dt * Math.sqrt(w.hard / 2);
+    f.y = chase(f.y, f.ty, 3, dt);
+    if (f.x * f.way > 7.2) f.x -= f.way * 14.4;
+    f.away = Math.abs(f.x) > 5.6;
+    f.clock += dt;
+    f.charge = clamp((f.clock - 1.3) / 0.5);
+    if (f.clock < 1.8 || f.away) return;
+    f.clock = 0;
+    for (const a of [-0.22, 0.22]) orb(w, f.x, f.y - 0.5, -Math.PI / 2 + a, 3.6, { fall: 1.2, shape: 1, r: 0.15 });
+    say(w, "spit", { x: f.x, y: f.y, n: 2 });
+  },
+
+  // She walks ahead of her class. When she turns round everything stops, and whoever moves is seen.
+  mistress(w, f, dt) {
+    settle(f, dt, 1);
+    f.clock += dt;
+    f.looks ??= false;
+    f.charge = f.looks ? 1 : clamp((f.clock - 3) / 0.7);
+    f.turn = chase(f.turn, f.looks ? Math.PI : 0, 9, dt);
+    if (!f.looks) {
+      f.beat = (f.beat || 0) + dt;
+      if (f.beat > 0.55 && f.t > 1.4 && f.clock < 3) {
+        f.beat = 0;
+        f.count = (f.count || 0) + 1;
+        crown(w, f, 9, 3, f.count * 0.31);
+      }
+      if (f.clock < 3.7 || f.t < 2) return;
+      Object.assign(f, { looks: true, clock: 0, seen: 0, from: [w.me.x, w.me.y] });
+      w.still = 1.7;
+      say(w, "still", { x: f.x, y: f.y });
+      return;
+    }
+    // Sliding a little is forgiven: the finger is never perfectly still.
+    if (f.clock > 0.3 && !f.seen && Math.hypot(w.me.x - f.from[0], w.me.y - f.from[1]) > 0.7) {
+      f.seen = 1;
+      const a = toward(w, f.x, f.y);
+      threat(w, {
+        shape: "line",
+        x: f.x,
+        y: f.y,
+        x2: f.x + Math.cos(a) * 24,
+        y2: f.y + Math.sin(a) * 24,
+        r: 0.7,
+        warn: 0.55,
+        last: 0.3,
+        beam: true,
+      });
+      say(w, "lock", { x: f.x, y: f.y });
+    }
+    if (f.clock > 0.3 && f.clock < 0.34) f.from = [w.me.x, w.me.y];
+    if (f.clock > 1.7) Object.assign(f, { looks: false, clock: 0 });
+  },
+
+  // It draws the scenery to close it: every stroke it leaves behind cuts for a while.
+  quill(w, f, dt) {
+    f.clock += dt * Math.sqrt(w.hard / 1.6);
+    f.goal ??= [f.tx, f.ty];
+    f.x = chase(f.x, f.goal[0], 2.4, dt);
+    f.y = chase(f.y, f.goal[1], 2.4, dt);
+    f.turn = Math.sin(f.t * 9) * 0.25;
+    f.charge = clamp(f.clock / 1.15);
+    if (f.clock < 1.15 || f.t < 1) return;
+    f.clock = 0;
+    f.count = (f.count || 0) + 1;
+    const from = [f.x, f.y];
+    // Two strokes high in the sky, then one that comes down to look for the ship.
+    f.goal =
+      f.count % 3 === 0
+        ? [clamp(w.me.x + between(w, -1, 1), -4, 4), clamp(w.me.y + between(w, 2.4, 3.6), -4, 5)]
+        : [between(w, -4, 4), between(w, 1.5, 7)];
+    const a = Math.atan2(f.goal[1] - from[1], f.goal[0] - from[0]);
+    const line = {
+      shape: "line",
+      x: from[0] - Math.cos(a),
+      y: from[1] - Math.sin(a),
+      r: 0.13,
+      warn: 0.8,
+      last: 2.4,
+      thread: true,
+      by: f.id,
+    };
+    threat(w, { ...line, x2: f.goal[0] + Math.cos(a) * 1.5, y2: f.goal[1] + Math.sin(a) * 1.5 });
+    if (f.count % 2) fan(w, f, 3, 0.6, 4.4);
     say(w, "thread", { x: f.x, y: f.y });
   },
 

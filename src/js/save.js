@@ -1,6 +1,7 @@
-/** The save: written at each place in the browser, and carried to another device by a code. */
+/** The save: written at each place in the browser, and carried to another device by a file, a text or a Drive. */
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
+import { SHELF } from "./fate.js";
 import { FINE, LEVELS, plainFine } from "./levels.js";
 import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
@@ -11,7 +12,7 @@ import { ENDINGS, VOICES } from "./story.js";
 const KEY = "rancune";
 
 /** Shape of the save. It goes up when an older save must be converted. */
-const SHAPE = 2;
+const SHAPE = 3;
 
 /** Steps of a night: words of the evening, map, choice in front of the star. */
 const STEPS = ["opening", "map", "verdict"];
@@ -35,7 +36,17 @@ export const newSave = () => ({
   flags: [],
   trust: { suri: 0, nova: 0, dorn: 0 },
   voices: [],
+  /** Names already known when the story in progress began: the book needs them to tell it again. */
+  known: [],
+  /** Falls in each place of this story: { "1.quay": 2 }. */
+  trips: {},
   endings: [],
+  /** Finished stories, the oldest first, kept to be read again. */
+  shelf: [],
+  /** Seconds played: in this story, then in all. */
+  time: { story: 0, all: 0 },
+  /** Instant of the last writing, to know which of two copies is the latest. */
+  at: 0,
   hero: {
     level: 1,
     xp: 0,
@@ -50,7 +61,18 @@ export const newSave = () => ({
   oaths: [],
   learned: { strike: 0, dodge: 0, rite: 0, set: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
-  settings: { calm: false, shake: 1, music: 0.7, sound: 0.8, warned: false, level: "fair", fine: plainFine() },
+  settings: {
+    calm: false,
+    shake: 1,
+    music: 0.7,
+    sound: 0.8,
+    text: 1,
+    pace: 1,
+    warned: false,
+    home: true,
+    level: "fair",
+    fine: plainFine(),
+  },
   /** Version whose novelties have been read. */
   seen: "",
 });
@@ -98,6 +120,47 @@ function convert(old) {
   };
 }
 
+/** Hours of the nights of version 2, and what each one gained since. */
+const GAINED = [2, 3, 3, 3, 3];
+
+/**
+ * Turns a save of version 2 into the present shape. The night in progress receives the hours added since.
+ * @param {any} old
+ */
+const lengthen = (old) => ({
+  ...old,
+  shape: SHAPE,
+  hours: Number.isFinite(old.hours) ? old.hours + (GAINED[old.night - 1] ?? 0) : undefined,
+});
+
+/**
+ * Places written in a list of answers, when they exist.
+ * @param {any} from
+ * @param {number} low
+ * @param {number} high
+ * @param {boolean} [stars] whether stars count as places
+ */
+function placed(from, low, high, stars = false) {
+  const out = {};
+  for (const [k, v] of Object.entries(from && typeof from === "object" ? from : {})) {
+    const [n, id] = k.split(".");
+    const night = NIGHTS[n - 1];
+    if (night && (Object.hasOwn(night.places, id) || (stars && id === night.star))) out[k] = whole(v, low, high, low);
+  }
+  return out;
+}
+
+/**
+ * Choices made in front of the stars, when both exist.
+ * @param {any} from
+ */
+const sealed = (from) =>
+  Object.fromEntries(
+    Object.entries(from && typeof from === "object" ? from : {}).filter(
+      ([star, choice]) => NIGHTS.slice(0, 4).some((n) => n.star === star) && ["devour", "soothe"].includes(choice),
+    ),
+  );
+
 /**
  * Rebuilds a valid save from anything: a damaged file must never prevent from playing.
  * @param {any} from
@@ -106,26 +169,43 @@ export function repair(from) {
   const s = newSave();
   if (!from || typeof from !== "object") return s;
   if (from.shape === 1) from = convert(from);
+  if (from.shape === 2) from = lengthen(from);
   // A field can be missing, null or of another kind: only objects are read.
-  const [hero, learned, best, settings, trust, done] = ["hero", "learned", "best", "settings", "trust", "done"].map((k) =>
+  const [hero, learned, best, settings, trust, time] = ["hero", "learned", "best", "settings", "trust", "time"].map((k) =>
     from[k] && typeof from[k] === "object" ? from[k] : {},
   );
   s.started = from.started === true;
   s.cycle = whole(from.cycle, 1, 99, 1);
   s.night = whole(from.night, 1, NIGHTS.length, 1);
   const night = nightAt(s.night);
-  s.hours = whole(from.hours, 0, night.hours + 3, night.hours);
+  s.hours = whole(from.hours, 0, night.hours + 5, night.hours);
   s.step = STEPS.includes(from.step) ? from.step : "opening";
   s.place = typeof from.place === "string" && Object.hasOwn(night.places, from.place) ? from.place : null;
   s.lives = from.lives === null || from.lives === undefined ? null : whole(from.lives, 1, 20, null);
   s.grip = Number.isFinite(from.grip) ? clamp(from.grip, 0, 95) : 0;
   s.ashes = whole(from.ashes, 0, 99999, 0);
-  for (const [k, v] of Object.entries(done || {})) {
-    const [n, id] = k.split(".");
-    if (NIGHTS[n - 1] && Object.hasOwn(NIGHTS[n - 1].places, id)) s.done[k] = whole(v, -1, 9, -1);
-  }
+  s.done = placed(from.done, -1, 9);
+  s.trips = placed(from.trips, 0, 99, true);
+  s.known = known(from.known, VOICES);
+  for (const k of Object.keys(s.time)) s.time[k] = whole(time[k], 0, 1e8, 0);
+  s.at = whole(from.at, 0, 1e14, 0);
+  if (Array.isArray(from.shelf))
+    s.shelf = from.shelf
+      .filter((b) => b && typeof b === "object" && Object.hasOwn(ENDINGS, b.end))
+      .slice(-SHELF)
+      .map((b) => ({
+        end: b.end,
+        cycle: whole(b.cycle, 1, 99, 1),
+        night: whole(b.night, 1, NIGHTS.length, NIGHTS.length),
+        done: placed(b.done, -1, 9),
+        trips: placed(b.trips, 0, 99, true),
+        pacts: sealed(b.pacts),
+        known: known(b.known, VOICES),
+        level: Object.hasOwn(LEVELS, b.level ?? "") ? b.level : "fair",
+        time: whole(b.time, 0, 1e8, 0),
+      }));
   if (Array.isArray(from.flags))
-    s.flags = [...new Set(from.flags)].filter((f) => typeof f === "string" && /^[a-zA-Z]{1,20}$/.test(f)).slice(0, 80);
+    s.flags = [...new Set(from.flags)].filter((f) => typeof f === "string" && /^[a-zA-Z]{1,20}$/.test(f)).slice(0, 120);
   for (const k of Object.keys(s.trust)) s.trust[k] = whole(trust?.[k], -5, 5, 0);
   s.voices = known(from.voices, VOICES);
   s.oaths = known(from.oaths, OATHS).slice(0, OATHS_MAX);
@@ -144,13 +224,15 @@ export function repair(from) {
   const worn = known(hero.worn, s.hero.rites);
   s.hero.worn = [0, 1].map((i) => (worn.includes(hero.worn?.[i]) ? hero.worn[i] : null));
   if (s.hero.worn[0] && s.hero.worn[0] === s.hero.worn[1]) s.hero.worn[1] = null;
-  const stars = NIGHTS.map((n) => n.star);
-  for (const [star, choice] of Object.entries(hero.pacts || {}))
-    if (stars.includes(star) && ["devour", "soothe"].includes(choice)) s.hero.pacts[star] = choice;
+  s.hero.pacts = sealed(hero.pacts);
   for (const k of Object.keys(s.learned)) s.learned[k] = whole(learned?.[k], 0, 99, 0);
   for (const k of Object.keys(s.best)) s.best[k] = whole(best?.[k], 0, 1e7, s.best[k]);
   for (const k of ["calm", "warned"]) s.settings[k] = settings[k] === true;
   for (const k of ["shake", "music", "sound"]) if (Number.isFinite(settings[k])) s.settings[k] = clamp(settings[k]);
+  // Whether the page may still offer to be installed.
+  s.settings.home = settings.home !== false;
+  if (Number.isFinite(settings.text)) s.settings.text = clamp(settings.text, 0.85, 1.6);
+  if (Number.isFinite(settings.pace)) s.settings.pace = clamp(settings.pace, 0, 2);
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
   for (const [k, f] of Object.entries(FINE))
     if (Number.isFinite(settings.fine?.[k])) s.settings.fine[k] = clamp(settings.fine[k], f.low, f.high);
@@ -178,6 +260,17 @@ export function store(save) {
   } catch {
     return false;
   }
+}
+
+/**
+ * The latest of two writings of the same game: the one of localStorage, and its mirror.
+ * @param {object} first
+ * @param {any} second
+ */
+export function latest(first, second) {
+  if (!second) return first;
+  const other = repair(second);
+  return other.started && (!first.started || other.at > first.at) ? other : first;
 }
 
 /** Erases the save from this device. */
@@ -288,6 +381,8 @@ export function win(save, w, place) {
  * @param {object} w
  */
 export function fall(save, w) {
+  const where = `${save.night}.${w.fight}`;
+  save.trips[where] = (save.trips[where] ?? 0) + 1;
   const levels = gain(save.hero, w.tally.xp / 2);
   record(save, w);
   save.best.falls++;

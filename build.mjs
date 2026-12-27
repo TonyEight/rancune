@@ -1,8 +1,8 @@
 /**
  * Bundles src/ into one autonomous page, locked with a hash-based CSP, then checks its weight.
  *
- * Models and fonts travel inside the page: it can be opened from a disk, a server or a frame, and it
- * never asks anything from another site.
+ * Models and fonts travel inside the page: it can be opened from a disk, a server or a frame. It never asks
+ * anything from another site, unless site.json opens the synchronisation with the Drive of the player.
  */
 import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
@@ -25,6 +25,10 @@ const news = [...journal.split(/^## /m)[1].matchAll(/^- \*\*(.+?)\*\*/gm)]
   .map(([, title]) => title[0].toLowerCase() + title.slice(1))
   .join(", ")
   .replaceAll('"', "'");
+
+/** Identifier of the site at Google, public by nature. Without it the page can speak to no other site. */
+const { googleClientId: google } = JSON.parse(await readFile("site.json", "utf8"));
+if (google && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(google)) throw new Error("site.json : googleClientId n'a pas la bonne forme.");
 
 const js = await build({
   entryPoints: ["src/js/main.js"],
@@ -53,7 +57,7 @@ const csp = [
   `style-src ${hash(style)}`,
   "font-src data:",
   "img-src data: 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${google ? " https://www.googleapis.com" : ""}`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",
@@ -65,6 +69,8 @@ const template = (await readFile("src/index.html", "utf8")).replace(/\n\s*/g, "\
 const html = template
   .replace("__VERSION__", `${version} du ${released}`)
   .replace("__NEWS__", () => news)
+  .replace("__GOOGLE__", () => google)
+  .replace("__ICON__", (await readFile("icone.svg")).toString("base64"))
   .replace("__CSP__", () => csp)
   .replace("__CSS__", () => style)
   .replace("__MODELS__", (await readFile("src/models/models.bin")).toString("base64"))

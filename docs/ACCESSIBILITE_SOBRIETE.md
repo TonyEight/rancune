@@ -11,9 +11,10 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Les secousses se dosent de zéro au maximum.
 - Trois façons de jouer : pouce, souris, clavier.
 - La difficulté se règle à tout moment : quatre niveaux, puis la vitesse des tirs, leur nombre et des vies en plus. Aucun réglage ne ferme une partie du jeu.
-- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle seize écrans en trois tailles avec axe : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
+- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle une trentaine d'écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
 - Aucune information n'est donnée par la couleur seule : les tirs ennemis ont une forme et un contour, les dangers des hachures, les marques un dessin d'oeil, les ennemis jurés une auréole. La couleur d'une nuit ne change jamais celle du danger.
-- Les dialogues avancent au rythme du joueur et peuvent se passer.
+- Les dialogues avancent au rythme du joueur, sur un fond uni. On peut revenir d'une réplique, tout relire, passer, changer la taille du texte (de 85 à 160 %) et sa vitesse, jusqu'à l'affichage immédiat.
+- Le but de la nuit et les faits déjà appris se relisent à tout moment : reprendre après une longue pause ne demande pas de mémoire.
 
 ### Ce qui manque
 
@@ -26,22 +27,23 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,1 Mo, soit 2 Mo transférés après compression. Les visages et les ennemis plus détaillés expliquent presque toute la hausse depuis la première version (1,2 Mo).
+La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,6 Mo, soit 2,3 Mo transférés après compression. Les modèles sculptés expliquent l'essentiel de la hausse depuis la première version (1,2 Mo).
 
 | Contenu | Poids approximatif |
 | --- | --- |
-| Modèles sculptés | 2,7 Mo |
-| Programme, récit, dessin et musique compris | 225 Ko |
-| Polices | 80 Ko |
+| Modèles sculptés | 3,2 Mo |
+| Programme, récit, dessin et musique compris | 330 Ko |
+| Polices | 60 Ko |
 
 ### Ce qui est en place
 
 - Aucune image ni aucun fichier son : tout est dessiné et calculé sur l'appareil.
-- Une seule page à charger. Ensuite, une question à son propre site pour savoir s'il existe une version plus récente, au plus toutes les dix minutes. Aucun site tiers, aucune mesure d'audience, aucun compte.
+- Une seule page à charger. Ensuite, une question à son propre site pour savoir s'il existe une version plus récente, au plus toutes les dix minutes. Aucune mesure d'audience, aucun compte obligatoire. Le seul autre site possible est le Google Drive du joueur, s'il le demande : un fichier de quelques Ko.
 - Le dessin s'arrête en pause et quand la page est cachée. Le son aussi.
 - La finesse du dessin baisse sur un appareil lent.
 
 ### Ce qui manque
 
+- Google Drive est un service tiers, soumis aux règles de Google. Il reste facultatif et fermé tant que le site ne l'ouvre pas.
 - Un jeu en 3D sollicite la carte graphique en continu : il consomme bien plus qu'une page ou qu'un jeu de cartes. La consommation sur un vrai téléphone reste à mesurer.
 - La vitesse réelle n'a pas été mesurée sur un téléphone d'entrée de gamme.

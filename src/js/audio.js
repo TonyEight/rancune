@@ -242,6 +242,8 @@ export function createAudio(levels) {
     lost: (e) => play("choir", { gain: 0.3, note: -13, pan: side(e), wet: 0.9 }),
     tollFoe: (e) => play("bell", { gain: 0.7, note: -17, pan: side(e), wet: 0.9 }),
     thread: (e) => play("wire", { gain: 0.32, note: -5, pan: side(e), wet: 0.3 }),
+    still: () => (play("breath", { gain: 0.9, rate: 0.6, wet: 0.8 }), play("bell", { gain: 0.35, note: -10, wet: 1 })),
+    mirror: () => (play("choir", { gain: 0.7, note: -8, wet: 1 }), play("wire", { gain: 0.5, note: -12, wet: 0.8 })),
     cage: () => play("lock", { gain: 0.6, note: -7, wet: 0.7 }),
     scale: () => play("metal", { gain: 0.5, note: -14, wet: 0.8 }),
     regard: () => (play("choir", { gain: 0.8, note: -11, wet: 1 }), play("breath", { gain: 0.8, rate: 0.5, wet: 0.7 })),

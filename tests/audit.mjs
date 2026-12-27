@@ -23,7 +23,7 @@ async function check(page, where) {
     const out = [];
     const root = document.querySelector("dialog[open]") || document.body;
     if (document.documentElement.scrollWidth > innerWidth) out.push(`sideways scrolling: ${document.documentElement.scrollWidth}`);
-    for (const el of root.querySelectorAll("button, summary, input:not([type=checkbox], [type=radio])")) {
+    for (const el of root.querySelectorAll("button, summary, input:not([type=checkbox], [type=radio], .sr)")) {
       const b = el.getBoundingClientRect();
       if (b.width && (b.width < 44 || b.height < 44))
         out.push(
@@ -62,7 +62,7 @@ for (const [name, how] of Object.entries({
   const page = await open({ ...how, save: rich() });
   await screen(page, "title");
   await check(page, `${name}, title`);
-  for (const label of ["Comment jouer", "Réglages"]) {
+  for (const label of ["Comment jouer", "Réglages", "Installer le jeu"]) {
     await page.getByRole("button", { name: label }).click();
     for (const s of await page.locator("dialog summary").all()) await s.click();
     await check(page, `${name}, ${label}`);
@@ -85,6 +85,9 @@ for (const [name, how] of Object.entries({
   await page.getByRole("button", { name: "Y aller" }).click();
   await screen(page, "dialogue");
   await check(page, `${name}, dialogue`);
+  await page.getByRole("button", { name: "Relire" }).click();
+  await check(page, `${name}, what was said`);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Passer" }).click();
   await page.waitForTimeout(6500);
   await page.locator("#pause").click();
@@ -101,13 +104,46 @@ for (const [name, how] of Object.entries({
   await check(asks, `${name}, question`);
   await asks.close();
 
-  for (const night of [1, 5]) {
+  for (const night of [1, 7]) {
     const end = await open({ ...how, save: saved((s) => Object.assign(s, { night, hours: 0, step: "verdict" })) });
     await end.getByRole("button", { name: "Reprendre" }).click();
     await skipTo(end, "choice");
     await check(end, `${name}, choice of night ${night}`);
+    if (night === 7) {
+      await end.locator(".answer:not(.closed)").first().click();
+      await end.locator(".skip").click();
+      await end.getByRole("button", { name: "Lire ton histoire" }).waitFor();
+      await check(end, `${name}, last page`);
+      await end.getByRole("button", { name: "Lire ton histoire" }).click();
+      await check(end, `${name}, book`);
+    }
     await end.close();
   }
+
+  // The day changes every colour: its screens are checked on their own.
+  const day = await open({ ...how, save: saved((s) => Object.assign(s, { night: 5, hours: 0, step: "verdict", voices: ["serac"] })) });
+  await day.getByRole("button", { name: "Reprendre" }).click();
+  await day.locator(".skip").click();
+  await day.locator(".closing").waitFor();
+  await check(day, `${name}, false end`);
+  await day.getByRole("button", { name: "Revenir à l'accueil" }).click();
+  await screen(day, "title");
+  await check(day, `${name}, title by day`);
+  await day.getByRole("button", { name: "Réglages" }).click();
+  await check(day, `${name}, settings by day`);
+  await day.keyboard.press("Escape");
+  await day.getByRole("button", { name: "Reprendre" }).click();
+  await screen(day, "chapter");
+  await check(day, `${name}, chapter by day`);
+  await day.getByRole("button", { name: "Continuer" }).click();
+  await screen(day, "dialogue");
+  await check(day, `${name}, dialogue by day`);
+  await day.locator(".skip").click();
+  await screen(day, "night");
+  await check(day, `${name}, map by day`);
+  await day.getByRole("button", { name: "Carnet" }).click();
+  await check(day, `${name}, notebook by day`);
+  await day.close();
 }
 await close();
 console.log(`${seen} screens, ${issues.length} issues`);

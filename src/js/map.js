@@ -2,20 +2,29 @@
 import { OATHS } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
 import { h } from "./dom.js";
-import { LIFE_COST, mend, placesOf, waysOut } from "./fate.js";
+import { asks, hoursOf, LIFE_COST, mend, placesOf, thread, waysOut } from "./fate.js";
 import { nightAt } from "./nights.js";
 import { icon, ICONS } from "./panels.js";
 import { RITES } from "./rites.js";
 import { STARS_SAY, VERDICTS, VOICES } from "./story.js";
 
-/** Ordinal numbers of the nights. */
-const COUNT = ["Première", "Deuxième", "Troisième", "Quatrième", "Cinquième"];
+/** Names of the nights. The sixth is not one, the last has already happened. */
+const COUNT = ["Première nuit", "Deuxième nuit", "Troisième nuit", "Quatrième nuit", "Cinquième nuit", "Le lendemain", "La nuit du bac"];
 
 /**
  * Name of a night.
  * @param {number} n
  */
-export const nightName = (n) => `${COUNT[n - 1]} nuit`;
+export const nightName = (n) => COUNT[n - 1];
+
+/**
+ * What the night is about, in one sentence that starts with the moment.
+ * @param {number} n
+ */
+export const aimOf = (n) => {
+  const { aim, day } = nightAt(n);
+  return `${day ? "Aujourd'hui" : n > 6 ? "Cette fois" : "Ce soir"} : ${aim[0].toLowerCase()}${aim.slice(1)}`;
+};
 
 /**
  * A number with its word, in the plural when needed.
@@ -56,10 +65,43 @@ export function createMap({ save, audio, pose }, panels, books) {
   };
 
   const map = {
+    /**
+     * Opens a night, or a game left for a long time: chapter, aim, what is known, what remains to be understood.
+     */
+    chapter: () =>
+      new Promise((done) => {
+        const { title, day } = nightAt(save.night);
+        const { facts, questions } = thread(save);
+        const list = (name, all) =>
+          all.length > 0 && [
+            h("h2", { text: name }),
+            h(
+              "ul",
+              {},
+              all.map((text) => h("li", { text })),
+            ),
+          ];
+        show(
+          "chapter",
+          h(
+            "div.panel",
+            {},
+            h("p.kicker", { text: nightName(save.night) }),
+            h("h1.small", { text: title }),
+            h("p.aim", { text: aimOf(save.night) }),
+            // The day pretends that nothing remains to be understood.
+            !day && list("Jusqu'ici", facts.slice(-4)),
+            !day && list("Ce que tu ne sais pas encore", questions.slice(0, 3)),
+            main("Continuer", () => (hide(), done())),
+          ),
+        );
+      }),
+
     /** Map of the night. Resolves with the name of a place, or null for the star. */
     map: () =>
       new Promise((done) => {
         const night = nightAt(save.night);
+        const star = night.name[0].toUpperCase() + night.name.slice(1);
         const root = h("div.sky");
         const leave = (id) => () => (hide(), done(id));
         let chosen = null;
@@ -101,22 +143,23 @@ export function createMap({ save, audio, pose }, panels, books) {
               "header.dusk",
               {},
               h("h1.small", { text: nightName(save.night) + (save.cycle > 1 ? `, ${save.cycle}e histoire` : "") }),
+              h("p.aim", { text: aimOf(save.night) }),
               h(
                 "p.hours",
                 {},
                 h(
                   "span.hourglass",
                   { "aria-hidden": "true" },
-                  Array.from({ length: night.hours }, (_, i) => h(i < save.hours ? "i.on" : "i")),
+                  Array.from({ length: Math.max(save.hours, hoursOf(save.night, save.cycle)) }, (_, i) => h(i < save.hours ? "i.on" : "i")),
                 ),
-                save.hours ? `${many(save.hours, "heure")} avant ${night.name}` : `${night.name} se lève`,
+                save.hours ? `${many(save.hours, "heure")} avant ${night.name}` : `${star} ${night.day ? "commence" : "se lève"}`,
               ),
             ),
             h(
               "div.chart",
               { role: "group", "aria-label": "Lieux de la nuit" },
               route(places),
-              spot("star", [50, 9], night.name, locked ? "locked" : "open", ""),
+              spot("star", [50, 9], star, locked ? "locked" : "open", ""),
               places.map((p) => spot(p.id, p.chart, p.name, p.state, notes[p.state] || (p.cost > 1 ? many(p.cost, "heure") : ""))),
             ),
             h(
@@ -125,25 +168,25 @@ export function createMap({ save, audio, pose }, panels, books) {
               h(
                 "div",
                 { "aria-live": "polite" },
-                h("h2", { text: place ? place.name : `${night.name}, ${STARS_SAY[night.star].of.toLowerCase()}` }),
+                h("h2", { text: place ? place.name : `${star}, ${STARS_SAY[night.star].of.toLowerCase()}` }),
                 h("p", {
                   text: place
                     ? place.teaser
                     : save.hours
-                      ? `Tu peux l'appeler maintenant. ${save.hours > 1 ? `Les ${save.hours} heures gardées te rendent chacune` : "L'heure gardée te rend"} une vie. Le reste de la nuit sera perdu.`
+                      ? `Tu peux ${night.day ? "le rejoindre" : "l'appeler"} maintenant. ${save.hours > 1 ? `Les ${save.hours} heures gardées te rendent chacune` : "L'heure gardée te rend"} une vie. Le reste ${night.day ? "du jour" : "de la nuit"} sera perdu.`
                       : "Il n'y a plus d'heure à prendre.",
                 }),
                 h("p.tags", {
                   text: [
                     place ? many(place.cost, "heure") : "",
-                    place ? (place.fight ? "Combat" : "Sans combat") : "Combat, puis un choix définitif",
+                    place ? (place.fight ? "Combat" : "Sans combat") : asks(night.star) ? "Combat, puis un choix définitif" : "Combat",
                     DANGERS[place?.danger ?? 1],
                   ]
                     .filter(Boolean)
                     .join(" - "),
                 }),
               ),
-              main(place ? "Y aller" : "Appeler l'étoile", leave(place ? place.id : null), {
+              main(place ? "Y aller" : night.day ? "Aller vers le soleil" : "Appeler l'étoile", leave(place ? place.id : null), {
                 cue: !place || place.fight ? "launch" : "seal",
                 "data-key": "go",
               }),
@@ -372,7 +415,12 @@ export function createMap({ save, audio, pose }, panels, books) {
           shard: ({ id }) => [SHARDS[id].name, SHARDS[id].text, "Éclat", "pale"],
           ashes: ({ n }) => [many(n, "cendre"), "Pour élever un rite ou recoudre une vie.", "Cendres", "gold"],
           heal: () => ["Coque réparée", "Toutes tes vies sont revenues.", "Repos", "pale"],
-          hours: ({ n }) => [n > 0 ? "Une heure de plus" : "Une heure de moins", "La nuit s'en souvient.", "Temps", "bone"],
+          hours: ({ n }) => [
+            n > 0 ? "Une heure de plus" : n < -1 ? `${-n} heures de moins` : "Une heure de moins",
+            "La nuit s'en souvient.",
+            "Temps",
+            "bone",
+          ],
           grip: ({ n }) => [
             n > 0 ? "L'emprise monte" : "L'emprise recule",
             n > 0 ? "Algol s'est nourrie de ce que tu viens de faire." : "Algol te tient un peu moins.",

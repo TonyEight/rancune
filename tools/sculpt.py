@@ -294,6 +294,90 @@ def weaver(p, shape):
     return np.minimum(f + 0.005 * noise(shape, 44, 4, 8), core), np.exp(-np.clip(core, 0, 1) / 0.01)
 
 
+def buoy(p, shape):
+    """A mine of the harbour: a drowned skull ringed with spikes, a cage and a lamp on top."""
+    d = p / (np.linalg.norm(p, axis=-1, keepdims=True) + 1e-6)
+    f = np.linalg.norm(p - np.array((0, -0.12, 0)), axis=-1) - 0.62
+    ways = [(1, 0.1, 0.25), (-1, 0.1, 0.25), (0.62, -0.72, 0.45), (-0.62, -0.72, 0.45), (0, -1, 0.05), (0.55, 0.1, -0.85), (-0.55, 0.1, -0.85), (0.80, 0.66, 0), (-0.80, 0.66, 0)]
+    for w in ways:
+        w = np.array(w, float) / np.linalg.norm(w)
+        a = w * 0.52 + np.array((0, -0.12, 0))
+        f = smin(f, blade(p, bezier(a, a + w * 0.30, a + w * 0.56), taper(0.13, power=0.8), 0.95), 0.05)
+    q = mirror(p)
+    f = smax(f, -ellipsoid(q, (0.21, 0.02, 0.52), (0.135, 0.115, 0.20)), 0.03)
+    f = smax(f, -ellipsoid(p, (0, -0.20, 0.55), (0.055, 0.085, 0.16)), 0.02)
+    for x in (-0.18, -0.09, 0.0, 0.09, 0.18):
+        f = smax(f, -ellipsoid(p, (x, -0.42 + 0.35 * x * x, 0.50), (0.016, 0.10, 0.14)), 0.01)
+    f = smin(f, np.hypot(np.hypot(p[..., 0], p[..., 2]) - 0.60, p[..., 1] + 0.14) - 0.045, 0.02)
+    for k in range(4):
+        c, t = np.cos(k * np.pi / 2 + 0.78), np.sin(k * np.pi / 2 + 0.78)
+        f = smin(f, tube(p, bezier((c * 0.26, 0.40, t * 0.26), (c * 0.22, 0.80, t * 0.22), (0, 1.12, 0)), lambda t: 0.030 + 0 * t), 0.02)
+    core = np.minimum(ellipsoid(p, (0, 0.72, 0), (0.11, 0.14, 0.11)), ellipsoid(q, (0.21, 0.02, 0.44), (0.06, 0.05, 0.06)))
+    return np.minimum(f + 0.012 * noise(shape, 51, 4, 6), core), np.exp(-np.clip(core, 0, 1) / 0.012)
+
+
+def wagon(p, shape):
+    """One car of the train of names: a chest of ribs on two pairs of discs, a light behind the bars."""
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    q = np.stack([np.abs(x), y, np.abs(z)], -1)
+    box = lambda c, h, r: np.linalg.norm(np.maximum(np.abs(p - np.array(c)) - np.array(h) + r, 0), axis=-1) + np.minimum(np.max(np.abs(p - np.array(c)) - np.array(h) + r, -1), 0) - r
+    f = np.minimum(box((0, -0.42, 0), (1.02, 0.07, 0.36), 0.03), box((0, 0.56, 0), (0.96, 0.05, 0.30), 0.03))
+    f = smin(f, tube(p, bezier((-1.05, 0.62, 0), (0, 0.80, 0), (1.05, 0.62, 0)), lambda t: 0.05 + 0.02 * np.abs(np.sin(t * 34))), 0.04)
+    for c in (0.0, 0.24, 0.48, 0.72, 0.94):
+        f = smin(f, tube(q, bezier((c, 0.62, 0.04), (c * 1.02, 0.56, 0.52), (c * 1.02, -0.10, 0.46), (c, -0.42, 0.34)), lambda t: 0.040 + 0.018 * np.abs(2 * t - 1)), 0.03)
+    for c in (0.52,):
+        r = np.hypot(q[..., 0] - c, y + 0.66)
+        wheel = np.maximum(np.abs(r - 0.20) - 0.045, np.abs(q[..., 2] - 0.32) - 0.045) * 0.8
+        f = smin(f, np.minimum(wheel, np.maximum(r - 0.07, np.abs(z) - 0.40)), 0.02)
+    f = smin(f, blade(q, bezier((0.98, -0.36, 0), (1.14, -0.38, 0), (1.24, -0.22, 0)), lambda t: 0.055, 0.8), 0.03)
+    f = smin(f, blade(q, bezier((0.86, 0.60, 0.10), (1.02, 0.86, 0.12), (0.92, 1.10, 0.02)), taper(0.055), 0.7), 0.03)
+    core = box((0, 0.02, 0), (0.80, 0.26, 0.13), 0.08) + 0.06 * noise(shape, 52, 3, 6)
+    return np.minimum(f + 0.007 * noise(shape, 53, 4, 7), core), np.exp(-np.clip(core, 0, 1) / 0.012)
+
+
+def mistress(p, shape):
+    """A schoolmistress. From behind, a bun and a shawl; on the other side, a face with nothing in it but two eyes."""
+    q = mirror(p)
+    y = p[..., 1]
+    r = np.hypot(p[..., 0], p[..., 2] * 1.25)
+    a = np.arctan2(p[..., 0], p[..., 2])
+    out = np.interp(y, (-1.60, -1.30, -0.60, -0.10, 0.25, 0.48), (0.70, 0.62, 0.40, 0.25, 0.34, 0.12))
+    f = np.maximum((r - out - 0.035 * np.cos(a * 11) * np.clip(-y * 0.8, 0, 1)) * 0.75, np.maximum(-(y + 1.58), y - 0.46))
+    f = smin(f, tube(p, bezier((0, 0.40, 0), (0, 0.55, 0), (0, 0.66, 0)), lambda t: 0.085 + 0 * t), 0.05)
+    face = ellipsoid(p, (0, 0.90, 0), (0.235, 0.31, 0.25))
+    face = smax(face, -ellipsoid(q, (0.095, 0.93, -0.255), (0.070, 0.045, 0.12)), 0.012)
+    face = smax(face, -ellipsoid(p, (0, 0.735, -0.25), (0.085, 0.012, 0.10)), 0.006)
+    f = smin(f, face, 0.04)
+    hair = smin(ellipsoid(p, (0, 0.98, 0.075), (0.265, 0.27, 0.235)), ellipsoid(p, (0, 1.24, 0.16), (0.155, 0.135, 0.145)), 0.05)
+    hair = hair + 0.012 * np.sin(p[..., 0] * 60 + y * 20)
+    f = smin(f, hair, 0.015)
+    f = smin(f, blade(p, bezier((-0.26, 1.36, 0.22), (0, 1.24, 0.17), (0.30, 1.10, 0.10)), taper(0.028, 0.02), 0.9), 0.01)
+    f = smin(f, tube(q, bezier((0.27, 0.30, 0), (0.52, -0.05, 0.02), (0.40, -0.42, -0.24)), lambda t: 0.085 - 0.03 * t), 0.05)
+    f = smin(f, blade(p, bezier((0.38, -0.42, -0.24), (0.62, 0.20, -0.30), (0.86, 0.90, -0.34)), lambda t: 0.050, 0.35), 0.01)
+    core = ellipsoid(q, (0.095, 0.93, -0.205), (0.040, 0.028, 0.03))
+    return np.minimum(f + 0.006 * noise(shape, 54, 4, 8), core), np.exp(-np.clip(core, 0, 1) / 0.01)
+
+
+def quill(p, shape):
+    """A pen that draws the scenery: a torn feather, a split nib, a drop of light at its tip."""
+    x, y = p[..., 0], p[..., 1]
+    spine = bezier((0, -0.95, 0), (0.05, -0.1, 0.05), (0.02, 0.8, 0.02), (0.42, 1.75, -0.12))
+    f = tube(p, spine, lambda t: 0.055 - 0.040 * t)
+    for side in (1, -1):
+        for i in range(15):
+            t = 0.26 + i * 0.047
+            c = spine[int(t * 159)]
+            long = (0.62 if side > 0 else 0.50) * np.sin(np.pi * min(1, (t - 0.18) / 0.86)) ** 0.6 * (0.45 if i in (4, 10) else 1)
+            tip = c + np.array((side * long, 0.34 * long + 0.10, -0.05))
+            f = smin(f, blade(p, bezier(c, c + np.array((side * long * 0.6, 0.05, 0.03)), tip), taper(0.052, power=0.7), 0.35), 0.018)
+    nib = blade(p, bezier((0, -0.86, 0.02), (0, -1.20, 0.05), (0, -1.72, 0)), lambda t: 0.135 * np.sin(np.pi * np.clip(0.18 + 0.80 * t, 0, 1)) + 0.004, 0.45)
+    nib = smax(nib, -tube(p, bezier((0, -1.16, 0.2), (0, -1.40, 0.2), (0, -1.74, 0.2)), lambda t: 0.012 + 0.19 * 0 * t), 0.004)
+    nib = smax(nib, -ellipsoid(p, (0, -1.14, 0), (0.035, 0.045, 0.3)), 0.008)
+    f = smin(f, nib, 0.03)
+    core = ellipsoid(p, (0, -1.76, 0), (0.050, 0.085, 0.050))
+    return np.minimum(f + 0.004 * noise(shape, 55, 4, 8), core), np.exp(-np.clip(core, 0, 1) / 0.012)
+
+
 def soul(p, shape):
     """Someone held in the air, folded around their knees. Bright inside: this one must be caught, not cut."""
     q = mirror(p)
@@ -510,6 +594,10 @@ MODELS = {
     "lantern": (lantern, (0.95, 1.85, 0.95), 0.0190, 9000),
     "bell": (bell, (1.15, 1.45, 1.15), 0.0200, 9000),
     "weaver": (weaver, (1.55, 1.85, 0.60), 0.0180, 9000),
+    "buoy": (buoy, (1.20, 1.30, 1.20), 0.0210, 6500),
+    "wagon": (wagon, (1.35, 1.15, 0.62), 0.0190, 7000),
+    "mistress": (mistress, (1.00, 1.65, 0.75), 0.0190, 8000),
+    "quill": (quill, (0.80, 1.90, 0.32), 0.0150, 6500),
     "soul": (soul, (0.60, 1.05, 0.75), 0.0190, 2600),
     "sting": (sting, (0.70, 1.70, 0.60), 0.0190, 4000),
     "vertebra": (vertebra, (0.80, 0.45, 0.65), 0.0190, 2200),

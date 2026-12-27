@@ -17,7 +17,7 @@ const HEAVY = ["grasp", "sting", "crown", "scales", "call"];
  * @param {object} stage
  */
 export function createSpectacle(d, stage) {
-  const { bit, sparks, smoke, cut, lightning, shock, lamp, freeze, tremble, strike } = d;
+  const { bit, sparks, smoke, cut, lightning, shock, lamp, freeze, tremble, strike, stare } = d;
   const any = (a = 1, b = 0) => b + Math.random() * (a - b);
 
   /** A ring of flames that opens. */
@@ -60,6 +60,22 @@ export function createSpectacle(d, stage) {
 
   /** What each event shows, added to the ones of the director. */
   const shows = {
+    // Everything stops while the mistress looks: the picture holds its breath with the rest.
+    still(e) {
+      shock(e.x, e.y + 1, 1.3, 1.6);
+      tremble(0.5);
+      stare("child", 0.9, { uOpen: 1.15 });
+      freeze(0.2);
+    },
+    // Vesper uses the rite of the player: its name is shouted, on the other side.
+    mirror(e) {
+      const { name, hue } = RITES[e.id];
+      shock(e.x, e.y, 1.7, 1.7);
+      lamp(e.x, e.y, 2.4, [1.1, 1, 0.9], 0.4);
+      tremble(0.8);
+      strike(3);
+      d.show?.("mirror", name, hue);
+    },
     rite(e, w) {
       const { name, hue } = RITES[e.id];
       const colour = HUE[hue];

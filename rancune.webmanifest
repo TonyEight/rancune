@@ -1,7 +1,7 @@
 {
-  "name": "Rancune",
-  "short_name": "Rancune",
-  "description": "Les étoiles meurent. Leur haine arrive avant la nuit.",
+  "name": "R4NCūN3",
+  "short_name": "R4NCūN3",
+  "description": "Les étoiles meurent. Leur haine arrive avant la nuit. Jeu de tir et de rôle, cinq étoiles à arrêter et dix fins.",
   "lang": "fr",
   "id": "./",
   "start_url": "./",
@@ -10,9 +10,50 @@
   "orientation": "any",
   "background_color": "#070708",
   "theme_color": "#070708",
-  "categories": ["games", "action"],
+  "categories": [
+    "games",
+    "action"
+  ],
   "icons": [
-    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icone.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-ronde-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "docs/images/accueil.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "L'accueil"
+    },
+    {
+      "src": "docs/images/combat.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Un combat de la première nuit"
+    }
   ]
 }

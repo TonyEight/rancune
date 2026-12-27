@@ -1,4 +1,5 @@
 /** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
+import { FIGHTS } from "../src/js/fights.js";
 import { newWorld, step, STEP, RING, inZone } from "../src/js/world.js";
 import { chance, newChance } from "../src/js/math.js";
 
@@ -102,13 +103,14 @@ export function play({ seed, fight, night = 1, robot = "usual", limit = 420, ...
 }
 
 /** Fights of each night, the star last. */
-const NIGHTS = [
-  ["quay", "market", "clinic", "pier", "betelgeuse"],
-  ["tunnel", "cranes", "register", "antares"],
-  ["school", "ferry", "hush", "mira"],
-  ["guard", "names", "capella"],
-  ["house", "water", "algol"],
-];
+const NIGHTS = Object.keys(FIGHTS).reduce(
+  (nights, fight) => {
+    nights.at(-1).push(fight);
+    if (FIGHTS[fight].score === "star") nights.push([]);
+    return nights;
+  },
+  [[]],
+);
 
 /**
  * Night of a fight.
@@ -122,7 +124,7 @@ export const nightOf = (fight) => NIGHTS.findIndex((n) => n.includes(fight)) + 1
  * @param {boolean} late whether the fights of the night have already been won
  */
 export function heroOf(night, late = false) {
-  const points = Math.round((night - 1) * 4.2 + (late ? 3 : 1));
+  const points = Math.round((night - 1) * 4.6 + (late ? 3 : 1));
   const keys = ["power", "will", "rate", "reflex"];
   const qualities = Object.fromEntries(keys.map((k, i) => [k, Math.floor((points + 3 - i) / 4)]));
   const worn =
@@ -134,6 +136,8 @@ export function heroOf(night, late = false) {
           ["web", "sting"],
           ["toll", "absence"],
           ["suns", "call"],
+          ["crown", "slough"],
+          ["trail", "scales"],
         ][night - 1];
   const rank = Math.min(3, 1 + Math.floor(night / 2));
   return { qualities, worn, rites: Object.fromEntries(worn.map((k) => [k, rank])), set: ["tooth", "nail", "breath"].slice(0, night) };

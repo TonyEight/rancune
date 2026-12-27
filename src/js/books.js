@@ -1,10 +1,13 @@
 /** Dialogs that can be opened at any time: how to play, settings, rites, notebook, oaths. */
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { $, h } from "./dom.js";
-import { raise } from "./fate.js";
+import { raise, thread } from "./fate.js";
+import { installable, putHome } from "./home.js";
+import { lasted } from "./keeper.js";
 import { FINE, LEVELS, plainFine } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
-import { erase, fromCode, store, toCode } from "./save.js";
+import { aimOf } from "./map.js";
+import { nightAt } from "./nights.js";
 import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
 import { ask, NEWS, state, update, VERSION } from "./updates.js";
 
@@ -15,12 +18,23 @@ const BLOWS = [
   ["7 marques", "L'éclipse efface le ciel : chaque tir trouve sa cible."],
 ];
 
+/** Words for the speed of the text, from the slowest to the immediate one. */
+const PACES = ["Lente", "Posée", "Normale", "Rapide", "Immédiate"];
+
+/**
+ * Gives the page the size of text chosen by the player.
+ * @param {{ text: number }} settings
+ */
+export const dressed = ({ text }) => $("html").style.setProperty("--text", text);
+
 /**
  * Creates the dialogs.
  * @param {{ save: object, audio: object, taste: object }} game
  * @param {object} panels
+ * @param {object} keeper
+ * @param {object} reader
  */
-export function createBooks({ save, audio, taste }, panels) {
+export function createBooks({ save, audio, taste }, panels, keeper, reader) {
   const { button, dialog, keep, redraw } = panels;
   const strong = (text) => h("strong", { text });
 
@@ -117,9 +131,6 @@ export function createBooks({ save, audio, taste }, panels) {
         ),
       );
 
-      const code = h("textarea", { rows: 3, readonly: true, "aria-label": "Code de ma partie", value: toCode(save) });
-      const entry = h("textarea", { rows: 3, "aria-label": "Code reçu d'un autre appareil", placeholder: "Colle un code ici" });
-      const answer = h("p.note", { role: "status" });
       const version = h("div");
       const drawVersion = (said) =>
         version.replaceChildren(
@@ -140,6 +151,22 @@ export function createBooks({ save, audio, taste }, panels) {
         levels,
         later() && h("p.note", { text: "La difficulté change au prochain combat." }),
         h("details", {}, h("summary", { text: "Réglages fins" }), h("p", { text: "Ils s'ajoutent au niveau choisi." }), fine),
+        h("h3", { text: "Lecture" }),
+        range(
+          "Taille du texte",
+          s.text,
+          [0.85, 1.6, 0.05],
+          (v) => ((s.text = v), dressed(s)),
+          (v) => `${Math.round(v * 100)} %`,
+        ),
+        range(
+          "Vitesse du texte",
+          2 - s.pace,
+          [0, 2, 0.5],
+          (v) => (s.pace = 2 - v),
+          (v) => PACES[v * 2],
+        ),
+        h("h3", { text: "Son et image" }),
         mix("Musique", "music", () => audio.mix()),
         mix("Effets sonores", "sound", () => audio.mix()),
         mix("Secousses", "shake", () => (taste.shake = s.shake)),
@@ -149,38 +176,19 @@ export function createBooks({ save, audio, taste }, panels) {
           h("input", { type: "checkbox", checked: s.calm, onchange: (e) => ((s.calm = taste.calm = e.target.checked), keep()) }),
           h("span", {}, strong("Réduire les éclats"), h("small", { text: "Retire les images d'impact et adoucit les lignes de vitesse." })),
         ),
-        h(
-          "details",
-          {},
-          h("summary", { text: "Continuer sur un autre appareil" }),
-          h("p", { text: "Copie ce code, puis colle-le dans les réglages de l'autre appareil. Il contient ta partie, rien d'autre." }),
-          code,
-          button("Copier le code", async () => {
-            code.select();
-            const ok = await navigator.clipboard?.writeText(code.value).then(
-              () => true,
-              () => false,
-            );
-            answer.textContent = ok ? "Code copié." : "Le code est sélectionné : copie-le avec ton clavier ou un appui long.";
-          }),
-          entry,
-          button("Reprendre cette partie", () => {
-            const other = fromCode(entry.value);
-            if (!other) return void (answer.textContent = "Ce code est incomplet. Copie-le en entier, du R au dernier caractère.");
-            store(other);
-            location.reload();
-          }),
-          answer,
-        ),
+        keeper.section(),
+        installable() && button("Installer le jeu sur cet appareil", () => putHome(save, panels)),
         h("details", {}, h("summary", { text: "Version du jeu" }), version),
         h(
           "details",
           {},
           h("summary", { text: "Effacer ma partie" }),
-          h("p", { text: "Le personnage, les rites et les choix sont effacés de cet appareil. Il n'y a pas de retour en arrière." }),
-          button("Effacer pour de bon", () => (erase(), location.reload()), { class: "danger" }),
+          h("p", {
+            text: "Le personnage, les rites, les choix et les livres sont effacés de cet appareil. Il n'y a pas de retour en arrière.",
+          }),
+          button("Effacer pour de bon", keeper.wipe, { class: "danger" }),
         ),
-        h("p.note", { text: "Aucune donnée ne quitte cet appareil." }),
+        h("p.note", { text: "Rien ne quitte cet appareil, sauf ta partie si tu la relies toi-même à ton Drive." }),
       );
     },
 
@@ -253,10 +261,23 @@ export function createBooks({ save, audio, taste }, panels) {
       );
     },
 
-    /** The notebook: names found, ways the story has ended. */
-    notebook: () =>
-      dialog(
+    /** The notebook: the thread of the story, the names found, the ways it has ended, the books already written. */
+    notebook() {
+      const { facts, questions } = thread(save);
+      const list = (all) =>
+        h(
+          "ul.thread",
+          {},
+          all.map((text) => h("li", { text })),
+        );
+      const { day, title } = nightAt(save.night);
+      return dialog(
         "Carnet",
+        h("p.aim", {}, strong(title), h("span", { text: aimOf(save.night) })),
+        button("Relire mon histoire depuis le début", () => reader.read(), { class: "raise" }),
+        h("h3", { text: "Ce que tu sais" }),
+        list(facts),
+        !day && questions.length > 0 && [h("h3", { text: "Ce que tu ne sais pas encore" }), list(questions)],
         h("h3", { text: `Les noms, ${save.voices.length} sur ${Object.keys(VOICES).length}` }),
         h("p", { text: `Quarante et une personnes sont restées sur le quai. Avec ${VOICES_NEEDED} noms, tu pourras faire l'appel.` }),
         h(
@@ -274,11 +295,13 @@ export function createBooks({ save, audio, taste }, panels) {
             save.endings.includes(id) ? h("li", {}, strong(e.name)) : h("li.unknown", {}, "Une fin que tu n'as pas vue"),
           ),
         ),
+        save.shelf.length > 0 && [h("h3", { text: "Tes livres" }), h("div.list", {}, reader.shelf())],
         h("h3", { text: "Depuis le début" }),
         h("p", {
-          text: `${save.best.kills} abattus, ${save.best.saved} âmes attrapées au vol, ${save.best.falls} chutes. Meilleure suite : ${save.best.combo}. Syzygies à la file : ${save.best.chain}.`,
+          text: `${lasted(save.time.all)} de jeu. ${save.best.kills} abattus, ${save.best.saved} âmes attrapées au vol, ${save.best.falls} chutes. Meilleure suite : ${save.best.combo}. Syzygies à la file : ${save.best.chain}.`,
         }),
-      ),
+      );
+    },
 
     /** Oaths sworn for the next fight only. */
     oaths() {

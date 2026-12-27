@@ -50,7 +50,7 @@ test("a damaged or forged save becomes a valid one", () => {
     },
   ]) {
     const s = repair(bad);
-    assert.ok(s.night >= 1 && s.night <= 5 && s.hours <= 8);
+    assert.ok(s.night >= 1 && s.night <= 7 && s.hours <= 12);
     assert.ok(["opening", "map", "verdict"].includes(s.step));
     assert.equal(s.place, null);
     assert.ok(Object.keys(s.done).every((k) => k === "1.quay"));
@@ -88,7 +88,7 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
     best: { night: 3, chain: 4, combo: 40, kills: 300, falls: 5 },
     settings: { calm: true, shake: 0.3, music: 0.4, sound: 0.5, warned: true, gentle: true },
   });
-  assert.deepEqual([s.night, s.step, s.hours], [3, "opening", 4]);
+  assert.deepEqual([s.night, s.step, s.hours], [3, "opening", 7]);
   assert.deepEqual([s.hero.level, s.hero.points, s.hero.qualities.power], [8, 1, 3]);
   assert.deepEqual([s.hero.owned, s.hero.set], [["tooth"], ["tooth"]]);
   assert.deepEqual([s.hero.rites, s.hero.worn], [{ crown: 1, palm: 1 }, ["crown", "palm"]]);

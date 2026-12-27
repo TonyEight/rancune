@@ -1,0 +1,117 @@
+/**
+ * Dialogues: one line at a time, on a plain sheet, with the previous one still in sight.
+ *
+ * Whoever loses the thread can go back a line, or open everything that has just been said. Narration, speech
+ * and speakers are told apart by the shape and the name, never by the colour alone.
+ */
+import { h } from "./dom.js";
+import { NAMES } from "./story.js";
+
+/** Time between two letters at the ordinary pace, in milliseconds. */
+const LETTER = 15;
+
+/** Lines kept to be read again. */
+const KEPT = 160;
+
+/**
+ * Creates the dialogue screen.
+ * @param {{ save: object, audio: object, director: object }} game
+ * @param {object} panels
+ */
+export function createTalk({ save, audio, director }, panels) {
+  const { button, dialog, hide, show } = panels;
+  /** Everything said since the page was opened: a list of conversations. */
+  const past = [];
+
+  /** One line of the list of what was said. */
+  const row = ([who, text]) => h("p.said", { "data-who": who || "none" }, who && h("strong", { text: NAMES[who] }), h("span", { text }));
+
+  /** Opens what has just been said, the latest at the bottom. */
+  const reread = async () => {
+    const list = h("div.log", { tabindex: "0" }, past.slice(-KEPT).map(row));
+    const closed = dialog("Ce qui vient d'être dit", list);
+    list.lastElementChild?.scrollIntoView({ block: "end" });
+    await closed;
+  };
+
+  return {
+    /**
+     * Plays a dialogue.
+     * @param {Array<[string | null, string]>} lines
+     */
+    talk: (lines) =>
+      new Promise((done) => {
+        if (!lines.length) return done();
+        let [i, letters, timer, furthest] = [-1, 0, 0, -1];
+        const before = h("p.before", { "aria-hidden": "true" });
+        const who = h("p.who");
+        const words = h("p.words");
+        const count = h("span.count", { "aria-hidden": "true" });
+        const speech = h("div.talk", { "aria-live": "polite" }, before, who, words);
+
+        const whole = () => {
+          clearInterval(timer);
+          letters = lines[i][1].length;
+          words.children[1].textContent = lines[i][1];
+          words.children[2].textContent = "";
+        };
+        const say = (n) => {
+          i = n;
+          const [speaker, text] = lines[i];
+          director.speak(speaker);
+          sheet.dataset.who = speaker || "none";
+          who.textContent = speaker ? NAMES[speaker] : "";
+          who.hidden = !speaker;
+          const last = lines[i - 1];
+          before.textContent = last ? `${last[0] && last[0] !== speaker ? `${NAMES[last[0]]} : ` : ""}${last[1]}` : "";
+          count.textContent = `${i + 1} / ${lines.length}`;
+          back.disabled = i === 0;
+          letters = 0;
+          words.replaceChildren(
+            h("span.sr", { text }),
+            h("span", { "aria-hidden": "true" }),
+            h("span.rest", { "aria-hidden": "true", text }),
+          );
+          clearInterval(timer);
+          // A line already heard, or a reader in a hurry, does not wait for the letters.
+          if (i <= furthest || !save.settings.pace) return whole();
+          furthest = i;
+          past.push(lines[i]);
+          audio.cue("line");
+          timer = setInterval(() => {
+            letters += 1;
+            words.children[1].textContent = text.slice(0, letters);
+            words.children[2].textContent = text.slice(letters);
+            if (letters >= text.length) clearInterval(timer);
+          }, LETTER * save.settings.pace);
+        };
+        const next = () => {
+          if (letters < lines[i][1].length) return whole();
+          if (i + 1 >= lines.length) return end();
+          say(i + 1);
+        };
+        const end = () => {
+          clearInterval(timer);
+          // What was skipped can still be read afterwards.
+          past.push(...lines.slice(furthest + 1));
+          director.speak(null);
+          hide();
+          done();
+        };
+        const back = button("Retour", () => i > 0 && say(i - 1), { class: "back", "aria-label": "Réplique précédente" });
+        const sheet = h(
+          "div.sheet",
+          {},
+          speech,
+          h("div.tools", {}, back, button("Relire", reread), count, h("button.skip", { type: "button", onclick: end }, "Passer")),
+        );
+        show("dialogue", h("button.next", { type: "button", "data-first": true, "aria-label": "Suite", onclick: next }), sheet);
+        // The sheet covers the button that goes on: touching the words goes on too.
+        speech.addEventListener("click", next);
+        sheet.parentNode.onkeydown = (e) => e.key === "ArrowLeft" && i > 0 && say(i - 1);
+        if (!save.settings.pace) past.push(...lines);
+        if (!save.settings.pace) furthest = lines.length - 1;
+        say(0);
+      }),
+  };
+}

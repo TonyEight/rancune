@@ -5,6 +5,7 @@
  * every ten minutes, says when something newer exists, and waits for the player to choose.
  */
 import { $, h } from "./dom.js";
+import { onSite } from "./home.js";
 
 /** Shortest time between two automatic questions. */
 const CHECK_MS = 600_000;
@@ -88,11 +89,10 @@ export function justUpdated() {
  * Opened from a disk or inside another page, there is nothing to install and nothing to ask.
  */
 export function install() {
-  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
-  if (window.top !== window || !navigator.serviceWorker || !$("html").dataset.site) return;
+  if (!onSite() || !navigator.serviceWorker) return;
   document.head.append(
     h("link", { rel: "manifest", href: "rancune.webmanifest" }),
-    h("link", { rel: "apple-touch-icon", href: "icone-192.png" }),
+    h("link", { rel: "apple-touch-icon", href: "icone-apple-180.png" }),
   );
   navigator.serviceWorker.addEventListener("message", (e) => {
     const { version, news } = e.data || {};

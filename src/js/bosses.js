@@ -1,13 +1,14 @@
-/** The Hand and Nova: two duels, each one with its own way to teach the constellation. The stars are in stars.js. */
+/** The Hand, Nova and the shade: three duels, each with its own way to teach the constellation. The stars are in stars.js. */
 import { crown, fan } from "./foes.js";
 import { chase, clamp, mix, TAU } from "./math.js";
-import { between, orb, say, spawn, threat } from "./world.js";
+import { between, orb, say, spawn, threat, toward } from "./world.js";
 
 /** Life, radius and experience of the bosses and of their limbs. */
 export const BOSSES = {
   hand: { life: 1900, r: 1.15, xp: 120, embers: 14, size: 1.5, boss: true, title: "La Main" },
   finger: { life: 230, r: 0.62, xp: 12, size: 0.9, share: 0.35, limb: true, embers: 3 },
   nova: { life: 1300, r: 0.8, xp: 160, embers: 14, size: 1.1, boss: true, title: "Nova" },
+  shade: { life: 1500, r: 0.8, xp: 220, embers: 14, size: 1, boss: true, title: "Ton ombre" },
 };
 
 /** Where the fingers leave the palm: position, resting angle, length. Thumb first. */
@@ -205,6 +206,66 @@ const ACTS = {
       }
     }
   },
+};
+
+/**
+ * The shade of the player. It answers gesture for gesture: where the ship goes, how it fires, when it strikes.
+ * @param {object} w
+ * @param {object} s
+ * @param {number} dt
+ */
+ACTS.shade = (w, s, dt) => {
+  s.clock += dt * Math.sqrt(w.hard);
+  s.split ??= 0;
+  s.struck ??= w.tally.strikes;
+  s.dodged ??= 0;
+  const angry = s.life < s.full * 0.5;
+  // Its own reflections are what lets a constellation close on it.
+  if (s.split < 3 && s.life < s.full * [0.9, 0.6, 0.3][s.split] && !w.foes.some((f) => f.kind === "echo" && !f.dead)) {
+    s.split++;
+    for (const [x, y] of [
+      [-3.2, 5.4],
+      [3.2, 5.4],
+      [-1.8, 3.2],
+      [1.8, 3.2],
+    ])
+      spawn(w, "echo", s.x, s.y, { tx: x, ty: y, of: s, share: 0.4 });
+    say(w, "split", { x: s.x, y: s.y });
+  }
+  // Every constellation of the player is given back, a moment later, with one side more.
+  if (w.tally.strikes > s.struck) {
+    s.struck = w.tally.strikes;
+    s.back = 0.7;
+  }
+  if (s.back > 0 && (s.back -= dt) <= 0) {
+    const [from, sides] = [between(w, 0, TAU), angry ? 6 : 5];
+    const points = Array.from({ length: sides }, (_, i) => [
+      w.me.x + Math.cos(from + (i / sides) * TAU) * 2,
+      w.me.y + Math.sin(from + (i / sides) * TAU) * 2,
+    ]);
+    threat(w, { shape: "poly", points, x: w.me.x, y: w.me.y, warn: 1.05, last: 0.16, after: 0.25 });
+    say(w, "cage", { x: w.me.x, y: w.me.y });
+  }
+  // A dodge is answered by a cut across the way.
+  if (w.me.dash > 0.2 && s.dodged <= 0) {
+    s.dodged = 1.6;
+    const a = toward(w, s.x, s.y);
+    const [cos, sin] = [Math.cos(a), Math.sin(a)];
+    threat(w, { shape: "line", x: s.x, y: s.y, x2: s.x + cos * 20, y2: s.y + sin * 20, r: 0.42, warn: 0.6, last: 0.14, slash: true });
+    say(w, "lock", { x: s.x, y: s.y });
+  }
+  s.dodged -= dt;
+  const was = s.x;
+  s.x = chase(s.x, w.me.x * (angry ? 1 : -1), 5, dt);
+  s.y = chase(s.y, clamp(-w.me.y * 0.9, 3, 6.6), 3.4, dt);
+  s.turn = chase(s.turn, clamp((s.x - was) / dt / 16, -0.6, 0.6), 7, dt);
+  if (s.t < 1.2 || s.clock < (angry ? 0.24 : 0.32)) return;
+  s.clock = 0;
+  s.count = (s.count || 0) + 1;
+  // It breathes, so that there is a moment to come closer.
+  if (s.count % 14 > 9) return;
+  for (const x of [-0.24, 0.24]) orb(w, s.x + x, s.y - 1, -Math.PI / 2 + x * 0.3, 7, { shape: 1, r: 0.14 });
+  if (s.count % 14 === 9) crown(w, s, angry ? 20 : 14, 3.2, between(w, 0, 1));
 };
 
 /**

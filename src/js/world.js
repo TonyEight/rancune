@@ -13,6 +13,11 @@ import { LEVELS } from "./levels.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
 
+/**
+ * Weight of each night. The day of the sixth one is lighter: the player rests before the quay, without knowing it.
+ */
+const CLIMB = [0, 1, 2, 3, 4, 3.5, 4.4];
+
 /** Length of a step, in seconds. */
 export const STEP = 1 / 60;
 
@@ -40,6 +45,7 @@ export const SEIZED = 7;
 export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair", fine = {}, oaths = [], cycle = 1 }) {
   const build = buildOf(hero, level, fine);
   const l = LEVELS[level];
+  const climb = CLIMB[night - 1] ?? 0;
   const sworn = new Set(oaths);
   const max = sworn.has("one") ? 1 : build.lives;
   if (sworn.has("short")) build.drain *= 2;
@@ -51,9 +57,9 @@ export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair"
     level,
     oaths: sworn,
     /** Hardness: grows with the nights, with the level, and each time the story starts again. */
-    hard: (1 + 0.36 * (night - 1) + 0.4 * (cycle - 1)) * l.hard,
+    hard: (1 + 0.36 * climb + 0.4 * (cycle - 1)) * l.hard,
     /** Speed and number of enemy shots. thin: remainder that decides which ones are left out. */
-    pace: l.speed * (fine.speed ?? 1) * (1 + 0.06 * (night - 1)),
+    pace: l.speed * (fine.speed ?? 1) * (1 + 0.06 * climb),
     shots_: fine.shots ?? 1,
     thin: 0,
     reward: l.reward * (1 + 0.5 * sworn.size),
@@ -86,6 +92,8 @@ export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair"
     rites: (hero?.worn || []).filter(Boolean).map((id) => ({ id, rank: hero.rites?.[id] ?? 1, wait: 0 })),
     spells: [],
     decoy: null,
+    /** Seconds left during which nothing moves but the ship. */
+    still: 0,
     /** Frozen time in reserve, from 0 to 100. */
     charge: 60,
     grip: clamp(Math.max(grip ?? 0, build.gripStart), 0, 95),
@@ -245,8 +253,10 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   if (w.build.has("hunger")) w.grip = Math.max(w.build.gripStart, w.grip - 1.5);
   scatter(w, f, how);
   // Threads fall with whoever stretches them.
-  if (f.kind === "weaver") w.zones = w.zones.filter((z) => z.by !== f.id);
+  if (f.kind === "weaver" || f.kind === "quill") w.zones = w.zones.filter((z) => z.by !== f.id);
   if (f.elite || f.gift) leave(w, f.x, f.y, f.gift);
+  // A mine that needles have opened throws out what it held.
+  if (f.kind === "buoy" && how === "shot") for (let i = 0; i < 10; i++) orb(w, f.x, f.y, (i / 10) * TAU + f.turn, 2.4, { push: 0.3 });
   if (f.elite === "spite" && w.mode !== "strike") for (let i = 0; i < 12; i++) orb(w, f.x, f.y, (i / 12) * TAU, 2.6, { push: 0.25 });
   say(w, "kill", {
     id: f.id,
@@ -617,7 +627,7 @@ function threaten(w, dt) {
   const { me } = w;
   const whole = dt;
   for (const o of w.orbs) {
-    dt = whole * (w.boons.hush > 0 ? 0.5 : 1);
+    dt = w.still > 0 ? 0 : whole * (w.boons.hush > 0 ? 0.5 : 1);
     if (o.slow > 0) {
       o.slow -= whole;
       dt *= 0.25;
@@ -755,6 +765,7 @@ export function step(w, input, dt = STEP) {
   addGrip(w, (w.tier > 2 ? 0.7 : 0.3) * flow);
   endure(w, flow);
   gather(w, flow);
+  w.still = Math.max(0, w.still - flow);
   for (const f of w.foes) f.lit = Math.max(0, (f.lit || 0) - flow);
 
   for (const f of w.foes) {
@@ -765,7 +776,8 @@ export function step(w, input, dt = STEP) {
       if (f.stone <= 0) say(w, "thaw", { id: f.id, x: f.x, y: f.y });
       continue;
     }
-    const own = flow * (f.slow > 0 ? 0.35 : 1);
+    const held = w.still > 0 && f.kind !== "mistress" && f.kind !== "soul";
+    const own = held ? 0 : flow * (f.slow > 0 ? 0.35 : 1);
     f.slow = Math.max(0, (f.slow || 0) - flow);
     f.t += own;
     actFoe(w, f, own);

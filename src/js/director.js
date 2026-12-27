@@ -15,7 +15,15 @@ import { STARS } from "./stars.js";
 import { LANDING } from "./world.js";
 
 /** Colour of each star. The city, the sky and the enemies of its night take it; shots always stay red. */
-export const TINTS = { betelgeuse: HUE.red, antares: HUE.jade, mira: HUE.violet, capella: HUE.gold, algol: HUE.pale };
+export const TINTS = {
+  betelgeuse: HUE.red,
+  antares: HUE.jade,
+  mira: HUE.violet,
+  capella: HUE.gold,
+  algol: HUE.pale,
+  sol: HUE.gold,
+  vesper: HUE.bone,
+};
 
 /** Light inside the enemies and on their edges, for each colour of night. */
 const GLOWS = {
@@ -23,6 +31,8 @@ const GLOWS = {
   [HUE.jade]: { glow: [0.2, 2, 1.25], rim: [0.04, 0.42, 0.27], fill: [0.03, 0.42, 0.27] },
   [HUE.violet]: { glow: [1.3, 0.3, 2.4], rim: [0.26, 0.06, 0.5], fill: [0.3, 0.07, 0.55] },
   [HUE.gold]: { glow: [2.2, 1.3, 0.18], rim: [0.5, 0.3, 0.05], fill: [0.55, 0.33, 0.05] },
+  // Vesper has no colour of her own: a night in black and white, where only the shots are red.
+  [HUE.bone]: { glow: [2.1, 1.95, 1.7], rim: [0.34, 0.32, 0.28], fill: [0.26, 0.25, 0.23] },
   // On the last night the sky has the colour of Algol: enemies stay bone, not to look like the player.
   [HUE.pale]: { glow: [1.9, 1.75, 1.5], rim: [0.36, 0.34, 0.3], fill: [0.2, 0.28, 0.36] },
 };
@@ -49,6 +59,19 @@ const SCENES = {
   names: { size: 0.3, y: 0.54, haze: 0.5, pace: 6, height: 36, pitch: 0.16 },
   house: { size: 0.2, haze: 0.3, pace: 10, height: 34, pitch: 0.15 },
   water: { size: 0.3, y: 0.56, haze: 0.6, pace: 13, height: 30, pitch: 0.12 },
+  tank: { size: 0.2, haze: 0.2, pace: 10, height: 78, pitch: 0.3 },
+  dam: { size: 0.22, haze: 0.5, pace: 11, height: 28, pitch: 0.11 },
+  chapel: { size: 0.24, y: 0.58, haze: 0.46, pace: 7, height: 44 },
+  islet: { size: 0.3, y: 0.56, haze: 0.38, pace: 22, height: 30, pitch: 0.12 },
+  viaduct: { size: 0.2, y: 0.66, haze: 0.2, pace: 66, height: 60, pitch: 0.2 },
+  roof: { size: 0.24, haze: 0.3, pace: 8, height: 74, pitch: 0.3 },
+  abyss: { size: 0.34, y: 0.54, haze: 0.66, pace: 9, height: 26, pitch: 0.1 },
+  beach: { size: 0.24, y: 0.62, haze: 0.2, pace: 8, height: 40, pitch: 0.16 },
+  outing: { size: 0.18, haze: 0.24, pace: 12, height: 50 },
+  edge: { size: 0.2, haze: 0.1, pace: 44, height: 52, pitch: 0.16 },
+  queue: { size: 0.12, y: 0.68, haze: 0.42, pace: 6, height: 40, pitch: 0.16 },
+  second: { size: 0.16, y: 0.66, haze: 0.46, pace: 30, height: 30, pitch: 0.12 },
+  ledger: { size: 0.36, y: 0.54, haze: 0.3, pace: 5, height: 88, pitch: 0.3 },
 };
 
 /** Light of Algol on her own ship. */
@@ -66,6 +89,8 @@ const PEOPLE = {
   nova: { uEyeHue: 0, uPossessed: 1, uSkin: 0.86, uTilt: -0.17, uBrow: 0.5, uPupil: 0.06 },
   suri: { uEyeHue: 2, uPossessed: 0, uSkin: 0.4, uTilt: -0.1, uBrow: 0.35, uPupil: 0.08 },
   dorn: { uEyeHue: 2, uPossessed: 0, uSkin: 0.74, uTilt: 0.07, uBrow: 0.9, uPupil: 0.06, uAge: 0.45, uScar: 1 },
+  child: { uEyeHue: 1, uPossessed: 0, uSkin: 0.86, uTilt: 0.05, uBrow: 0.1, uPupil: 0.11 },
+  shade: { uEyeHue: 2, uPossessed: 0, uSkin: 0.1, uTilt: -0.15, uBrow: 0.6, uPupil: 0.05 },
 };
 
 /** Busts shown while someone speaks: height, direction of the face. */
@@ -787,6 +812,7 @@ export function createDirector(stage, taste) {
    */
   d.open = (star, fight) => {
     d.tint = TINTS[star];
+    d.day = star === "sol" ? 1 : 0;
     d.set = fight === star ? FACING : { ...ROAD, ...SCENES[fight] };
     Object.assign(d, {
       marks: new Map(),
@@ -1056,6 +1082,34 @@ export function createDirector(stage, taste) {
 
   /** Bodies of the enemies met after the first evening. */
   const NEW = {
+    buoy(w, f, look, hue) {
+      const k = 0.4 + 0.6 * (f.charge || 0);
+      stage.model("buoy", place([f.x, f.y, 0], [0.12, f.t * 0.6 + f.id, f.turn], f.size), { ...look, glow: look.glow.map((v) => v * k) });
+      if (!look.stone) stage.fx.add(f.x, f.y + 0.6, 0.4, 0.8, 0.8, 0, 0, FX.glow, 0, hue, k * 0.8, 0);
+    },
+    wagon(w, f, look, hue) {
+      stage.model("wagon", place([f.x, f.y + Math.sin(f.t * 17 + f.id) * 0.03, 0], [0.32, 0.22 * f.way, 0], f.size * 0.86), look);
+      if (look.stone) return;
+      stage.fx.add(f.x - f.way * 1.1, f.y - 0.1, -0.5, 1.3, 0.5, f.way > 0 ? 0 : Math.PI, 0, FX.trail, 0.1, hue, 0.5, f.id);
+    },
+    mistress(w, f, look, hue) {
+      if (!look.stone) aura(f.x, f.y + 0.2, 1.3, 7, hue, 0.4 + 0.7 * (f.charge || 0), f.id);
+      stage.model("mistress", place([f.x, f.y, 0], [0.08, f.turn + Math.sin(f.t * 0.8) * 0.12, Math.sin(f.t * 0.9) * 0.04], f.size), look);
+      if (!f.looks) return;
+      // Her gaze covers the whole field, for as long as nothing may move.
+      const k = clamp(w.still / 1.7);
+      stage.signs.add(f.x, f.y + 1, 0.2, 11 * (1.1 - k), 11 * (1.1 - k), 0, 0, SIGN.ring, 0, HUE.bone, 0.5 * k, 0.004);
+    },
+    quill(w, f, look, hue) {
+      stage.model("quill", place([f.x, f.y + 0.9, 0], [0.25, 0.35, -0.42 + f.turn], f.size), look);
+      if (!look.stone) stage.fx.add(f.x - 0.2, f.y - 0.6, 0.4, 0.6, 0.6, 0, 0, FX.glow, 0, hue, 0.5 + f.charge, 0);
+    },
+    // The same ship as the player, drawn without light: a hole in the sky with its shape.
+    shade(w, f, look) {
+      const dark = { ...look, tint: [0.05, 0.05, 0.055], glow: [1.6, 1.5, 1.3], rim: [0.7, 0.66, 0.58] };
+      aura(f.x, f.y, 1.1, 6, HUE.bone, 0.45, 0.2);
+      ship([f.x, f.y, 0], [0.2, clamp(f.turn * 1.4, -0.8, 0.8), Math.PI + f.turn], HULL, d.form, dark, Math.sin(f.t * 5) * 0.5 + 0.5);
+    },
     soul(w, f, look) {
       stage.model("soul", place([f.x, f.y, 0], [Math.sin(f.t * 0.9 + f.id) * 0.5, f.t * 0.5, Math.sin(f.t * 0.7 + f.id) * 0.35], 0.8), {
         ...look,
@@ -1135,6 +1189,10 @@ export function createDirector(stage, taste) {
     lantern: "lantern",
     bell: "bell",
     weaver: "weaver",
+    buoy: "buoy",
+    wagon: "wagon",
+    mistress: "mistress",
+    quill: "quill",
     vertebra: "vertebra",
     sting: "sting",
   };
@@ -1265,6 +1323,8 @@ export function createDirector(stage, taste) {
         clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.dashWay?.[0] || 1) * (1 - me.dash / 0.3) * TAU : 0);
       const gone = w?.spells.some((q) => q.id === "absence");
       const look3 = { ...OURS, flash: striking ? 0.18 : 0, ...(me.look || {}) };
+      // Printed on paper, the ship must be the darkest thing of the plate.
+      if (d.day) look3.tint = [1.5, 1.45, 1.36];
       if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], tint: [0.12, 0.08, 0.2], bump: 0 });
       const seen = !w || gone || me.safe <= 0 || striking || Math.floor(d.time * 14) % 2 || w.mode !== "fight";
       const size = me.size ?? HULL;
@@ -1496,6 +1556,7 @@ export function createDirector(stage, taste) {
       hurt: d.hurt,
       bars: d.bars,
       void: d.voided || 0,
+      day: d.day || 0,
       impact: d.impact[0]?.mode || 0,
       speed: [at[0], at[1], taste.calm ? d.speed * 0.4 : d.speed],
       zoom: taste.calm ? 0 : d.speed * 0.06 * (w?.mode === "strike" ? 1.5 : 0.7),

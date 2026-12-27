@@ -1,5 +1,7 @@
 # Équilibrage
 
+**Le tableau nomme tous les combats, y compris ceux de la fin.** Joue d'abord.
+
 ## Le principe
 
 La difficulté vient de trois endroits : ce que l'ennemi fait, le niveau choisi, et les risques que le joueur prend de lui-même. Les deux premiers se règlent dans le code. Le troisième (serments, ennemis jurés, vies gardées ou non avant l'étoile) appartient au joueur et paie en cendres.
@@ -31,23 +33,50 @@ Trois robots jouent chaque combat : un malhabile, un habituel, un expert. Ils on
 | 1 | La halle | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 26 s |
 | 1 | La clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 42 s |
 | 1 | La jetée (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 79 / 100 / 100 | 38 s |
-| 1 | Bételgeuse | 100 / 100 / 100 | 100 / 96 / 100 | 75 / 96 / 88 | 67 / 67 / 46 | 55 s |
+| 1 | Le château d'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 29 s |
+| 1 | **Bételgeuse** | 100 / 100 / 100 | 100 / 96 / 100 | 75 / 96 / 88 | 67 / 67 / 46 | 55 s |
 | 2 | Le tunnel | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 26 s |
-| 2 | Les grues | 100 / 100 / 100 | 100 / 100 / 100 | 75 / 100 / 100 | 46 / 92 / 96 | 30 s |
-| 2 | Les signatures | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 26 s |
-| 2 | Antarès | 92 / 100 / 100 | 58 / 92 / 88 | 50 / 67 / 54 | 29 / 50 / 38 | 53 s |
-| 3 | L'école | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 100 | 32 s |
-| 3 | Le bac (Nova) | 100 / 100 / 100 | 75 / 88 / 96 | 67 / 67 / 83 | 17 / 58 / 67 | 39 s |
-| 3 | Le stade | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 92 | 92 / 96 / 100 | 49 s |
-| 3 | Mira | 100 / 100 / 100 | 100 / 100 / 96 | 88 / 88 / 75 | 50 / 50 / 21 | 79 s |
-| 4 | Le hangar | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 33 s |
-| 4 | Sous la tour | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 49 s |
-| 4 | Capella | 88 / 100 / 96 | 54 / 83 / 88 | 38 / 50 / 92 | 13 / 25 / 13 | 66 s |
-| 5 | La maison Vesper | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 40 s |
-| 5 | L'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 43 s |
-| 5 | Algol | 100 / 100 / 100 | 63 / 88 / 96 | 25 / 50 / 75 | 4 / 13 / 13 | 78 s |
+| 2 | Les grues | 100 / 100 / 100 | 96 / 100 / 100 | 75 / 100 / 100 | 50 / 92 / 96 | 30 s |
+| 2 | La salle des signatures | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 26 s |
+| 2 | L'usine des eaux | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 38 s |
+| 2 | **Antarès** | 96 / 100 / 100 | 75 / 96 / 88 | 42 / 71 / 54 | 4 / 33 / 29 | 51 s |
+| 3 | L'école | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 32 s |
+| 3 | Le bac (Nova) | 100 / 100 / 100 | 88 / 96 / 96 | 79 / 75 / 92 | 25 / 58 / 71 | 40 s |
+| 3 | Le stade | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 49 s |
+| 3 | La chapelle des marins | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 33 s |
+| 3 | L'îlot | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 31 s |
+| 3 | **Mira** | 100 / 100 / 100 | 100 / 96 / 96 | 88 / 88 / 71 | 63 / 54 / 25 | 80 s |
+| 4 | Le hangar | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 35 s |
+| 4 | Sous la tour | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 49 s |
+| 4 | Le viaduc | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 100 / 100 / 100 | 53 s |
+| 4 | **Capella** | 83 / 100 / 100 | 71 / 96 / 92 | 38 / 58 / 83 | 8 / 17 / 33 | 63 s |
+| 5 | La maison Vesper | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 40 s |
+| 5 | L'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 42 s |
+| 5 | Le toit de la clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 43 s |
+| 5 | La fosse (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 37 s |
+| 5 | **Algol** | 100 / 100 / 100 | 71 / 92 / 88 | 33 / 71 / 75 | 13 / 17 / 25 | 78 s |
+| 6 | La plage (l'ombre) | 100 / 100 / 100 | 100 / 100 / 100 | 46 / 96 / 100 | 8 / 42 / 88 | 35 s |
+| 6 | La sortie à la mer | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 32 s |
+| 6 | La sortie de la ville | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 31 s |
+| 6 | **Le soleil d'Algol** | 100 / 100 / 100 | 96 / 100 / 100 | 83 / 83 / 54 | 54 / 38 / 29 | 65 s |
+| 7 | La file d'attente | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 41 s |
+| 7 | Quatre heures dix | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 42 s |
+| 7 | La tour, quatre heures onze | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 33 s |
+| 7 | **Vesper** | 100 / 100 / 100 | 79 / 92 / 88 | 8 / 42 / 58 | 13 / 4 / 21 | 62 s |
 
 Mesure du 27/12/2026, avec `npm run test:bots -- 24 all <niveau>`.
+
+La résistance de Vesper est passée de 8 200 à 7 200 après une première mesure : 42 / 71 / 71 au niveau Veille, trop dur pour le combat qui ouvre neuf des dix fins.
+
+## La durée d'une histoire
+
+| | Version 2 | Version 3 |
+| --- | --- | --- |
+| Lieux | 23 | 49 |
+| Heures à dépenser | 19 | 42 |
+| Une histoire | environ 35 minutes | environ 1 h 15 |
+
+C'est une estimation : textes lus à 200 mots par minute, combats joués par le robot habituel, défaites comprises, quelques secondes par choix. Une histoire ne montre qu'une partie des lieux : voir les dix fins demande plusieurs parties, donc nettement plus longtemps.
 
 ## Comment lire ce tableau
 

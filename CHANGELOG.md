@@ -2,6 +2,28 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.0.0, R4NCūN3
+
+### Évolutions
+
+- **Une histoire plus longue et plus claire** : chaque nuit s'ouvre sur ce que tu cherches, ce que tu sais et ce que tu ne sais pas encore. Tous les dialogues sont réécrits, et le carnet garde le fil.
+- **Dix fins et un livre de ta partie** : à la fin, tes décisions se relisent comme un roman, à garder en une page. Une histoire dure environ deux fois plus longtemps, avec 49 lieux et treize combats de plus.
+- **Ta partie te suit** : fichier à enregistrer, texte à copier, ou ton Google Drive quand le site l'a ouvert. Une partie remplacée est toujours gardée.
+- **Le jeu s'installe** sur téléphone et ordinateur, avec les étapes propres à chaque appareil.
+- **Des dialogues lisibles** : fond uni, réplique précédente visible, retour, relecture complète, taille et vitesse du texte au choix.
+- **Plusieurs retournements**, chacun d'une nature différente. Le détail est dans le guide du récit, qui dévoile tout.
+- **Quatre ennemis de plus** : la Bouée, le Wagon, la Maîtresse et la Plume. Deux étoiles et un duel s'ajoutent aussi.
+- **Un nouveau nom et une nouvelle icône** : Rancune devient R4NCūN3, et la lettre "ū" devient un oeil dans la coque d'un bac.
+- L'enregistrement automatique écrit à deux endroits du navigateur, et deux onglets ne s'écrasent plus.
+- Le temps joué s'affiche, pour cette histoire et depuis le début.
+- La documentation gagne un guide de mise en ligne, et le récit est structuré : règles du monde, chronologie, personnages, retournements, fins.
+- Une partie de la version 2 garde ses niveaux, ses décisions et sa nuit en cours.
+
+### Corrections
+
+- Une liste de réponses plus haute que l'écran d'un petit téléphone ne pouvait pas remonter jusqu'en haut (accessibilité).
+- Le bouton pour fermer une fenêtre devenait trop étroit à côté d'un titre long (accessibilité).
+
 ## 27/12/2026 - Version 2.0.0, le second bac
 
 ### Évolutions

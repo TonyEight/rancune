@@ -19,6 +19,9 @@ const browser = await chromium.launch({
   ],
 });
 
+/** Address of the game. */
+export const address = site.url;
+
 /** Problems met on any page. */
 export const problems = [];
 
@@ -38,15 +41,29 @@ export function saved(change = () => {}) {
  * Opens the game.
  * Machines without a graphics card draw slowly: unless drawn is asked, the 3D orders are received but not
  * carried out, and the game runs at its real speed.
- * @param {{ save?: object, raw?: string, size?: number[], touch?: boolean, options?: object, init?: () => void, drawn?: boolean, url?: string }} how
+ * @param {{ save?: object, raw?: string, size?: number[], touch?: boolean, options?: object, init?: () => void, drawn?: boolean, url?: string, friends?: (url: string) => boolean }} how
+ *   friends: other sites that this journey is allowed to meet
  */
-export async function open({ save, raw, size = [390, 780], touch = false, options = {}, init, drawn = false, url = site.url } = {}) {
+export async function open({
+  save,
+  raw,
+  size = [390, 780],
+  touch = false,
+  options = {},
+  init,
+  drawn = false,
+  url = site.url,
+  friends = () => false,
+} = {}) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, ...options });
   context.setDefaultTimeout(20000);
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`exception: ${e.stack}`));
-  page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
-  page.on("request", (r) => /^(data|blob):/.test(r.url()) || r.url().startsWith(url) || problems.push(`request: ${r.url()}`));
+  page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("favicon.ico") && problems.push(`console: ${m.text()}`));
+  page.on(
+    "request",
+    (r) => /^(data|blob):/.test(r.url()) || r.url().startsWith(url) || friends(r.url()) || problems.push(`request: ${r.url()}`),
+  );
   if (!drawn && !process.env.PHOTOS)
     await page.addInitScript(() => {
       for (const k of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"])
@@ -69,6 +86,11 @@ export const screen = (page, name) => page.locator(`#screen.${name}`).waitFor();
 export async function skipTo(page, name) {
   for (let i = 0; i < 40; i++) {
     if (await page.locator(`#screen.${name}`).count()) return;
+    if (await page.locator("#screen.chapter .main").count())
+      await page
+        .locator("#screen.chapter .main")
+        .click({ timeout: 2000 })
+        .catch(() => {});
     if (await page.locator(".skip").count())
       await page
         .locator(".skip")

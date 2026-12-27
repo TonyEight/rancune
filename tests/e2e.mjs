@@ -1,13 +1,16 @@
 /** Whole journeys in a real browser: from the first launch to an ending. PHOTOS=folder keeps pictures. */
 import assert from "node:assert/strict";
-import { close, open, problems, saved, screen, skipTo } from "./browser.mjs";
+import { readFile } from "node:fs/promises";
+import { NIGHTS } from "../src/js/nights.js";
+import { fromCode } from "../src/js/save.js";
+import { address, close, open, problems, saved, screen, skipTo } from "./browser.mjs";
 import { serve } from "./serve.mjs";
 
 const photo = async (page, name) => process.env.PHOTOS && page.screenshot({ path: `${process.env.PHOTOS}/${name}.png` });
 const reads = (page, selector) => page.locator(selector).first().innerText();
 const kept = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("rancune")));
 /** Words that only a programming mistake writes. */
-const clean = async (page) => assert.doesNotMatch(await page.locator("body").innerText(), /undefined|null|NaN|\[object/);
+const clean = async (page) => assert.doesNotMatch(await page.locator("body").innerText(), /\bundefined\b|\bnull\b|\bNaN\b|\[object/);
 const click = (page, name) => page.getByRole("button", { name }).click();
 
 /** A pilot strong enough to win without skill: the journey checks the path, the robots check the fight. */
@@ -54,18 +57,31 @@ const journeys = {
     await click(page, "Fermer");
     await click(page, "Signer");
     await screen(page, "dialogue");
-    assert.match(await page.locator(".words .sr").textContent(), /Une étoile met des millions/);
-    for (let i = 0; i < 6; i++) await click(page, "Suite");
+    assert.match(await page.locator(".words .sr").textContent(), /Quand une étoile meurt, elle tombe/);
+    // One touch shows the whole line, the next one goes on.
+    for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
     assert.equal(await reads(page, ".who"), "Capella Dorn");
+    assert.match(await reads(page, ".before"), /un homme se présente/, "the previous line stays in sight");
+    await click(page, "Réplique précédente");
+    assert.match(await page.locator(".words .sr").textContent(), /un homme se présente/);
+    await click(page, "Relire");
+    assert.match(await page.locator("dialog .log").innerText(), /Quand une étoile meurt[\s\S]*Capella Dorn/);
+    await click(page, "Fermer");
     await skipTo(page, "choice");
     await click(page, /^Récit/);
+    await screen(page, "chapter");
+    assert.match(
+      await page.locator("#screen").innerText(),
+      /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*Où est Nova/,
+    );
     await skipTo(page, "night");
     assert.match(await reads(page, "h1"), /Première nuit/);
+    assert.match(await reads(page, ".aim"), /Ce soir : retrouver la trace/);
     assert.equal(await reads(page, ".about h2"), "L'embarcadère");
     assert.equal(await page.locator(".spot:not([aria-disabled])").count(), 1, "the first place comes first");
     await clean(page);
     const s = await kept(page);
-    assert.deepEqual([s.started, s.settings.calm, s.settings.level, s.hours, s.step], [true, true, "tale", 5, "map"]);
+    assert.deepEqual([s.started, s.settings.calm, s.settings.level, s.hours, s.step], [true, true, "tale", 7, "map"]);
     await click(page, "Y aller");
     await screen(page, "dialogue");
     await click(page, "Passer");
@@ -98,13 +114,13 @@ const journeys = {
     await click(page, "Continuer");
     await screen(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.hours, s.done, s.place, s.oaths, s.flags], [4, { "1.quay": 2 }, null, [], ["confessed"]]);
+    assert.deepEqual([s.hours, s.done, s.place, s.oaths, s.flags], [6, { "1.quay": 2 }, null, [], ["confessed"]]);
     assert.equal(s.trust.suri, -1);
     assert.equal(s.hero.owned.length, 1);
     assert.ok(s.learned.rite + s.learned.set > 0, "the rites went off");
     await page.reload();
     await screen(page, "title");
-    assert.match(await reads(page, ".where"), /Première nuit, 4 h avant Bételgeuse\. Niveau 3\d/);
+    assert.match(await reads(page, ".where"), /Première nuit, 6 h avant Bételgeuse\. Niveau 3\d/);
   },
 
   async "a page closed after a won fight comes back to its question"() {
@@ -118,7 +134,7 @@ const journeys = {
     await click(page, "Continuer");
     await screen(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.ashes, s.done["1.market"], s.hours], [40, 1, 4]);
+    assert.deepEqual([s.ashes, s.done["1.market"], s.hours], [40, 1, 6]);
   },
 
   async "falling twice offers a gentler level, and costs no hour"() {
@@ -156,26 +172,99 @@ const journeys = {
     await click(page, "Continuer");
     await skipTo(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.night, s.hours, s.hero.pacts, s.hero.worn, s.voices], [2, 4, { betelgeuse: "devour" }, ["crown", null], []]);
+    assert.deepEqual([s.night, s.hours, s.hero.pacts, s.hero.worn, s.voices], [2, 7, { betelgeuse: "devour" }, ["crown", null], []]);
     assert.match(await reads(page, "h1"), /Deuxième nuit/);
     assert.match(await reads(page, ".state"), /emprise 10/);
   },
 
-  async "the last night closes some doors, and an ending starts the story again"() {
+  async "after the fifth star the game pretends to end, then it is day"() {
     const page = await open({ save: saved((s) => Object.assign(s, { night: 5, hours: 0, step: "verdict" })) });
     await click(page, "Reprendre");
-    await skipTo(page, "choice");
-    assert.equal(await page.locator(".answer.closed").count(), 1);
-    await page.locator(".answer.closed").click({ force: true });
-    assert.equal(await page.locator("#screen.choice").count(), 1, "a closed door stays closed");
-    await click(page, /Laisser parler/);
-    await skipTo(page, "defeat");
+    await page
+      .locator("#screen.chapter .closing")
+      .waitFor({ timeout: 40000, state: "attached" })
+      .catch(() => 0);
+    for (let i = 0; i < 40 && !(await page.locator(".closing").count()); i++) {
+      if (await page.locator(".skip").count())
+        await page
+          .locator(".skip")
+          .click({ timeout: 2000 })
+          .catch(() => {});
+      await page.waitForTimeout(100);
+    }
+    assert.match(await page.locator(".closing").innerText(), /Merci d'avoir joué[\s\S]*Fin/);
+    assert.ok(await page.locator("html.day").count(), "ink and paper changed places");
+    assert.equal((await kept(page)).night, 6, "closing the page here loses nothing");
+    await click(page, "Revenir à l'accueil");
+    await page.locator(".title", { hasText: "Il fait jour. Tout va bien." }).waitFor();
+    await click(page, "Reprendre");
+    await skipTo(page, "night");
+    assert.match(await reads(page, ".aim"), /Aujourd'hui : il fait beau/);
     await clean(page);
+  },
+
+  async "staying at the table is an end, a night before the last one"() {
+    const done = Object.fromEntries(
+      Object.keys(NIGHTS[5].places)
+        .filter((k) => k !== "chair")
+        .map((k) => [`6.${k}`, 0]),
+    );
+    const page = await open({ save: saved((s) => Object.assign(s, { night: 6, hours: 1, step: "map", place: "chair", done })) });
+    await click(page, "Reprendre");
+    await skipTo(page, "choice");
+    await click(page, new RegExp(NIGHTS[5].places.chair.answers.find((a) => a.do?.end).name));
+    for (let i = 0; i < 60 && !(await page.getByText("Lire ton histoire").count()); i++) {
+      if (await page.locator(".skip").count())
+        await page
+          .locator(".skip")
+          .click({ timeout: 2000 })
+          .catch(() => {});
+      await page.waitForTimeout(100);
+    }
+    assert.deepEqual((await kept(page)).endings, ["stay"]);
+  },
+
+  async "the last night closes some doors, and an ending becomes a book, then the story starts again"() {
+    const page = await open({
+      save: saved((s) =>
+        Object.assign(s, { night: 7, hours: 0, step: "verdict", done: { "1.quay": 0, "1.market": 1 }, time: { story: 7500, all: 7500 } }),
+      ),
+    });
+    await click(page, "Reprendre");
+    await skipTo(page, "choice");
+    assert.ok((await page.locator(".answer.closed").count()) > 2);
+    assert.equal(await page.locator(".answer").count(), 9);
+    await page.locator(".answer.closed").first().click({ force: true });
+    assert.equal(await page.locator("#screen.choice").count(), 1, "a closed door stays closed");
+    await click(page, /Laisser parler|Laisser venir la nuit/);
+    for (let i = 0; i < 60 && !(await page.getByText("Lire ton histoire").count()); i++) {
+      if (await page.locator(".skip").count())
+        await page
+          .locator(".skip")
+          .click({ timeout: 2000 })
+          .catch(() => {});
+      await page.waitForTimeout(100);
+    }
+    await clean(page);
+    assert.match(await page.locator(".tally").innerText(), /2 h 05[\s\S]*1 sur 10/);
+    await click(page, "Lire ton histoire");
+    const book = await page.locator(".book").innerText();
+    assert.match(book, /Prologue[\s\S]*Nuit 1[\s\S]*L'embarcadère[\s\S]*La halle[\s\S]*Fin/);
+    const [file] = await Promise.all([page.waitForEvent("download"), click(page, "Garder le livre")]);
+    assert.match(file.suggestedFilename(), /^rancune-\d{4}-\d{2}-\d{2}-livre\.html$/);
+    assert.match(await readFile(await file.path(), "utf8"), /^<!DOCTYPE html>[\s\S]*<h1>R4NCūN3<\/h1>[\s\S]*L'embarcadère/);
+    await click(page, "Fermer");
     await click(page, "Revenir au premier soir");
     await skipTo(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.cycle, s.night, s.endings], [2, 1, ["night"]]);
+    assert.deepEqual([s.cycle, s.night, s.endings, s.shelf.length], [2, 1, ["night"], 1]);
     assert.match(await reads(page, "h1"), /2e histoire/);
+    await click(page, "Carnet");
+    await page
+      .locator("dialog")
+      .getByRole("button", { name: /1re histoire/ })
+      .click();
+    await page.locator(".book").waitFor();
   },
 
   async "points, shards, rites, oaths, difficulty, pause and leaving a fight"() {
@@ -232,20 +321,160 @@ const journeys = {
     assert.deepEqual([(await kept(page)).hours, (await kept(page)).lives], [3, 3]);
   },
 
-  async "a game moves to another device with its code"() {
+  async "a game moves to another device by a file or a text, and the replaced one stays"() {
     const from = await open({ save: saved((s) => Object.assign(s, { night: 3, step: "map", hours: 2 })) });
     await click(from, "Réglages");
-    await from.getByText("Continuer sur un autre appareil").click();
-    const code = await from.getByLabel("Code de ma partie").inputValue();
-    const to = await open({ save: saved() });
+    await from.locator("summary", { hasText: "Sauvegarde" }).click();
+    const [file] = await Promise.all([from.waitForEvent("download"), click(from, "Enregistrer un fichier")]);
+    assert.match(file.suggestedFilename(), /^rancune-\d{4}-\d{2}-\d{2}-nuit-3\.txt$/);
+    const code = await readFile(await file.path(), "utf8");
+    const to = await open({ save: saved((s) => Object.assign(s, { night: 2, hero: { ...s.hero, level: 9 } })) });
     await click(to, "Réglages");
-    await to.getByText("Continuer sur un autre appareil").click();
-    await to.getByLabel("Code reçu d'un autre appareil").fill(code.slice(0, -3));
+    await to.locator("summary", { hasText: "Sauvegarde" }).click();
+    await to.getByLabel("Texte de la partie").fill(code.slice(0, -3));
     await click(to, "Reprendre cette partie");
-    await to.locator("dialog [role=status]", { hasText: "incomplet" }).waitFor();
-    await to.getByLabel("Code reçu d'un autre appareil").fill(code);
-    await click(to, "Reprendre cette partie");
+    await to.locator("dialog [role=status]", { hasText: "incomplète" }).waitFor();
+    await to.locator("#game-file").setInputFiles({ name: "partie.txt", mimeType: "text/plain", buffer: Buffer.from(code) });
+    await click(to, /Prendre l'autre/);
     await to.locator(".where", { hasText: "Troisième nuit, 2 h avant Mira" }).waitFor();
+    await click(to, "Réglages");
+    await to.locator("summary", { hasText: "Sauvegarde" }).click();
+    await to.locator("dialog", { hasText: "Parties remplacées" }).waitFor();
+    assert.match(await to.locator("dialog").innerText(), /Deuxième nuit, niveau 9/);
+    // Someone who has not started receives the game without a question.
+    const fresh = await open();
+    await click(fresh, "Jouer avec tous les effets");
+    await click(fresh, "J'ai déjà une partie");
+    await fresh.getByLabel("Texte de la partie").fill(code);
+    await click(fresh, "Reprendre cette partie");
+    await fresh.locator(".where", { hasText: "Troisième nuit" }).waitFor();
+  },
+
+  async "a browser that empties its first memory finds the game in the second"() {
+    const page = await open({ save: strong((s) => Object.assign(s, { place: "market", done: { "1.quay": 0 } })) });
+    await click(page, "Reprendre");
+    await skipTo(page, "gains");
+    await click(page, "Continuer");
+    await click(page, /Prendre le courant/);
+    await skipTo(page, "gains");
+    await click(page, "Continuer");
+    await screen(page, "night");
+    // The second memory is written just after the first one.
+    await page.waitForFunction(
+      () =>
+        new Promise((done) => {
+          const ask = indexedDB.open("rancune", 1);
+          ask.onsuccess = () => {
+            const get = ask.result.transaction("saves").objectStore("saves").get("now");
+            get.onsuccess = () => (ask.result.close(), done(get.result?.hours === 6));
+          };
+        }),
+    );
+    // Leaving writes the game once more: the first memory is emptied from elsewhere on the site.
+    await page.goto(`${address}icone.svg`);
+    await page.evaluate(() => localStorage.removeItem("rancune"));
+    await page.goto(address);
+    await page.locator(".where", { hasText: "Première nuit, 6 h avant" }).waitFor();
+  },
+
+  async "two tabs never write over each other"() {
+    const page = await open({ save: saved((s) => Object.assign(s, { step: "map", hours: 4, done: { "1.quay": 0 } })) });
+    await click(page, "Reprendre");
+    await skipTo(page, "night");
+    const other = await page.context().newPage();
+    await other.addInitScript(() => sessionStorage.setItem("seeded", "1"));
+    await other.goto(address);
+    await other.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("rancune"));
+      localStorage.setItem("rancune", JSON.stringify({ ...s, hours: 2, at: Date.now() + 1000 }));
+    });
+    await page.locator("dialog", { hasText: "La partie continue ailleurs" }).waitFor();
+    await click(page, "Fermer");
+    await page.locator(".where", { hasText: "2 h avant" }).waitFor();
+  },
+
+  async "the Drive of the player keeps the game, and asks when both sides moved"() {
+    const client = "123-test.apps.googleusercontent.com";
+    const ground = await serve(0, (page) =>
+      page
+        .replace('data-google=""', `data-google="${client}"`)
+        .replace("connect-src 'self'", "connect-src 'self' https://www.googleapis.com"),
+    );
+    const drive = { text: null, calls: [] };
+    /** A Google that says yes, and a Drive with one hidden folder. */
+    const google = async (page) => {
+      await page.route("https://accounts.google.com/**", (route) => {
+        const ask = new URL(route.request().url()).searchParams;
+        assert.deepEqual([ask.get("client_id"), ask.get("redirect_uri"), ask.get("response_type")], [client, ground.url, "token"]);
+        assert.equal(ask.get("scope"), "https://www.googleapis.com/auth/drive.appdata");
+        const back = new URLSearchParams({ access_token: "lent", expires_in: "3600", scope: ask.get("scope"), state: ask.get("state") });
+        return route.fulfill({
+          contentType: "text/html",
+          body: `<script>location.replace(${JSON.stringify(`${ground.url}#${back}`)})</script>`,
+        });
+      });
+      await page.route("https://www.googleapis.com/**", async (route) => {
+        const q = route.request();
+        const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+        if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+        assert.equal((await q.allHeaders()).authorization, "Bearer lent");
+        const url = new URL(q.url());
+        drive.calls.push(q.method());
+        if (q.method() === "POST") drive.text = q.postData().match(/\r\n\r\n(R[^\r]+)\r\n/)[1];
+        else if (q.method() === "PATCH") drive.text = q.postData();
+        else if (url.searchParams.get("alt") === "media") return route.fulfill({ headers, body: drive.text });
+        else assert.equal(url.searchParams.get("spaces"), "appDataFolder");
+        return route.fulfill({ headers, json: { id: "one", files: drive.text ? [{ id: "one" }] : [] } });
+      });
+    };
+    const friends = (url) => /^https:\/\/(accounts\.google|www\.googleapis)\.com\//.test(url);
+    const how = { url: ground.url, friends };
+    const link = async (page) => {
+      await google(page);
+      await click(page, "Réglages");
+      await page.locator("summary", { hasText: "Sauvegarde" }).click();
+      await click(page, "Relier à mon Google Drive");
+    };
+    const one = await open({ ...how, save: saved((s) => Object.assign(s, { night: 3, step: "map", hours: 2 })) });
+    await link(one);
+    await one.locator("#notice.on", { hasText: "Partie envoyée sur ton Drive" }).waitFor();
+    assert.equal(one.url(), ground.url, "the access does not stay in the address");
+    assert.equal(fromCode(drive.text).night, 3);
+    const two = await open({ ...how, save: saved((s) => Object.assign(s, { night: 2 })) });
+    await link(two);
+    await two.locator("dialog", { hasText: "Deux parties différentes" }).waitFor();
+    await click(two, /Prendre l'autre/);
+    await two.locator(".where", { hasText: "Troisième nuit" }).waitFor();
+    await click(two, "Synchroniser avec Drive");
+    await two.locator("#notice.on", { hasText: /à jour|envoyée/ }).waitFor();
+    assert.ok(drive.calls.includes("PATCH") && drive.calls.filter((m) => m === "POST").length === 1, "one file, replaced");
+    // An answer that nobody asked for is refused.
+    const forged = await open({ ...how, url: ground.url, save: saved() });
+    await forged.goto(`${ground.url}icone.svg`);
+    await forged.goto(`${ground.url}#access_token=stolen&state=guess&scope=x`);
+    await forged.locator("#notice.on", { hasText: "Google n'a pas donné l'accès" }).waitFor();
+    for (const p of [one, two, forged]) await p.close();
+    ground.stop();
+  },
+
+  async "the game explains how to install itself on this device"() {
+    const agent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Version/18.0 Mobile/15E148 Safari/604.1";
+    const page = await open({ save: saved((s) => (s.done = { "1.quay": 0 })), touch: true, options: { userAgent: agent } });
+    await click(page, "Installer le jeu");
+    assert.match(
+      await page.locator("dialog").innerText(),
+      /Copie ta partie[\s\S]*Touche Partager[\s\S]*Sur l'écran d'accueil[\s\S]*J'ai déjà une partie/,
+    );
+    await click(page, "Fermer");
+    await click(page, "Ne plus proposer d'installer");
+    assert.equal((await kept(page)).settings.home, false);
+    const manifest = await page.evaluate(() => fetch("rancune.webmanifest").then((r) => r.json()));
+    for (const { src } of [...manifest.icons, ...manifest.screenshots])
+      assert.equal(
+        await page.evaluate((u) => fetch(u).then((r) => r.ok && r.headers.get("content-type").startsWith("image/")), src),
+        true,
+        src,
+      );
   },
 
   async "a game of version 1 goes on"() {
@@ -263,7 +492,7 @@ const journeys = {
     await click(page, "Reprendre");
     await skipTo(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [2, 2, 6, { crown: 1 }]);
+    assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [3, 2, 6, { crown: 1 }]);
   },
 
   async "a newer version is announced, then taken when the player asks"() {

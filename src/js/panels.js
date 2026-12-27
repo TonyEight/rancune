@@ -1,6 +1,7 @@
 /** What every menu is made of: one screen at a time, dialogs over it, buttons that sound, a line at the bottom. */
 import { $, h } from "./dom.js";
 import { store } from "./save.js";
+import { mirror } from "./vault.js";
 
 /**
  * Drawing of a small button. Lines only, so that it takes the colour of the text.
@@ -32,8 +33,12 @@ export function createPanels({ save, audio }) {
   const place = $("#screen");
   let warned = false;
   let wait = 0;
+  let written = 0;
 
   const panels = {
+    /** True once this page must not write any more: another game takes its place, or another tab went further. */
+    closed: false,
+
     /** Shows a screen and gives the focus to its first useful element. */
     show(name, ...children) {
       place.className = name;
@@ -56,12 +61,26 @@ export function createPanels({ save, audio }) {
     /** The button that goes on, one per screen. */
     main: (text, act, more = {}) => panels.button(text, act, { class: "main", "data-first": true, ...more }),
 
-    /** Writes the save and warns, once, when the browser refuses. */
+    /**
+     * Writes the save in both places and warns, once, when the browser refuses.
+     * The date only moves when the game did: an older page left open must not pass for the latest one.
+     */
     keep() {
+      if (panels.closed) return;
+      save.at = Math.max(Date.now(), save.at + 1);
+      written = save.at;
+      mirror(save);
       if (store(save) || warned) return;
       warned = true;
-      panels.notice("Ce navigateur refuse la sauvegarde. Copie ton code dans les réglages avant de fermer la page.");
+      panels.notice("Ce navigateur refuse la sauvegarde. Enregistre un fichier dans les réglages avant de fermer la page.");
     },
+
+    /** From now on this page does not write any more. */
+    stop: () => (panels.closed = true),
+    stopped: () => panels.closed,
+
+    /** Whether a writing found in the browser comes from another tab that went further. */
+    isBehind: (at) => at > Math.max(written, save.at),
 
     /** A sentence that comes and goes at the bottom of the screen. */
     notice(text) {
@@ -84,7 +103,7 @@ export function createPanels({ save, audio }) {
             h("h2", { id: "dialog-title", text: title }),
             h("button.close", { type: "button", "aria-label": "Fermer", onclick: () => box.close() }, "×"),
           ),
-          ...children,
+          ...children.flat(2),
         );
         box.addEventListener("close", () => (box.remove(), done()));
         box.addEventListener("click", (e) => e.target === box && box.close());
