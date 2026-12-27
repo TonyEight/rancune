@@ -1,0 +1,494 @@
+/**
+ * Pages of the art book, then the pictures of the README. Each draw function runs in the page of tools/artbook.mjs: it receives the studio and
+ * returns HTML. It can use nothing from this file, except what HELP gives it.
+ */
+
+/** Small tools written once and pasted in front of every plate. */
+const HELP = `
+const img=(src,style="")=>'<img src="'+src+'" style="'+style+'">';
+const box=(x,y,w,h,src,cap="",more="")=>'<div class="panel" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;'+more+'">'+img(src)+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>';
+const cut=(seed,n,style="")=>'<svg class="cuts" style="'+style+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">'+S.cuts(seed,n).map(c=>'<path class="'+(c.wide?'beam':'cut')+'" d="'+c.d+'"/>').join("")+'</svg>';
+const rgb=(c,k=1)=>'rgb('+c.map(v=>Math.round(255*Math.min(1,Math.pow(Math.min(1,v*k),1/1.9)))).join(' ')+')';
+const chips=(list)=>'<div class="chips">'+list.map(c=>'<i style="background:'+c+'"></i>').join("")+'</div>';
+const folio=(n)=>'<div class="folio">'+n+'</div>';
+`;
+
+/** One plate. @param {(S: object) => string} draw @param {object} [more] */
+const plate = (draw, more = {}) => ({ ...more, draw: `(S)=>{${HELP}return (${draw})(S)}` });
+
+/** Portrait page of one person. */
+const person = (n, who, air, name, line, text, moods) => ({
+  tone: "ink",
+  draw: `(S)=>{${HELP}
+    const big=S.shoot(1080,1200,(t)=>{t.air("${air}",{way:[-.72,.5,.42]});t.back("${who === "nova" ? "burst" : "city"}",.4);t.look.city.shown=0;t.face("${who}","${moods[0][0]}",-.02,.06,.98,{turn:-.42,nod:-.04,roll:.03,gaze:[.1,.02]})});
+    const small=${JSON.stringify(moods.slice(1))}.map(([m,cap,o],i)=>box(1080+(i%2)*360,600+(i>>1)*300,360,300,S.shoot(720,600,(t)=>{t.air("${air}",{way:[i%2?.8:-.8,.4,.45]});t.back(["window","lamps","rain","city"][i],.2+i*.2);t.look.city.shown=0;t.face("${who}",m,0,-.02,1.02,{turn:i%2?.36:-.36,...o})}),cap,"border:2px solid #0a090b"));
+    const l=S.looks["${who}"];
+    return img(big,"position:absolute;left:0;top:0;width:1080px;height:1200px")+cut(${n * 5 + 1},11,"clip-path:inset(0 720px 0 0);mask:radial-gradient(ellipse 380px 470px at 520px 520px,transparent 70%,#000)")+small.join("")
+      +${JSON.stringify(`<div class="abs" style="left:1130px;top:58px;width:620px"><p class="kicker">Personnages</p><h1 style="margin:14px 0 16px">${name}</h1><p class="lead" style="margin-bottom:14px">${line}</p><p class="small">${text}</p></div>`)}
+      +'<div class="abs" style="left:1130px;top:504px">'+chips([rgb(l.uSkin),rgb(l.uHair),rgb(l.uTips),rgb(l.uCloth),rgb(l.uTrim),rgb(l.uIris2[0]?l.uIris2:l.uIris,l.uIris2[0]?.8:1.6),rgb(l.uLips)])+'</div>'
+      +'<div class="abs" style="left:34px;bottom:26px;font:800 40px/1 Shippori">${String(n).padStart(2, "0")}</div>'}`,
+});
+
+/** Every plate, by the name of its file. */
+export const PLATES = {
+  "00-couverture": plate(
+    (S) => {
+      const sky = S.shoot(1800, 1200, (t) => {
+        t.air("tide", { way: [-0.4, 0.6, 0.5] });
+        Object.assign(t.look.city, { shown: 1, height: 40, pitch: 0.08, x: 14 });
+        Object.assign(t.look.star, { x: 0, y: 0.6, size: 0.27, power: 1, open: 1, hot: 1.3, reach: 1.5, tint: 0 });
+        t.face("ilan", "hard", -0.62, 0.2, 0.84, { turn: 0.55, nod: 0.05, roll: 0.06, gaze: [0, 0.02] });
+        t.face("nova", "angry", 0.62, 0.18, 0.84, { turn: -0.5, nod: 0.06, roll: -0.07, jaw: 0.35 });
+        t.ship("ours", 0, -0.12, 0.21, [-0.35, 0.3, 0.1]);
+      });
+      return (
+        img(sky, "position:absolute;inset:0") +
+        cut(
+          9,
+          22,
+          "mask:radial-gradient(ellipse 230px 330px at 27% 45%,transparent 75%,#000),radial-gradient(ellipse 230px 330px at 74% 45%,transparent 75%,#000);mask-composite:intersect",
+        ) +
+        '<div class="abs" style="left:420px;bottom:66px;width:960px">' +
+        S.wordmark() +
+        "</div>" +
+        '<p class="abs" style="left:0;right:0;bottom:34px;text-align:center;font:600 28px/1 Barlow;color:#ece4d5;text-shadow:0 0 12px #000,0 0 4px #000">Carnet de direction artistique</p>'
+      );
+    },
+    { tone: "ink", quality: 0.86 },
+  ),
+  "01-titre": plate((S) => {
+    const eye = (style) =>
+      `<div class="abs" style="overflow:hidden;${style}"><div style="position:absolute;width:2900px;left:-1660px;top:-110px">${S.wordmark()}</div></div>`;
+    return (
+      '<div class="abs" style="left:80px;top:56px;width:1500px"><p class="kicker">Le nom</p><h1 style="margin-top:14px">Sept lettres taillées à la lame</h1></div>' +
+      '<div class="abs" style="left:230px;top:196px;width:1500px">' +
+      S.wordmark() +
+      "</div>" +
+      '<div class="abs" style="left:0;bottom:0;width:100%;height:392px;background:#0a090b"></div>' +
+      eye("left:80px;bottom:46px;width:430px;height:470px;background:#8e0d10") +
+      '<div class="abs" style="left:560px;bottom:62px;width:540px;color:#ece4d5"><h2>L\'oeil dans la coque</h2><p class="small" style="margin-top:10px">Le "ū" est la coque d\'un bac vue de face. Le trait au-dessus est une paupière qui tombe. Entre les deux, l\'oeil rouge reste ouvert. Il manque toujours une place dans ce bac.</p></div>' +
+      '<div class="abs" style="left:1150px;bottom:62px;width:570px;color:#ece4d5"><h2>De l\'encre au sang</h2><p class="small" style="margin-top:10px">Chaque lettre part du noir et finit dans le rouge, comme une lame rangée trop vite. Le liseré d\'os est ébréché coup par coup. Le 4 et le 3 prennent la place de deux voyelles : un numéro de billet à la place d\'un nom.</p></div>' +
+      cut(3, 8, "mask:linear-gradient(#000 0 14%,transparent 18%)") +
+      `<div class="folio light">01</div>`
+    );
+  }),
+  "02-ilan": person(
+    2,
+    "ilan",
+    "tide",
+    "Ilan Vesper",
+    "34 ans. Il a dit à quarante et une personnes que le bac suivant arrivait.",
+    "Ancien secouriste. Son oeil droit appartient à Algol. Les marques noires qui le traversent sont l'échelle de tirant d'eau d'une coque : elles disent jusqu'où l'eau est montée.",
+    [
+      ["hard"],
+      ["angry", "Colère", { jaw: 0.9 }],
+      ["grief", "Chagrin", {}],
+      ["shock", "Stupeur", { jaw: 0.6 }],
+      ["tired", "Cinquième nuit", {}],
+    ],
+  ),
+  "03-nova": person(
+    3,
+    "nova",
+    "ember",
+    "Nova Vesper",
+    "Sa soeur. Elle avait une place dans le bac, elle n'est pas montée.",
+    "Elle a signé avant lui, et reste dehors par choix. Ses cheveux tombent d'un seul côté, celui de l'oeil qu'elle a cédé. Le rouge lui appartient autant qu'au danger.",
+    [["angry"], ["wry", "Ironie", {}], ["sad", "Regret", {}], ["hard", "Refus", {}], ["tender", "Avant tout cela", {}]],
+  ),
+  "04-suri": person(
+    4,
+    "suri",
+    "mint",
+    "Suri Kanté",
+    "29 ans, infirmière. Elle met une assiette de trop, sans savoir pour qui.",
+    "Liée à Véga, qui recoud. Tresses serrées, chignon haut, anneaux d'or : tout est attaché pour que rien ne tombe dans une plaie. Sa clinique reste allumée toute la nuit.",
+    [
+      ["calm"],
+      ["smile", "Accueil", { jaw: 0.35 }],
+      ["doubt", "Doute", {}],
+      ["fear", "Alarme", { jaw: 0.4 }],
+      ["sad", "L'assiette de trop", {}],
+    ],
+  ),
+  "05-dorn": person(
+    5,
+    "dorn",
+    "brass",
+    "Capella Dorn",
+    "58 ans, commande les Veilleurs. Elle a vendu son propre nom en premier.",
+    "Raie au milieu, lunettes, col fermé. Elle ne hausse jamais la voix. Ses verres prennent la lumière avant elle, si bien qu'on ne sait pas tout de suite ce qu'elle regarde.",
+    [["hard"], ["wry", "Offre", {}], ["ask", "Question", { jaw: 0.3 }], ["tired", "Compte", {}], ["angry", "Ordre", { jaw: 0.6 }]],
+  ),
+  "06-ville": plate((S) => {
+    const one = (who, mood, air, back, o) =>
+      S.shoot(1140, 1400, (t) => {
+        t.air(air, { way: [-0.7, 0.55, 0.45] });
+        t.back(back, 0.35);
+        t.look.city.shown = 0;
+        t.face(who, mood, 0, 0.02, 0.86, o);
+      });
+    return (
+      '<div class="abs" style="left:80px;top:60px"><p class="kicker">Personnages</p><h1 style="margin-top:14px">Ceux du quai</h1></div>' +
+      box(80, 200, 530, 650, one("awa", "tender", "neon", "lamps", { turn: 0.36 })) +
+      box(635, 200, 530, 650, one("josue", "tired", "storm", "rain", { turn: -0.38 })) +
+      box(1190, 200, 530, 650, one("child", "ask", "sodium", "window", { turn: 0.3, nod: -0.06 })) +
+      '<div class="note" style="left:80px;top:880px;width:510px"><b>Awa Kanté</b>57 ans, couturière, la mère de Suri. Le foulard vient de son propre atelier. Polie, attentive, jamais dupe.</div>' +
+      '<div class="note" style="left:635px;top:880px;width:510px"><b>Josué</b>Il a attendu jusqu\'à quatre heures, puis il a nagé. La barbe suit la mâchoire quand il parle.</div>' +
+      '<div class="note" style="left:1190px;top:880px;width:510px"><b>L\'enfant au gilet</b>Un gilet orange trop grand. De grands yeux, un nez court, une voix qui compte ses pas.</div>' +
+      cut(12, 9, "mask:linear-gradient(transparent 88%,#000 92%)") +
+      folio("06")
+    );
+  }),
+  "07-emotions": plate((S) => {
+    const all = [
+      ["calm", "calme"],
+      ["sad", "tristesse"],
+      ["grief", "chagrin"],
+      ["angry", "colère"],
+      ["hard", "dureté"],
+      ["fear", "peur"],
+      ["shock", "stupeur"],
+      ["smile", "sourire"],
+      ["tender", "tendresse"],
+      ["wry", "ironie"],
+      ["doubt", "doute"],
+      ["tired", "fatigue"],
+      ["ask", "question"],
+      ["away", "ailleurs"],
+    ];
+    const who = ["suri", "ilan", "nova", "dorn", "josue", "awa", "suri", "awa", "nova", "ilan", "josue", "dorn", "ilan", "suri"];
+    const airs = ["mint", "tide", "ember", "brass", "storm", "neon", "frost"];
+    return (
+      '<div class="abs" style="left:80px;top:52px;width:1640px"><p class="kicker">Jeu des visages</p><h1 style="margin-top:14px">Quatorze humeurs</h1><p class="small" style="position:absolute;right:0;top:8px;width:700px">Chaque réplique du jeu porte une humeur. Elle agit sur les sourcils, les paupières, les coins de la bouche, la mâchoire, la nuque et le regard. Les lèvres suivent les lettres du texte.</p></div>' +
+      all
+        .map(([m, cap], i) =>
+          box(
+            80 + (i % 7) * 236,
+            196 + Math.floor(i / 7) * 330,
+            224,
+            318,
+            S.shoot(448, 636, (t) => {
+              t.air(airs[i % 7], { way: [i % 2 ? 0.75 : -0.75, 0.45, 0.45] });
+              t.back(["window", "lamps", "rain", "city"][i % 4], (i * 0.37) % 1);
+              t.look.city.shown = 0;
+              t.face(who[i], m, 0, -0.03, 0.84, { turn: i % 2 ? 0.3 : -0.3, jaw: m === "angry" || m === "shock" ? 0.6 : undefined });
+            }),
+            cap,
+          ),
+        )
+        .join("") +
+      '<div class="abs" style="left:80px;top:874px;width:300px"><h2>La parole</h2><p class="small" style="margin-top:8px">"Il ne manque personne." Six formes de bouche, tirées des lettres.</p></div>' +
+      [
+        ["i", 0.25, 0, 0.5],
+        ["e", 0.5, 0.1, 0.1],
+        ["m", 0, 0.1, 0],
+        ["an", 1, 0, 0.15],
+        ["p", 0, 0.1, 0],
+        ["o", 0.62, 1, 0],
+      ]
+        .map(([l, jaw, round, wide], i) =>
+          box(
+            400 + i * 220,
+            874,
+            208,
+            230,
+            S.shoot(624, 690, (t) => {
+              t.air("mint", { way: [-0.6, 0.4, 0.6] });
+              t.back("window", 0.1);
+              t.face("suri", "calm", 0, 0.62, 2.3, { turn: -0.12, jaw, round, wide });
+            }),
+            l,
+          ),
+        )
+        .join("") +
+      folio("07")
+    );
+  }),
+  "08-vaisseau": plate(
+    (S) => {
+      const hero = S.shoot(1800, 1200, (t) => {
+        t.air("tide", { way: [-0.5, 0.7, 0.5], key: 1.2 });
+        Object.assign(t.look.city, { shown: 1, height: 60, pitch: 0.24 });
+        Object.assign(t.look.star, { x: 0.86, y: 0.62, size: 0.2, power: 1, open: 1, hot: 1.2, reach: 1.4, tint: 1 });
+        t.ship("ours", -0.05, 0.02, 0.41, [-0.5, 0.42, 0.24]);
+      });
+      return (
+        img(hero, "position:absolute;inset:0") +
+        cut(27, 14, "mask:radial-gradient(ellipse 520px 560px at 48% 50%,transparent 72%,#000)") +
+        '<div class="abs" style="left:80px;top:64px;width:640px;text-shadow:0 0 18px #000,0 0 6px #000"><p class="kicker">Le vaisseau d\'Ilan</p><h1 style="margin:14px 0 20px">Algol, à l\'arrêt</h1></div>' +
+        '<div class="abs" style="left:80px;bottom:56px;width:560px;padding:22px 26px;background:#0a090be6"><p class="small">Un chasseur de verre noir. Une lame fendue en deux que sa propre lumière retient, des ailes en croissant inversé, quatre éclats qui le suivent sans le toucher. Deux bandes orange, arrachées au gilet de secours : la seule couleur qu\'Ilan a gardée.</p></div>' +
+        folio("08")
+      );
+    },
+    { tone: "ink", quality: 0.86 },
+  ),
+  "09-vaisseau-details": plate(
+    (S) => {
+      const top = S.shoot(1000, 1200, (t) => {
+        t.air("frost", { way: [-0.5, 0.6, 0.6], key: 1.15 });
+        t.back("city", 0.4);
+        t.look.city.shown = 0;
+        t.look.focus = 0;
+        t.ship("ours", 0.06, 0.05, 0.33);
+      });
+      const form = (o, h, p = "ours") =>
+        S.shoot(760, 760, (t) => {
+          t.air("storm", { way: [-0.5, 0.6, 0.6], key: 1.1 });
+          t.back("rain", 0.2);
+          t.ship(p, 0, 0, o ? 0.36 : 0.4, [0, 0, 0], o, h);
+        });
+      const shade = S.shoot(760, 760, (t) => {
+        t.air("dawn");
+        t.back("city", 0);
+        t.ship("black", 0, 0, 0.4);
+      });
+      const dot = (x, y, tx, ty) => `<circle cx="${x}" cy="${y}" r="7"/><path d="M${x} ${y}L${tx} ${ty}"/>`;
+      return (
+        img(top, "position:absolute;left:0;top:0") +
+        `<svg class="wire" viewBox="0 0 1800 1200">${dot(538, 150, 690, 104)}${dot(530, 562, 250, 172)}${dot(781, 622, 838, 952)}${dot(376, 827, 200, 952)}</svg>` +
+        '<div class="note" style="left:704px;top:84px;width:270px"><b>Lame fendue</b>La moitié gauche est brisée.</div>' +
+        '<div class="note" style="left:60px;top:84px;width:250px"><b>L\'oeil</b>Il s\'ouvre avec l\'emprise.</div>' +
+        '<div class="note" style="left:748px;top:966px;width:230px"><b>Bandes</b>Le gilet de secours.</div>' +
+        '<div class="note" style="left:60px;top:966px;width:290px"><b>Éclats</b>Ils flottent, et s\'écartent quand il frappe.</div>' +
+        box(1000, 0, 400, 400, form(0, 0), "Au repos") +
+        box(1400, 0, 400, 400, form(1, 0), "Emprise à moitié") +
+        box(1000, 400, 400, 400, form(1, 1), "Possession") +
+        box(1400, 400, 400, 400, form(0, 0, "hers"), "Celui de Nova") +
+        box(1000, 800, 400, 400, shade, "Silhouette") +
+        '<div class="abs" style="left:1436px;top:836px;width:330px"><h2>Lisible à 60 pixels</h2><p class="small" style="margin-top:12px">Un H aux pointes tendues. Les arêtes d\'acier sont posées en dedans du trait d\'encre : sur un petit écran, l\'encre épaissit et la lumière reste.</p></div>' +
+        folio("09")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "10-ennemis": plate((S) => {
+    const all = [
+      ["mask", "Masque", 0.62],
+      ["horned", "Cornu", 0.44],
+      ["pilgrim", "Pèlerin", 0.42],
+      ["lantern", "Lanterne", 0.44],
+      ["bell", "Cloche", 0.5],
+      ["weaver", "Fileuse", 0.42],
+      ["buoy", "Bouée", 0.56],
+      ["wagon", "Wagon", 0.56],
+      ["mistress", "Maîtresse", 0.48],
+      ["quill", "Plume", 0.44],
+      ["sting", "Dard d'Antarès", 0.46],
+      ["palm", "Main", 0.34],
+    ];
+    const airs = ["iris", "ember", "sodium", "brass", "verdigris", "neon", "tide", "tide", "iris", "frost", "verdigris", "ember"];
+    return (
+      '<div class="abs" style="left:80px;top:52px;width:1640px"><p class="kicker">Bestiaire</p><h1 style="margin-top:14px">Ce que la rancune habite</h1><p class="small" style="position:absolute;right:0;top:8px;width:640px">Chaque ennemi se reconnaît à sa silhouette avant de tirer. Chacun a sa matière et sa tache du temps : porcelaine laquée, corne brûlée, métal mangé par le sel. Leurs tirs, eux, restent rouges.</p></div>' +
+      all
+        .map(([k, cap, z], i) =>
+          box(
+            80 + (i % 6) * 275,
+            196 + Math.floor(i / 6) * 462,
+            263,
+            450,
+            S.shoot(526, 900, (t) => {
+              t.air(airs[i], { way: [-0.55, 0.6, 0.55], key: 1.15 });
+              t.back("city", 0.2);
+              t.body(k, 0, 0.02, z * 0.98, [0.12, i % 2 ? -0.35 : 0.35, k === "quill" ? -0.4 : 0], { seed: i });
+            }),
+            cap,
+          ),
+        )
+        .join("") +
+      folio("10")
+    );
+  }),
+  "11-etoiles": plate(
+    (S) => {
+      const all = [
+        ["betelgeuse", "Bételgeuse", "ember", "Elle se voile avant de frapper."],
+        ["antares", "Antarès", "verdigris", "La queue vient avant elle."],
+        ["mira", "Mira", "iris", "Elle s'éteint pour qu'on l'approche."],
+        ["capella", "Capella", "brass", "Quatre soleils qui n'en font qu'un."],
+        ["algol", "Algol", "frost", "Celle qui te porte."],
+      ];
+      return (
+        all
+          .map(([k, , air], i) =>
+            img(
+              S.shoot(360, 1200, (t) => {
+                t.air(air);
+                Object.assign(t.look.city, { shown: 1, height: 30, pitch: 0.02, x: i * 13 });
+                t.star(k, 0, 0.18, 0.21, 1);
+              }),
+              `position:absolute;left:${i * 360}px;top:0;width:360px;height:1200px`,
+            ),
+          )
+          .join("") +
+        '<div class="abs" style="left:0;top:0;width:100%;height:300px;background:linear-gradient(#0a090bdd 45%,transparent)"></div>' +
+        '<div class="abs" style="left:60px;top:52px"><p class="kicker">Les étoiles</p><h1 style="margin-top:14px">Cinq nuits, cinq couleurs</h1></div>' +
+        all
+          .map(
+            ([, name, , line], i) =>
+              `<div class="abs" style="left:${i * 360}px;bottom:0;width:360px;height:220px;padding:26px 28px;background:#0a090bd9;border-left:3px solid #0a090b"><h2>${name}</h2><p class="small" style="margin-top:8px">${line}</p></div>`,
+          )
+          .join("") +
+        folio("11")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "12-ambiances": plate((S) => {
+    const all = [
+      ["sodium", "Sodium", "lampadaires allumés pour personne"],
+      ["tide", "Marée", "sous l'eau, ou presque"],
+      ["neon", "Néon", "la halle et les tunnels"],
+      ["storm", "Orage", "celui qui n'éclate pas"],
+      ["mint", "Menthe", "la clinique à quatre heures"],
+      ["ember", "Braise", "quelque chose brûle derrière"],
+      ["dawn", "Aube", "juste avant qu'il se décide"],
+      ["brass", "Laiton", "poussière d'or"],
+      ["iris", "Iris", "coeur d'étoile violette"],
+      ["verdigris", "Vert-de-gris", "cuivre sous la pluie"],
+      ["frost", "Givre", "le ciel d'Algol"],
+      ["dusk", "Crépuscule", "la ville au repos"],
+    ];
+    return (
+      '<div class="abs" style="left:80px;top:52px;width:1640px"><p class="kicker">Couleur</p><h1 style="margin-top:14px">Douze ambiances</h1><p class="small" style="position:absolute;right:0;top:8px;width:700px">Une ambiance règle le ciel, les nuages, le béton, les lampes, les enseignes et les deux lumières des visages. La première nuit en traverse au moins six. L\'encre reste noire partout.</p></div>' +
+      all
+        .map(([k, name, line], i) => {
+          const a = S.airs[k],
+            [x, y] = [80 + (i % 4) * 412, 196 + Math.floor(i / 4) * 312];
+          return (
+            box(
+              x,
+              y,
+              400,
+              218,
+              S.shoot(800, 436, (t) => {
+                t.air(k);
+                Object.assign(t.look.city, { shown: 1, height: 22 + (i % 3) * 14, pitch: 0.02 + (i % 2) * 0.1, x: i * 17 });
+                Object.assign(t.look.star, { x: (i % 3) * 0.7 - 0.7, y: 0.55, size: 0.22, power: 1, open: 0, hot: 1, tint: 0 });
+              }),
+            ) +
+            `<div class="abs" style="left:${x}px;top:${y + 218}px;width:400px;height:20px;display:flex">${[a.top, a.low, a.cloud, a.wall, a.lamp, a.neon, a.key, a.fill].map((c) => `<i style="flex:1;background:${rgb(c)}"></i>`).join("")}</div>` +
+            `<p class="abs small" style="left:${x}px;top:${y + 244}px;width:400px"><b style="font:800 25px/1 Shippori">${name}</b> - ${line}</p>`
+          );
+        })
+        .join("") +
+      folio("12")
+    );
+  }),
+  "13-port-sel": plate(
+    (S) => {
+      const view = (air, w, h, city, star) =>
+        S.shoot(w, h, (t) => {
+          t.air(air);
+          Object.assign(t.look.city, { shown: 1, ...city });
+          Object.assign(t.look.star, { power: 1, open: 0, hot: 1.2, reach: 1.4, tint: 0, ...star });
+        });
+      return (
+        box(0, 0, 1800, 640, view("dawn", 1800, 640, { height: 26, pitch: 0.06, x: 26 }, { x: 1.5, y: 0.5, size: 0.42, open: 0.9 })) +
+        box(0, 650, 890, 550, view("sodium", 1780, 1100, { height: 9, pitch: -0.1, x: 0 }, { x: 0.5, y: 0.46, size: 0.24 }), "La rue") +
+        box(900, 650, 900, 550, view("neon", 1800, 1100, { height: 84, pitch: 0.42, x: -30 }, { power: 0 }), "Le plongeon") +
+        '<div class="abs" style="left:80px;top:64px;width:760px;text-shadow:0 0 18px #000,0 0 5px #000"><p class="kicker">Décor</p><h1 style="margin:14px 0 18px">Port-Sel, ville vide</h1><p class="lead">Béton strié, rouille aux angles, enseignes qui clignotent pour personne. Quelques fenêtres sont allumées. Il n\'y a plus d\'habitants depuis deux ans.</p></div>' +
+        folio("13")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "14-combat": plate(
+    (S) => {
+      const far = (w) => w.mode === "fight";
+      const shots = [
+        S.fight(900, 930, "market", 5, (w, d) => d.time > 8 && far(w) && w.foes.length > 3),
+        S.fight(900, 780, "quay", 3, (w) => w.mode === "held" && (window.heldFor = (window.heldFor ?? 0) + 1) > 16),
+        S.fight(900, 780, "pier", 4, (w, d) => d.time > 14 && far(w) && w.orbs.length > 12),
+        S.fight(900, 780, "betelgeuse", 4, (w) => w.mode === "strike"),
+        S.fight(900, 780, "antares", 6, (w, d) => d.time > 16 && far(w) && w.orbs.length > 8),
+      ];
+      return (
+        box(0, 0, 900, 900, shots[0]) +
+        box(910, 0, 440, 595, shots[1], "Le temps figé") +
+        box(1360, 0, 440, 595, shots[2], "Les tirs restent rouges") +
+        box(910, 605, 440, 595, shots[3], "L'impact") +
+        box(1360, 605, 440, 595, shots[4], "Antarès") +
+        '<div class="abs" style="left:0;top:900px;width:900px;height:300px;padding:44px 80px 0;background:#0a090b"><p class="kicker">En jeu</p><h1 style="margin:14px 0 14px;font-size:62px">La planche en mouvement</h1><p class="small" style="width:660px">Images prises pendant de vrais combats, joués par un robot. Le trait est redessiné douze fois par seconde, la caméra reste fluide.</p></div>' +
+        folio("14")
+      );
+    },
+    { tone: "ink" },
+  ),
+  // Pictures of the README.
+  banniere: plate(
+    (S) => {
+      const sky = S.shoot(1800, 760, (t) => {
+        t.air("tide", { way: [-0.4, 0.6, 0.5] });
+        Object.assign(t.look.city, { shown: 1, height: 34, pitch: 0.06, x: 14 });
+        Object.assign(t.look.star, { x: 0, y: 0.52, size: 0.3, power: 1, open: 1, hot: 1.3, reach: 1.5, tint: 0 });
+        t.face("ilan", "hard", -0.68, 0.06, 1, { turn: 0.55, nod: 0.05, roll: 0.06 });
+        t.face("nova", "angry", 0.68, 0.04, 1, { turn: -0.5, nod: 0.06, roll: -0.07, jaw: 0.35 });
+        t.ship("ours", 0, -0.02, 0.26, [-0.35, 0.3, 0.1]);
+      });
+      return (
+        img(sky, "position:absolute;inset:0") +
+        cut(9, 18, "mask:linear-gradient(90deg,#000 6%,transparent 14% 30%,#000 38% 62%,transparent 70% 88%,#000 96%)") +
+        '<div class="abs" style="left:480px;bottom:84px;width:840px">' +
+        S.wordmark() +
+        "</div>" +
+        '<p class="abs" style="left:0;right:0;bottom:32px;text-align:center;font:600 32px/1 Barlow;color:#ece4d5;text-shadow:0 0 12px #000,0 0 4px #000,0 0 2px #000">Les étoiles meurent. Leur haine arrive avant la nuit.</p>'
+      );
+    },
+    { tone: "ink", size: [1800, 760], file: "../images/banniere.webp" },
+  ),
+  combat: plate(
+    (S) =>
+      [
+        ["betelgeuse", 4, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 6],
+        ["antares", 6, (w, d) => d.time > 16 && w.mode === "fight" && w.orbs.length > 8],
+        ["mira", 5, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 8],
+        ["capella", 8, (w, d) => d.time > 19 && w.mode === "fight" && w.orbs.length > 8],
+        ["algol", 5, (w, d) => d.time > 14 && w.mode === "fight" && w.orbs.length > 8],
+      ]
+        .map(([f, seed, until], i) => box(i * 362, 0, 352, 640, S.fight(704, 1280, f, seed, until)))
+        .join(""),
+    { tone: "ink", size: [1800, 640], file: "../images/combat.webp" },
+  ),
+  personnages: plate(
+    (S) =>
+      [
+        ["ilan", "hard", "tide", "city", "Ilan"],
+        ["nova", "angry", "ember", "burst", "Nova"],
+        ["suri", "calm", "mint", "city", "Suri"],
+        ["dorn", "wry", "brass", "city", "Dorn"],
+      ]
+        .map(([who, mood, air, back, name], i) =>
+          box(
+            i * 452,
+            0,
+            444,
+            560,
+            S.shoot(888, 1120, (t) => {
+              t.air(air, { way: [i % 2 ? 0.72 : -0.72, 0.5, 0.42] });
+              t.back(back, 0.4);
+              t.look.city.shown = 0;
+              t.face(who, mood, 0, 0.02, 0.94, { turn: i % 2 ? 0.36 : -0.36, jaw: mood === "angry" ? 0.35 : undefined });
+            }),
+            name,
+          ),
+        )
+        .join(""),
+    { tone: "ink", size: [1800, 560], file: "../images/personnages.webp" },
+  ),
+  "combat-large": plate(
+    (S) =>
+      box(
+        0,
+        0,
+        1280,
+        720,
+        S.fight(1280, 720, "antares", 6, (w, d) => d.time > 16 && w.mode === "fight" && w.orbs.length > 8),
+      ),
+    {
+      tone: "ink",
+      size: [1280, 720],
+      file: "../images/combat.jpg",
+    },
+  ),
+};

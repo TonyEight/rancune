@@ -27,14 +27,19 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
 | | `spectacle.js` | rites, braises, reliques, âmes |
+| | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
+| | `faces.js` | humeurs, lèvres, peau, et ce qui distingue chaque personnage |
+| | `airs.js`, `pigments.js` | couleurs de chaque lieu, puis matière de chaque corps |
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
+| | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
 | | `audio.js`, `sounds.js`, `music.js` | qui sonne et où, recettes des sons, morceaux |
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
 | | `panels.js` | ce dont chaque menu est fait |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
 | | `talk.js` | les dialogues : rythme, retour, relecture |
 | | `reader.js` | lire le livre, l'enregistrer, le ranger |
-| | `mark.js` | le dessin de l'icône et du titre |
+| | `mark.js`, `lettering.js` | le dessin de l'icône et du titre, puis ses lettres (fichier produit) |
+| | `cuts.js` | les entailles rouges des écrans sans danger |
 | Partie et appareil | `vault.js` | seconde copie de la partie, et parties remplacées |
 | | `keeper.js` | fichier, texte, choix entre deux parties |
 | | `drive.js` | copie dans le Google Drive du joueur |
@@ -44,13 +49,20 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 
 ## Une image, étape par étape
 
-1. Le ciel, l'étoile et la ville se dessinent en lumière.
-2. Les modèles s'éclairent. Ils sont sculptés par `tools/sculpt.py` à partir de formules, puis allégés.
+1. Le ciel, la ville et l'étoile se dessinent avec les couleurs du lieu (`airs.js`).
+2. Les visages et les modèles s'éclairent. Ils sont sculptés par `tools/sculpt.py` à partir de formules, puis allégés.
 3. Les effets s'ajoutent : flammes, fumée, coupures.
-4. L'encre transforme cette lumière en noir, os et une couleur : hachures, contours, lignes de vitesse. Chaque étoile apporte la sienne.
+4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Un impact ne garde que deux tons.
 5. Les signes utiles au jeu (tirs ennemis, marques, dangers) se posent après l'encre pour rester lisibles.
 
 Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.
+
+## Un dialogue, étape par étape
+
+1. Le récit écrit l'humeur dans la tête de la réplique : `["suri sad", "Son texte."]`.
+2. `board()` (`shots.js`) découpe toute la scène avant la première réplique : cadre, lumière, fond, côté de chacun.
+3. `talk.js` écrit le texte et annonce chaque lettre à `acting.js`, qui en tire une forme de bouche.
+4. `faces.js` déplace la mâchoire, les paupières et les sourcils dans la carte graphique. Un buste est un seul modèle : tous les crânes ont les yeux et la bouche au même endroit.
 
 ## Une réponse, étape par étape
 
@@ -71,6 +83,11 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **Une lettre qui manque dans une police** : `tools/fonts.py`.
 - **Une musique** : `music.js`, où chaque tambour est une ligne de "X" et de points.
 - **Un modèle** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
+- **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
+- **Une expression** : `MOODS` (`faces.js`) pour les muscles, `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
+- **Un personnage** : son crâne dans `tools/sculpt.py`, ses couleurs dans `LOOKS` (`faces.js`).
+- **Les lettres du titre** : `python3 tools/lettering.py` (Python avec numpy et shapely), puis `node tools/icons.mjs`.
+- **L'art book et les images du README** : `node tools/artbook.mjs`, planches décrites dans `tools/artbook-plates.mjs`.
 
 ## Décisions
 

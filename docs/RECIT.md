@@ -149,6 +149,7 @@ Dix-huit voix du quai peuvent être retrouvées. Elles se gagnent en prenant le 
 - Deux phrases courtes par réplique, trois au plus. Un personnage peut se tromper, il ne parle pas par énigmes.
 - Une réplique utile au fil a son équivalent dans `FACTS` (`story.js`), en une phrase simple.
 - Les lieux sont dans `src/js/nights.js`, les autres textes dans `src/js/story.js`.
+- **L'humeur s'écrit après le nom** : `["dorn wry", "..."]`. Quatorze humeurs existent (`MOODS`, `src/js/faces.js`). Sans mot, la réplique est calme. Choisir ce que la personne ressent, pas ce qu'elle dit : le décalage entre les deux fait le jeu.
 - Une réplique peut porter une condition : `"awa"`, `"!awa"`, `"awa|mother"`, `"suri>=2"`. Les mots séparés par des espaces sont tous nécessaires.
 - Une réponse agit par `do` : `flags` (ce dont l'histoire se souvient), `trust` (la confiance de quelqu'un), `voice`, `voices`, `more` et `lose` (des noms), `ashes`, `grip`, `rite`, `shard`, `hours`, `heal`, `end`.
 - `npm test` joue des milliers d'histoires au hasard et refuse un lieu, une réponse, une réplique ou une fin que personne ne peut atteindre. Il vérifie aussi que le livre de 250 histoires contient tout ce qui a été dit, dans l'ordre.

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/images/banniere.webp" width="100%" alt="R4NCūN3. Les étoiles meurent. Leur haine arrive avant la nuit. Un vaisseau d'os vole au-dessus d'une ville gravée à l'encre, sous une étoile noire dont l'oeil est ouvert.">
+  <img src="docs/images/banniere.webp" width="100%" alt="R4NCūN3. Les étoiles meurent. Leur haine arrive avant la nuit. Ilan et Nova, un oeil bleu et un oeil rouge, de part et d'autre d'un vaisseau de verre noir, sous une étoile dont l'oeil est ouvert.">
 </p>
 
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
-  <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en rouge, la queue d'Antarès en vert, Mira en violet prise dans une toile, Capella en or et sa colonne de feu, Algol en blanc.">
+  <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, Antarès en vert, Mira en violet, Capella en or, Algol en bleu pâle. Les tirs ennemis restent rouges.">
 </p>
 
 ## L'histoire
@@ -23,13 +23,23 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés qui laissent une relique, serments prêtés avant un combat.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
+- **Lire les visages** : quatorze humeurs, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
 - **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
 - **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.
 - **Régler la difficulté** : quatre niveaux et trois réglages fins, modifiables à tout moment.
 
 <p align="center">
-  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la page de chapitre avec le but et les faits connus, un dialogue avec Dorn, la carte de la nuit, une décision et le livre de la partie.">
+  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la page de chapitre avec le but et les faits connus, un dialogue où Josué parle et où Ilan écoute, la carte de la nuit, une décision et l'accueil.">
 </p>
+
+## L'art book
+
+<p align="center">
+  <a href="docs/artbook/README.md"><img src="docs/artbook/08-vaisseau.webp" width="49%" alt="Le vaisseau de verre noir au-dessus de Port-Sel."></a>
+  <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
+</p>
+
+Quinze planches sur les lettres, les visages, le vaisseau, les ennemis, les étoiles et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
@@ -48,6 +58,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 | [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, la difficulté |
 | [Récit et décisions](docs/RECIT.md) | l'histoire entière et ce que change chaque choix (dévoile tout) |
 | [Équilibrage](docs/EQUILIBRAGE.md) | comment la difficulté est réglée et mesurée |
+| [Art book](docs/artbook/README.md) | à quoi ressemble le jeu, planche par planche |
 | [Identité](docs/IDENTITE.md) | personnages, dessin, couleurs, son, écriture |
 | [Architecture](docs/ARCHITECTURE.md) | comment le code est organisé et où changer quoi |
 | [Mise en ligne](docs/MISE_EN_LIGNE.md) | ouvrir le site, l'installation et Google Drive |

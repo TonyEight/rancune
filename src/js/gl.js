@@ -203,7 +203,7 @@ function mesh(gl, vertices, indices) {
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
   gl.vertexAttribPointer(0, 3, gl.SHORT, true, 12, 0);
   gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, true, 12, 6);
-  gl.vertexAttribPointer(2, 3, gl.BYTE, true, 12, 8);
+  gl.vertexAttribPointer(2, 4, gl.BYTE, true, 12, 8);
   for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
   gl.bindVertexArray(null);
   return { vao };

@@ -2,19 +2,29 @@
 
 ## Le nom
 
-**R4NCūN3**, qui se lit "rancune". Le 4 et le 3 remplacent deux voyelles : des chiffres à la place des lettres, comme un numéro de billet à la place d'un nom. Le trait sur le "ū" est une paupière qui se ferme. Dans le titre dessiné, la lettre devient l'oeil d'Algol.
+**R4NCūN3**, qui se lit "rancune". Le 4 et le 3 remplacent deux voyelles : des chiffres à la place des lettres, comme un numéro de billet à la place d'un nom. Le trait sur le "ū" est une paupière qui se ferme. Dans le titre dessiné, la lettre devient l'oeil d'Algol. Les images de cette page sont montrées en grand dans l'[art book](artbook/README.md).
 
 - Garder la casse exacte : quatre signes hauts, "ū" petit, deux signes hauts.
 - Un lecteur d'écran entend "Rancune".
 - Le dépôt, les fichiers et la clé de sauvegarde gardent le mot simple `rancune` : une adresse ne supporte pas l'accent, et changer la clé perdrait les parties.
 
+## Le titre dessiné
+
+![Le titre et l'oeil de sa quatrième lettre](artbook/01-titre.webp)
+
+Des lettres hautes et serrées, taillées à la lame : pleins épais, fins en pointe, bords ébréchés.
+
+- Dégradé du noir vers le sang, de haut en bas. Autour, un liseré d'os, puis un trait noir : le titre se lit sur n'importe quel ciel.
+- Les lettres sont calculées par `tools/lettering.py`. Aucune police ne les contient, et aucune ne doit les imiter dans le texte courant.
+- Sur les écrans sans danger (accueil, chapitre, couverture), des entailles rouges tranchent l'image à angle droit. Jamais en combat, où le rouge blesse.
+
 ## L'icône
 
 ![L'icône](../icone.svg)
 
-C'est la lettre "ū" du titre. Le "u" est une coque de bac vue de face, le trait au-dessus une paupière qui tombe. Entre les deux, un oeil rouge à la pupille fendue reste ouvert, et sa larme ouvre la coque en deux : l'eau qui entre, la place qui manque. Les entailles à droite sont celles du burin, comme dans tout le jeu.
+C'est la lettre "ū" du titre. Le "u" est une coque de bac vue de face, le trait au-dessus une paupière qui tombe. Entre les deux, un oeil rouge à la pupille fendue reste ouvert. Derrière, un ciel rouge à rayons noirs.
 
-- Trois couleurs seulement : encre, os, sang. Pas de dégradé, pas de contour gris.
+- Trois couleurs : encre, os, sang.
 - Elle se dessine dans `src/js/mark.js`, la même forme sert au titre du jeu. `node tools/icons.mjs` refabrique tous les fichiers.
 - `icone-ronde-512.png` garde ses marges, pour les téléphones qui découpent en rond.
 
@@ -41,29 +51,56 @@ Chaque visage se reconnaît à sa silhouette : mèches et queue nouée pour Ilan
 
 ## Le dessin
 
-Une planche gravée à l'encre. Le noir et l'os dominent toujours, et une seule couleur habite la nuit : celle de son étoile.
+Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir, la couleur vit dans la lumière. Le contour est à l'encre et la trame reste discrète.
+
+### Les couleurs
 
 | Couleur | Valeur | Sens |
 | --- | --- | --- |
-| Encre | `#070708` | le vide, l'ombre |
-| Os | `#ece4d5` | la matière, la lumière |
-| Sang | `#cc1213` | le danger, l'ennemi, Bételgeuse |
-| Bleu pâle | `#cce0f0` | le pouvoir du joueur |
+| Encre | `#070708` | l'ombre, le contour |
+| Os | `#ece4d5` | le texte, le papier |
+| Sang | `#cc1213` | le danger, l'ennemi |
+| Bleu pâle | `#cce0f0` | le pouvoir du joueur, la voix d'Algol |
+| Orange de secours | selon la lumière | le gilet : les bandes du vaisseau, l'enfant du quai |
 | Vert-de-gris | `#56c9a5` | Antarès et ses rites |
 | Violet | `#b592f0` | Mira et ses rites |
 | Or | `#e8a93a` | Capella et ses rites, les braises, les cendres |
 
-- **Un tir ennemi reste rouge et cerclé de noir**, quelle que soit la couleur de la nuit. C'est la règle qui passe avant toutes les autres.
-- Algol n'a pas de couleur à elle : son ciel est blanc, et le danger y est d'autant plus visible.
-- Les ombres sont des hachures. Elles bougent douze fois par seconde, comme un dessin animé tourné à la main, pendant que la caméra reste fluide.
-- Un coup fort arrête l'image, puis montre un ou deux dessins en deux couleurs avant de reprendre.
-- Le temps figé retire la couleur : l'écran passe au noir et blanc, le bleu pâle reste.
-- Les personnages parlent en buste, éclairés par l'étoile de la nuit.
-- Le caractère 怨 (rancune) couvre l'écran à la mort d'un boss, à ce moment seulement.
+- **Un tir ennemi reste rouge et cerclé de noir**, quelle que soit la couleur du ciel. C'est la règle qui passe avant toutes les autres.
+- **L'étoile dit qui regarde, l'ambiance dit où l'on est.** L'étoile colore sa couronne et les flammes des ennemis. L'ambiance du lieu règle le ciel, les nuages, le béton, les lampes, les enseignes et la lumière sur les visages.
+- Une même nuit traverse plusieurs ambiances, et la carte montre celle de chaque lieu avant d'y aller. Aucune ambiance n'est rouge vif.
+- Le temps figé retire la couleur : l'écran passe au gris, le bleu pâle reste.
 
-- **Le jour** échange l'encre et l'os : fond clair, dessin noir. Le rouge du danger ne bouge pas, et le bleu pâle du joueur devient un bleu profond pour rester lisible.
+### Les matières
+
+- **La peau** : un aplat clair, une seule ombre franche, un peu de rouge aux joues et au nez, des cernes. Le grain reste fin.
+- **Les ennemis** : une matière chacun, et ce que le temps en a fait. Porcelaine tachée, corne brûlée, cuivre verdi, métal mangé par le sel.
+- **La ville** : béton strié par le coffrage, rouille aux angles, quelques fenêtres allumées, des enseignes pour personne.
+- **Le ciel** : des nuages peints à bords nets.
+
+### Le vaisseau
+
+![Le vaisseau, ses détails et ses formes](artbook/09-vaisseau-details.webp)
+
+Verre noir taillé à plat, arêtes d'acier, lumière froide. Une lame fendue, des ailes en croissant inversé, des éclats qui le suivent sans le toucher. Deux bandes orange, prises au gilet de secours d'Ilan. Il doit rester lisible à soixante pixels de large : juger d'abord sa silhouette, puis ses détails. L'emprise lui ajoute des pointes. Celui de Nova a la même coupe en rouge sombre.
+
+### Le mouvement
+
+- Le trait est redessiné douze fois par seconde, comme un dessin animé tourné à la main, pendant que la caméra reste fluide.
+- Un coup fort arrête l'image, puis montre un ou deux dessins en deux couleurs avant de reprendre.
+- Le caractère 怨 (rancune) couvre l'écran à la mort d'un boss, à ce moment seulement.
+- **Le jour** échange l'encre et l'os dans l'interface : fond clair, texte noir. Le rouge du danger ne bouge pas, et le bleu pâle du joueur devient un bleu profond pour rester lisible.
 
 Titres et noms en Shippori Mincho B1, dialogues et textes en Barlow. Shippori n'a pas de "ū" : `tools/fonts.py` le construit avec son propre "u".
+
+## Les visages
+
+![Quatorze humeurs et six formes de bouche](artbook/07-emotions.webp)
+
+- **Une humeur par réplique** : calme, tristesse, chagrin, colère, dureté, peur, stupeur, sourire, tendresse, ironie, doute, fatigue, question, ailleurs. Elle règle les sourcils, les paupières, la bouche, la nuque et le regard.
+- **Les lèvres suivent les lettres** à mesure que le texte s'écrit, et s'arrêtent avec lui. Celui qui écoute réagit.
+- **Une réplique, un plan** : l'humeur choisit un cadre, une lumière et un fond. Le même cadre ne revient jamais deux fois de suite, et chacun garde son côté de l'image.
+- **Les marques du pacte** sont noires et dessinées pour nous. Ilan porte l'échelle de tirant d'eau d'une coque, Nova trois larmes d'encre. Avant le pacte, le visage d'Ilan est nu.
 
 ## Les dialogues
 

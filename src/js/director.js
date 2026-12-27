@@ -5,16 +5,20 @@
  * after-images, bodies cut in two. Drawn effects advance twelve times per second while the camera
  * stays fluid, as in hand-drawn action scenes.
  */
+import { createActing } from "./acting.js";
+import { airCopy, AIRS, FIGHT_AIR, STAR_AIR } from "./airs.js";
 import { FINGERS, fingertip } from "./bosses.js";
+import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
 import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, smooth, TAU } from "./math.js";
+import { HULLS, PIGMENTS } from "./pigments.js";
 import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
 import { LANDING } from "./world.js";
 
-/** Colour of each star. The city, the sky and the enemies of its night take it; shots always stay red. */
+/** Colour of each star: its fire, its flares and the light of its edges. The places have their own, in airs.js. */
 export const TINTS = {
   betelgeuse: HUE.red,
   antares: HUE.jade,
@@ -27,14 +31,14 @@ export const TINTS = {
 
 /** Light inside the enemies and on their edges, for each colour of night. */
 const GLOWS = {
-  [HUE.red]: { glow: [2.4, 0.3, 0.14], rim: [0.5, 0.06, 0.03], fill: [0.62, 0.06, 0.03] },
-  [HUE.jade]: { glow: [0.2, 2, 1.25], rim: [0.04, 0.42, 0.27], fill: [0.03, 0.42, 0.27] },
-  [HUE.violet]: { glow: [1.3, 0.3, 2.4], rim: [0.26, 0.06, 0.5], fill: [0.3, 0.07, 0.55] },
-  [HUE.gold]: { glow: [2.2, 1.3, 0.18], rim: [0.5, 0.3, 0.05], fill: [0.55, 0.33, 0.05] },
+  [HUE.red]: { glow: [2.4, 0.3, 0.14], rim: [0.5, 0.06, 0.03] },
+  [HUE.jade]: { glow: [0.2, 2, 1.25], rim: [0.04, 0.42, 0.27] },
+  [HUE.violet]: { glow: [1.3, 0.3, 2.4], rim: [0.26, 0.06, 0.5] },
+  [HUE.gold]: { glow: [2.2, 1.3, 0.18], rim: [0.5, 0.3, 0.05] },
   // Vesper has no colour of her own: a night in black and white, where only the shots are red.
-  [HUE.bone]: { glow: [2.1, 1.95, 1.7], rim: [0.34, 0.32, 0.28], fill: [0.26, 0.25, 0.23] },
+  [HUE.bone]: { glow: [2.1, 1.95, 1.7], rim: [0.34, 0.32, 0.28] },
   // On the last night the sky has the colour of Algol: enemies stay bone, not to look like the player.
-  [HUE.pale]: { glow: [1.9, 1.75, 1.5], rim: [0.36, 0.34, 0.3], fill: [0.2, 0.28, 0.36] },
+  [HUE.pale]: { glow: [1.9, 1.75, 1.5], rim: [0.36, 0.34, 0.3] },
 };
 
 /** Scenery in front of a star. height and pitch: where the camera flies. */
@@ -74,27 +78,27 @@ const SCENES = {
   ledger: { size: 0.36, y: 0.54, haze: 0.3, pace: 5, height: 88, pitch: 0.3 },
 };
 
+/** Bodies that have no paint of their own: bone, with the light of ashes. */
+const GREY = { hue: HUE.bone, tint: [0.8, 0.76, 0.68], stain: [0.42, 0.38, 0.36], ...GLOWS[HUE.bone] };
+
 /** Light of Algol on her own ship. */
-const OURS = { glow: [0.9, 1.6, 2.3], rim: [0.42, 0.6, 0.78] };
+const OURS = { ...HULLS.ours, glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] };
 
 /** Size of the ship during a fight. Only its heart can be hit. */
 const HULL = 0.94;
 
 /** Nova: burnt bone, red fire. */
-const HERS = { tint: [0.2, 0.17, 0.17], glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] };
+const HERS = { ...HULLS.hers, glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] };
 
 /** Faces, as the shader of the close-up draws them. The right eye of Ilan and Nova is no longer theirs. */
 const PEOPLE = {
-  ilan: { uEyeHue: 1, uPossessed: 1, uSkin: 0.64, uTilt: 0.15 },
-  nova: { uEyeHue: 0, uPossessed: 1, uSkin: 0.86, uTilt: -0.17, uBrow: 0.5, uPupil: 0.06 },
-  suri: { uEyeHue: 2, uPossessed: 0, uSkin: 0.4, uTilt: -0.1, uBrow: 0.35, uPupil: 0.08 },
-  dorn: { uEyeHue: 2, uPossessed: 0, uSkin: 0.74, uTilt: 0.07, uBrow: 0.9, uPupil: 0.06, uAge: 0.45, uScar: 1 },
-  child: { uEyeHue: 1, uPossessed: 0, uSkin: 0.86, uTilt: 0.05, uBrow: 0.1, uPupil: 0.11 },
-  shade: { uEyeHue: 2, uPossessed: 0, uSkin: 0.1, uTilt: -0.15, uBrow: 0.6, uPupil: 0.05 },
+  ilan: { uFlesh: LOOKS.ilan.uSkin, uEyeHue: 1, uPossessed: 1, uSkin: 0.64, uTilt: 0.15 },
+  nova: { uFlesh: LOOKS.nova.uSkin, uEyeHue: 0, uPossessed: 1, uSkin: 0.86, uTilt: -0.17, uBrow: 0.5, uPupil: 0.06 },
+  suri: { uFlesh: LOOKS.suri.uSkin, uEyeHue: 2, uPossessed: 0, uSkin: 0.4, uTilt: -0.1, uBrow: 0.35, uPupil: 0.08 },
+  dorn: { uFlesh: LOOKS.dorn.uSkin, uEyeHue: 2, uPossessed: 0, uSkin: 0.74, uTilt: 0.07, uBrow: 0.9, uPupil: 0.06, uAge: 0.45, uScar: 1 },
+  child: { uFlesh: LOOKS.lou.uSkin, uEyeHue: 1, uPossessed: 0, uSkin: 0.86, uTilt: 0.05, uBrow: 0.1, uPupil: 0.11 },
+  shade: { uFlesh: [0.3, 0.3, 0.32], uEyeHue: 2, uPossessed: 0, uSkin: 0.1, uTilt: -0.15, uBrow: 0.6, uPupil: 0.05 },
 };
-
-/** Busts shown while someone speaks: height, direction of the face. */
-const BUSTS = { ilan: { y: 1.5, turn: 0.42 }, nova: { y: 1.6, turn: -0.4 }, suri: { y: 1.2, turn: -0.36 }, dorn: { y: 1.5, turn: -0.3 } };
 
 /**
  * Any number between two bounds, for looks only: it never changes a fight.
@@ -118,6 +122,10 @@ export function createDirector(stage, taste) {
     /** Scenery asked for, then the colour of the night. */
     set: ROAD,
     tint: HUE.red,
+    /** Where the walk through the airs starts: the first screen is not the same from one day to the next. */
+    first: Math.floor(Math.random() * 40),
+    /** Name of the air of the place: its light and its colours. */
+    air: "dusk",
     cam: { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0 },
     aim: { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 5 },
     kick: [0, 0],
@@ -155,6 +163,9 @@ export function createDirector(stage, taste) {
     starSize: null,
     starAt: null,
   };
+
+  const acting = createActing(stage, taste);
+  const { look } = d;
 
   // --- Small tools -----------------------------------------------------------------------------
 
@@ -812,6 +823,8 @@ export function createDirector(stage, taste) {
    */
   d.open = (star, fight) => {
     d.tint = TINTS[star];
+    d.air = FIGHT_AIR[fight] ?? STAR_AIR[star];
+    acting.play(null);
     d.day = star === "sol" ? 1 : 0;
     d.set = fight === star ? FACING : { ...ROAD, ...SCENES[fight] };
     Object.assign(d, {
@@ -855,6 +868,18 @@ export function createDirector(stage, taste) {
     stage.model("hull", base, look);
     const [wings, horns] = [clamp(form - 1), clamp(form - 2)];
     for (const k of [1, -1]) {
+      // Splinters that follow the ship without touching it. They open with the hold of the star, and breathe.
+      for (const [x, y, lean, long] of [
+        [0.78, -1.12, 0.16, 0.86],
+        [0.56, 1.02, -0.1, 0.62],
+      ]) {
+        const free = 0.05 * beat + 0.12 * wings;
+        stage.model(
+          "splinter",
+          multiply(base, place([(x + free) * k, y - free * 0.6, 0.04], [0, 0, k * (lean + free * 0.5)], [k * long, long, 1])),
+          look,
+        );
+      }
       if (wings > 0.02)
         stage.model(
           "scythe",
@@ -936,9 +961,19 @@ export function createDirector(stage, taste) {
     const t = f.t;
     const stone = f.stone > 0 ? 1 : 0;
     const heat = 1 + (f.charge || 0) * 2.4;
-    const own = GLOWS[f.kind === "nova" || f.kind === "echo" ? HUE.red : d.tint];
-    const hue = enemy();
-    const look = { flash: f.hit * 0.55, stone, seed: f.id * 0.137, glow: own.glow.map((v) => v * heat), rim: own.rim };
+    // Each kind has its own paint. On the night of ashes, only the shots keep a colour.
+    const paint = d.tint === HUE.bone ? GREY : (PIGMENTS[f.kind === "moon" ? f.look : f.kind] ?? GREY);
+    const own = f.kind === "nova" || f.kind === "echo" ? GLOWS[HUE.red] : paint;
+    const hue = paint.hue;
+    const look = {
+      flash: f.hit * 0.55,
+      stone,
+      seed: f.id * 0.137,
+      tint: paint.tint,
+      stain: paint.stain,
+      glow: own.glow.map((v) => v * heat),
+      rim: own.rim,
+    };
     if (f.elite) sworn(f);
     if (f.lit > 0) stage.signs.add(f.x, f.y, 0.5, 0.95, 0.95, 0, 0, SIGN.ring, 0, HUE.bone, 0.6, 0.012);
     if (NEW[f.kind]) return NEW[f.kind](w, f, look, hue);
@@ -966,7 +1001,13 @@ export function createDirector(stage, taste) {
       if (f.away) return;
       if (shape === "echo") {
         if (!stone) exhaust(f.x, f.y, 0.62, 0.7, HUE.red, Math.PI);
-        ship([f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI], 0.62, 1.6, { ...HERS, ...look, tint: HERS.tint, rim: HERS.rim });
+        ship([f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI], 0.62, 1.6, {
+          ...HERS,
+          ...look,
+          tint: HERS.tint,
+          stain: HERS.stain,
+          rim: HERS.rim,
+        });
         return;
       }
       if (!stone) aura(f.x, f.y + 0.25, f.size * 1.05, 5, hue, 0.75 + 0.4 * (f.charge || 0), f.id);
@@ -1106,7 +1147,7 @@ export function createDirector(stage, taste) {
     },
     // The same ship as the player, drawn without light: a hole in the sky with its shape.
     shade(w, f, look) {
-      const dark = { ...look, tint: [0.05, 0.05, 0.055], glow: [1.6, 1.5, 1.3], rim: [0.7, 0.66, 0.58] };
+      const dark = { ...look, tint: [0.05, 0.05, 0.055], stain: [0.03, 0.03, 0.035], glow: [1.6, 1.5, 1.3], rim: [0.7, 0.66, 0.58] };
       aura(f.x, f.y, 1.1, 6, HUE.bone, 0.45, 0.2);
       ship([f.x, f.y, 0], [0.2, clamp(f.turn * 1.4, -0.8, 0.8), Math.PI + f.turn], HULL, d.form, dark, Math.sin(f.t * 5) * 0.5 + 0.5);
     },
@@ -1122,8 +1163,8 @@ export function createDirector(stage, taste) {
       stage.signs.add(f.x, f.y, 0.3, 1.25 - k * 0.35, 1.25 - k * 0.35, 0, 0, SIGN.ring, 0, HUE.bone, k, 0.02);
     },
     watcher(w, f, look) {
-      if (!look.stone) exhaust(f.x, f.y, 0.8, 0.9, enemy(), Math.PI + f.turn);
-      ship([f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], 0.8, 1.55, { ...look, tint: [0.42, 0.4, 0.38] });
+      if (!look.stone) exhaust(f.x, f.y, 0.8, 0.9, HUE.gold, Math.PI + f.turn);
+      ship([f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], 0.8, 1.55, { ...look, ...HULLS.watcher });
     },
     lantern(w, f, look, hue) {
       const sway = Math.sin(f.t * 1.3 + f.id) * 0.16;
@@ -1157,7 +1198,7 @@ export function createDirector(stage, taste) {
    */
   const hand = (h, look) => {
     const root = place([h.x, h.y, 0], [0, 0, Math.PI + h.turn], h.size);
-    aura(h.x, h.y + 1.2, 2.2, 7, enemy(), 0.7, 0.4);
+    aura(h.x, h.y + 1.2, 2.2, 7, PIGMENTS.hand.hue, 0.7, 0.4);
     stage.model("palm", root, look);
     (h.limbs || []).forEach((f, i) => {
       if (f.dead) return;
@@ -1195,6 +1236,13 @@ export function createDirector(stage, taste) {
     quill: "quill",
     vertebra: "vertebra",
     sting: "sting",
+  };
+
+  /** Paint kept by the pieces of a body. */
+  const painted = (kind) => {
+    const { tint, stain, glow, rim } =
+      (d.tint !== HUE.bone && (PIGMENTS[kind] ?? (kind === "watcher" && { ...GREY, ...HULLS.watcher }))) || GREY;
+    return { tint, stain, glow, rim };
   };
 
   // --- One picture --------------------------------------------------------------------------------
@@ -1238,6 +1286,7 @@ export function createDirector(stage, taste) {
       if (!model) continue;
       if (!h.sharp) {
         stage.model(model, place([h.x, h.y - k * 0.6, 0], [k * 0.8, 0, h.turn], h.size), {
+          ...painted(h.kind),
           burn: 0.12 + k * 0.95,
           flash: Math.max(0, 0.7 - k * 4),
           seed: h.x,
@@ -1255,6 +1304,7 @@ export function createDirector(stage, taste) {
           0,
         ];
         stage.model(model, place(at, [side * k * 0.7, side * k * 0.8, (h.turn || 0) + side * h.spin * k * 0.6], h.size), {
+          ...painted(h.kind),
           cut: [n[0], n[1], 0, side],
           burn: Math.max(0, k * 1.5 - 0.55),
           flash: Math.max(0, 0.8 - k * 6),
@@ -1277,7 +1327,6 @@ export function createDirector(stage, taste) {
     d.plan = d.plan.filter((p) => p.at > d.time);
     due.forEach((p) => p.act());
 
-    const { look } = d;
     const s = d.set;
     const { scene } = d;
     for (const k of ["size", "y", "haze", "pace", "hot", "pitch", "height"]) scene[k] = chase(scene[k], s[k], 1.4, dt);
@@ -1323,8 +1372,6 @@ export function createDirector(stage, taste) {
         clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.dashWay?.[0] || 1) * (1 - me.dash / 0.3) * TAU : 0);
       const gone = w?.spells.some((q) => q.id === "absence");
       const look3 = { ...OURS, flash: striking ? 0.18 : 0, ...(me.look || {}) };
-      // Printed on paper, the ship must be the darkest thing of the plate.
-      if (d.day) look3.tint = [1.5, 1.45, 1.36];
       if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], tint: [0.12, 0.08, 0.2], bump: 0 });
       const seen = !w || gone || me.safe <= 0 || striking || Math.floor(d.time * 14) % 2 || w.mode !== "fight";
       const size = me.size ?? HULL;
@@ -1387,66 +1434,6 @@ export function createDirector(stage, taste) {
         },
       });
       if (e.t > e.life) d.eye = null;
-    }
-
-    if (d.speaker?.who === "algol") {
-      const p = d.speaker;
-      p.t += dt;
-      if ((p.blink -= dt) < 0) p.blink = any(5, 2);
-      const lid = p.blink < 0.2 ? Math.abs(p.blink - 0.1) / 0.1 : 1;
-      stage.discs.push({
-        x: 0,
-        y: 2.4,
-        size: 2.5 * easeOut(p.t * 2) * (1 + Math.sin(p.t * 1.3) * 0.01),
-        look: {
-          uTint: 1,
-          uOpen: lid * easeBack(clamp((p.t - 0.15) / 0.4)),
-          uPupil: 0.09,
-          uReach: 1.3,
-          uHot: 1.1,
-          uFade: clamp(p.t * 5),
-          uLook: [Math.sin(p.t * 0.4) * 0.3, -0.25],
-        },
-      });
-    }
-
-    if (BUSTS[d.speaker?.who]) {
-      const p = d.speaker;
-      const { y, turn } = BUSTS[p.who];
-      p.t += dt;
-      const enter = easeOut(p.t * 2.6);
-      const side = Math.sign(turn);
-      const size = Math.min(4.3, stage.half * stage.aspect * 0.98) * (0.94 + 0.06 * enter);
-      const at = [-side * (0.25 + (1 - enter) * 2.6), y + Math.sin(p.t * 1.1) * 0.05, 0];
-      const face = [
-        0.03 + Math.sin(p.t * 0.7) * 0.025,
-        turn + Math.sin(p.t * 0.45) * 0.09 + (1 - enter) * side * 0.5,
-        Math.sin(p.t * 0.6) * 0.02,
-      ];
-      const base = place(at, face, size);
-      stage.model(p.who, base, { glow: [0.95, 0.9, 0.82], rim: GLOWS[d.tint].rim, seed: 0.3, bump: 0.35 });
-      // The eye that Algol took keeps burning.
-      if (p.who === "ilan" || p.who === "nova") {
-        const eye = multiply(base, place([0.21, 0.02, 0.56], [0, 0, 0], 1));
-        const hue = p.who === "ilan" ? HUE.pale : HUE.red;
-        const beat12 = Math.floor(d.time * 12);
-        stage.fx.add(eye[12], eye[13], 2.6, 0.42, 0.3, 0, 0, FX.glow, 0, hue, 1.7 + 0.3 * Math.sin(d.time * 5), 0);
-        for (let i = 0; i < 3; i++)
-          stage.fx.add(
-            eye[12] + (i - 1) * 0.12,
-            eye[13] + 0.42 + i * 0.1,
-            2.6,
-            0.2,
-            0.62,
-            (i - 1) * -0.3,
-            0,
-            FX.flame,
-            0.1,
-            hue,
-            1.2,
-            i * 0.4 + (beat12 % 3) * 0.1,
-          );
-      }
     }
 
     // Camera -------------------------------------------------------------------------------------------
@@ -1520,13 +1507,23 @@ export function createDirector(stage, taste) {
       size: d.starSize ?? scene.size,
       tint: d.tint,
       hot: scene.hot,
-      power: d.starPower ?? (boss || d.dying || d.speaker?.who === "algol" ? 0 : 1),
+      power: d.starPower ?? (boss || d.dying ? 0 : 1),
       open: d.starOpen,
       reach: 1,
       look: [clamp((me?.x || 0) / 8, -1, 1), -0.5],
     });
-    look.key.light = [1.25, 1.12, 0.98];
-    look.fill.light = GLOWS[d.tint].fill;
+    // The colours of the place, reached little by little when the ship goes from one to another.
+    if (d.tour) d.air = d.tour[Math.floor(d.time / 9 + d.first) % d.tour.length];
+    const goal = AIRS[d.air];
+    for (const k in goal) look.air[k] = look.air[k].map((v, i) => chase(v, goal[k][i], d.airSpeed ?? 1.6, dt));
+    look.key.light = look.air.key;
+    look.key.way = [-0.62, 0.66, 0.3];
+    look.fill.light = look.air.fill;
+    look.fill.way = [0.75, -0.35, 0.45];
+    look.focus = 0;
+    look.back = 0;
+    look.city.shown = 1;
+    acting.frame(look, dt, d.time);
     if (d.voided || w?.domain > 0) look.fill.light = [0.4, 0.6, 0.8];
     look.lamps = d.lamps.map((l) => ({ ...l, power: l.power * (1 - l.t / l.life) }));
     d.lamps.forEach((l) => (l.t += dt));
@@ -1619,12 +1616,24 @@ export function createDirector(stage, taste) {
   };
 
   /**
-   * Holds a face, or the eye of Algol, on the screen while they speak.
-   * @param {string | null} who
+   * Goes to a place at once: the colours change with the cut, not little by little.
+   * @param {string} air
    */
-  d.speak = (who) => {
-    if (d.speaker?.who === who) return;
-    d.speaker = who === "algol" || BUSTS[who] ? { who, t: 0, blink: 2 + any(2) } : null;
+  d.enter = (air) => {
+    d.air = air;
+    look.air = airCopy(air);
+  };
+
+  /**
+   * Shows a line of a conversation, or gives the picture back to the city.
+   * @param {Array<[string | null, string]> | null} lines
+   * @param {number} [i]
+   * @param {number} [sheet] part of the screen that the words cover, from the bottom
+   */
+  d.speak = (lines, i, sheet) => {
+    acting.sheet = sheet;
+    acting.taken = d.taken ?? (d.day ? Infinity : 0);
+    acting.play(lines, i);
   };
 
   /** Dangerous places: hatched while they threaten, blinding when they strike. */

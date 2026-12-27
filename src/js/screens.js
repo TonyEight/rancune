@@ -7,17 +7,17 @@ import { createMap, nightName } from "./map.js";
 import { nightAt } from "./nights.js";
 import { createPanels } from "./panels.js";
 import { home, installable, putHome } from "./home.js";
+import { slashes } from "./cuts.js";
 import { linked } from "./drive.js";
 import { createKeeper, lasted } from "./keeper.js";
-import { mark } from "./mark.js";
+import { wordmark } from "./mark.js";
 import { createReader } from "./reader.js";
 import { ENDINGS, FALSE_END } from "./story.js";
 import { createTalk } from "./talk.js";
 import { NEWS, NUMBER, state, update } from "./updates.js";
 
-/** The name of the game, whose fourth letter is its mark. Read aloud as the word it hides. */
-export const logo = () =>
-  h("h1.logo", {}, h("span.sr", { text: "Rancune" }), h("span", { "aria-hidden": "true" }, "R4NC", mark("mark"), "N3"));
+/** The name of the game, drawn, whose fifth letter is its mark. Read aloud as the word it hides. */
+export const logo = () => h("h1.logo", {}, h("span.sr", { text: "Rancune" }), wordmark("wordmark"));
 
 /**
  * Creates the menus.
@@ -142,6 +142,7 @@ export function createScreens(game) {
         tell();
         show(
           "title",
+          slashes(4),
           h("div.name", {}, logo(), h("p", { text: said })),
           h(
             "div.choices",

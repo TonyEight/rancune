@@ -84,9 +84,6 @@ export function chance(s) {
   return (t >>> 0) / 4294967296;
 }
 
-/** A matrix that changes nothing, stored by columns as WebGL reads it. */
-export const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-
 /**
  * Product of two matrices.
  * @param {Float32Array} a

@@ -1,6 +1,8 @@
 /** Between the fights: map of the night, hull of the ship, what someone asks, what the player receives. */
+import { airOfHour, airOfPlace, STAR_AIR, swatch } from "./airs.js";
 import { OATHS } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
+import { slashes } from "./cuts.js";
 import { h } from "./dom.js";
 import { asks, hoursOf, LIFE_COST, mend, placesOf, thread, waysOut } from "./fate.js";
 import { nightAt } from "./nights.js";
@@ -42,7 +44,7 @@ const DANGERS = ["", "", "Danger élevé", "Danger extrême"];
  * @param {object} panels
  * @param {object} books
  */
-export function createMap({ save, audio, pose }, panels, books) {
+export function createMap({ save, audio, director, pose }, panels, books) {
   const { button, hide, keep, main, redraw, show } = panels;
   const strong = (text) => h("strong", { text });
   const built = () => buildOf(save.hero, save.settings.level, save.settings.fine);
@@ -83,6 +85,8 @@ export function createMap({ save, audio, pose }, panels, books) {
           ];
         show(
           "chapter",
+          // The day has not been cut yet.
+          !day && slashes(save.night * 3 + 2),
           h(
             "div.panel",
             {},
@@ -113,12 +117,15 @@ export function createMap({ save, audio, pose }, panels, books) {
           const b = built();
           const lives = Math.min(save.lives ?? b.lives, b.lives);
           const place = places.find((p) => p.id === chosen);
+          // The sky takes the colour of the place looked at: a map of colours as much as of streets.
+          const airOf = (p) => (p ? airOfPlace(night.star, p.id, p.fight) : STAR_AIR[night.star]);
+          director.air = place || chosen === "star" ? airOf(place) : airOfHour(night.star, save.hours, night.hours);
           const pick = (id) => () => {
             audio.cue("touch");
             chosen = id;
             draw(id);
           };
-          const spot = (id, [x, y], name, state, note) =>
+          const spot = (id, [x, y], name, state, note, air) =>
             h(
               "button.spot",
               {
@@ -129,6 +136,7 @@ export function createMap({ save, audio, pose }, panels, books) {
                 "aria-disabled": state === "open" ? null : "true",
                 "--x": `${x}%`,
                 "--y": `${y}%`,
+                "--air": state === "open" || state === "locked" ? swatch(air) : null,
                 onclick: state === "open" ? pick(id) : null,
               },
               h("i"),
@@ -159,8 +167,10 @@ export function createMap({ save, audio, pose }, panels, books) {
               "div.chart",
               { role: "group", "aria-label": "Lieux de la nuit" },
               route(places),
-              spot("star", [50, 9], star, locked ? "locked" : "open", ""),
-              places.map((p) => spot(p.id, p.chart, p.name, p.state, notes[p.state] || (p.cost > 1 ? many(p.cost, "heure") : ""))),
+              spot("star", [50, 9], star, locked ? "locked" : "open", "", airOf(null)),
+              places.map((p) =>
+                spot(p.id, p.chart, p.name, p.state, notes[p.state] || (p.cost > 1 ? many(p.cost, "heure") : ""), airOf(p)),
+              ),
             ),
             h(
               "div.about",

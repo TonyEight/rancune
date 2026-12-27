@@ -9,6 +9,8 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Un premier écran annonce les éclats lumineux et propose de les réduire, avant toute image rapide. Il prévient aussi que le récit parle de deuil et de culpabilité. Si l'appareil demande déjà moins de mouvement, le jeu commence dans ce mode.
 - Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire.
 - Les secousses se dosent de zéro au maximum.
+- "Réduire les éclats" retire aussi les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.
+- L'expression d'un visage n'est jamais la seule source d'une information : le texte la porte toujours.
 - Trois façons de jouer : pouce, souris, clavier.
 - La difficulté se règle à tout moment : quatre niveaux, puis la vitesse des tirs, leur nombre et des vies en plus. Aucun réglage ne ferme une partie du jeu.
 - Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle une trentaine d'écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
@@ -27,12 +29,12 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,6 Mo, soit 2,3 Mo transférés après compression. Les modèles sculptés expliquent l'essentiel de la hausse depuis la première version (1,2 Mo).
+La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 2,9 Mo, soit 2,0 Mo transférés après compression. Elle porte plus de visages que la 3.0.2 et pèse 0,7 Mo de moins, parce que les modèles voyagent maintenant rangés et compressés dans la page.
 
 | Contenu | Poids approximatif |
 | --- | --- |
-| Modèles sculptés | 3,2 Mo |
-| Programme, récit, dessin et musique compris | 330 Ko |
+| Modèles sculptés, rangés et compressés | 2,4 Mo |
+| Programme, récit, dessin et musique compris | 420 Ko |
 | Polices | 60 Ko |
 
 ### Ce qui est en place
@@ -41,6 +43,7 @@ La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette l
 - Une seule page à charger. Ensuite, une question à son propre site pour savoir s'il existe une version plus récente, au plus toutes les dix minutes. Aucune mesure d'audience, aucun compte obligatoire. Le seul autre site possible est le Google Drive du joueur, s'il le demande : un fichier de quelques Ko.
 - Le dessin s'arrête en pause et quand la page est cachée. Le son aussi.
 - La finesse du dessin baisse sur un appareil lent.
+- L'art book et les captures restent dans le dépôt : le joueur ne les télécharge jamais avec le jeu, à part les deux images de la fiche d'installation.
 
 ### Ce qui manque
 

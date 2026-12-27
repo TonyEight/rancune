@@ -9,7 +9,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Whole journeys in a browser, two minutes each: `npm run test:e2e`, `npm run test:a11y` (every menu). One journey: `node tests/e2e.mjs "part of its name"`. Run them one after the other: both need the processor.
 - Difficulty: `npm run test:bots -- 24 [fight or all] [tale, fair, cruel or dawnless]` plays with three robots and prints how they end.
 - Play: `npm start`, then the address shown.
-- Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Fonts: `tools/fonts.py`, only for a missing letter.
+- Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
+- Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
 - Models: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification).
 
 ## Done means
@@ -30,6 +31,9 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - `src/js/world.js` and what it imports never touch the screen, the clock or `Math.random`. The day one of them does, replays and robots lie.
 - `src/js/director.js` reads the fight and never changes it. Its own chance is `Math.random`, on purpose.
 - A new effect must stay legible: enemy shots are drawn after the ink, red with a black outline whatever the colour of the night. Keep them there.
+- The colour of a place belongs to `airs.js`, the matter of a body to `pigments.js`. If a new colour does not show in the game, look at the ink program first: it once turned every colour into black and bone.
+- Red cuts across a picture are for screens without danger only.
+- In `tools/sculpt.py`, each matter of a hard body is meshed apart: shared points make the light bleed on the glass.
 - A line of dialogue that describes a rule ("cut the one who stretches the threads") must be true in the rules: nothing checks it.
 - A change of shape in the save needs its conversion in `save.js` and a test on a save of the former version: a game in progress is never lost.
 - Every push needs a new title at the head of `CHANGELOG.md`, documentation included: the hook only renumbers a title that is not on `origin/main` yet. Run `npm test` before pushing, it checks the number.
@@ -52,6 +56,8 @@ Reopen one only for a new fact, and name that fact.
 - Adults, grief and debt: no jokes for children, no comic onomatopoeia.
 - The story is about a lie, not about good and evil: no moral label, no visible morality score, no character who is simply right.
 - Difficulty never closes a place, a rite or an ending.
+- Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act, a ship of black glass. The owner found the former picture monotonous and the bone ship soft.
+- The art book never shows the last two nights: no `ash` nor `noon` air.
 - Everything is drawn and synthesised by the page: no image and no audio file. It is what keeps the picture in one hand and the weight low.
 - No runtime dependency, no measurement of the player, no compulsory account. One other site is allowed since 27/12/2026, at the request of the owner: the Google Drive of the player, only if `site.json` carries an identifier and only when the player asks. Never a server of ours, never a wider right than `drive.appdata`, never a client secret in the repository.
 - The version number is computed at each commit by `hooks/pre-commit`, from the share of code changed since `origin/main`: never write it by hand. `npm install` enables the hook.

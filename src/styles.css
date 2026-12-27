@@ -546,37 +546,93 @@ button:active {
   -webkit-text-stroke: 10px var(--ink);
   paint-order: stroke fill;
 }
-/* The mark is the fourth letter: it stands on the same line as the others. */
-.logo {
-  white-space: nowrap;
-  font-size: clamp(3rem, 17.4vmin, 10rem);
-  margin-bottom: 0.12em;
+/* Red cuts that come from outside the frame. Never over a fight: there, red is what hurts. */
+.slashes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
 }
-.logo .mark {
-  display: inline-block;
-  height: 0.98em;
-  width: auto;
-  margin: 0 0.03em;
-  vertical-align: -0.035em;
+/* The ship stays whole, and the text stays clear: the cuts live around them. */
+.title .slashes {
+  mask: radial-gradient(ellipse 34vmin 46vmin at 50% 50%, transparent 55%, #000);
+}
+.chapter .slashes {
+  mask: linear-gradient(100deg, rgb(0 0 0 / 22%) 45%, #000 88%);
+}
+.slashes .cut {
+  fill: #ff4a1c;
+}
+.slashes .beam {
+  fill: #e0200f;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+.slashes path {
+  transform-origin: 50% 50%;
+  animation: cut 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) backwards;
+}
+.slashes path:nth-child(3n) {
+  animation-delay: 0.12s;
+}
+.slashes path:nth-child(4n) {
+  animation-delay: 0.24s;
+}
+@keyframes cut {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+/* The name is a drawing: ink that turns to blood, a border of bone broken by the blade, then ink again. */
+.logo {
+  margin-bottom: 0.1em;
+  line-height: 0;
+}
+.wordmark {
+  width: min(100vw - 40px, 84vmin);
+  height: auto;
   overflow: visible;
 }
-.mark .hull,
-.mark .lid {
-  fill: var(--bone);
-  stroke: var(--ink);
-  stroke-width: 5;
-  paint-order: stroke;
+.wordmark .far,
+.wordmark .near {
+  fill: none;
+  stroke: #070708;
+  stroke-width: 15;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 3;
 }
-.mark .eye,
-.mark .tear {
-  fill: var(--blood);
-  stroke: var(--ink);
-  stroke-width: 3;
-  paint-order: stroke;
+.wordmark .near {
+  stroke: #ece4d5;
+  stroke-width: 6.5;
 }
-.mark .ribs,
-.mark .slit {
-  fill: var(--ink);
+.wordmark .face {
+  fill: url("#blood");
+}
+.wordmark .ink {
+  stop-color: #0a090b;
+}
+.wordmark .dark {
+  stop-color: #2a0708;
+}
+.wordmark .red {
+  stop-color: #c81314;
+}
+.wordmark .eye {
+  fill: #e01a18;
+  stroke: #070708;
+  stroke-width: 4;
+}
+.wordmark .fibres {
+  fill: #ff9a5c;
+}
+.wordmark .slit {
+  fill: #070708;
+}
+.wordmark .spark {
+  fill: #fff6e6;
 }
 .title .name p,
 .where {
@@ -630,7 +686,8 @@ button:active {
   --voice: var(--bone);
   position: relative;
   width: 100%;
-  background: var(--ink);
+  /* Never fully opaque: some browsers then forget to draw the part of the canvas that faces it. */
+  background: rgb(var(--night) / 99.4%);
   border-top: 3px solid var(--voice);
   padding: 14px max(20px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
@@ -757,7 +814,7 @@ button:active {
 
 /* Opening of a night, and last pages */
 .chapter {
-  background: rgb(var(--night) / 93%);
+  background: linear-gradient(100deg, rgb(var(--night) / 90%) 55%, rgb(var(--night) / 58%));
 }
 .chapter .panel {
   margin: auto;
@@ -1366,9 +1423,9 @@ noscript p {
 .night {
   background: linear-gradient(
     rgb(var(--night) / 90%) 120px,
-    rgb(var(--night) / 40%) 210px,
-    rgb(var(--night) / 55%) 45%,
-    rgb(var(--night) / 92%) 62%
+    rgb(var(--night) / 10%) 210px,
+    rgb(var(--night) / 14%) 42%,
+    rgb(var(--night) / 84%) 60%
   );
 }
 .sky {
@@ -1419,7 +1476,7 @@ noscript p {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: 7.6em;
+  width: 8.6em;
   min-height: 48px;
   padding: 0;
   transform: translate(-50%, -14px);
@@ -1442,7 +1499,7 @@ noscript p {
   height: 22px;
   border-radius: 50%;
   border: 3px solid var(--bone);
-  background: var(--ink);
+  background: var(--air, var(--ink));
   box-shadow: 0 0 0 3px var(--ink);
 }
 .spot[aria-pressed="true"] i {
@@ -1461,7 +1518,12 @@ noscript p {
   background: var(--ash);
   transform: scale(0.6);
 }
+.spot span {
+  padding: 0 4px 1px;
+  background: rgb(var(--night) / 58%);
+}
 .spot small {
+  display: block;
   font-weight: 500;
 }
 .about {
