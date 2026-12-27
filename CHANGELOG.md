@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.4.0, l'encre des émotions
+
+### Évolutions
+
+- **L'encre des émotions** : la colère et la peur font tomber une ombre en éclats sur le front, la fatigue et le chagrin tirent des traits sous les yeux, la tendresse hachure les joues.
+- Quand l'humeur pèse, la plume prolonge l'ombre du visage par des traits droits. Un visage calme reste net.
+
 ## 27/12/2026 - Version 3.3.0, des dialogues plus légers
 
 ### Corrections

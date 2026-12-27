@@ -69,6 +69,8 @@ Trois visages de Port-Sel, trois tissus. Awa porte le foulard de son atelier. Jo
 
 Chaque réplique porte une humeur. Elle règle les sourcils, les paupières, les coins de la bouche, la nuque et le regard, puis choisit le cadre, la lumière et le fond. Deux répliques qui se suivent n'ont jamais le même cadre.
 
+**L'encre s'en mêle.** La colère et la peur font tomber une ombre en éclats depuis le front. La fatigue et le chagrin tirent des traits sous les yeux, la tendresse hachure les joues.
+
 **Les lèvres suivent les lettres du texte.** Douze muscles, les mêmes pour les sept visages, tirent la peau. Un "o" arrondit, un "m" ferme, un "a" ouvre la mâchoire. Celui qui écoute réagit aussi.
 
 ## 8. Le vaisseau

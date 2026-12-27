@@ -65,9 +65,11 @@ precision highp sampler2DShadow;
 in vec3 vRest,vWorld,vNormal,vRound,vSun;in vec2 vShade;in float vKind;
 uniform vec3 uEye,uKeyWay,uKeyLight,uFillWay,uFillLight,uRimLight;uniform float uTime;
 uniform vec3 uSkin,uHair,uTips,uCloth,uTrim,uIris,uIris2,uLips,uBrowInk;
-uniform vec2 uSkull;uniform vec4 uLids,uBrow,uPaint,uGaze,uMarks;uniform float uChild,uCrease,uLine,uLash,uHead,uSlot;uniform sampler2DShadow uShade;
+uniform vec3 uInk;uniform vec2 uSkull;uniform vec4 uLids,uBrow,uPaint,uGaze,uMarks;uniform float uChild,uCrease,uLine,uLash,uHead,uSlot;uniform sampler2DShadow uShade;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 ${CUT}float stroke(float d,float w){return smoothstep(w,w*.25,abs(d));}
+/* Strokes side by side. a: across them, one unit for each; w: how thick, up to a half. They fade when too thin to be drawn. */
+float hatch(float a,float w){float f=fwidth(a);return smoothstep(w+f*.7,w-f*.7,abs(fract(a)-.5))*step(.001,w)*smoothstep(.55,.25,f);}
 /* Share of the light stopped by the rest of the person: hair on the brow, nose on the cheek, chin on the neck. */
 float veil(){vec3 q=vSun*.5+.5;if(any(lessThan(q,vec3(.01)))||any(greaterThan(q,vec3(.99))))return 0.;q.x=(q.x+uSlot)*.5;q.z-=.0065;float s=0.;
   for(int i=0;i<4;i++)s+=texture(uShade,q+vec3(float(i&1)-.5,float(i>>1)-.5,0.)*vec3(.0007,.0014,0.));return 1.-s*.25;}
@@ -165,6 +167,15 @@ void main(){
       mark*=step(.0,r.z)*(1.-.25*step(.62,fine));base=mix(base,vec3(.028,.024,.034),mark);
       float ve=smoothstep(.945,.985,ridge(r.xy*.95+.2))*smoothstep(.34,.15,length(r.xy-vec2(.215,.02)));add+=uIris2*ve*(.55+.25*sin(uTime*2.6));}
     if(uPaint.z<0.)base*=1.-vec3(.30,.27,.22)*(.55+.9*smoothstep(.40,.68,N(vec2(r.x*8.,r.y*5.)).a))*smoothstep(-.28,-.42,r.y)*(1.-lips);
+    /* The ink of an emotion: strokes under tired eyes, a shade that falls from the brow, blood on the cheeks. */
+    float by_hand=.10*(g.g-.5),young=1.-.6*uChild,bare_=1.-lips;
+    float under=smoothstep(1.,.35,length(vec2((x-.222)/.105,(r.y+.088+.10*(x-.222))/.040)));
+    base*=1.-vec3(.50,.58,.56)*hatch((x*1.0+r.y*.55)*36.+by_hand*4.,.24*under)*uInk.x*young;
+    float col=r.x*19.+by_hand*2.,end_=.25-.24*fract(sin(floor(col)*12.99)*43758.5);
+    float gloom=hatch(col,.62*smoothstep(end_-.02,end_+.30,r.y))*smoothstep(.0,.25,r.z);
+    base*=1.-vec3(.50,.52,.42)*gloom*uInk.y*young;
+    float cheek=smoothstep(1.,.45,length(vec2((x-.315)/.105,(r.y+.165)/.052)));
+    base=mix(base,base*vec3(.94,.40,.34),hatch((x*1.0-r.y*.62)*27.+by_hand*4.,.22*cheek)*uInk.z*bare_);
     shadow=base*vec3(.60,.45,.48);soft=.065;wrap=.06;
   }
   /* A drawn face has simple shadows: its relief is mixed with the one of an egg. */
@@ -177,6 +188,9 @@ void main(){
   float drop=veil()*(head&&vKind>.5?.35:1.);
   float nl=mix(dot(n,uKeyWay)+wrap-(1.-ao)*.62,-.3,drop),lit=smoothstep(-soft*.4,soft*1.6,nl),half_=smoothstep(.30,.62,nl);
   vec3 c=mix(shadow*(key*.52+mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.45*flesh)*mix(.85,.55,flesh)),base*key*(1.+.22*flesh)*(.80+.24*half_),lit);
+  /* When a mood weighs, the pen draws the shadow a little further: straight strokes, all the same way, or they look like wrinkles. */
+  if(flesh>.5&&uInk.x>.0){float far=smoothstep(.24,.02,nl)*step(.0,nl)*(1.-drop)*step(.25,abs(r.x)+max(.0,-.45-r.y)*2.);
+    c*=1.-vec3(.44,.54,.50)*hatch((r.y*.74-r.x*.67)*34.,.26*far)*min(uInk.x*1.2,1.)*(1.-.6*uChild);}
   c+=base*vec3(.55,.07,.04)*flesh*exp(-pow((nl-.015)/.045,2.))*.30;
   float inner=(head?vKind>.5:vKind>.5&&vKind<.585&&!gl_FrontFacing)?.12:1.;
   vec3 back=inner*mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.35*flesh+(hair?.45:0.));c+=base*back*pow(max(dot(n,uFillWay),0.),1.4)*(1.-.6*lit)*(.4+.6*ao)*1.3;
@@ -328,8 +342,23 @@ export const MODEL = { child: "lou" };
  */
 export const MOODS = {
   calm: { smile: 0, jaw: 1 },
-  sad: { in: 0.9, lid: 0.16, smile: -0.75, jaw: 0.6, nod: 0.13, tilt: 0.05, eyes: [-0.1, -0.3], pace: 0.75 },
+  sad: {
+    weary: 0.45,
+    gloom: 0,
+    flush: 0.2,
+    in: 0.9,
+    lid: 0.16,
+    smile: -0.75,
+    jaw: 0.6,
+    nod: 0.13,
+    tilt: 0.05,
+    eyes: [-0.1, -0.3],
+    pace: 0.75,
+  },
   grief: {
+    weary: 0.95,
+    gloom: 0.15,
+    flush: 0.55,
     in: 1.25,
     knit: 0.5,
     lid: 0.3,
@@ -342,17 +371,110 @@ export const MOODS = {
     eyes: [0.1, -0.42],
     pace: 0.6,
   },
-  angry: { up: -0.35, knit: 1.25, lid: 0.07, low: 0.1, smile: -0.5, bare: 0.8, jaw: 1.35, nod: 0.09, eyes: [0, 0.05], pace: 1.25 },
-  hard: { up: -0.25, knit: 0.7, lid: 0.13, low: 0.06, smile: -0.25, jaw: 0.65, nod: -0.05, eyes: [0, -0.06], pace: 0.9 },
-  fear: { up: 1, in: 0.8, knit: 0.35, lid: -0.2, low: -0.05, smile: -0.5, jaw: 0.8, nod: -0.07, eyes: [0.12, 0.06], pupil: 0.3, pace: 1.3 },
-  shock: { up: 1.35, lid: -0.24, low: -0.06, smile: -0.1, jaw: 1.25, rest: 0.1, nod: -0.09, eyes: [0, 0.03], pupil: 0.26 },
-  smile: { up: 0.2, lid: 0.07, low: 0.16, smile: 0.95, jaw: 0.95, tilt: -0.06, eyes: [0.02, 0] },
-  tender: { in: 0.4, lid: 0.12, low: 0.12, smile: 0.5, jaw: 0.75, nod: 0.06, tilt: 0.11, eyes: [0.05, -0.1], pace: 0.8, pupil: 0.52 },
-  wry: { lone: 0.9, lid: 0.12, low: 0.08, smile: 0.4, jaw: 0.85, tilt: 0.09, eyes: [0.2, 0] },
-  doubt: { lone: 0.75, knit: 0.45, lid: 0.06, low: 0.07, smile: -0.25, jaw: 0.75, tilt: -0.09, eyes: [-0.25, 0.04] },
-  tired: { in: 0.35, lid: 0.25, smile: -0.35, jaw: 0.55, nod: 0.11, eyes: [-0.12, -0.24], pace: 0.7 },
-  ask: { up: 0.6, in: 0.3, lid: -0.05, jaw: 0.9, nod: -0.03, tilt: -0.05, eyes: [0, 0.02] },
-  away: { in: 0.3, lid: 0.13, smile: -0.3, jaw: 0.6, turn: 0.28, nod: 0.05, eyes: [0.55, -0.12], pace: 0.75 },
+  angry: {
+    weary: 0.8,
+    gloom: 0.6,
+    flush: 0,
+    up: -0.35,
+    knit: 1.25,
+    lid: 0.07,
+    low: 0.1,
+    smile: -0.5,
+    bare: 0.8,
+    jaw: 1.35,
+    nod: 0.09,
+    eyes: [0, 0.05],
+    pace: 1.25,
+  },
+  hard: {
+    weary: 0.45,
+    gloom: 0.35,
+    flush: 0,
+    up: -0.25,
+    knit: 0.7,
+    lid: 0.13,
+    low: 0.06,
+    smile: -0.25,
+    jaw: 0.65,
+    nod: -0.05,
+    eyes: [0, -0.06],
+    pace: 0.9,
+  },
+  fear: {
+    weary: 0.75,
+    gloom: 0.85,
+    flush: 0,
+    up: 1,
+    in: 0.8,
+    knit: 0.35,
+    lid: -0.2,
+    low: -0.05,
+    smile: -0.5,
+    jaw: 0.8,
+    nod: -0.07,
+    eyes: [0.12, 0.06],
+    pupil: 0.3,
+    pace: 1.3,
+  },
+  shock: {
+    weary: 0.55,
+    gloom: 0.4,
+    flush: 0,
+    up: 1.35,
+    lid: -0.24,
+    low: -0.06,
+    smile: -0.1,
+    jaw: 1.25,
+    rest: 0.1,
+    nod: -0.09,
+    eyes: [0, 0.03],
+    pupil: 0.26,
+  },
+  smile: { weary: 0, gloom: 0, flush: 0.55, up: 0.2, lid: 0.07, low: 0.16, smile: 0.95, jaw: 0.95, tilt: -0.06, eyes: [0.02, 0] },
+  tender: {
+    weary: 0,
+    gloom: 0,
+    flush: 0.5,
+    in: 0.4,
+    lid: 0.12,
+    low: 0.12,
+    smile: 0.5,
+    jaw: 0.75,
+    nod: 0.06,
+    tilt: 0.11,
+    eyes: [0.05, -0.1],
+    pace: 0.8,
+    pupil: 0.52,
+  },
+  wry: { weary: 0.2, gloom: 0, flush: 0, lone: 0.9, lid: 0.12, low: 0.08, smile: 0.4, jaw: 0.85, tilt: 0.09, eyes: [0.2, 0] },
+  doubt: {
+    weary: 0.35,
+    gloom: 0.1,
+    flush: 0,
+    lone: 0.75,
+    knit: 0.45,
+    lid: 0.06,
+    low: 0.07,
+    smile: -0.25,
+    jaw: 0.75,
+    tilt: -0.09,
+    eyes: [-0.25, 0.04],
+  },
+  tired: { weary: 0.9, gloom: 0.1, flush: 0, in: 0.35, lid: 0.25, smile: -0.35, jaw: 0.55, nod: 0.11, eyes: [-0.12, -0.24], pace: 0.7 },
+  ask: { weary: 0.1, gloom: 0, flush: 0, up: 0.6, in: 0.3, lid: -0.05, jaw: 0.9, nod: -0.03, tilt: -0.05, eyes: [0, 0.02] },
+  away: {
+    weary: 0.4,
+    gloom: 0,
+    flush: 0,
+    in: 0.3,
+    lid: 0.13,
+    smile: -0.3,
+    jaw: 0.6,
+    turn: 0.28,
+    nod: 0.05,
+    eyes: [0.55, -0.12],
+    pace: 0.75,
+  },
 };
 
 /** Shape of the mouth for each letter: opening, roundness, stretch. */
@@ -402,6 +524,9 @@ export function createFace() {
       nod: 0,
       tilt: 0,
       turn: 0,
+      weary: 0,
+      gloom: 0,
+      flush: 0,
       pupil: 0.42,
       ex: 0,
       ey: 0,
@@ -493,6 +618,7 @@ export function createFace() {
         n.knit * 0.9,
         f.wide * 0.6,
       ),
+      uInk: [n.weary, n.gloom, n.flush],
       uCrease: clamp(Math.abs(n.smile + f.wide * 0.35) + (n.bare + f.jaw * 0.25) * 0.6),
       uLids: [lid, lid, mix(n.low, 0.1, shut), 0],
       uBrow: [n.up + beat * 0.14, n.in, n.knit, n.lone],

@@ -100,6 +100,7 @@ Titres et noms en Shippori Mincho B1, dialogues et textes en Barlow. Shippori n'
 
 - **Des proportions humaines d'abord.** Les sept têtes partent d'un même corps humain libre de droits (MakeHuman), préparé dans Blender. Le dessin exagère ensuite un seul trait par personne : la mâchoire d'Ilan, le regard de Nova, les pommettes de Suri, l'arcade de Dorn. Les yeux sont à peine agrandis, un peu plus chez l'enfant.
 - **Une humeur par réplique** : calme, tristesse, chagrin, colère, dureté, peur, stupeur, sourire, tendresse, ironie, doute, fatigue, question, ailleurs. Elle règle les sourcils, les paupières, la bouche, la nuque et le regard.
+- **L'encre suit l'humeur** : ombre en éclats sur le front pour la colère et la peur, traits sous les yeux pour la fatigue et le chagrin, joues hachurées pour la tendresse. Les traits sont droits et vont tous dans le même sens : courbes ou horizontaux, ils se lisent comme des rides.
 - **Les lèvres suivent les lettres** à mesure que le texte s'écrit, et s'arrêtent avec lui. Celui qui écoute réagit.
 - **Une réplique, un plan** : l'humeur choisit un cadre, une lumière et un fond. Le même cadre ne revient jamais deux fois de suite, et chacun garde son côté de l'image. Un gros plan coupe les cheveux avant la bouche.
 - **Les marques du pacte** sont noires et dessinées pour nous. Ilan porte l'échelle de tirant d'eau d'une coque, Nova trois larmes d'encre. Avant le pacte, le visage d'Ilan est nu.
