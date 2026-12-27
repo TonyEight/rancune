@@ -1,6 +1,7 @@
 /** Plays the sounds, places them in space and lets the music follow the fight. */
 import { createMusic } from "./music.js";
 import { chance, clamp, newChance } from "./math.js";
+import { RITES } from "./rites.js";
 import { D3, RECIPES } from "./sounds.js";
 
 /** Notes of the scale of the game, in semitones from D: dark, with two narrow steps. */
@@ -205,7 +206,7 @@ export function createAudio(levels) {
     boss: (e) => (
       play("choir", { gain: 0.8, note: -12, wet: 0.9 }),
       play("roar", { gain: 0.6, rate: e.kind === "nova" ? 1.25 : 0.6, wait: 1.1, wet: 0.8 }),
-      play("impact", { gain: 1, wait: e.kind === "star" ? 0.4 : 1.2, wet: 0.7 })
+      play("impact", { gain: 1, wait: e.star ? 0.4 : 1.2, wet: 0.7 })
     ),
     split: () => (play("roar", { gain: 0.7, rate: 1.4, wet: 0.7 }), play("break", { gain: 0.6, wet: 0.5 })),
     phase: () => (
@@ -217,6 +218,33 @@ export function createAudio(levels) {
     moons: () => [0, 1, 2, 3, 4, 5, 6].forEach((i) => play("mark", { gain: 0.2, note: note(i) - 12, wait: i * 0.05, wet: 0.7 })),
     collapse: () => play("breath", { gain: 1, rate: 0.32, wet: 0.6 }),
     burst: () => (play("impact", { gain: 1, rate: 0.6, wet: 0.8 }), play("beam", { gain: 0.8, rate: 0.7 })),
+    // Each rite has its own voice: a note of the scale, and the matter it is made of.
+    rite: (e) => {
+      const n = Object.keys(RITES).indexOf(e.id);
+      const matter = { pale: "wire", bone: "metal", red: "roar", violet: "choir", gold: "bell", jade: "beam" }[RITES[e.id].hue];
+      play(matter, { gain: 0.6, note: note(n % 5) - (matter === "choir" ? 5 : 0), wet: 0.7 });
+      play("bell", { gain: 0.32, note: note(2 + (n % 4)), wait: 0.04, wet: 0.8 });
+      play("impact", { gain: e.set ? 0.95 : 0.6, rate: e.set ? 0.8 : 1.15, wet: 0.5 });
+      if (e.set) play("taiko", { gain: 0.9, rate: 0.75, wait: 0.06, wet: 0.5 });
+    },
+    riteHit: (e) => (play("slash", { gain: 0.85, rate: 0.7, pan: side(e), wet: 0.5 }), play("impact", { gain: 0.8, rate: 0.9 })),
+    set: (e) => play(e.on ? "lock" : "tick", { gain: 0.5, note: e.on ? 7 : 0, wet: 0.6 }),
+    credit: () => play("roar", { gain: 0.4, rate: 0.8, wet: 0.6 }),
+    // Embers climb the scale while they come in a row.
+    ember: (e) => play("tick", { gain: 0.16, rate: 1.5 + 0.1 * Math.min(6, e.n), pan: side(e), wet: 0.1, every: 0.05 }),
+    tier: (e) => (
+      [0, 2, 4].slice(0, e.tier).forEach((n, i) => play("wire", { gain: 0.45, note: note(n + e.tier), wait: i * 0.05, wet: 0.6 })),
+      play("taiko", { gain: 0.6 + 0.12 * e.tier, wet: 0.4 })
+    ),
+    cool: () => play("breath", { gain: 0.35, rate: 1.4, wet: 0.4 }),
+    relic: (e) => (play("bell", { gain: 0.45, note: 12, pan: side(e), wet: 0.8 }), play("metal", { gain: 0.3, note: 5, wet: 0.6 })),
+    saved: (e) => play("wire", { gain: 0.5, note: 12, pan: side(e), wet: 0.9 }),
+    lost: (e) => play("choir", { gain: 0.3, note: -13, pan: side(e), wet: 0.9 }),
+    tollFoe: (e) => play("bell", { gain: 0.7, note: -17, pan: side(e), wet: 0.9 }),
+    thread: (e) => play("wire", { gain: 0.32, note: -5, pan: side(e), wet: 0.3 }),
+    cage: () => play("lock", { gain: 0.6, note: -7, wet: 0.7 }),
+    scale: () => play("metal", { gain: 0.5, note: -14, wet: 0.8 }),
+    regard: () => (play("choir", { gain: 0.8, note: -11, wet: 1 }), play("breath", { gain: 0.8, rate: 0.5, wet: 0.7 })),
     domainEnd: () => play("break", { gain: 0.8, wet: 0.6 }),
     over: () => (play("impact", { gain: 1, rate: 0.55, wet: 1 }), play("choir", { gain: 0.6, note: -13, wait: 0.3, wet: 1 })),
   };

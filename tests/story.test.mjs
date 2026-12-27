@@ -1,0 +1,202 @@
+/** The story: thousands of games played at random without a fight, to prove that nothing is out of reach. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SHARDS } from "../src/js/build.js";
+import {
+  apply,
+  decide,
+  dusk,
+  encounter,
+  finish,
+  heard,
+  HEIRLOOMS,
+  holds,
+  LAST_NIGHT,
+  leavePlace,
+  openNight,
+  placesOf,
+  raise,
+  rest,
+  waysOut,
+} from "../src/js/fate.js";
+import { FIGHTS } from "../src/js/fights.js";
+import { chance, newChance } from "../src/js/math.js";
+import { NIGHTS, nightAt } from "../src/js/nights.js";
+import { RITES } from "../src/js/rites.js";
+import { newSave, repair } from "../src/js/save.js";
+import * as story from "../src/js/story.js";
+
+/** Every line of the story, with its condition. */
+const LINES = [
+  ...story.PROLOGUE,
+  ...Object.values(story.STARS_SAY).flatMap((s) => [...s.before, ...s.beaten, ...(s.devour || []), ...(s.soothe || [])]),
+  ...Object.values(story.ENDINGS).flatMap((e) => e.lines),
+  ...NIGHTS.flatMap((n) => [
+    ...n.opening,
+    ...(n.events || []).flatMap((e) => e.lines),
+    ...Object.values(n.places).flatMap((p) => [...(p.intro || []), ...p.after, ...(p.answers || []).flatMap((a) => a.after)]),
+  ]),
+];
+
+/**
+ * Plays one story from the first evening to an ending, choosing at random.
+ * @param {number} seed
+ * @param {Set<unknown>} seen everything met on the way
+ */
+function wander(seed, seen) {
+  const luck = newChance(seed);
+  const pick = (list) => list[Math.floor(chance(luck) * list.length)];
+  // Some players hurry, others see everything they can.
+  const haste = chance(luck) < 0.2 ? 0.4 : 0.03;
+  const save = newSave();
+  openNight(save);
+  const say = (lines) => {
+    for (const l of lines || []) if (holds(save, l[2])) seen.add(l);
+  };
+  for (let turn = 0; turn < 60; turn++) {
+    const night = nightAt(save.night);
+    if (save.step === "opening") {
+      const { event } = dusk(save);
+      say(night.opening);
+      const met = night.events?.find((e) => holds(save, e.when));
+      if (met) (seen.add(met), say(met.lines));
+      apply(save, event);
+      save.step = "map";
+    }
+    const open = placesOf(save).filter((p) => p.state === "open");
+    if (open.length && chance(luck) > haste) {
+      const { id } = pick(open);
+      const place = night.places[id];
+      seen.add(place);
+      say(place.intro);
+      say(place.after);
+      save.place = id;
+      assert.deepEqual(repair(JSON.parse(JSON.stringify(save))), save, "the save keeps everything the story writes");
+      const { gives, ask, answers } = encounter(save, id);
+      apply(save, gives);
+      assert.equal(Boolean(ask), answers.length > 0, `${id} asks and lets answer`);
+      const answer = answers.length ? pick(answers) : null;
+      if (answer) {
+        const full = place.answers[answer.i];
+        seen.add(full);
+        apply(save, answer.do);
+        say(full.after);
+      }
+      leavePlace(save, id, answer?.i);
+      continue;
+    }
+    rest(save);
+    const words = story.STARS_SAY[night.star];
+    say(words.before);
+    say(words.beaten);
+    if (save.night === LAST_NIGHT) {
+      for (const e of waysOut(save)) if (e.open) (seen.add(`end ${e.id}`), say(story.ENDINGS[e.id].lines));
+      const id = pick(waysOut(save).filter((e) => e.open)).id;
+      const { cycle } = save;
+      finish(save, id);
+      assert.deepEqual([save.cycle, save.night, save.step, save.flags.length], [cycle + 1, 1, "opening", 0]);
+      return save;
+    }
+    const choice = pick(["devour", "soothe"]);
+    say(words[choice]);
+    for (const g of decide(save, choice)) seen.add(`got ${g.kind}`);
+    for (const id of Object.keys(save.hero.rites)) seen.add(`rite ${id}`);
+  }
+  assert.fail(`story ${seed} never ends`);
+}
+
+const seen = new Set();
+for (let seed = 1; seed <= 6000; seed++) wander(seed, seen);
+
+test("every place, every answer, every event and every line can be met", () => {
+  const missing = [];
+  for (const [i, night] of NIGHTS.entries())
+    for (const [id, place] of Object.entries(night.places)) {
+      if (!seen.has(place)) missing.push(`place ${i + 1}.${id}`);
+      for (const a of place.answers || []) if (!seen.has(a)) missing.push(`answer ${i + 1}.${id}: ${a.name}`);
+    }
+  for (const e of NIGHTS.flatMap((n) => n.events || [])) if (!seen.has(e)) missing.push(`event ${e.when}`);
+  for (const l of LINES) if (!seen.has(l) && !story.PROLOGUE.includes(l)) missing.push(`line ${l[1]}`);
+  assert.deepEqual(missing, []);
+});
+
+test("the four endings and the fifteen rites are within reach of one story or another", () => {
+  for (const id of Object.keys(story.ENDINGS)) assert.ok(seen.has(`end ${id}`), id);
+  assert.deepEqual(
+    Object.keys(RITES).filter((id) => !seen.has(`rite ${id}`)),
+    [],
+  );
+});
+
+test("nobody can see a whole night", () => {
+  for (const night of NIGHTS.slice(0, 4)) {
+    const hours = Object.values(night.places).reduce((s, p) => s + (p.hours ?? 1), 0);
+    assert.ok(hours > night.hours, night.name);
+  }
+});
+
+test("conditions only name what an answer can write", () => {
+  const written = new Set(["roll", "early"]);
+  const uses = [];
+  const read = (o) => {
+    if (Array.isArray(o) && typeof o[2] === "string") uses.push(o[2]);
+    if (!o || typeof o !== "object") return;
+    for (const f of o.flags || []) written.add(f);
+    for (const k of ["when", "need"]) if (typeof o[k] === "string") uses.push(o[k]);
+    Object.values(o).forEach(read);
+  };
+  read(NIGHTS);
+  read(story.ENDINGS);
+  read(story.STARS_SAY);
+  for (const word of uses.flatMap((u) => u.split(/[ |]/)))
+    if (!/^\w+(>=|<)-?\d+$/.test(word)) assert.ok(written.has(word.replace("!", "")), word);
+});
+
+test("what the story gives exists", () => {
+  const gifts = NIGHTS.flatMap((n) => Object.values(n.places).flatMap((p) => [p.gives, ...(p.answers || []).map((a) => a.do)])).filter(
+    Boolean,
+  );
+  const known = ["flags", "trust", "voices", "voice", "more", "rite", "ashes", "shard", "heal", "hours", "grip"];
+  for (const g of gifts) {
+    for (const k of Object.keys(g)) assert.ok(known.includes(k), k);
+    if (g.rite) assert.ok(RITES[g.rite], g.rite);
+    for (const v of [g.voice, ...(g.voices || [])].filter(Boolean)) assert.ok(story.VOICES[v], v);
+  }
+  for (const n of NIGHTS) {
+    assert.ok(FIGHTS[n.star] && story.STARS_SAY[n.star], n.star);
+    for (const p of Object.values(n.places)) if (p.fight) assert.ok(FIGHTS[p.fight], p.fight);
+  }
+  for (const pair of Object.values(HEIRLOOMS)) for (const id of Object.values(pair)) assert.ok(RITES[id].star, id);
+});
+
+test("every speaker has a name, every line can be read at a glance", () => {
+  for (const [who, text] of LINES) {
+    assert.ok(who === null || story.NAMES[who], who);
+    assert.ok(text.length > 1 && text.length < 130, text);
+  }
+});
+
+test("devouring a star takes a name away, but never the mother of Suri", () => {
+  const save = newSave();
+  save.voices = ["serac", "awa"];
+  assert.ok(decide(save, "devour").some((g) => g.kind === "lost" && g.id === "serac"));
+  assert.deepEqual(save.voices, ["awa"]);
+  assert.deepEqual([save.night, save.hero.rites.crown], [2, 1]);
+});
+
+test("ashes raise a rite up to its third rank, and no further", () => {
+  const save = newSave();
+  save.hero.rites.swarm = 1;
+  assert.equal(raise(save, "swarm"), false);
+  save.ashes = 1000;
+  assert.deepEqual([raise(save, "swarm"), raise(save, "swarm"), raise(save, "swarm")], [true, true, false]);
+  assert.deepEqual([save.hero.rites.swarm, save.ashes], [3, 870]);
+});
+
+test("shards offered are new ones", () => {
+  const save = newSave();
+  for (let i = 0; i < Object.keys(SHARDS).length; i++) apply(save, { shard: true });
+  assert.equal(new Set(save.hero.owned).size, Object.keys(SHARDS).length);
+  assert.deepEqual(apply(save, { shard: true }), []);
+  assert.deepEqual(heard(save, [["ilan", "x", "never"]]), []);
+});

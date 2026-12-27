@@ -77,8 +77,9 @@ export function set(gl, u, values) {
  * @param {number} w
  * @param {number} h
  * @param {boolean} depth
+ * @param {boolean} shape adds a second texture where bodies write their direction and distance
  */
-export function target(gl, w, h, depth = false) {
+export function target(gl, w, h, depth = false, shape = false) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   if (gl.deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
@@ -93,6 +94,15 @@ export function target(gl, w, h, depth = false) {
   const frame = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  let form = null;
+  if (shape) {
+    form = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, form);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, form, 0);
+  }
   let buffer = null;
   if (depth) {
     buffer = gl.createRenderbuffer();
@@ -102,15 +112,17 @@ export function target(gl, w, h, depth = false) {
   }
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && gl.deep) {
     gl.deep = false;
-    return target(gl, w, h, depth);
+    return target(gl, w, h, depth, shape);
   }
   return {
     texture,
+    form,
     frame,
     w,
     h,
     drop() {
       gl.deleteTexture(texture);
+      if (form) gl.deleteTexture(form);
       gl.deleteFramebuffer(frame);
       if (buffer) gl.deleteRenderbuffer(buffer);
     },

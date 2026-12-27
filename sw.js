@@ -34,3 +34,23 @@ self.addEventListener("fetch", (e) => {
   const late = new Promise((done) => setTimeout(done, 2500)).then(copy).then((r) => r || network);
   e.respondWith(Promise.race([network, late]).catch(async () => (await copy()) || Response.error()));
 });
+
+/** Tells a page which version the site serves now, or which copy is kept when there is no network. */
+self.addEventListener("message", (e) => {
+  if (e.data !== "version") return;
+  const read = async () => {
+    const answer = await fetch("./", { cache: "no-cache" });
+    if (!answer.ok) throw new Error("unusable answer");
+    const text = await answer.clone().text();
+    const [, version, news] = text.match(/<meta name="version" content="([^"]+)" data-news="([^"]*)">/) || [];
+    // The new page is kept at once: choosing to update then takes no time.
+    if (version && text.trimEnd().endsWith("</html>")) await caches.open(NAME).then((c) => c.put("./", answer));
+    return { version, news };
+  };
+  e.waitUntil(
+    read().then(
+      (found) => e.source.postMessage(found),
+      () => e.source.postMessage({}),
+    ),
+  );
+});

@@ -114,6 +114,36 @@ const PIECES = {
       ],
     },
   },
+  // For the places of the dead: a bell, slow drums, a melody that never quite ends.
+  toll: {
+    tempo: 104,
+    drums: [
+      { sound: "taiko", gain: 0.7, from: 0, bars: ["X....... x.......", "X....... ....x.x."] },
+      {
+        sound: "bell",
+        gain: 0.2,
+        from: 0,
+        note: -12,
+        bars: ["X....... ........", "........ ........", "........ X.......", "........ ........"],
+      },
+      { sound: "kick", gain: 0.55, from: 0.4, bars: ["X....X.. X....X.."] },
+      { sound: "tick", gain: 0.34, from: 0.3, bars: ["..x...x. ..x...xx"] },
+      { sound: "snare", gain: 0.45, from: 0.6, bars: ["........ X.......", "........ X..x...."] },
+    ],
+    bass: { gain: 0.5, from: 0.1, roots: [0, 0, 1, 1, 8, 8, 1, 0], bars: ["0....... 0.....0.", "0....... ..0..1.."] },
+    wire: { gain: 0.26, from: 0, bars: ["0..2..3. ....2...", "4....3.. 2.......", "1..3..4. ....a...", "3...2... 1......."] },
+    string: { gain: 0.28, from: 0.55, bars: ["0...2... 3...2...", "4...3... 1...0..."] },
+    choir: {
+      gain: 0.36,
+      from: 0.2,
+      chords: [
+        [0, 7],
+        [1, 8],
+        [-4, 8],
+        [0, 5],
+      ],
+    },
+  },
   duel: {
     tempo: 172,
     drums: [

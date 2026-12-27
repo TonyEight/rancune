@@ -1,6 +1,7 @@
-/** The numbering rule: how much of the code changed decides the step. */
+/** The numbering rule: how much of the code changed decides the step, and the page tells it to the player. */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { next, share } from "../version.mjs";
 
 test("the share of changed code chooses between correction, novelty and overhaul", () => {
@@ -16,4 +17,15 @@ test("only code counts, not its comments nor its layout", () => {
   assert.equal(share(code, `/** Why. */\n// How.\n  const a = 1;\n\n    const b = 2;`), 0);
   assert.equal(share(code, "const a = 1;\nconst b = 3;"), 0.5);
   assert.equal(share("", ""), 0);
+});
+
+test("the package, the changelog and the page carry the same number", async () => {
+  const [pack, lock, journal, page] = await Promise.all(
+    ["package.json", "package-lock.json", "CHANGELOG.md", "index.html"].map((file) => readFile(file, "utf8")),
+  );
+  const { version } = JSON.parse(pack);
+  assert.equal(JSON.parse(lock).version, version);
+  const [, date, number] = journal.match(/^## (\d\d\/\d\d\/\d{4}) - Version ([\d.]+), \S/m);
+  assert.equal(number, version);
+  assert.ok(page.includes(`content="${version} du ${date}"`));
 });

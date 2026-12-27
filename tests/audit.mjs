@@ -23,7 +23,7 @@ async function check(page, where) {
     const out = [];
     const root = document.querySelector("dialog[open]") || document.body;
     if (document.documentElement.scrollWidth > innerWidth) out.push(`sideways scrolling: ${document.documentElement.scrollWidth}`);
-    for (const el of root.querySelectorAll("button, summary, input:not([type=checkbox])")) {
+    for (const el of root.querySelectorAll("button, summary, input:not([type=checkbox], [type=radio])")) {
       const b = el.getBoundingClientRect();
       if (b.width && (b.width < 44 || b.height < 44))
         out.push(
@@ -38,7 +38,17 @@ async function check(page, where) {
 }
 
 const rich = () =>
-  saved((s) => (Object.assign(s.hero, { level: 5, points: 2, owned: ["tooth", "ash"], set: ["tooth"] }), Object.assign(s, { wave: 1 })));
+  saved((s) => {
+    Object.assign(s, { step: "map", hours: 3, ashes: 60, lives: 3, voices: ["serac"], endings: ["pay"], done: { "1.quay": 0 } });
+    Object.assign(s.hero, {
+      level: 5,
+      points: 2,
+      owned: ["tooth", "ash"],
+      set: ["tooth"],
+      rites: { swarm: 1, crown: 2 },
+      worn: ["swarm", null],
+    });
+  });
 for (const [name, how] of Object.entries({
   phone: { size: [360, 640], touch: true },
   narrow: { size: [320, 568] },
@@ -59,25 +69,45 @@ for (const [name, how] of Object.entries({
     await page.keyboard.press("Escape");
   }
   await page.getByRole("button", { name: "Reprendre" }).click();
-  await screen(page, "dialogue");
-  await check(page, `${name}, dialogue`);
-  await skipTo(page, "camp");
-  await check(page, `${name}, camp`);
+  await screen(page, "night");
+  await check(page, `${name}, map`);
+  for (const label of ["Rites", "Carnet", "Prêter serment"]) {
+    await page.getByRole("button", { name: label }).click();
+    await check(page, `${name}, ${label}`);
+    await page.keyboard.press("Escape");
+  }
+  await page.getByRole("button", { name: /Coque/ }).click();
+  await check(page, `${name}, hull`);
   await page.locator(".slot").first().click();
   await check(page, `${name}, shards`);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Décoller" }).click();
+  await page.getByRole("button", { name: "Revenir à la carte" }).click();
+  await page.getByRole("button", { name: "Y aller" }).click();
+  await screen(page, "dialogue");
+  await check(page, `${name}, dialogue`);
+  await page.getByRole("button", { name: "Passer" }).click();
   await page.waitForTimeout(6500);
   await page.locator("#pause").click();
   await screen(page, "paused");
   await check(page, `${name}, pause`);
   await page.close();
 
-  const end = await open({ ...how, save: saved((s) => Object.assign(s, { wave: 3, step: "verdict" })) });
-  await end.getByRole("button", { name: "Reprendre" }).click();
-  await skipTo(end, "choice");
-  await check(end, `${name}, choice`);
-  await end.close();
+  const asks = await open({ ...how, save: saved((s) => Object.assign(s, { step: "map", place: "clinic", done: { "1.quay": 0 } })) });
+  await asks.getByRole("button", { name: "Reprendre" }).click();
+  await skipTo(asks, "gains");
+  await check(asks, `${name}, gains`);
+  await asks.getByRole("button", { name: "Continuer" }).click();
+  await screen(asks, "choice");
+  await check(asks, `${name}, question`);
+  await asks.close();
+
+  for (const night of [1, 5]) {
+    const end = await open({ ...how, save: saved((s) => Object.assign(s, { night, hours: 0, step: "verdict" })) });
+    await end.getByRole("button", { name: "Reprendre" }).click();
+    await skipTo(end, "choice");
+    await check(end, `${name}, choice of night ${night}`);
+    await end.close();
+  }
 }
 await close();
 console.log(`${seen} screens, ${issues.length} issues`);

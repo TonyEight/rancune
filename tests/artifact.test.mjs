@@ -4,6 +4,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import { FINE, LEVELS } from "../src/js/levels.js";
+import { OATHS, RELICS } from "../src/js/boosts.js";
+import { NIGHTS } from "../src/js/nights.js";
+import { RITES } from "../src/js/rites.js";
+import { SHARDS } from "../src/js/build.js";
 import * as story from "../src/js/story.js";
 
 const html = await readFile("index.html", "utf8");
@@ -47,16 +52,18 @@ test("house typography: plain dashes, quotes and dots, no ampersand between word
 });
 
 test("every character of the texts exists in the embedded fonts", () => {
-  const texts = JSON.stringify(story) + html.replace(/<script[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>/g, "");
+  const texts =
+    JSON.stringify([story, NIGHTS, RITES, SHARDS, OATHS, RELICS, LEVELS, FINE]) +
+    html.replace(/<script[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>/g, "");
   const strange = [...new Set(texts)].filter((c) => !/[\u0020-\u007e\u00a0\u00b0\u00c0-\u00ff\u0152\u0153\u00d7\n\r\t]|怨/.test(c));
   assert.deepEqual(strange, []);
 });
 
-test("every speaker has a name, every night has something to say", () => {
-  const lines = [...story.PROLOGUE, ...story.VERDICT, ...Object.values(story.VERDICTS).flatMap((v) => v.after)];
-  for (let night = 1; night < 9; night++) for (let wave = 0; wave < 4; wave++) lines.push(...story.linesBefore(night, wave));
-  for (const [who, text] of lines) {
-    assert.ok(who === null || story.NAMES[who], who);
-    assert.ok(text.length > 1 && text.length < 130, text);
-  }
+test("the page says its version and its three latest changes, in order", async () => {
+  const [, version, news] = html.match(/<meta name="version" content="([^"]+)" data-news="([^"]+)">/);
+  const { version: number } = JSON.parse(await readFile("package.json", "utf8"));
+  assert.match(version, new RegExp(`^${number.replaceAll(".", "\\.")} du \\d{2}/\\d{2}/\\d{4}$`));
+  assert.equal(news.split(", ").length >= 3, true, news);
+  // The service worker reads the same line: both must keep the same shape.
+  assert.match(await readFile("sw.js", "utf8"), /<meta name="version" content="\(\[\^"\]\+\)" data-news="/);
 });

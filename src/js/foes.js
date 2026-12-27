@@ -1,15 +1,48 @@
 /** Common enemies: what they are worth, how they move, how they attack. Bosses are in bosses.js. */
+import { warm } from "./boosts.js";
 import { actBoss, BOSSES } from "./bosses.js";
 import { chase, clamp, TAU } from "./math.js";
+import { actStar, STARS } from "./stars.js";
 import { between, orb, say, threat, toward } from "./world.js";
 
 /** Life, radius and experience of each kind. */
 const KINDS = {
-  mask: { life: 38, r: 0.72, xp: 6, size: 0.8 },
-  horned: { life: 70, r: 0.75, xp: 10, size: 0.85 },
-  pilgrim: { life: 210, r: 0.95, xp: 22, size: 1.05 },
-  echo: { life: 60, r: 0.7, xp: 4, size: 0.8 },
+  mask: { life: 38, r: 0.72, xp: 6, size: 0.8, embers: 2 },
+  horned: { life: 70, r: 0.75, xp: 10, size: 0.85, embers: 3 },
+  pilgrim: { life: 210, r: 0.95, xp: 22, size: 1.05, embers: 6 },
+  echo: { life: 60, r: 0.7, xp: 4, size: 0.8, embers: 1 },
+  watcher: { life: 105, r: 0.75, xp: 14, size: 0.8, embers: 4 },
+  lantern: { life: 120, r: 0.8, xp: 18, size: 0.95, embers: 5 },
+  bell: { life: 260, r: 0.95, xp: 24, size: 1, embers: 7 },
+  weaver: { life: 150, r: 0.8, xp: 20, size: 0.95, embers: 5 },
+  soul: { life: 1e9, r: 0.6, xp: 0, size: 0.8, embers: 0, unmarked: true, limb: true, touch: false },
 };
+
+/** Distance at which a lantern protects the others. */
+export const LIGHT = 2.9;
+
+/** Sworn enemies: what the oath changes, besides the relic they leave. */
+export const SWORN = {
+  swift: { haste: 1.7 },
+  heavy: { life: 2.3, size: 1.22 },
+  spite: { life: 1.3 },
+};
+
+/**
+ * Turns an enemy into a sworn one.
+ * @param {object} f
+ * @param {string} oath
+ */
+export function swear(f, oath) {
+  const o = SWORN[oath];
+  f.elite = oath;
+  f.haste = o.haste ?? 1;
+  f.life *= o.life ?? 1;
+  f.full = f.life;
+  f.size *= o.size ?? 1;
+  f.r *= o.size ?? 1;
+  f.xp = Math.round(f.xp * 1.6);
+}
 
 /**
  * Starting values of an enemy.
@@ -17,8 +50,8 @@ const KINDS = {
  * @param {number} hard
  */
 export function foeOf(kind, hard) {
-  const base = KINDS[kind] || BOSSES[kind];
-  return { ...base, life: base.life * (0.75 + 0.25 * hard ** 1.5) };
+  const base = KINDS[kind] || BOSSES[kind] || STARS[kind];
+  return { ...base, life: base.life * (base.boss ? 1.45 : 1.6) * (0.6 + 0.4 * hard ** 1.5) };
 }
 
 /**
@@ -67,6 +100,102 @@ function settle(f, dt, speed = 2.6) {
 
 /** Behaviour of each common enemy. */
 const ACTS = {
+  // Someone held in the air. Needles go through; only the ship can take them out.
+  soul(w, f, dt) {
+    f.y -= (f.fall ?? 0.95) * dt;
+    f.x = chase(f.x, f.tx + Math.sin(f.t * 0.8 + f.id) * 0.9, 2, dt);
+    if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 1.05) {
+      f.left = true;
+      w.tally.saved++;
+      warm(w, 8);
+      if (w.tally.saved % 3 === 0 && w.me.lives < w.me.max) {
+        w.me.lives++;
+        say(w, "heal", { x: w.me.x, y: w.me.y });
+      }
+      say(w, "saved", { x: f.x, y: f.y, n: w.tally.saved });
+    } else if (f.y < -9.4) {
+      f.left = true;
+      w.tally.lost++;
+      say(w, "lost", { x: f.x, y: -8 });
+    }
+  },
+
+  // A pilot of the Watch: strafes, dodges what comes, fires three needles in a row.
+  watcher(w, f, dt) {
+    f.clock += dt;
+    if (f.clock > 0.9 && !f.burst) {
+      f.clock = 0;
+      f.burst = 3;
+      f.tx = clamp(w.me.x + between(w, -2.6, 2.6), -3.9, 3.9);
+    }
+    if (f.burst && f.clock > 0.13) {
+      f.clock = 0;
+      if (--f.burst === 0) f.clock = -0.5;
+      fan(w, f, 1, 0, 7.4, { shape: 1, r: 0.14 });
+    }
+    const was = f.x;
+    f.x = chase(f.x, f.tx, 2.6, dt);
+    f.y = chase(f.y, f.ty + Math.sin(f.t * 1.4 + f.id) * 0.5, 3, dt);
+    f.turn = chase(f.turn, clamp((f.x - was) / dt / 14, -0.6, 0.6), 7, dt);
+  },
+
+  // Its light stops needles for everyone around, never for itself.
+  lantern(w, f, dt) {
+    settle(f, dt, 1.6);
+    // It breathes: five seconds of light, two of dark. The dark is the moment to strike.
+    f.dark = f.t > 2 && f.t % 7 > 5;
+    f.charge = f.dark ? 0 : 0.5 + 0.2 * Math.sin(f.t * 3);
+    for (const o of w.foes)
+      if (!f.dark && o !== f && !o.dead && !o.boss && o.kind !== "lantern" && Math.hypot(o.x - f.x, o.y - f.y) < LIGHT) o.lit = 0.12;
+    f.clock += dt;
+    if (f.clock > 3.4 && f.t > 1.5) {
+      f.clock = 0;
+      for (let i = 0; i < 6; i++) orb(w, f.x, f.y, (i / 6) * TAU + f.t, 2.1, { turn: 0.5 });
+      say(w, "spit", { x: f.x, y: f.y, n: 6 });
+    }
+  },
+
+  // Each toll sends a ring, and hurries every other enemy.
+  bell(w, f, dt) {
+    settle(f, dt, 1.2);
+    f.clock += dt * Math.sqrt(w.hard);
+    f.turn = Math.sin(f.clock * 2.1) * 0.42;
+    f.charge = clamp((f.clock - 2.2) / 0.7);
+    if (f.clock < 2.9 || f.t < 1.4) return;
+    f.clock = 0;
+    f.count = (f.count || 0) + 1;
+    crown(w, f, 20, 3.6, f.count * 0.4, { gap: toward(w, f.x, f.y) + (f.count % 2 ? 0.45 : -0.45), wide: 0.34 });
+    for (const o of w.foes) if (o !== f && !o.dead && !o.boss) o.clock += 0.9;
+    say(w, "tollFoe", { x: f.x, y: f.y });
+  },
+
+  // Threads stretched across the field: they cut it into rooms.
+  weaver(w, f, dt) {
+    settle(f, dt, 2);
+    f.clock += dt * Math.sqrt(w.hard);
+    f.charge = clamp((f.clock - 2.4) / 0.6);
+    if (f.clock < 3 || f.t < 1.2) return;
+    f.clock = 0;
+    f.count = (f.count || 0) + 1;
+    const [mx, my] = [w.me.x + between(w, -1.3, 1.3), w.me.y + between(w, -0.6, 1.6)];
+    const a = Math.atan2(my - f.y, mx - f.x);
+    threat(w, {
+      shape: "line",
+      x: f.x,
+      y: f.y,
+      x2: f.x + Math.cos(a) * 20,
+      y2: f.y + Math.sin(a) * 20,
+      r: 0.12,
+      warn: 0.95,
+      last: 2.6,
+      thread: true,
+      by: f.id,
+    });
+    if (f.count % 2 === 0) fan(w, f, 3, 0.7, 4.6);
+    f.tx = clamp(-f.tx + between(w, -0.8, 0.8), -3.8, 3.8);
+    say(w, "thread", { x: f.x, y: f.y });
+  },
+
   mask(w, f, dt) {
     if (f.orbit) {
       // A ring of masks turning around one point.
@@ -82,11 +211,11 @@ const ACTS = {
     } else settle(f, dt);
     f.turn = clamp((w.me.x - f.x) * 0.06, -0.3, 0.3);
     f.clock += dt;
-    const pace = (f.pace ?? 2.6) / Math.sqrt(w.hard);
+    const pace = (f.pace ?? 2.4) / Math.sqrt(w.hard);
     f.charge = clamp((f.clock - pace + 0.45) / 0.45);
     if (f.clock > pace && f.t > 1.1) {
       f.clock = between(w, 0, 0.5);
-      fan(w, f, f.shots ?? 1, 0.42, 5.4);
+      fan(w, f, (f.shots ?? 1) + Math.floor((w.hard - 0.7) * 1.8), 0.42 + 0.1 * w.hard, 5.2);
     }
   },
   horned(w, f, dt) {
@@ -162,6 +291,8 @@ const ACTS = {
  * @param {number} dt
  */
 export function actFoe(w, f, dt) {
+  if (f.haste) dt *= f.haste;
   if (ACTS[f.kind]) ACTS[f.kind](w, f, dt);
+  else if (STARS[f.kind]) actStar(w, f, dt);
   else actBoss(w, f, dt);
 }

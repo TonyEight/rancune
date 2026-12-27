@@ -13,6 +13,9 @@ const REACH = 1.35;
 /** Speed of a gesture, in units of the field per second, above which it is a dodge. */
 const FLICK = 58;
 
+/** Keys of the two rites. */
+const RITE_KEYS = { Digit1: 0, Numpad1: 0, KeyE: 0, Digit2: 1, Numpad2: 1, KeyR: 1 };
+
 /** Physical keys, so that arrows, WASD and ZQSD all work. */
 const KEYS = {
   ArrowLeft: [-1, 0],
@@ -38,6 +41,8 @@ export function createControls(surface, lens) {
     ready: false,
     press: false,
     flick: null,
+    /** Slot of the rite asked for, or null. */
+    rite: null,
     drag: [0, 0],
     aim: null,
     keys: new Set(),
@@ -50,6 +55,7 @@ export function createControls(surface, lens) {
     if (e.pointerType === "mouse") {
       c.mode = "mouse";
       if (e.button === 2) return void (c.flick = way());
+      if (e.button === 1) return (e.preventDefault(), void (c.rite = 0));
       if (e.button) return;
     } else {
       if (finger !== null) return;
@@ -100,6 +106,7 @@ export function createControls(surface, lens) {
 
   addEventListener("keydown", (e) => {
     if (!c.live || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code in RITE_KEYS) return void (c.rite = RITE_KEYS[e.code]);
     if (!KEYS[e.code] && e.code !== "Space" && !e.code.startsWith("Shift")) return;
     e.preventDefault();
     c.mode = "keys";
@@ -133,7 +140,7 @@ export function createControls(surface, lens) {
 
   /** Forgets what was in progress, when a fight starts or resumes. */
   c.reset = () => {
-    Object.assign(c, { press: false, flick: null, drag: [0, 0], ready: c.mode !== "touch" || c.down });
+    Object.assign(c, { press: false, flick: null, rite: null, drag: [0, 0], ready: c.mode !== "touch" || c.down });
   };
 
   /**
@@ -141,7 +148,8 @@ export function createControls(surface, lens) {
    * @param {object} w
    */
   c.read = (w) => {
-    const input = { dx: 0, dy: 0, hold: true, press: false, flick: null };
+    const input = { dx: 0, dy: 0, hold: true, press: false, flick: null, rite: c.rite };
+    c.rite = null;
     if (c.mode === "touch") {
       input.hold = c.down;
       [input.dx, input.dy] = c.drag;

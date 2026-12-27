@@ -19,6 +19,13 @@ const { version } = JSON.parse(await readFile("package.json", "utf8"));
 const journal = await readFile("CHANGELOG.md", "utf8");
 const [, released] = journal.match(/^## (\d{2}\/\d{2}\/\d{4})/m);
 
+/** The three latest changes, as the player reads them: titles in bold of the latest entry of the changelog. */
+const news = [...journal.split(/^## /m)[1].matchAll(/^- \*\*(.+?)\*\*/gm)]
+  .slice(0, 3)
+  .map(([, title]) => title[0].toLowerCase() + title.slice(1))
+  .join(", ")
+  .replaceAll('"', "'");
+
 const js = await build({
   entryPoints: ["src/js/main.js"],
   bundle: true,
@@ -57,6 +64,7 @@ const template = (await readFile("src/index.html", "utf8")).replace(/\n\s*/g, "\
 // Function replacements: the bundle may contain "$&"-like sequences.
 const html = template
   .replace("__VERSION__", `${version} du ${released}`)
+  .replace("__NEWS__", () => news)
   .replace("__CSP__", () => csp)
   .replace("__CSS__", () => style)
   .replace("__MODELS__", (await readFile("src/models/models.bin")).toString("base64"))

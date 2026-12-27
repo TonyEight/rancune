@@ -1,15 +1,13 @@
-/** The Hand, Nova and Betelgeuse: long fights, each one with its own way to teach the constellation. */
+/** The Hand and Nova: two duels, each one with its own way to teach the constellation. The stars are in stars.js. */
 import { crown, fan } from "./foes.js";
 import { chase, clamp, mix, TAU } from "./math.js";
-import { between, orb, say, spawn, threat, toward } from "./world.js";
+import { between, orb, say, spawn, threat } from "./world.js";
 
 /** Life, radius and experience of the bosses and of their limbs. */
 export const BOSSES = {
-  hand: { life: 1900, r: 1.15, xp: 120, size: 1.5, boss: true, title: "La Main" },
-  finger: { life: 230, r: 0.62, xp: 12, size: 0.9, share: 0.35, limb: true },
-  nova: { life: 1650, r: 0.8, xp: 160, size: 1.1, boss: true, title: "Nova" },
-  star: { life: 6400, r: 1.95, xp: 400, size: 2.4, boss: true, title: "Bételgeuse" },
-  moon: { life: 125, r: 0.7, xp: 6, size: 0.85, share: 0.24, limb: true },
+  hand: { life: 1900, r: 1.15, xp: 120, embers: 14, size: 1.5, boss: true, title: "La Main" },
+  finger: { life: 230, r: 0.62, xp: 12, size: 0.9, share: 0.35, limb: true, embers: 3 },
+  nova: { life: 1300, r: 0.8, xp: 160, embers: 14, size: 1.1, boss: true, title: "Nova" },
 };
 
 /** Where the fingers leave the palm: position, resting angle, length. Thumb first. */
@@ -207,146 +205,6 @@ const ACTS = {
       }
     }
   },
-
-  star(w, s, dt) {
-    s.clock += dt * Math.sqrt(w.hard);
-    s.phase ??= 1;
-    s.lid ??= 0;
-    s.state ??= "wake";
-    const share = s.life / s.full;
-    const phase = share > 0.66 ? 1 : share > 0.33 ? 2 : 3;
-    const go = (state) => Object.assign(s, { state, clock: 0, step: 0 });
-    if (phase !== s.phase) {
-      s.phase = phase;
-      s.moonsAt = 0;
-      w.orbs.forEach((o) => say(w, "ash", { x: o.x, y: o.y }));
-      w.orbs = [];
-      w.zones = [];
-      say(w, "phase", { x: s.x, y: s.y, phase });
-      go("rest");
-    }
-    s.x = chase(s.x, Math.sin(s.t * 0.35) * (phase === 3 ? 1.3 : 0.7), 1.5, dt);
-    s.y = chase(s.y, 4.9 + Math.sin(s.t * 0.6) * 0.25, 1.5, dt);
-    s.look = [clamp((w.me.x - s.x) / 5, -1, 1), clamp((w.me.y - s.y) / 9, -1, 1)];
-
-    // Seven masks turn around the star. Marked together, they open the way to the eclipse.
-    // They come out once the eye has opened.
-    s.moonsAt ??= 0.7;
-    s.moons = (s.moons || []).filter((m) => !m.dead);
-    s.spin = (s.spin ?? 0) + dt * (0.42 + 0.12 * phase);
-    if (!s.moons.length) {
-      s.moonsAt -= dt;
-      if (s.moonsAt <= 0) {
-        s.moonsAt = 7.5;
-        s.moons = Array.from({ length: 7 }, (_, i) => spawn(w, "moon", s.x, s.y, { of: s, i, born: s.t }));
-        say(w, "moons", { x: s.x, y: s.y });
-      }
-    }
-    for (const m of s.moons) {
-      const a = s.spin + (m.i * TAU) / 7;
-      const r = 3.25 * clamp((s.t - m.born) / 0.9) + Math.sin(s.t * 1.4) * 0.18;
-      m.x = s.x + Math.cos(a) * Math.min(r, 3.4) * 1.08;
-      m.y = s.y + Math.sin(a) * r * 0.86;
-    }
-
-    s.shut = s.state === "closed" || s.state === "wake";
-    s.lid = chase(s.lid, s.shut ? 0 : 1, 6, dt);
-    s.charge = 0;
-    const next = () => {
-      const list = [
-        ["rings", "tears", "closed", "spiral", "gaze"],
-        ["gaze", "spiral", "closed", "rings", "gaze", "tears"],
-        ["collapse", "gaze", "spiral", "collapse", "tears"],
-      ][phase - 1];
-      go(list[(s.turnOf = (s.turnOf ?? -1) + 1) % list.length]);
-    };
-    if (s.state === "wake") {
-      if (s.clock > 1.2) next();
-    } else if (s.state === "rest") {
-      if (s.clock > 1.5) next();
-    } else if (s.state === "rings") {
-      if (s.clock > (phase > 1 ? 0.72 : 0.9)) {
-        s.clock = 0;
-        s.gap = (s.gap ?? toward(w, s.x, s.y)) + between(w, -0.55, 0.55);
-        s.gap = clamp(s.gap, -Math.PI / 2 - 0.75, -Math.PI / 2 + 0.75);
-        crown(w, s, 34, 4.3, 0, { gap: s.gap, wide: phase > 1 ? 0.27 : 0.34 });
-        if (++s.step >= 5) go("rest");
-      }
-    } else if (s.state === "spiral") {
-      if (s.clock > 0.085) {
-        s.clock = 0;
-        s.step++;
-        const arms = phase === 1 ? 3 : 4;
-        for (let i = 0; i < arms; i++)
-          orb(w, s.x, s.y, s.step * 0.137 * (s.turnOf % 2 ? 1 : -1) + (i * TAU) / arms, 3.9, { turn: 0.12 * (s.turnOf % 2 ? 1 : -1) });
-        if (s.step % 3 === 0) say(w, "tick", { x: s.x, y: s.y });
-        if (s.step > 46) go("rest");
-      }
-    } else if (s.state === "tears") {
-      // Tears rise, then fall in columns.
-      if (s.clock > 0.12) {
-        s.clock = 0;
-        s.step++;
-        orb(w, between(w, -4.6, 4.6), 8.6, -Math.PI / 2, 2.2, { fall: 2.6, shape: 1, r: 0.15 });
-        if (s.step % 8 === 0) fan(w, s, 5, 0.9, 5.6);
-        if (s.step > 40) go("rest");
-      }
-    } else if (s.state === "closed") {
-      // Eyelid down: the masks fire in turn, only a constellation still hurts.
-      if (s.clock > 0.3) {
-        s.clock = 0;
-        s.step++;
-        const m = s.moons[s.step % Math.max(1, s.moons.length)];
-        if (m) fan(w, m, 1, 0, 5);
-        if (s.step > 15 || !s.moons.length) go("rest");
-      }
-    } else if (s.state === "gaze") {
-      // The gaze follows the ship, locks, then burns everything on its line.
-      s.charge = clamp(s.clock / 1.1);
-      if (s.clock < 0.75) s.aim = toward(w, s.x, s.y);
-      if (s.step === 0 && s.clock >= 0.75) {
-        s.step = 1;
-        const rays = phase === 1 ? [0] : phase === 2 ? [-0.42, 0.42, 0] : [-0.75, -0.36, 0, 0.36, 0.75];
-        rays.forEach((d, i) =>
-          threat(w, {
-            shape: "line",
-            x: s.x,
-            y: s.y,
-            x2: s.x + Math.cos(s.aim + d) * 24,
-            y2: s.y + Math.sin(s.aim + d) * 24,
-            r: 0.62,
-            warn: 0.6 + i * 0.12,
-            last: 0.55,
-            beam: true,
-          }),
-        );
-        say(w, "lock", { x: s.x, y: s.y });
-      }
-      if (s.clock > (phase === 3 ? 2.1 : 1.9)) {
-        s.volley = (s.volley || 0) + 1;
-        if (s.volley % (phase === 1 ? 1 : 2) === 0) go("rest");
-        else go("gaze");
-      }
-    } else {
-      // The star falls in on itself: it pulls the ship, then everything bursts.
-      w.pull = s.clock < 2.1 ? 2.6 : 0;
-      s.charge = clamp(s.clock / 2.1);
-      if (s.step === 0) {
-        s.step = 1;
-        say(w, "collapse", { x: s.x, y: s.y });
-      }
-      if (s.clock > 2.1 && s.step === 1) {
-        s.step = 2;
-        const gap = toward(w, s.x, s.y);
-        for (let k = 0; k < 4; k++) crown(w, s, 30, 3 + k * 1.05, k * 0.07, { gap: gap + (k - 1.5) * 0.24, wide: 0.3 });
-        say(w, "burst", { x: s.x, y: s.y });
-      }
-      if (s.clock > 3.6) go("rest");
-    }
-    if (s.state !== "collapse") w.pull = 0;
-  },
-
-  moon() {},
 };
 
 /**

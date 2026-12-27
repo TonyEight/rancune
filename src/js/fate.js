@@ -1,0 +1,268 @@
+/**
+ * What the choices weigh: conditions, consequences, hours, endings.
+ *
+ * Nothing here draws or speaks. Everything decided is written in the save, and read again nights later.
+ */
+import { buildOf, SHARDS } from "./build.js";
+import { clamp } from "./math.js";
+import { NIGHTS, nightAt } from "./nights.js";
+import { RANK_MAX, rankCost } from "./rites.js";
+import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
+
+/** Rite left by each star: when it is devoured, when it is soothed. */
+export const HEIRLOOMS = {
+  betelgeuse: { devour: "crown", soothe: "palm" },
+  antares: { devour: "sting", soothe: "slough" },
+  mira: { devour: "trail", soothe: "absence" },
+  capella: { devour: "suns", soothe: "scales" },
+};
+
+/**
+ * Whether the story allows something. Conditions are words separated by spaces, all needed; "a|b" is one or
+ * the other, "!a" the opposite, "suri>=2" the trust of someone.
+ * @param {object} save
+ * @param {string | undefined} when
+ */
+export function holds(save, when) {
+  if (!when) return true;
+  const one = (word) => {
+    const [, who, sign, n] = word.match(/^(\w+)(>=|<)(-?\d+)$/) || [];
+    if (who) return sign === "<" ? save.trust[who] < Number(n) : save.trust[who] >= Number(n);
+    if (word.startsWith("!")) return !one(word.slice(1));
+    if (word === "roll") return save.voices.length >= VOICES_NEEDED && save.flags.includes("confessed");
+    // Told on the very first evening, before anything asked for it.
+    if (word === "early") return save.flags.includes("confessed") && save.done[`1.quay`] === 2;
+    return save.flags.includes(word);
+  };
+  return when.split(" ").every((all) => all.split("|").some(one));
+}
+
+/**
+ * Lines that the past allows, without their condition.
+ * @param {object} save
+ * @param {Array<[string | null, string, string?]>} lines
+ */
+export const heard = (save, lines = []) => lines.filter(([, , when]) => holds(save, when)).map(([who, text]) => [who, text]);
+
+/**
+ * Places of the night, with their state: open, done, closed (not enough hours) or hidden from the player.
+ * @param {object} save
+ */
+export function placesOf(save) {
+  const night = nightAt(save.night);
+  const entries = Object.entries(night.places).filter(([id, p]) => holds(save, p.when) || `${save.night}.${id}` in save.done);
+  const first = entries.find(([id, p]) => p.first && !(`${save.night}.${id}` in save.done));
+  return entries.map(([id, p]) => {
+    const cost = p.hours ?? 1;
+    const done = `${save.night}.${id}` in save.done;
+    const state = done ? "done" : first && first[0] !== id ? "locked" : cost > save.hours ? "closed" : "open";
+    return { id, ...p, cost, state };
+  });
+}
+
+/**
+ * Gives a rite, or raises its rank when it is already known. Returns what happened.
+ * @param {object} save
+ * @param {string} id
+ */
+export function learn(save, id) {
+  const { hero } = save;
+  const had = hero.rites[id] ?? 0;
+  hero.rites[id] = Math.min(RANK_MAX, had + 1);
+  if (!had) {
+    const free = [0, 1].find((i) => !hero.worn[i]);
+    if (free !== undefined) hero.worn[free] = id;
+  }
+  return { kind: "rite", id, rank: hero.rites[id], known: had > 0 };
+}
+
+/**
+ * Applies a consequence to the save. Returns the list of what the player receives, to show it.
+ * @param {object} save
+ * @param {object} what
+ */
+export function apply(save, what = {}) {
+  const got = [];
+  for (const f of what.flags || []) if (!save.flags.includes(f)) save.flags.push(f);
+  for (const [who, n] of Object.entries(what.trust || {})) save.trust[who] = clamp(save.trust[who] + n, -5, 5);
+  const voices = [...(what.voices || []), ...(what.voice ? [what.voice] : [])];
+  const missing = Object.keys(VOICES).filter((v) => !save.voices.includes(v) && !voices.includes(v) && v !== "awa");
+  voices.push(...missing.slice(0, what.more ?? 0));
+  for (const id of voices)
+    if (!save.voices.includes(id)) {
+      save.voices.push(id);
+      got.push({ kind: "voice", id });
+    }
+  if (what.rite) got.push(learn(save, what.rite));
+  if (what.ashes) {
+    save.ashes += what.ashes;
+    got.push({ kind: "ashes", n: what.ashes });
+  }
+  if (what.shard) {
+    const id = offer(save, save.night * 5 + save.hours)[0];
+    if (id) {
+      save.hero.owned.push(id);
+      if (save.hero.set.length < 3) save.hero.set.push(id);
+      got.push({ kind: "shard", id });
+    }
+  }
+  if (what.heal) {
+    save.lives = null;
+    got.push({ kind: "heal" });
+  }
+  if (what.hours) {
+    save.hours = Math.max(0, save.hours + what.hours);
+    got.push({ kind: "hours", n: what.hours });
+  }
+  if (what.grip) {
+    save.grip = clamp(save.grip + what.grip, 0, 90);
+    got.push({ kind: "grip", n: what.grip });
+  }
+  return got;
+}
+
+/**
+ * Shards offered after a fight: three that the player does not have yet, the same after a reload.
+ * @param {object} save
+ * @param {number} turn
+ */
+export function offer(save, turn) {
+  const left = Object.keys(SHARDS).filter((k) => !save.hero.owned.includes(k));
+  const start = (turn * 7) % Math.max(1, left.length);
+  return [...left.slice(start), ...left.slice(0, start)].slice(0, 3);
+}
+
+/**
+ * Leaves a place: it is written as seen, with the answer given, and its hours are gone.
+ * @param {object} save
+ * @param {string} id
+ * @param {number} answer
+ */
+export function leavePlace(save, id, answer = -1) {
+  save.done[`${save.night}.${id}`] = answer;
+  save.hours = Math.max(0, save.hours - (nightAt(save.night).places[id].hours ?? 1));
+  save.place = null;
+}
+
+/**
+ * Raises a rite by one rank, for ashes. Returns false when it cannot be paid.
+ * @param {object} save
+ * @param {string} id
+ */
+export function raise(save, id) {
+  const rank = save.hero.rites[id];
+  const cost = rankCost(rank);
+  if (!rank || rank >= RANK_MAX || save.ashes < cost) return false;
+  save.ashes -= cost;
+  save.hero.rites[id]++;
+  return true;
+}
+
+/** Ashes asked for one life. */
+export const LIFE_COST = 15;
+
+/**
+ * Buys one life back, for ashes.
+ * @param {object} save
+ */
+export function mend(save) {
+  const most = buildOf(save.hero, save.settings.level, save.settings.fine).lives;
+  if (save.lives === null || save.lives >= most || save.ashes < LIFE_COST) return false;
+  save.ashes -= LIFE_COST;
+  save.lives++;
+  return true;
+}
+
+/**
+ * Seals the choice made in front of a beaten star, and opens the next night.
+ * @param {object} save
+ * @param {"devour" | "soothe"} choice
+ */
+export function decide(save, choice) {
+  const { star } = nightAt(save.night);
+  save.hero.pacts[star] = choice;
+  const got = [learn(save, HEIRLOOMS[star][choice])];
+  if (choice === "devour") {
+    // She also swallows a name: the last one found, never the one Suri holds.
+    const lost = save.voices.filter((v) => v !== "awa").at(-1);
+    if (lost) {
+      save.voices = save.voices.filter((v) => v !== lost);
+      got.push({ kind: "lost", id: lost });
+    }
+  }
+  save.night++;
+  openNight(save);
+  return got;
+}
+
+/**
+ * Prepares the night written in the save.
+ * @param {object} save
+ */
+export function openNight(save) {
+  Object.assign(save, { hours: nightAt(save.night).hours, lives: null, grip: 0, step: "opening", place: null });
+  save.best.night = Math.max(save.best.night, save.night);
+}
+
+/**
+ * Ways out that the last night offers, with those that stay closed and why.
+ * @param {object} save
+ */
+export const waysOut = (save) => Object.entries(ENDINGS).map(([id, e]) => ({ id, ...e, open: holds(save, e.need) }));
+
+/**
+ * Writes an ending, then starts the story again harder, with everything the hero has become.
+ * @param {object} save
+ * @param {string} id
+ */
+export function finish(save, id) {
+  if (!save.endings.includes(id)) save.endings.push(id);
+  Object.assign(save, {
+    cycle: save.cycle + 1,
+    night: 1,
+    done: {},
+    flags: [],
+    trust: { suri: 0, nova: 0, dorn: 0 },
+    // Giving the names away to the day means having to find them again.
+    voices: id === "dawn" ? [] : save.voices,
+  });
+  save.hero.pacts = {};
+  openNight(save);
+}
+
+/** Number of nights in the story. */
+export const LAST_NIGHT = NIGHTS.length;
+
+/**
+ * What the evening brings by itself before the map opens: words, then the event that the past calls for.
+ * @param {object} save
+ */
+export function dusk(save) {
+  const night = nightAt(save.night);
+  const event = night.events?.find((e) => holds(save, e.when));
+  return { lines: [...heard(save, night.opening), ...heard(save, event?.lines)], event: event?.do };
+}
+
+/**
+ * What a place says and asks, once its fight is won or when there is none.
+ * @param {object} save
+ * @param {string} id
+ */
+export function encounter(save, id) {
+  const p = nightAt(save.night).places[id];
+  return {
+    lines: heard(save, p.after),
+    gives: p.gives,
+    ask: p.ask,
+    answers: (p.answers || []).map((a, i) => ({ ...a, i })).filter((a) => holds(save, a.need)),
+  };
+}
+
+/**
+ * Lives that the hours kept are worth when the star is called early.
+ * @param {object} save
+ */
+export function rest(save) {
+  if (save.lives !== null) save.lives += save.hours;
+  save.hours = 0;
+}

@@ -3,11 +3,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildOf } from "../src/js/build.js";
 import { blowOf, constellation, ECLIPSE, inZone, newWorld, orb, reach, RING, SEIZED, spawn, step, wound } from "../src/js/world.js";
-import { play } from "./robot.mjs";
+import { TIERS } from "../src/js/boosts.js";
+import { FIGHTS } from "../src/js/fights.js";
+import { LEVELS } from "../src/js/levels.js";
+import { RITES } from "../src/js/rites.js";
+import { heroOf, nightOf, play } from "./robot.mjs";
 
 /** A quiet world: nobody comes, nothing shoots. */
 const quiet = (more = {}) => {
-  const w = newWorld({ seed: 1, wave: 0, night: 1, hero: {}, ...more });
+  const w = newWorld({ seed: 1, fight: "quay", night: 1, hero: {}, ...more });
   Object.assign(w.beat, { i: 99, wait: 1e9 });
   w.me.safe = 0;
   return w;
@@ -25,9 +29,9 @@ const run = (w, seconds, input = { dx: 0, dy: 0, hold: true }) => {
 const up = { dx: 0, dy: 0, hold: false };
 
 test("the same seed and the same gestures give the same fight", () => {
-  const [a, b] = [1, 2].map(() => play({ seed: 12, wave: 0 }));
+  const [a, b] = [1, 2].map(() => play({ seed: 12, fight: "market" }));
   assert.equal(JSON.stringify(a.world), JSON.stringify(b.world));
-  assert.notEqual(JSON.stringify(a.tally), JSON.stringify(play({ seed: 13, wave: 0 }).tally));
+  assert.notEqual(JSON.stringify(a.tally), JSON.stringify(play({ seed: 13, fight: "market" }).tally));
 });
 
 test("three, five and seven marks open three different blows", () => {
@@ -197,30 +201,157 @@ test("qualities, shards and pacts change the numbers they announce", () => {
   assert.ok(buildOf({ qualities: { reflex: 5 } }).window > plain.window);
   assert.equal(buildOf({ qualities: { will: 3 } }).lives, plain.lives + 1);
   assert.ok(buildOf({ set: ["breath"] }).drain < plain.drain);
-  assert.equal(buildOf({ gentle: true }).lives, plain.lives + 3);
-  assert.equal(buildOf({ pacts: { 1: "devour" } }).gripStart, 12);
-  assert.equal(buildOf({ pacts: { 1: "devour", 2: "soothe" } }).gripStart, 6);
-  assert.equal(buildOf({ pacts: { 1: "soothe" } }).gripStart, 0);
-  assert.ok(buildOf({ pacts: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [i, "devour"])), set: ["crown"] }).gripStart <= 60);
+  assert.equal(buildOf({}, "tale").lives, plain.lives + 3);
+  assert.equal(buildOf({}, "fair", { lives: 2 }).lives, plain.lives + 2);
+  assert.ok(buildOf({}, "dawnless").lives >= 1 && buildOf({}, "dawnless").window < plain.window);
+  assert.equal(buildOf({ pacts: { betelgeuse: "devour" } }).gripStart, 10);
+  assert.equal(buildOf({ pacts: { betelgeuse: "devour", mira: "soothe" } }).gripStart, 5);
+  assert.equal(buildOf({ pacts: { betelgeuse: "soothe" } }).gripStart, 0);
 });
 
-test("every wave ends, on several nights, whatever the player's skill", () => {
-  for (const night of [1, 3])
-    for (let wave = 0; wave < 4; wave++)
-      for (const level of ["clumsy", "expert"]) {
-        const r = play({ seed: 40 + wave, wave, night, level, hero: { qualities: { power: 3, will: 3 } } });
-        assert.ok(["won", "over"].includes(r.mode), `night ${night}, wave ${wave}, ${level}: ${r.mode} after ${r.time}`);
-      }
+test("every fight ends, whatever the skill, and nobody stays stuck", () => {
+  for (const fight of Object.keys(FIGHTS))
+    for (const robot of ["clumsy", "expert"]) {
+      const night = nightOf(fight);
+      const r = play({ seed: 41, fight, night, robot, hero: heroOf(night, true) });
+      assert.ok(["won", "over"].includes(r.mode), `${fight}, ${robot}: ${r.mode} after ${r.time}`);
+    }
 });
 
 test("the first night stays within reach of an ordinary player", () => {
-  const rate = (wave, level) => {
-    const all = Array.from({ length: 16 }, (_, i) =>
-      play({ seed: 300 + i, wave, level, hero: { qualities: { power: wave, rate: Math.min(2, wave) } } }),
-    );
+  const rate = (fight, robot) => {
+    const all = Array.from({ length: 12 }, (_, i) => play({ seed: 300 + i, fight, robot, hero: heroOf(1, fight === "betelgeuse") }));
     return all.filter((r) => r.mode === "won").length / all.length;
   };
-  assert.equal(rate(0, "clumsy"), 1, "the first wave teaches, it does not punish");
-  assert.ok(rate(1, "usual") >= 0.9);
-  for (const wave of [2, 3]) assert.ok(rate(wave, "usual") >= 0.55, `wave ${wave}`);
+  assert.equal(rate("quay", "clumsy"), 1, "the first fight teaches, it does not punish");
+  for (const fight of ["market", "clinic"]) assert.ok(rate(fight, "usual") >= 0.9, fight);
+  for (const fight of ["pier", "betelgeuse"]) assert.ok(rate(fight, "usual") >= 0.6, fight);
+});
+
+test("each level is harder than the one before", () => {
+  // Lives kept over the same fights: finer than victories, which are nearly all won.
+  const kept = Object.keys(LEVELS).map((level) => {
+    const all = ["pier", "antares", "mira"].flatMap((fight) =>
+      [1, 2, 3, 4, 5, 6].map((seed) => play({ seed, fight, night: nightOf(fight), level, hero: heroOf(nightOf(fight), true) })),
+    );
+    return all.reduce((sum, r) => sum + (r.mode === "won" ? r.lives : 0), 0);
+  });
+  for (let i = 1; i < kept.length; i++) assert.ok(kept[i] < kept[i - 1], `lives kept by level: ${kept}`);
+});
+
+test("fewer and slower shots when the fine settings ask for it", () => {
+  const shots = (fine) => {
+    const w = newWorld({ seed: 5, fight: "market", night: 1, hero: {}, fine });
+    let n = 0;
+    let speed = 0;
+    for (let i = 0; i < 60 * 12; i++) {
+      const known = new Set(w.orbs);
+      step(w, { dx: 0, dy: 0, hold: true });
+      for (const o of w.orbs) if (!known.has(o)) [n, speed] = [n + 1, Math.max(speed, Math.hypot(o.vx, o.vy))];
+      w.events.length = 0;
+      w.me.safe = 1;
+    }
+    return [n, speed];
+  };
+  const [n, speed] = shots({});
+  assert.ok(shots({ shots: 0.5 })[0] < n * 0.7);
+  assert.ok(shots({ speed: 0.6 })[1] < speed * 0.8);
+});
+
+test("every rite goes, costs reserve, and strikes twice as hard inside a constellation", () => {
+  for (const id of Object.keys(RITES)) {
+    const w = quiet({ hero: { worn: [id], rites: { [id]: 1 } } });
+    const all = [-2, 0, 2].map((x) => dummy(w, x, 5 + Math.abs(x) / 2, { life: 1e6 }));
+    w.charge = 100;
+    w.grip = 40;
+    step(w, { dx: 0, dy: 0, hold: true, rite: 0 });
+    assert.ok(
+      w.events.some((e) => e.type === "rite" && e.id === id),
+      id,
+    );
+    const spent = 100 - w.charge;
+    if (id !== "witness") assert.ok(Math.abs(spent - RITES[id].cost) < 2, `${id} ${spent}`);
+    orb(w, 0, -3, -Math.PI / 2, 2);
+    run(w, 6);
+    if (!["witness", "palm", "absence"].includes(id))
+      assert.ok(
+        all.some((f) => f.life < 1e6 - 30),
+        `${id} hurts nobody`,
+      );
+  }
+  const w = quiet({ hero: { worn: ["crown"], rites: { crown: 1 } } });
+  for (const x of [-2, 0, 2]) dummy(w, x, 5 + Math.abs(x) / 2, { life: 1e6 });
+  step(w, up);
+  step(w, { ...up, rite: 0 });
+  assert.equal(w.held.rite, 0);
+  step(w, { ...up, rite: 0 });
+  assert.equal(w.held.rite, null, "the same button takes it back");
+  step(w, { ...up, rite: 0 });
+  for (let i = 0; i < 12; i++) step(w, up);
+  step(w, { ...up, press: true });
+  assert.ok(run(w, 2).some((e) => e.type === "rite" && e.set));
+});
+
+test("a rite without reserve is paid to Algol", () => {
+  const w = quiet({ hero: { worn: ["grasp"], rites: { grasp: 1 } } });
+  w.charge = 2;
+  w.grip = 10;
+  step(w, { dx: 0, dy: 0, hold: true, rite: 0 });
+  assert.ok(w.grip > 30);
+  assert.ok(w.events.some((e) => e.type === "credit"));
+});
+
+test("embers raise the fervour, a hit takes one step away", () => {
+  const w = quiet();
+  for (let i = 0; i < TIERS[1]; i++) w.embers.push({ x: w.me.x, y: w.me.y, vx: 0, vy: 0, t: 1 });
+  run(w, 0.3);
+  assert.equal(w.tier, 2);
+  orb(w, w.me.x, w.me.y, 0, 0.01);
+  run(w, 0.2);
+  assert.equal(w.tier, 1);
+});
+
+test("oaths take what they announce and bring more ashes", () => {
+  assert.equal(quiet({ oaths: ["one"] }).me.max, 1);
+  assert.equal(quiet({ oaths: ["fast"] }).tier, 3);
+  assert.equal(quiet({ oaths: ["one", "fast"] }).reward, 2);
+  const still = quiet({ oaths: ["still"] });
+  step(still, { dx: 0, dy: 0, hold: true, flick: [1, 0] });
+  assert.ok(!still.events.some((e) => e.type === "dash"));
+  const bare = quiet({ oaths: ["bare"], hero: { worn: ["crown"], rites: { crown: 1 } } });
+  step(bare, { dx: 0, dy: 0, hold: true, rite: 0 });
+  assert.ok(!bare.events.some((e) => e.type === "rite"));
+});
+
+test("a lantern protects its neighbours, then breathes and lets them be hit", () => {
+  const w = quiet();
+  const lantern = dummy(w, 0, 5, { kind: "lantern", life: 1e5, clock: 0 });
+  const mask = dummy(w, 1.5, 5, { life: 1e5 });
+  const seen = new Set();
+  for (let i = 0; i < 60 * 9; i++) {
+    step(w, { dx: 0, dy: 0, hold: true });
+    const before = mask.life;
+    wound(w, mask, 1);
+    seen.add(`${Boolean(lantern.dark)} ${mask.life < before}`);
+  }
+  assert.ok(seen.has("true true"), [...seen].join());
+  assert.ok(seen.has("false false"), [...seen].join());
+});
+
+test("people in the air are caught, never shot", () => {
+  const w = quiet();
+  const soul = spawn(w, "soul", w.me.x, w.me.y + 0.1, { tx: 0 });
+  wound(w, soul, 1e6);
+  assert.ok(!soul.dead);
+  assert.ok(run(w, 0.2).some((e) => e.type === "saved"));
+  assert.equal(w.tally.saved, 1);
+});
+
+test("the threads of a weaver fall with it", () => {
+  const w = quiet();
+  const [one, two] = [-3, 3].map((x) => spawn(w, "weaver", x, 6, { tx: x, ty: 6 }));
+  run(w, 3.4);
+  assert.deepEqual([...new Set(w.zones.map((z) => z.by))].sort(), [one.id, two.id].sort());
+  wound(w, one, 1e6, { how: "slash" });
+  assert.deepEqual([...new Set(w.zones.map((z) => z.by))], [two.id]);
 });

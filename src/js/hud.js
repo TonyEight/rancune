@@ -1,6 +1,8 @@
 /** What is written over the fight: lives, hold, frozen time, names of the blows, advice, whispers. */
 import { $, h, replay } from "./dom.js";
-import { NIGHTS, WHISPERS } from "./story.js";
+import { RELICS, TIER_NAMES, TIERS } from "./boosts.js";
+import { RITES } from "./rites.js";
+import { WHISPERS } from "./story.js";
 import { blowOf } from "./world.js";
 
 /** Names shouted by the staging. */
@@ -15,6 +17,20 @@ const CRIES = {
   phase2: "La couronne se fend",
   phase3: "Le coeur est à nu",
 };
+
+/** What each new enemy asks for, whatever the way to play. */
+const HINTS = {
+  lantern: "Tant qu'une lanterne brille, elle protège les autres. Frappe quand elle s'éteint.",
+  sworn: "Une auréole d'os : ennemi juré, plus dur. Il laisse une relique.",
+  soul: "Ceux-là ne se combattent pas. Va les chercher.",
+  weaver: "Les fils coupent. Passe avant qu'ils se tendent, ou abats la tisseuse.",
+  bell: "La cloche sonne trois fois. Reste entre les ondes.",
+  watcher: "Des pilotes, comme toi. Ils esquivent : fige-les.",
+  rite: "Un rite t'attend en bas de l'écran. Touché pendant le temps figé, il frappe deux fois plus fort.",
+};
+
+/** Titles written above the name of a boss. */
+const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé" };
 
 /** Advice for each way to play. */
 const ADVICE = {
@@ -48,12 +64,26 @@ const ADVICE = {
  */
 export function createHud(controls, save) {
   const el = Object.fromEntries(
-    ["hud", "lives", "grip", "charge", "boss", "combo", "cry", "advice", "whisper", "seal", "card", "status"].map((id) => [
-      id,
-      $(`#${id}`),
-    ]),
+    [
+      "hud",
+      "lives",
+      "grip",
+      "charge",
+      "boss",
+      "combo",
+      "cry",
+      "advice",
+      "whisper",
+      "seal",
+      "card",
+      "status",
+      "rites",
+      "fervor",
+      "boons",
+    ].map((id) => [id, $(`#${id}`)]),
   );
   const shown = {};
+  let slots = [];
   let advice = null;
   let [quiet, whisperEnd, adviceEnd] = [0, 0, 0];
 
@@ -63,8 +93,33 @@ export function createHud(controls, save) {
   };
 
   const hud = {
-    /** Prepares the display for a wave. */
-    open() {
+    /**
+     * Prepares the display for a fight.
+     * @param {object} w
+     */
+    open(w) {
+      slots = w.oaths.has("bare")
+        ? []
+        : w.rites.map((rite, i) =>
+            h(
+              "button",
+              {
+                type: "button",
+                "data-hue": RITES[rite.id].hue,
+                "aria-label": `Rite : ${RITES[rite.id].name}`,
+                // The press, not the click: a rite must leave at once, while the other thumb is flying.
+                onpointerdown: (e) => {
+                  e.preventDefault();
+                  controls.rite = i;
+                },
+                onclick: (e) => e.detail === 0 && (controls.rite = i),
+              },
+              h("b"),
+              h("span", { text: RITES[rite.id].name }),
+              h("kbd", { "aria-hidden": "true", text: i + 1 }),
+            ),
+          );
+      el.rites.replaceChildren(...slots);
       for (const k of Object.keys(shown)) delete shown[k];
       el.hud.hidden = false;
       el.boss.hidden = true;
@@ -83,16 +138,15 @@ export function createHud(controls, save) {
     cry(what, more, title) {
       if (what === "execution") return replay(el.seal, "on");
       if (what === "boss") {
-        el.card.replaceChildren(
-          h("span", { text: { hand: "Ce qui tient", nova: "Celle qui a signé", star: "L'étoile" }[more] }),
-          h("strong", { text: title }),
-        );
+        el.card.replaceChildren(h("span", { text: TITLES[more] ?? "L'étoile" }), h("strong", { text: title }));
         el.status.textContent = title;
         return replay(el.card, "on");
       }
-      const text = CRIES[what];
+      // A rite, a relic or a step of fervour shouts its own name.
+      const text = CRIES[what] ?? more;
       el.cry.replaceChildren(h("strong", { text }), what === "syzygie" && more > 1 ? h("span", { text: `${more} de suite` }) : "");
       el.cry.dataset.kind = what;
+      el.cry.dataset.hue = what === "rite" ? title : what === "tier" || what === "relic" ? "gold" : "";
       replay(el.cry, "on");
     },
 
@@ -135,7 +189,15 @@ export function createHud(controls, save) {
         if (e.type === "blow" && e.blow !== "blade") hud.whisper(e.blow, 0.45);
         if (e.type === "release") save.learned.strike++;
         if (e.type === "dash") save.learned.dodge++;
-        if (e.type === "beat" && e.hint === "dodge" && save.learned.dodge < 3) ((advice = "dodge"), (adviceEnd = performance.now() + 4500));
+        if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
+        if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
+        if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
+        if (e.type === "beat") {
+          const now = performance.now();
+          const hint = e.hint ?? (w.rites.length && save.learned.rite + save.learned.set < 2 && e.i === 1 ? "rite" : null);
+          const known = { dodge: save.learned.dodge > 2, mark: true, seven: true }[hint] ?? save.cycle > 1;
+          if (hint && !known) [advice, adviceEnd] = [hint, now + 5500];
+        }
         if (e.type === "phase" && e.phase) el.boss.dataset.phase = e.phase;
       }
       if (w.grip > 80 && w.seized <= 0) hud.whisper("grip", 0.004);
@@ -163,7 +225,7 @@ export function createHud(controls, save) {
       put("boss", boss ? boss.id : 0, () => {
         el.boss.hidden = !boss;
         el.boss.dataset.phase = 1;
-        if (boss) el.boss.firstElementChild.textContent = boss.kind === "star" ? NIGHTS[(w.night - 1) % NIGHTS.length] : boss.title;
+        if (boss) el.boss.firstElementChild.textContent = boss.title;
       });
       if (boss) put("life", Math.ceil((boss.life / boss.full) * 200), (v) => el.boss.style.setProperty("--v", v / 200));
       put("combo", w.combo > 2 ? w.combo : 0, (v) => {
@@ -171,11 +233,28 @@ export function createHud(controls, save) {
         if (v) replay(el.combo, "on");
       });
 
+      put("fervor", Math.round((w.fervor / TIERS[2]) * 100), (v) => el.fervor.style.setProperty("--v", v / 100));
+      put("tier", w.tier, (v) => {
+        el.fervor.dataset.tier = v;
+        el.fervor.lastElementChild.textContent = TIER_NAMES[v];
+      });
+      const boons = Object.keys(w.boons).filter((k) => w.boons[k] > 0);
+      put("boons", boons.map((k) => k + Math.ceil(w.boons[k])).join(), () =>
+        el.boons.replaceChildren(...boons.map((k) => h("span", { text: `${RELICS[k].name} ${Math.ceil(w.boons[k])}` }))),
+      );
+      slots.forEach((slot, i) => {
+        const rite = w.rites[i];
+        put(`wait${i}`, Math.ceil(rite.wait * 10), (v) => slot.style.setProperty("--v", v / 25));
+        const set = w.mode === "held" && w.held.rite === i;
+        const poor = w.charge < RITES[rite.id].cost * (1 - 0.1 * (rite.rank - 1)) * (w.mode === "held" && w.build.has("setting") ? 0.5 : 1);
+        put(`look${i}`, `${set ? "set" : ""} ${poor ? "poor" : ""} ${w.mode === "held" ? "held" : ""}`, (v) => (slot.className = v));
+      });
+
       // Advice follows the hand: it only stays until the gesture has been made three times.
       const words = ADVICE[controls.mode];
       let say = null;
       if (!controls.ready && words.start) say = words.start;
-      else if (save.learned.strike < 3 && w.wave === 0) {
+      else if (save.learned.strike < 3 && w.fight === "quay") {
         const n = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away).length;
         say =
           w.mode === "held"
@@ -186,7 +265,7 @@ export function createHud(controls, save) {
                 ? words.fly
                 : null;
       }
-      if (advice && now < adviceEnd) say = words[advice];
+      if (advice && now < adviceEnd) say = words[advice] ?? HINTS[advice];
       put("advice", say, (v) => {
         el.advice.textContent = v || "";
         el.advice.className = v ? "on" : "";

@@ -38,15 +38,15 @@ export function saved(change = () => {}) {
  * Opens the game.
  * Machines without a graphics card draw slowly: unless drawn is asked, the 3D orders are received but not
  * carried out, and the game runs at its real speed.
- * @param {{ save?: object, raw?: string, size?: number[], touch?: boolean, options?: object, init?: () => void, drawn?: boolean }} how
+ * @param {{ save?: object, raw?: string, size?: number[], touch?: boolean, options?: object, init?: () => void, drawn?: boolean, url?: string }} how
  */
-export async function open({ save, raw, size = [390, 780], touch = false, options = {}, init, drawn = false } = {}) {
+export async function open({ save, raw, size = [390, 780], touch = false, options = {}, init, drawn = false, url = site.url } = {}) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, ...options });
   context.setDefaultTimeout(20000);
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`exception: ${e.stack}`));
   page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
-  page.on("request", (r) => /^(data|blob):/.test(r.url()) || r.url().startsWith(site.url) || problems.push(`request: ${r.url()}`));
+  page.on("request", (r) => /^(data|blob):/.test(r.url()) || r.url().startsWith(url) || problems.push(`request: ${r.url()}`));
   if (!drawn && !process.env.PHOTOS)
     await page.addInitScript(() => {
       for (const k of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"])
@@ -58,7 +58,7 @@ export async function open({ save, raw, size = [390, 780], touch = false, option
       (v) => sessionStorage.seeded || ((sessionStorage.seeded = 1), localStorage.setItem("rancune", v)),
       raw ?? JSON.stringify(save),
     );
-  await page.goto(site.url);
+  await page.goto(url);
   return page;
 }
 

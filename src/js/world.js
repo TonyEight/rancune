@@ -5,10 +5,13 @@
  * what happened in world.events. The same seed and the same gestures always give the same fight: that
  * is what lets tests replay it and robots set the difficulty.
  */
+import { cool, gather, heat, leave, scatter, TIERS } from "./boosts.js";
 import { buildOf } from "./build.js";
-import { chance, clamp, mix, newChance, TAU } from "./math.js";
+import { advance } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
-import { advance, waveAt } from "./waves.js";
+import { LEVELS } from "./levels.js";
+import { chance, clamp, mix, newChance, TAU } from "./math.js";
+import { castSlot, endure, pay, unleash } from "./rites.js";
 
 /** Length of a step, in seconds. */
 export const STEP = 1 / 60;
@@ -30,17 +33,30 @@ export const RING = 0.85;
 export const SEIZED = 7;
 
 /**
- * A world ready for a wave.
- * @param {{ seed: number, wave: number, night: number, hero: object, lives?: number, grip?: number }} from
+ * A world ready for a fight.
+ * @param {{ seed: number, fight: string, night: number, hero: object, lives?: number, grip?: number, level?: string,
+ *   fine?: object, oaths?: string[], cycle?: number }} from
  */
-export function newWorld({ seed, wave, night, hero, lives, grip }) {
-  const build = buildOf(hero);
+export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair", fine = {}, oaths = [], cycle = 1 }) {
+  const build = buildOf(hero, level, fine);
+  const l = LEVELS[level];
+  const sworn = new Set(oaths);
+  const max = sworn.has("one") ? 1 : build.lives;
+  if (sworn.has("short")) build.drain *= 2;
+  const fervor = sworn.has("fast") ? TIERS[2] : build.has("kindling") ? TIERS[0] : 0;
   return {
     t: 0,
-    wave,
+    fight,
     night,
-    /** Hardness: grows with the nights. */
-    hard: (1 + 0.16 * (night - 1)) * (hero?.gentle ? 0.8 : 1),
+    level,
+    oaths: sworn,
+    /** Hardness: grows with the nights, with the level, and each time the story starts again. */
+    hard: (1 + 0.36 * (night - 1) + 0.4 * (cycle - 1)) * l.hard,
+    /** Speed and number of enemy shots. thin: remainder that decides which ones are left out. */
+    pace: l.speed * (fine.speed ?? 1) * (1 + 0.06 * (night - 1)),
+    shots_: fine.shots ?? 1,
+    thin: 0,
+    reward: l.reward * (1 + 0.5 * sworn.size),
     luck: newChance(seed),
     build,
     me: {
@@ -48,19 +64,28 @@ export function newWorld({ seed, wave, night, hero, lives, grip }) {
       y: -5,
       vx: 0,
       vy: 0,
-      lives: Math.min(lives ?? build.lives, build.lives),
-      max: build.lives,
+      lives: Math.min(lives ?? max, max),
+      max,
       safe: 1.5,
       dash: 0,
       dashWait: 0,
       fire: 0,
       veil: 0,
-      crown: 2,
     },
     foes: [],
     shots: [],
     orbs: [],
     zones: [],
+    /** Embers and relics to pick up, then what they give. */
+    embers: [],
+    relics: [],
+    fervor,
+    tier: TIERS.filter((t) => fervor >= t).length,
+    boons: { blood: 0, breath: 0, hush: 0 },
+    /** Rites worn, and those at work. */
+    rites: (hero?.worn || []).filter(Boolean).map((id) => ({ id, rank: hero.rites?.[id] ?? 1, wait: 0 })),
+    spells: [],
+    decoy: null,
     /** Frozen time in reserve, from 0 to 100. */
     charge: 60,
     grip: clamp(Math.max(grip ?? 0, build.gripStart), 0, 95),
@@ -74,8 +99,7 @@ export function newWorld({ seed, wave, night, hero, lives, grip }) {
     combo: 0,
     comboTime: 0,
     healed: false,
-    tally: { kills: 0, strikes: 0, perfect: 0, best: 0, xp: 0, grazes: 0, hurt: 0, longest: 0 },
-    script: waveAt(wave, night),
+    tally: { kills: 0, strikes: 0, perfect: 0, best: 0, xp: 0, grazes: 0, hurt: 0, longest: 0, embers: 0, rites: 0, saved: 0, lost: 0 },
     beat: { i: -1, t: 0 },
     next: 1,
     events: [],
@@ -140,17 +164,30 @@ export function spawn(w, kind, x, y, more = {}) {
  */
 export function orb(w, x, y, angle, speed, more = {}) {
   if (w.orbs.length > 420 || w.domain > 0) return;
-  const s = speed * (0.88 + 0.12 * w.hard);
+  // Fewer shots when the player asked for it, always the same ones for the same fight.
+  w.thin += w.shots_;
+  if (w.thin < 1) return;
+  w.thin -= 1;
+  const s = speed * (0.88 + 0.12 * w.hard) * w.pace;
   w.orbs.push({ x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s, r: 0.17, t: 0, grazed: false, shape: 0, ...more });
 }
 
 /**
- * Direction from a point to the ship.
+ * Direction from a point to the ship, or to the skin it left behind.
  * @param {object} w
  * @param {number} x
  * @param {number} y
  */
-export const toward = (w, x, y) => Math.atan2(w.me.y - y, w.me.x - x);
+export const toward = (w, x, y) => Math.atan2((w.decoy ?? w.me).y - y, (w.decoy ?? w.me).x - x);
+
+/**
+ * Turns to ash the enemy shots that answer a question.
+ * @param {object} w
+ * @param {(o: object) => boolean} which
+ */
+export function orbless(w, which) {
+  w.orbs = w.orbs.filter((o) => !which(o) || (say(w, "ash", { x: o.x, y: o.y }), false));
+}
 
 /**
  * Enemies that a mark can link, in the order of the drawing: around their centre, from the nearest.
@@ -184,14 +221,19 @@ export const blowOf = (n) => (n >= ECLIPSE ? "eclipse" : n >= MEDUSA ? "medusa" 
  * @param {{ how?: string, angle?: number }} by
  */
 export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
-  if (f.dead || f.away) return false;
-  if (f.shut) {
+  if (f.dead || f.away || f.kind === "soul") return false;
+  // A closed eyelid, or the light of a lantern: needles slide off, blows and rites still bite a little.
+  if (f.shut || f.lit > 0) {
     if (how === "shot") say(w, "clang", { x: f.x, y: f.y, id: f.id });
-    amount *= how === "shot" ? 0 : 0.35;
+    amount *= how === "shot" ? 0 : f.shut ? 0.35 : 0.6;
+  }
+  if (how !== "stitch" && how !== "echo") {
+    const sewn = w.spells.find((s) => s.id === "suture" && s.ids.includes(f.id));
+    if (sewn) for (const o of w.foes) if (o !== f && sewn.ids.includes(o.id)) wound(w, o, amount * 0.4 * sewn.k, { how: "stitch" });
   }
   if (f.stone > 0) amount *= 1.8;
   f.life -= amount;
-  f.hit = 1;
+  f.hit = how === "burn" ? Math.max(f.hit, 0.3) : 1;
   if (f.of && !f.of.dead) wound(w, f.of, amount * (f.share ?? 0.4), { how: "echo" });
   if (f.life > 0) return false;
   f.dead = true;
@@ -201,6 +243,11 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   w.comboTime = 4;
   w.tally.longest = Math.max(w.tally.longest, w.combo);
   if (w.build.has("hunger")) w.grip = Math.max(w.build.gripStart, w.grip - 1.5);
+  scatter(w, f, how);
+  // Threads fall with whoever stretches them.
+  if (f.kind === "weaver") w.zones = w.zones.filter((z) => z.by !== f.id);
+  if (f.elite || f.gift) leave(w, f.x, f.y, f.gift);
+  if (f.elite === "spite" && w.mode !== "strike") for (let i = 0; i < 12; i++) orb(w, f.x, f.y, (i / 12) * TAU, 2.6, { push: 0.25 });
   say(w, "kill", {
     id: f.id,
     kind: f.kind,
@@ -211,6 +258,8 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
     turn: f.turn,
     stone: f.stone > 0,
     size: f.size ?? 1,
+    look: f.look,
+    sky: f.sky,
     boss: !!f.boss,
     xp: f.xp,
   });
@@ -245,6 +294,7 @@ export function hurt(w, x, y) {
   w.tally.hurt++;
   w.combo = 0;
   addGrip(w, 5);
+  cool(w);
   say(w, "hurt", { x, y, lives: me.lives });
   if (w.build.has("thorn")) for (const f of w.foes) if (Math.hypot(f.x - me.x, f.y - me.y) < 4.5) wound(w, f, 60, { how: "wave" });
   if (me.lives <= 0) {
@@ -275,15 +325,17 @@ function addGrip(w, amount) {
 function release(w, perfect) {
   const links = w.held.links.filter((f) => !f.dead);
   const { me } = w;
+  const rite = w.rites[w.held.rite] ?? null;
+  if (rite) pay(w, rite, w.build.has("setting") ? 0.5 : 1);
   w.mode = "strike";
   w.held = null;
-  w.strike = { links, blow: blowOf(links.length), perfect, i: 0, t: 0, from: [me.x, me.y], home: [me.x, me.y], done: false, wait: 0 };
+  w.strike = { links, rite, blow: blowOf(links.length), perfect, i: 0, t: 0, from: [me.x, me.y], home: [me.x, me.y], done: false, wait: 0 };
   w.tally.strikes++;
   if (perfect) {
     w.chain++;
     w.tally.perfect++;
     w.tally.best = Math.max(w.tally.best, w.chain);
-    if (w.build.has("ash") && !w.healed && me.lives < me.max) {
+    if ((w.oaths.has("short") || (w.build.has("ash") && !w.healed)) && me.lives < me.max) {
       w.healed = true;
       me.lives++;
       say(w, "heal", { x: me.x, y: me.y });
@@ -310,7 +362,7 @@ function strike(w, dt) {
   const s = w.strike;
   const { me } = w;
   s.t += dt;
-  const force = w.build.damage * (s.perfect ? 2.5 * (1 + 0.15 * Math.min(w.chain - 1, 4)) : 1);
+  const force = w.build.damage * heat(w) * (w.oaths.has("bare") ? 2 : 1) * (s.perfect ? 2.5 * (1 + 0.15 * Math.min(w.chain - 1, 4)) : 1);
   if (s.i < s.links.length) {
     const f = s.links[s.i];
     const k = clamp(s.t / leg(s.i));
@@ -331,6 +383,15 @@ function strike(w, dt) {
     s.wait = LANDING[s.blow];
     say(w, "blow", { blow: s.blow, perfect: s.perfect, points: s.links.map((f) => [f.x, f.y]), chain: w.chain });
     land(w, s, force);
+    if (s.rite) {
+      const n = s.links.length;
+      unleash(
+        w,
+        s.rite,
+        { x: s.links.reduce((a, f) => a + f.x, 0) / n, y: s.links.reduce((a, f) => a + f.y, 0) / n - 3 },
+        s.perfect ? 2.4 : 1.8,
+      );
+    }
     s.t = 0;
     return;
   }
@@ -357,10 +418,6 @@ function strike(w, dt) {
 function land(w, s, force) {
   const alive = w.foes.filter((f) => !f.dead && !f.away);
   const points = s.links.map((f) => [f.x, f.y]);
-  if (w.build.has("veil") && s.links.length >= 4 && !w.me.veil) {
-    w.me.veil = 1;
-    say(w, "veil", { x: s.home[0], y: s.home[1] });
-  }
   if (s.blow === "blade") {
     for (const f of alive) if (reach(points, f.x, f.y) < 0.8) wound(w, f, 34 * force, { how: "blow", angle: 0.6 });
     w.orbs = w.orbs.filter((o) => reach(points, o.x, o.y) > 1.3 || (say(w, "ash", { x: o.x, y: o.y }), false));
@@ -432,7 +489,7 @@ function pilot(w, input, dt) {
     dx = dx * 0.35 + clamp(tx - me.x, -1, 1) * 11 * dt;
     dy = dy * 0.35 + clamp(ty - me.y, -1, 1) * 9 * dt;
   }
-  if (input.flick && me.dashWait <= 0 && w.seized <= 0) {
+  if (input.flick && me.dashWait <= 0 && w.seized <= 0 && !w.oaths.has("still")) {
     const l = Math.hypot(...input.flick) || 1;
     me.dash = 0.3;
     me.dashWait = w.build.dashWait + 0.3;
@@ -473,6 +530,8 @@ function pilot(w, input, dt) {
  * @param {number} more
  */
 export function inZone(z, x, y, more = 0) {
+  // The gaze of Algol burns everything, except what stands in the shadow of her sister.
+  if (z.shape === "gaze") return z.safe.every(([sx, sy, r]) => Math.hypot(x - sx, y - sy) > r - more);
   if (z.shape === "circle") return Math.hypot(x - z.x, y - z.y) < z.r + more;
   if (z.shape === "poly") return reach(z.points, x, y) < more + 0.05;
   return away(z.x, z.y, z.x2, z.y2, x, y) < z.r + more;
@@ -483,7 +542,7 @@ export function inZone(z, x, y, more = 0) {
  * @param {object} w
  * @param {object} f
  */
-function mark(w, f) {
+export function mark(w, f) {
   const first = !(f.mark > 0);
   f.mark = w.build.markTime;
   if (!first) return;
@@ -504,29 +563,23 @@ function shoot(w, firing, dt) {
   if (firing && me.fire <= 0) {
     me.fire = build.pace * (mad ? 0.6 : 1);
     const lanes = build.has("tooth") ? [-0.26, 0, 0.26] : [-0.2, 0.2];
+    // Each step of fervour opens the fire a little more.
+    if (w.tier > 0) lanes.push(-0.5, 0.5);
+    if (w.tier > 2) lanes.push(-0.95, 0.95);
     if (mad) lanes.push(-0.75, 0.75);
     for (const x of lanes) w.shots.push({ x: me.x + x, y: me.y + 1.1 - Math.abs(x), vx: x * (mad ? 5 : 0.6), vy: 25, t: 0 });
     say(w, "fire", { x: me.x, y: me.y + 1.2 });
   }
-  if (build.has("crown")) {
-    me.crown -= dt;
-    if (me.crown <= 0) {
-      me.crown = 2;
-      let some = false;
-      for (const f of w.foes)
-        if (!f.dead && !f.away && Math.hypot(f.x - me.x, f.y - me.y) < 7 && f.y < 8.2)
-          ((some = true), wound(w, f, 20 * build.damage, { how: "wave" }));
-      if (some) say(w, "crown", { x: me.x, y: me.y });
-    }
-  }
-  const live = w.foes.filter((f) => !f.dead && !f.away);
-  const pull = w.domain > 0 ? 90 : 14;
+  const live = w.foes.filter((f) => !f.dead && !f.away && f.kind !== "soul");
+  const strong = 2.7 * build.damage * heat(w) * (mad ? 2.1 : 1) * (w.oaths.has("still") ? 1.33 : 1);
   for (const s of w.shots) {
     s.t += dt;
-    let [best, near] = [null, w.domain > 0 ? 30 : 3.4];
+    const seek = w.domain > 0 || s.seek;
+    const pull = seek ? 90 : w.tier > 1 ? 24 : 14;
+    let [best, near] = [null, seek ? 30 : 3.4];
     for (const f of live) {
-      const d = Math.abs(f.x - s.x) + (f.y < s.y ? 9 : 0) * (w.domain > 0 ? 0 : 1);
-      if (d < near && f.y < 8.6) [best, near] = [f, d];
+      const d = Math.abs(f.x - s.x) + (f.y < s.y ? 9 : 0) * (seek ? 0 : 1);
+      if (d < near && f.y < 8.6 && s.last !== f.id) [best, near] = [f, d];
     }
     if (best) {
       const a = Math.atan2(best.y - s.y, best.x - s.x);
@@ -539,10 +592,13 @@ function shoot(w, firing, dt) {
     s.y += s.vy * dt;
     if (Math.abs(s.x) > 7 || s.y > 9.4 || s.y < -10 || s.t > 1.6) s.gone = true;
     for (const f of live) {
-      if (s.gone || f.dead || Math.hypot(f.x - s.x, (f.y - s.y) * 0.85) > f.r + 0.22) continue;
-      s.gone = true;
-      const force = 2.7 * build.damage * (mad ? 2.1 : 1);
-      say(w, "touch", { x: s.x, y: s.y, id: f.id, shut: !!f.shut });
+      if (s.gone || f.dead || s.last === f.id || Math.hypot(f.x - s.x, (f.y - s.y) * 0.85) > f.r + 0.22) continue;
+      // In a trance, needles go through a first body.
+      if (w.tier > 2 && s.last === undefined) s.last = f.id;
+      else s.gone = true;
+      const force = s.force ?? strong;
+      const shut = !!f.shut || f.lit > 0;
+      say(w, "touch", { x: s.x, y: s.y, id: f.id, shut });
       wound(w, f, force);
       if (!f.dead && !f.shut && !f.unmarked) mark(w, f);
       if (build.has("string") && f.mark > 0) for (const o of live) if (o !== f && o.mark > 0) wound(w, o, force * 0.3, { how: "echo" });
@@ -559,7 +615,13 @@ function shoot(w, firing, dt) {
  */
 function threaten(w, dt) {
   const { me } = w;
+  const whole = dt;
   for (const o of w.orbs) {
+    dt = whole * (w.boons.hush > 0 ? 0.5 : 1);
+    if (o.slow > 0) {
+      o.slow -= whole;
+      dt *= 0.25;
+    }
     o.t += dt;
     if (o.turn) {
       const [c, s] = [Math.cos(o.turn * dt), Math.sin(o.turn * dt)];
@@ -573,7 +635,7 @@ function threaten(w, dt) {
     if (o.fall) o.vy -= o.fall * dt;
     o.x += o.vx * dt;
     o.y += o.vy * dt;
-    if (Math.abs(o.x) > 7.5 || Math.abs(o.y) > 11 || o.t > 14) o.gone = true;
+    if (Math.abs(o.x) > 7.5 || Math.abs(o.y) > 11 || o.t > (o.life ?? 14)) o.gone = true;
     const d = Math.hypot(o.x - me.x, o.y - me.y);
     if (d < o.r + 0.13) {
       if (me.dash <= 0 && me.safe <= 0 && w.seized <= 0) {
@@ -588,6 +650,7 @@ function threaten(w, dt) {
     }
   }
   w.orbs = w.orbs.filter((o) => !o.gone);
+  dt = whole;
   for (const z of w.zones) {
     z.t += dt;
     const was = z.live;
@@ -610,7 +673,7 @@ export function threat(w, zone) {
 /**
  * Advances the world by one step.
  * @param {object} w
- * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, flick?: number[] | null }} input
+ * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, flick?: number[] | null, rite?: number | null }} input
  * @param {number} dt
  */
 export function step(w, input, dt = STEP) {
@@ -620,15 +683,17 @@ export function step(w, input, dt = STEP) {
     // The ship still answers, and what was fired flies away.
     w.flow = 1;
     pilot(w, input, dt);
+    gather(w, dt);
     w.shots = w.shots.filter((s) => (s.y += s.vy * dt) < 10);
     return;
   }
   if (w.mode === "strike") return strike(w, dt);
+  if (input.rite !== null && input.rite !== undefined) castSlot(w, input.rite);
   if (w.mode === "held") {
     const h = w.held;
     h.t += dt;
     w.flow = 0;
-    w.charge -= w.build.drain * dt;
+    if (w.boons.breath <= 0) w.charge -= w.build.drain * dt;
     // The circle closes, waits a little, then starts again.
     const turn = (h.t - 0.12) % (RING + 0.28);
     h.ring = turn / RING;
@@ -644,7 +709,7 @@ export function step(w, input, dt = STEP) {
   const links = input.hold || w.seized > 0 ? null : constellation(w);
   if (links && links.length >= BLADE && w.charge > 6 && w.me.safe < 1.7) {
     w.mode = "held";
-    w.held = { t: 0, ring: 0, links: links.slice(0, 9) };
+    w.held = { t: 0, ring: 0, links: links.slice(0, 9), rite: null };
     say(w, "hold", { n: w.held.links.length, blow: blowOf(w.held.links.length) });
     return;
   }
@@ -654,7 +719,7 @@ export function step(w, input, dt = STEP) {
   if (input.hold || w.seized > 0) w.spent = false;
   if (!input.hold && w.seized <= 0 && !w.spent) {
     wanted = 0.22;
-    w.charge = Math.max(0, w.charge - w.build.drain * 0.55 * dt);
+    if (w.boons.breath <= 0) w.charge = Math.max(0, w.charge - w.build.drain * 0.55 * dt);
     w.spent = w.charge === 0;
   } else w.charge = Math.min(100, w.charge + 2.2 * dt);
   if (w.slow > 0) wanted = Math.min(wanted, 0.25);
@@ -686,7 +751,11 @@ export function step(w, input, dt = STEP) {
     say(w, "domainEnd", {});
   }
   if ((w.comboTime -= flow) <= 0) w.combo = 0;
-  addGrip(w, 0.3 * flow);
+  // A trance pleases her: the hold rises faster.
+  addGrip(w, (w.tier > 2 ? 0.7 : 0.3) * flow);
+  endure(w, flow);
+  gather(w, flow);
+  for (const f of w.foes) f.lit = Math.max(0, (f.lit || 0) - flow);
 
   for (const f of w.foes) {
     f.hit = Math.max(0, f.hit - dt * 7);
@@ -696,8 +765,10 @@ export function step(w, input, dt = STEP) {
       if (f.stone <= 0) say(w, "thaw", { id: f.id, x: f.x, y: f.y });
       continue;
     }
-    f.t += flow;
-    actFoe(w, f, flow);
+    const own = flow * (f.slow > 0 ? 0.35 : 1);
+    f.slow = Math.max(0, (f.slow || 0) - flow);
+    f.t += own;
+    actFoe(w, f, own);
     if (!f.dead && !f.away && f.touch !== false && Math.hypot(f.x - w.me.x, f.y - w.me.y) < f.r * 0.7 + 0.15) hurt(w, f.x, f.y);
   }
   w.foes = w.foes.filter((f) => !f.dead && !f.left);

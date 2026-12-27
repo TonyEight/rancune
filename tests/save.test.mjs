@@ -1,11 +1,18 @@
-/** The save: progress, damaged files, transfer code. */
+/** The save: progress, damaged files, older versions, transfer code. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SHARDS, toNext } from "../src/js/build.js";
-import { decide, fall, fromCode, gain, newSave, offer, repair, toCode, win } from "../src/js/save.js";
+import { fall, fromCode, gain, harvest, newSave, repair, toCode, win } from "../src/js/save.js";
 
-/** End of a wave, as the rules leave it. */
-const ended = (more = {}) => ({ grip: 31.6, me: { lives: 2 }, tally: { xp: 200, best: 3, longest: 12, kills: 20 }, ...more });
+/** End of a fight, as the rules leave it. */
+const ended = (more = {}) => ({
+  grip: 31.6,
+  me: { lives: 2 },
+  oaths: new Set(),
+  reward: 1,
+  tally: { xp: 200, best: 3, longest: 12, kills: 20, saved: 2, embers: 50 },
+  ...more,
+});
 
 test("a new save survives being written and read again", () => {
   assert.deepEqual(repair(JSON.parse(JSON.stringify(newSave()))), newSave());
@@ -18,25 +25,75 @@ test("a damaged or forged save becomes a valid one", () => {
     "x",
     [],
     { hero: 4 },
+    { settings: null, trust: null, done: null, best: null, learned: null, hero: null },
     {
       night: "abc",
-      wave: 99,
+      hours: 900,
+      step: "__proto__",
+      place: "constructor",
+      done: { "1.quay": 0, "1.nowhere": 1, "9.quay": 1, constructor: 2 },
+      flags: ["good", "<b>", 4, null],
+      voices: ["awa", "awa", "ghost"],
+      endings: "dawn",
+      trust: { suri: 1e9 },
+      settings: { level: "toString", fine: { speed: -4, lives: 99 } },
       hero: {
         level: -4,
         xp: 1e99,
         qualities: { power: 900 },
-        owned: ["crown", "ghost", "crown"],
-        set: ["ash", "crown"],
-        pacts: { 1: "devour", x: "devour", 2: "steal" },
+        owned: ["ash", "ghost", "ash"],
+        set: ["ash", "tooth"],
+        rites: { swarm: 99, ghost: 2 },
+        worn: ["swarm", "swarm", "crown"],
+        pacts: { mira: "devour", x: "devour", capella: "steal" },
       },
     },
   ]) {
     const s = repair(bad);
-    assert.ok(s.wave >= 0 && s.wave <= 3 && s.night >= 1);
+    assert.ok(s.night >= 1 && s.night <= 5 && s.hours <= 8);
+    assert.ok(["opening", "map", "verdict"].includes(s.step));
+    assert.equal(s.place, null);
+    assert.ok(Object.keys(s.done).every((k) => k === "1.quay"));
+    assert.ok(s.flags.every((f) => f === "good"));
+    assert.ok(s.trust.suri <= 5);
+    assert.equal(s.settings.level, "fair");
+    assert.ok(s.settings.fine.speed >= 0.6 && s.settings.fine.lives <= 5);
     assert.ok(s.hero.qualities.power <= 10);
     assert.ok(s.hero.set.every((k) => s.hero.owned.includes(k) && SHARDS[k]));
-    assert.ok(Object.values(s.hero.pacts).every((p) => ["devour", "soothe"].includes(p)));
+    assert.ok(Object.entries(s.hero.rites).every(([k, v]) => k === "swarm" && v === 3));
+    assert.equal(s.hero.worn[1], null);
+    assert.ok(Object.keys(s.hero.pacts).every((k) => k === "mira"));
   }
+});
+
+test("a game started with version 1 keeps its hero, its shards and its choices", () => {
+  const s = repair({
+    shape: 1,
+    started: true,
+    night: 3,
+    wave: 2,
+    step: "camp",
+    lives: 2,
+    grip: 40,
+    learned: { strike: 9, dodge: 4 },
+    hero: {
+      level: 8,
+      xp: 10,
+      points: 1,
+      qualities: { power: 3, rate: 1, reflex: 1, will: 1 },
+      owned: ["tooth", "crown", "veil"],
+      set: ["tooth", "crown"],
+      pacts: { 1: "devour", 2: "soothe" },
+    },
+    best: { night: 3, chain: 4, combo: 40, kills: 300, falls: 5 },
+    settings: { calm: true, shake: 0.3, music: 0.4, sound: 0.5, warned: true, gentle: true },
+  });
+  assert.deepEqual([s.night, s.step, s.hours], [3, "opening", 4]);
+  assert.deepEqual([s.hero.level, s.hero.points, s.hero.qualities.power], [8, 1, 3]);
+  assert.deepEqual([s.hero.owned, s.hero.set], [["tooth"], ["tooth"]]);
+  assert.deepEqual([s.hero.rites, s.hero.worn], [{ crown: 1, palm: 1 }, ["crown", "palm"]]);
+  assert.deepEqual(s.hero.pacts, { betelgeuse: "devour", antares: "soothe" });
+  assert.deepEqual([s.settings.level, s.settings.calm, s.ashes, s.best.kills], ["tale", true, 120, 300]);
 });
 
 test("experience opens levels, one point each", () => {
@@ -48,58 +105,36 @@ test("experience opens levels, one point each", () => {
   assert.deepEqual([hero.level, hero.points, hero.xp], [4, 3, 5]);
 });
 
-test("a won wave moves forward and gives one life back", () => {
+test("a won fight waits for its choice and gives one life back", () => {
   const s = newSave();
-  win(s, ended());
-  assert.deepEqual([s.wave, s.lives, s.grip, s.step], [1, 3, 32, "camp"]);
-  assert.ok(s.hero.level > 1);
-  s.wave = 3;
-  win(s, ended());
-  assert.deepEqual([s.wave, s.step], [3, "verdict"]);
+  s.step = "map";
+  const { levels, ashes } = win(s, ended(), "quay");
+  assert.deepEqual([s.place, s.lives, s.grip, s.step], ["quay", 3, 32, "map"]);
+  assert.ok(levels > 0);
+  assert.deepEqual([ashes, s.ashes], [24, 24]);
+  win(s, ended(), null);
+  assert.equal(s.step, "verdict");
 });
 
-test("a lost wave keeps half of the experience and starts again with all lives", () => {
-  const s = Object.assign(newSave(), { wave: 2, lives: 1 });
-  fall(s, ended({ tally: { xp: 100, kills: 9 } }));
-  assert.deepEqual([s.wave, s.lives, s.grip, s.hero.xp, s.best.falls], [2, null, 10, 50, 1]);
+test("oaths and hard levels bring more ashes", () => {
+  assert.ok(harvest(ended({ reward: 2 })) === 2 * harvest(ended()));
 });
 
-test("the choice gives its shard, opens the next night and stays written", () => {
-  for (const [choice, shard] of [
-    ["devour", "crown"],
-    ["soothe", "veil"],
-  ]) {
-    const s = Object.assign(newSave(), { wave: 3, step: "verdict" });
-    decide(s, choice);
-    assert.deepEqual([s.night, s.wave, s.step, s.hero.pacts[1]], [2, 0, "camp", choice]);
-    assert.ok(s.hero.set.includes(shard));
-    const level = s.hero.level;
-    decide(Object.assign(s, { wave: 3 }), choice);
-    assert.equal(s.hero.owned.filter((k) => k === shard).length, 1);
-    assert.equal(s.hero.level, choice === "devour" ? level + 1 : level);
-  }
-});
-
-test("shards offered are new, three at most, and the same after a reload", () => {
+test("a lost fight keeps half of the experience and no hour", () => {
   const s = newSave();
-  const first = offer(s, 1, 0);
-  assert.equal(first.length, 3);
-  assert.deepEqual(offer(s, 1, 0), first);
-  assert.ok(first.every((k) => !SHARDS[k].pact));
-  s.hero.owned = Object.keys(SHARDS).filter((k) => !SHARDS[k].pact && k !== "ash");
-  assert.deepEqual(offer(s, 2, 1), ["ash"]);
-  s.hero.owned.push("ash");
-  assert.deepEqual(offer(s, 2, 2), []);
+  const hours = s.hours;
+  fall(s, ended());
+  assert.deepEqual([s.hours, s.lives, s.best.falls, s.place, s.ashes], [hours, null, 1, null, 0]);
+  assert.ok(s.hero.level > 1 && s.grip === 10);
 });
 
-test("the code carries the whole save and refuses a copy with a mistake", () => {
+test("a code carries the whole game, and a mistake is seen", () => {
   const s = newSave();
-  s.started = true;
-  gain(s.hero, 900);
+  Object.assign(s, { started: true, night: 4, hours: 1, step: "map", flags: ["confessed", "awa"], voices: ["awa"] });
+  s.hero.rites.swarm = 2;
   const code = toCode(s);
-  assert.deepEqual(fromCode(code), s);
-  assert.deepEqual(fromCode(` ${code.slice(0, 40)}\n${code.slice(40)} `), s, "line breaks of a message do not matter");
+  assert.deepEqual(fromCode(`  ${code.slice(0, 40)}\n${code.slice(40)} `), s);
   assert.equal(fromCode(code.slice(0, -1)), null);
   assert.equal(fromCode(code.replace(/.$/, (c) => (c === "A" ? "B" : "A"))), null);
-  assert.equal(fromCode("bonjour"), null);
+  assert.equal(fromCode("hello"), null);
 });

@@ -14,12 +14,14 @@ const TYPES = {
 /**
  * Starts the server.
  * @param {number} port 0 for any free one
+ * @param {(page: string) => string} change what the site serves instead of the page, to play an update
  */
-export async function serve(port = 0) {
+export async function serve(port = 0, change = (page) => page) {
   const server = createServer(async (q, r) => {
     const name = q.url.split("?")[0].slice(1) || "index.html";
     if (!Object.hasOwn(TYPES, name)) return r.writeHead(404).end();
-    r.writeHead(200, { "content-type": TYPES[name] }).end(await readFile(new URL(`../${name}`, import.meta.url)));
+    const body = await readFile(new URL(`../${name}`, import.meta.url));
+    r.writeHead(200, { "content-type": TYPES[name] }).end(name === "index.html" ? change(body.toString()) : body);
   });
   await new Promise((done) => server.listen(port, "127.0.0.1", done));
   return { url: `http://localhost:${server.address().port}/`, stop: () => (server.closeAllConnections(), server.close()) };

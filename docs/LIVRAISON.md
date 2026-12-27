@@ -1,0 +1,50 @@
+# Tests et livraison
+
+## Les tests
+
+| Commande | Ce qu'elle contrôle | Durée |
+| --- | --- | --- |
+| `npm test` | règles du combat, récit, sauvegarde, numéro de version, page livrée, documentation du code | 10 secondes |
+| `npm run test:e2e` | 12 parcours complets dans un navigateur, du premier lancement à une fin | 1 minute |
+| `npm run test:a11y` | 16 écrans en trois tailles : contrastes, noms, taille des boutons, débordements | 1 minute |
+| `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 2 minutes |
+
+Les deux suites du navigateur se lancent l'une après l'autre : elles demandent toutes les deux le processeur. Sur une machine sans carte graphique, elles reçoivent les ordres de dessin sans les exécuter. `PHOTOS=dossier npm run test:e2e` les exécute et garde les images.
+
+## Le numéro de version
+
+`version.mjs` le calcule à chaque commit, par le crochet `hooks/pre-commit`, avec la même règle que Carton plein, Heure de perm et Smart Moula. Il compare le code à celui de `origin/main` :
+
+| Part du code qui change | Le numéro avance | Exemple |
+| --- | --- | --- |
+| 10 % ou plus | refonte | 2.4.1 devient 3.0.0 |
+| de 0,1 % à 10 % | nouvelle fonction | 2.4.1 devient 2.5.0 |
+| moins de 0,1 %, ou documentation seule | correction | 2.4.1 devient 2.4.2 |
+
+- Le numéro avance une seule fois par envoi sur `main`, quel que soit le nombre de commits.
+- Les commentaires et la mise en page du code ne comptent pas.
+- Le crochet corrige aussi le titre de l'entrée en cours du journal, puis réassemble la page. Un commit fait sur le site de GitHub ne passe pas par lui.
+- `npm install` active le crochet. Pour le faire à la main : `git config core.hooksPath hooks`.
+
+## Ce que voit le joueur
+
+1. La page porte son numéro, sa date et ses trois derniers changements, écrits dans son en-tête par `build.mjs` à partir du journal.
+2. Au lancement, puis au plus toutes les dix minutes, elle demande au site quelle version il sert. Seul `sw.js` pose cette question, et seulement à son propre site.
+3. Un numéro plus récent fait apparaître une carte sur l'écran d'accueil, avec ce qu'il apporte. Rien ne change pendant une partie.
+4. "Mettre à jour" recharge la page, qui confirme ensuite le nouveau numéro.
+5. Les réglages montrent le numéro installé et cherchent une mise à jour à la demande.
+
+Ouvert comme un simple fichier, le jeu ne demande rien à personne et ne s'annonce aucune mise à jour.
+
+## La sauvegarde d'une version à l'autre
+
+`shape` donne la forme de la sauvegarde. Quand elle change, `convert()` traduit l'ancienne dans `src/js/save.js`, et un test joue la conversion sur une vraie sauvegarde de la version précédente. Une partie commencée ne doit jamais être perdue.
+
+## Livrer
+
+1. Décrire la livraison en tête de `CHANGELOG.md`, sous un titre `## JJ/MM/AAAA - Version x.y.z, sujet`. Le numéro se corrige tout seul. Les trois premiers titres en gras deviennent l'annonce faite au joueur : courts, en mots simples.
+2. `npm run build`, puis les trois suites de tests. Les robots aussi si une règle ou un nombre a changé.
+3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone.
+4. Faire le commit et envoyer `main`.
+5. Poser l'étiquette (`v2.0.0`) et créer la release GitHub avec le texte du journal.
+6. Remplacer la page là où le jeu est servi, puis vérifier le numéro affiché dans les réglages.

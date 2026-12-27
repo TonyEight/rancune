@@ -6,7 +6,7 @@
  * What the player must read at a glance (bullets, marks, constellation) is drawn after the ink.
  */
 
-/** Three ways to colour light: the enemy, Algol, the Sun. */
+/** Six ways to colour light: the enemy, Algol, bone, then the three other stars. */
 const LIGHT = `
 uniform sampler2D uNoise;
 #define TAU 6.2831853
@@ -14,7 +14,10 @@ vec4 N(vec2 p){return textureLod(uNoise,p,0.);}
 vec3 fire(float t){t=max(t,0.);return vec3(t,.165*pow(t,1.75),.085*pow(t,1.9));}
 vec3 cold(float t){t=max(t,0.);return vec3(.62*pow(t,1.25),.82*pow(t,1.08),t);}
 vec3 bone(float t){t=max(t,0.);return vec3(t,.93*t,.82*t);}
-vec3 hue(float c,float t){return c<.5?fire(t):c<1.5?cold(t):bone(t);}
+vec3 gold(float t){t=max(t,0.);return vec3(t,.62*t,.07*pow(t,2.));}
+vec3 violet(float t){t=max(t,0.);return vec3(.56*pow(t,1.15),.13*pow(t,1.8),t);}
+vec3 jade(float t){t=max(t,0.);return vec3(.07*pow(t,2.),.88*t,.56*pow(t,1.15));}
+vec3 hue(float c,float t){return c<.5?fire(t):c<1.5?cold(t):c<3.5?bone(t):c<4.5?gold(t):c<5.5?violet(t):jade(t);}
 float ridge(vec2 p){vec2 q=p+.12*(N(p*.7).rg-.5);return 1.-abs(N(q).g*2.-1.);}
 `;
 
@@ -35,7 +38,7 @@ in vec3 vAt,vWorld,vNormal;in vec2 vShade;
 uniform vec3 uEye,uTint,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
 uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump;
-out vec4 color;
+layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 void main(){
   vec3 w=abs(normalize(vNormal));w/=w.x+w.y+w.z;
   vec3 q=vAt*.42+uSeed;
@@ -60,6 +63,8 @@ void main(){
   c+=(uCut.w<90.?bone(1.6):uGlow*1.4+bone(.4))*(1.-edge);
   c=mix(c,vec3(1.6,1.5,1.35)*(.35+.65*ao),uFlash);
   color=vec4(c*uGhost,uGhost);
+  /* Shape kept apart for the pen: direction of the surface, distance, presence. */
+  vec3 s=normalize(vNormal);form=vec4(s.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),1.);
 }`,
 };
 
@@ -220,8 +225,8 @@ void main(){vP=aCorner.xy;vLook=aLook;vSeed=aSeed;vHalf=aBox.xy;float c=cos(aBox
   gl_Position=uView*vec4(aAt+vec3(q.x*c-q.y*s,q.x*s+q.y*c,0.),1.);}`,
   fragment: `${LIGHT}
 in vec2 vP;flat in vec4 vLook;flat in float vSeed;flat in vec2 vHalf;out vec4 color;uniform float uTime,uBeat;
-const vec3 INK=vec3(.028,.027,.031),BONE=vec3(.95,.92,.85),RED=vec3(.85,.07,.075),PALE=vec3(.82,.91,.97);
-vec3 ofHue(float c){return c<.5?RED:c<1.5?PALE:c<2.5?BONE:INK;}
+const vec3 INK=vec3(.028,.027,.031),BONE=vec3(.95,.92,.85),RED=vec3(.85,.07,.075),PALE=vec3(.82,.91,.97),GOLD=vec3(.93,.66,.18),VIOLET=vec3(.60,.40,.88),JADE=vec3(.27,.70,.55);
+vec3 ofHue(float c){return c<.5?RED:c<1.5?PALE:c<2.5?BONE:c<3.5?INK:c<4.5?GOLD:c<5.5?VIOLET:JADE;}
 void main(){
   int kind=int(vLook.x+.5);float t=vLook.y,r=length(vP),w=fwidth(r)*1.2;vec3 c=ofHue(vLook.z);float a=0.;
   if(kind==0){
@@ -257,7 +262,7 @@ void main(){vec4 c=texture(uFrom,vUv)*.227;
 
 /** Engraved hatching shared by the world and the close-ups. */
 const HATCH = `
-const vec3 INK=vec3(.028,.027,.031),BONE=vec3(.925,.895,.835),RED=vec3(.80,.07,.075),PALE=vec3(.80,.88,.94);
+const vec3 INK=vec3(.028,.027,.031),BONE=vec3(.925,.895,.835),RED=vec3(.80,.07,.075),PALE=vec3(.80,.88,.94),GOLD=vec3(.87,.60,.15),VIOLET=vec3(.52,.33,.80),JADE=vec3(.22,.61,.47);
 float hatch(vec2 px,float k,float pitch,float turn,float boil){
   vec2 q=px/pitch;float n=textureLod(uNoise,q*.0075+boil*.37,4.).r-.5,m=textureLod(uNoise,q*.030+boil*.71,1.).a-.5;
   float u=q.x*cos(turn)+q.y*sin(turn)+n*5.+m*.10,t=abs(fract(u)*2.-1.),f=clamp(2.4/pitch,.06,.5);
@@ -266,7 +271,11 @@ float hatch(vec2 px,float k,float pitch,float turn,float boil){
 vec3 inked(vec3 c,float L,float v){
   float M=max(c.r,max(c.g,c.b)),s=(M-min(c.r,min(c.g,c.b)))/(M+.001);
   float red=smoothstep(.62,.80,s)*step(c.b,c.r),pale=smoothstep(.02,.14,c.b-c.r);
-  vec3 o=mix(mix(BONE,PALE,pale),RED,red);o=mix(o,BONE,smoothstep(.88,.98,L)*red);
+  vec3 o=mix(mix(BONE,PALE,pale),RED,red);
+  /* The other stars: gold keeps green over blue, violet loses green, jade loses red. */
+  float au=smoothstep(.24,.40,(c.g-c.b)/(M+.001))*step(c.g,c.r),vi=smoothstep(.10,.26,(min(c.r,c.b)-c.g)/(M+.001)),ja=smoothstep(.14,.34,(c.g-c.r)/(M+.001))*step(c.b,c.g);
+  o=mix(o,GOLD,au);o=mix(o,VIOLET,vi);o=mix(o,JADE,ja);
+  o=mix(o,BONE,smoothstep(.88,.98,L)*max(max(red,au),max(vi,ja)));
   return mix(INK,o,v);
 }
 `;
@@ -276,7 +285,7 @@ export const INK = {
   vertex: FULL,
   fragment: `${LIGHT}${HATCH}
 in vec2 vUv;out vec4 color;
-uniform sampler2D uScene,uNear,uWide;uniform vec2 uSize;uniform vec4 uShock[3];uniform vec3 uSpeed,uShatter;
+uniform sampler2D uScene,uNear,uWide,uForm;uniform vec2 uSize;uniform vec4 uShock[3];uniform vec3 uSpeed,uShatter;
 uniform float uTime,uBoil,uPitch,uGain,uImpact,uFreeze,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade;
 vec2 cell(vec2 p,out float edge){vec2 g=floor(p),best=vec2(0.);float d1=9.,d2=9.;
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=g+vec2(x,y);vec2 o=N(c*.0371+.21).rg;float d=distance(p,c+.5+(o-.5)*.95);if(d<d1){d2=d1;d1=d;best=c;}else if(d<d2)d2=d;}
@@ -297,9 +306,16 @@ void main(){
   if(uSpeed.z>0.){vec2 d=(vUv-uSpeed.xy)*span;float r=length(d),a=atan(d.y,d.x)/TAU;float n=N(vec2(a*5.,uBoil*.23)).a*.6+N(vec2(a*2.,uBoil*.41)).b*.4;
     float ray=smoothstep(.60,.66,n)*smoothstep(.55-.35*uSpeed.z,.95,r+.25*n);L=mix(L,uImpact>.5?1.:step(.5,N(vec2(a*7.,uBoil*.1)).g),ray*uSpeed.z);if(ray>.5)c=vec3(L);}
   if(uHold>0.){float g=dot(c,vec3(.4,.35,.25));c=mix(c,vec3(.80,.92,1.06)*g,uHold*.92);L*=1.-.18*uHold;}
-  float k=pow(clamp((L-.10)/.52,0.,1.),.9);
-  float v=hatch(px,k,uPitch,.9,uBoil);
-  float cross_=hatch(px+31.,clamp(k*1.25-.05,0.,1.),uPitch*1.02,-.55,uBoil+3.);v=mix(v,min(v,cross_),smoothstep(.55,.12,k)*.75);
+  /* Bodies are drawn with a finer pen than the scenery: thinner hatching, lines on every fold, and a
+     black outline that detaches them from what is behind. */
+  vec4 f=texture(uForm,uv);float body=f.a,pen=max(uPitch*.17,1.),fold=0.,halo=0.;vec2 one=pen/uSize;
+  for(int i=0;i<8;i++){float a=float(i)*TAU/8.;vec2 d=vec2(cos(a),sin(a));vec4 g=texture(uForm,uv+d*one);
+    fold=max(fold,g.a*(smoothstep(.17,.40,distance(g.xy,f.xy))*.9+smoothstep(.028,.070,abs(g.z-f.z))));halo=max(halo,texture(uForm,uv+d*one*3.1).a);}
+  fold=clamp(fold,0.,1.)*body;halo=halo*(1.-body);
+  float k=pow(clamp((L-mix(.10,.12,body))/mix(.52,.40,body),0.,1.),.9),pitch=uPitch*mix(1.,.56,step(.5,body));
+  float v=hatch(px,k,pitch,mix(.9,1.15,step(.5,body)),uBoil);
+  float cross_=hatch(px+31.,clamp(k*1.25-.05,0.,1.),pitch*1.02,-.55,uBoil+3.);v=mix(v,min(v,cross_),smoothstep(.55,.12,k)*.75);
+  v*=1.-fold*(1.-smoothstep(.93,1.,L));v*=1.-halo*.94;
   vec3 o=inked(c,L,v);
   if(uVoid>0.){float g=dot(o,vec3(.333));vec3 z=mix(PALE,INK,smoothstep(.25,.6,g));vec3 y=mix(INK,PALE,smoothstep(.3,.6,g));o=mix(o,uVoid>1.?z:y,min(uVoid,1.)*step(o.r-o.b,.35));}
   if(uHurt>0.){float e=length((vUv-.5)*vec2(1.7,1.55));float n=N(vUv*vec2(uAspect,1.)*.9+uBoil*.17).g;float s=smoothstep(.03,0.,1.25-uHurt*.62-e+n*.42);o=mix(o,RED*(.35+.65*hatch(px,.55,uPitch,.9,uBoil)),s);}

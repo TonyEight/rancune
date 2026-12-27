@@ -1,27 +1,58 @@
-/** The save: written at each wave in the browser, and carried to another device by a code. */
+/** The save: written at each place in the browser, and carried to another device by a code. */
+import { OATHS, OATHS_MAX } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
+import { FINE, LEVELS, plainFine } from "./levels.js";
 import { clamp } from "./math.js";
+import { NIGHTS, nightAt } from "./nights.js";
+import { RANK_MAX, RITES } from "./rites.js";
+import { ENDINGS, VOICES } from "./story.js";
 
 /** Place of the save in the browser. */
 const KEY = "rancune";
 
 /** Shape of the save. It goes up when an older save must be converted. */
-const SHAPE = 1;
+const SHAPE = 2;
+
+/** Steps of a night: words of the evening, map, choice in front of the star. */
+const STEPS = ["opening", "map", "verdict"];
 
 /** A save that has not started. */
 export const newSave = () => ({
   shape: SHAPE,
   started: false,
+  /** Times the whole story has been played, the one in progress included. */
+  cycle: 1,
   night: 1,
-  wave: 0,
+  hours: NIGHTS[0].hours,
+  step: "opening",
+  /** Place whose fight is won and whose choice remains to be made. */
+  place: null,
   lives: null,
   grip: 0,
-  /** Where the player is: before a wave, or in front of the choice. */
-  step: "camp",
-  hero: { level: 1, xp: 0, points: 0, qualities: { power: 0, rate: 0, reflex: 0, will: 0 }, owned: [], set: [], pacts: {} },
-  learned: { strike: 0, dodge: 0 },
-  best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0 },
-  settings: { calm: false, shake: 1, music: 0.7, sound: 0.8, gentle: false, warned: false },
+  ashes: 0,
+  /** Places seen in this story, with the answer given: { "1.quay": 0 }. */
+  done: {},
+  flags: [],
+  trust: { suri: 0, nova: 0, dorn: 0 },
+  voices: [],
+  endings: [],
+  hero: {
+    level: 1,
+    xp: 0,
+    points: 0,
+    qualities: { power: 0, rate: 0, reflex: 0, will: 0 },
+    owned: [],
+    set: [],
+    rites: {},
+    worn: [null, null],
+    pacts: {},
+  },
+  oaths: [],
+  learned: { strike: 0, dodge: 0, rite: 0, set: 0 },
+  best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
+  settings: { calm: false, shake: 1, music: 0.7, sound: 0.8, warned: false, level: "fair", fine: plainFine() },
+  /** Version whose novelties have been read. */
+  seen: "",
 });
 
 /**
@@ -29,9 +60,43 @@ export const newSave = () => ({
  * @param {unknown} v
  * @param {number} low
  * @param {number} high
- * @param {number} otherwise
+ * @param {any} otherwise
  */
 const whole = (v, low, high, otherwise) => (Number.isFinite(v) ? Math.round(clamp(v, low, high)) : otherwise);
+
+/**
+ * Known names of a list, each one once.
+ * @param {unknown} list
+ * @param {object} names
+ */
+const known = (list, names) => (Array.isArray(list) ? [...new Set(list)].filter((k) => Object.hasOwn(names, k)) : []);
+
+/**
+ * Turns a save of version 1 into the present shape. The hero stays whole; the night starts again at dusk,
+ * since places and choices did not exist.
+ * @param {any} old
+ */
+function convert(old) {
+  const { hero = {}, settings = {} } = old;
+  const rites = {};
+  if (hero.owned?.includes?.("crown")) rites.crown = 1;
+  if (hero.owned?.includes?.("veil")) rites.palm = 1;
+  const pacts = {};
+  for (const [n, choice] of Object.entries(hero.pacts || {})) if (NIGHTS[n - 1] && n < NIGHTS.length) pacts[NIGHTS[n - 1].star] = choice;
+  return {
+    ...old,
+    shape: SHAPE,
+    night: Math.min(NIGHTS.length, old.night || 1),
+    hours: undefined,
+    step: "opening",
+    lives: null,
+    // What a night of the first version was worth, so that nobody starts poor.
+    ashes: 60 * Math.max(0, (Number(old.night) || 1) - 1),
+    learned: { ...old.learned },
+    hero: { ...hero, rites, worn: Object.keys(rites), pacts },
+    settings: { ...settings, level: settings.gentle ? "tale" : "fair" },
+  };
+}
 
 /**
  * Rebuilds a valid save from anything: a damaged file must never prevent from playing.
@@ -40,30 +105,56 @@ const whole = (v, low, high, otherwise) => (Number.isFinite(v) ? Math.round(clam
 export function repair(from) {
   const s = newSave();
   if (!from || typeof from !== "object") return s;
-  const { hero = {}, learned = {}, best = {}, settings = {} } = from;
+  if (from.shape === 1) from = convert(from);
+  // A field can be missing, null or of another kind: only objects are read.
+  const [hero, learned, best, settings, trust, done] = ["hero", "learned", "best", "settings", "trust", "done"].map((k) =>
+    from[k] && typeof from[k] === "object" ? from[k] : {},
+  );
   s.started = from.started === true;
-  s.night = whole(from.night, 1, 999, 1);
-  s.wave = whole(from.wave, 0, 3, 0);
+  s.cycle = whole(from.cycle, 1, 99, 1);
+  s.night = whole(from.night, 1, NIGHTS.length, 1);
+  const night = nightAt(s.night);
+  s.hours = whole(from.hours, 0, night.hours + 3, night.hours);
+  s.step = STEPS.includes(from.step) ? from.step : "opening";
+  s.place = typeof from.place === "string" && Object.hasOwn(night.places, from.place) ? from.place : null;
   s.lives = from.lives === null || from.lives === undefined ? null : whole(from.lives, 1, 20, null);
   s.grip = Number.isFinite(from.grip) ? clamp(from.grip, 0, 95) : 0;
-  s.step = from.step === "verdict" ? "verdict" : "camp";
+  s.ashes = whole(from.ashes, 0, 99999, 0);
+  for (const [k, v] of Object.entries(done || {})) {
+    const [n, id] = k.split(".");
+    if (NIGHTS[n - 1] && Object.hasOwn(NIGHTS[n - 1].places, id)) s.done[k] = whole(v, -1, 9, -1);
+  }
+  if (Array.isArray(from.flags))
+    s.flags = [...new Set(from.flags)].filter((f) => typeof f === "string" && /^[a-zA-Z]{1,20}$/.test(f)).slice(0, 80);
+  for (const k of Object.keys(s.trust)) s.trust[k] = whole(trust?.[k], -5, 5, 0);
+  s.voices = known(from.voices, VOICES);
+  s.oaths = known(from.oaths, OATHS).slice(0, OATHS_MAX);
+  s.endings = known(from.endings, ENDINGS);
   s.hero.level = whole(hero.level, 1, 99, 1);
   s.hero.xp = whole(hero.xp, 0, toNext(s.hero.level), 0);
   for (const k of Object.keys(QUALITIES)) s.hero.qualities[k] = whole(hero.qualities?.[k], 0, QUALITY_MAX, 0);
   // One point per level: spent and kept points can never exceed what the level gives.
   const spent = Object.values(s.hero.qualities).reduce((a, b) => a + b, 0);
   s.hero.points = whole(hero.points, 0, Math.max(0, s.hero.level - 1 - spent), 0);
-  const known = (list) => (Array.isArray(list) ? [...new Set(list)].filter((k) => Object.hasOwn(SHARDS, k)) : []);
-  s.hero.owned = known(hero.owned);
-  s.hero.set = known(hero.set)
+  s.hero.owned = known(hero.owned, SHARDS);
+  s.hero.set = known(hero.set, SHARDS)
     .filter((k) => s.hero.owned.includes(k))
     .slice(0, 3);
-  for (const [night, choice] of Object.entries(hero.pacts || {}))
-    if (/^\d+$/.test(night) && ["devour", "soothe"].includes(choice)) s.hero.pacts[night] = choice;
-  for (const k of Object.keys(s.learned)) s.learned[k] = whole(learned[k], 0, 99, 0);
-  for (const k of Object.keys(s.best)) s.best[k] = whole(best[k], 0, 1e7, s.best[k]);
-  for (const k of ["calm", "gentle", "warned"]) s.settings[k] = settings[k] === true;
+  for (const id of Object.keys(RITES)) if (hero.rites?.[id]) s.hero.rites[id] = whole(hero.rites[id], 1, RANK_MAX, 1);
+  const worn = known(hero.worn, s.hero.rites);
+  s.hero.worn = [0, 1].map((i) => (worn.includes(hero.worn?.[i]) ? hero.worn[i] : null));
+  if (s.hero.worn[0] && s.hero.worn[0] === s.hero.worn[1]) s.hero.worn[1] = null;
+  const stars = NIGHTS.map((n) => n.star);
+  for (const [star, choice] of Object.entries(hero.pacts || {}))
+    if (stars.includes(star) && ["devour", "soothe"].includes(choice)) s.hero.pacts[star] = choice;
+  for (const k of Object.keys(s.learned)) s.learned[k] = whole(learned?.[k], 0, 99, 0);
+  for (const k of Object.keys(s.best)) s.best[k] = whole(best?.[k], 0, 1e7, s.best[k]);
+  for (const k of ["calm", "warned"]) s.settings[k] = settings[k] === true;
   for (const k of ["shake", "music", "sound"]) if (Number.isFinite(settings[k])) s.settings[k] = clamp(settings[k]);
+  if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
+  for (const [k, f] of Object.entries(FINE))
+    if (Number.isFinite(settings.fine?.[k])) s.settings.fine[k] = clamp(settings.fine[k], f.low, f.high);
+  if (/^\d+\.\d+\.\d+$/.test(from.seen)) s.seen = from.seen;
   return s;
 }
 
@@ -149,68 +240,58 @@ export function gain(hero, xp) {
 }
 
 /**
- * Shards offered after a wave: three that the player does not have yet, always the same for a wave.
- * @param {object} save
- * @param {number} night
- * @param {number} wave
+ * Ashes brought back from a fight: embers taken, people saved, then what the level and the oaths add.
+ * @param {object} w
  */
-export function offer(save, night, wave) {
-  const left = Object.keys(SHARDS).filter((k) => !SHARDS[k].pact && !save.hero.owned.includes(k));
-  const start = (night * 7 + wave * 3) % Math.max(1, left.length);
-  return [...left.slice(start), ...left.slice(0, start)].slice(0, 3);
-}
+export const harvest = (w) => Math.round((8 + w.tally.embers * 0.2 + w.tally.saved * 3) * w.reward);
 
 /**
- * Ends a wave that was won: rewards, then the next step.
+ * Writes what a fight leaves behind, won or lost.
  * @param {object} save
  * @param {object} w
  */
-export function win(save, w) {
-  const levels = gain(save.hero, w.tally.xp);
+function record(save, w) {
   const { best } = save;
   Object.assign(best, {
     chain: Math.max(best.chain, w.tally.best),
     combo: Math.max(best.combo, w.tally.longest),
     kills: best.kills + w.tally.kills,
+    saved: best.saved + w.tally.saved,
   });
-  save.grip = Math.round(w.grip);
-  // One life comes back between two waves, all of them between two nights.
-  save.lives = Math.min(w.me.lives + 1, buildOf({ ...save.hero, gentle: save.settings.gentle }).lives);
-  if (save.wave === 3) save.step = "verdict";
-  else save.wave++;
-  return levels;
 }
 
 /**
- * Ends a wave that was lost: half of the experience stays, the wave starts again, Algol keeps her share.
+ * Ends a fight that was won. A place then waits for its choice, a star for its verdict.
+ * @param {object} save
+ * @param {object} w
+ * @param {string | null} place null for the star
+ */
+export function win(save, w, place) {
+  const levels = gain(save.hero, w.tally.xp);
+  const ashes = harvest(w);
+  record(save, w);
+  save.ashes += ashes;
+  save.grip = Math.round(w.grip);
+  // One life comes back between two fights, all of them between two nights.
+  save.lives = Math.min(
+    (w.oaths.has("one") ? (save.lives ?? 99) : w.me.lives) + 1,
+    buildOf(save.hero, save.settings.level, save.settings.fine).lives,
+  );
+  if (place) save.place = place;
+  else save.step = "verdict";
+  return { levels, ashes };
+}
+
+/**
+ * Ends a fight that was lost: half of the experience stays, no hour is taken, Algol keeps her share.
  * @param {object} save
  * @param {object} w
  */
 export function fall(save, w) {
   const levels = gain(save.hero, w.tally.xp / 2);
+  record(save, w);
   save.best.falls++;
-  save.best.kills += w.tally.kills;
   save.lives = null;
   save.grip = Math.min(60, save.grip + 10);
-  return levels;
-}
-
-/**
- * Seals the choice made in front of a beaten star and opens the next night.
- * @param {object} save
- * @param {"devour" | "soothe"} choice
- */
-export function decide(save, choice) {
-  save.hero.pacts[save.night] = choice;
-  const shard = choice === "devour" ? "crown" : "veil";
-  if (!save.hero.owned.includes(shard)) {
-    save.hero.owned.push(shard);
-    if (save.hero.set.length < 3) save.hero.set.push(shard);
-  } else if (choice === "devour") {
-    // The crown is already ours: the next stars feed the level instead.
-    save.hero.level++;
-    save.hero.points++;
-  }
-  Object.assign(save, { night: save.night + 1, wave: 0, lives: null, grip: 0, step: "camp" });
-  save.best.night = Math.max(save.best.night, save.night);
+  return { levels, ashes: 0 };
 }

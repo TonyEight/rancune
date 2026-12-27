@@ -5,16 +5,18 @@ import { createDirector } from "./director.js";
 import { $, pause } from "./dom.js";
 import { createHud } from "./hud.js";
 import { createStage } from "./render.js";
-import { decide, fall, load, offer, win } from "./save.js";
-import { createScreens, nightName, waveName } from "./screens.js";
-import { DEFEAT, linesBefore, PROLOGUE, VERDICT, VERDICTS } from "./story.js";
+import { apply, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest } from "./fate.js";
+import { FIGHTS } from "./fights.js";
+import { nightName } from "./map.js";
+import { nightAt } from "./nights.js";
+import { fall, load, win } from "./save.js";
+import { createScreens } from "./screens.js";
+import { DEFEAT, ENDINGS, PROLOGUE, STARS_SAY } from "./story.js";
+import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { newWorld, step, STEP } from "./world.js";
 
 /** Longest slice of time handled at once: after a slow picture, the fight slows down instead of jumping. */
 const LONGEST = 0.05;
-
-/** Music of each wave. */
-const SCORES = ["hunt", "procession", "duel", "star"];
 
 /** Starts the game. */
 async function start() {
@@ -38,7 +40,7 @@ async function start() {
   const director = createDirector(stage, taste);
   const controls = createControls(canvas, () => stage);
   const hud = createHud(controls, save);
-  const screens = createScreens({ save, audio, taste, director });
+  const screens = createScreens({ save, audio, taste, director, pose: (place) => pose(place) });
   director.show = hud.cry;
   director.sound = audio.cue;
   for (const event of ["pointerdown", "keydown"]) addEventListener(event, () => audio.wake(), { capture: true });
@@ -128,14 +130,22 @@ async function start() {
   /** Puts the ship in front of the camera, for the menus. */
   const pose = (place) => {
     const wide = stage.aspect > 1;
+    director.hideShip = false;
     director.scripted = true;
     director.fade = 1;
     if (place === "title") {
       director.puppet = { x: 0, y: -1.4, size: 1.15, safe: 0, grip: 45, vx: 0, vy: 0, form: 2 };
       Object.assign(director.aim, { x: 0, y: 1.2, zoom: 1.08, roll: 0.06, yaw: 0.2, pitch: -0.25, speed: 1.2 });
       Object.assign(director, { starSize: wide ? 0.27 : 0.2, starAt: wide ? 0.62 : 0.33, starOpen: 1 });
+    } else if (place !== "hull") {
+      // The map and the dialogues: the city of the night, and its star that rises as the hours go.
+      const { hours } = nightAt(save.night);
+      const near = 1 - save.hours / hours;
+      director.hideShip = true;
+      Object.assign(director.aim, { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 1.4 });
+      Object.assign(director, { starSize: (wide ? 0.16 : 0.1) + 0.07 * near, starAt: 0.79 - 0.02 * near, starOpen: near > 0.7 ? 1 : 0 });
     } else {
-      // Between two waves the hull turns slowly, and shows how much of it Algol has taken.
+      // Between two fights the hull turns slowly, and shows how much of it Algol has taken.
       const grip = save.grip;
       const form =
         1 +
@@ -159,37 +169,48 @@ async function start() {
     }
   };
 
-  /** Plays the wave written in the save. Resolves with "won", "over" or "leave". */
-  const fight = async () => {
-    const { night, wave } = save;
+  /**
+   * Plays a fight. Resolves with "won", "over" or "leave", then the fight as it ended.
+   * @param {string} name
+   * @param {string} title
+   */
+  const fight = async (name, title) => {
+    const { night } = save;
+    const { star } = nightAt(night);
+    const { score, heat = 0.35 } = FIGHTS[name];
     world = newWorld({
-      seed: night * 1000 + wave * 10 + save.best.falls,
-      wave,
+      seed: night * 1000 + Object.keys(FIGHTS).indexOf(name) * 10 + save.best.falls + save.cycle * 7919,
+      fight: name,
       night,
-      hero: { ...save.hero, gentle: save.settings.gentle },
+      hero: save.hero,
       lives: save.lives ?? undefined,
       grip: save.grip,
+      level: save.settings.level,
+      fine: save.settings.fine,
+      oaths: save.oaths,
+      cycle: save.cycle,
     });
-    director.open(wave);
+    director.open(star, name);
     Object.assign(director, { starSize: null, starAt: null, starOpen: 0 });
     controls.reset();
     controls.live = true;
     [spare, running] = [0, true];
-    hud.open();
-    hud.announce(nightName(night), waveName(night, wave));
-    audio.score(SCORES[wave], wave === 3 ? 0.55 : 0.35);
+    hud.open(world);
+    hud.announce(nightName(night), title);
+    audio.score(score, heat);
     audio.cue("launch");
     director.launch({ grip: world.grip });
     canvas.focus();
-    const heat = setInterval(() => {
+    // The music grows with the fight, with the wounds of the boss and with the fervour.
+    const warm = setInterval(() => {
       if (!world) return;
-      const { beat } = world;
       const boss = world.foes.find((f) => f.boss);
-      audio.score(SCORES[world.wave], boss ? 1 - 0.35 * (boss.life / boss.full) : 0.35 + 0.1 * Math.max(0, beat.i));
+      const { i } = world.beat;
+      audio.score(score, (boss ? 1 - 0.35 * (boss.life / boss.full) : heat + 0.1 * Math.max(0, i)) + 0.05 * world.tier);
     }, 1000);
     const how = await new Promise((done) => (end = done));
     end = null;
-    clearInterval(heat);
+    clearInterval(warm);
     controls.live = false;
     const ended = world;
     if (how === "over") {
@@ -204,84 +225,157 @@ async function start() {
     running = false;
     world = null;
     hud.close();
-    director.open(wave);
+    director.open(star);
     return [how, ended];
+  };
+
+  /** Dialogue in front of the city, when there is something to say. */
+  const talk = async (lines) => {
+    if (!lines.length) return;
+    pose("talk");
+    await screens.talk(lines);
+  };
+
+  /**
+   * Fights until it is won or given up. Resolves with true once won.
+   * @param {string} name
+   * @param {string} title
+   * @param {string | null} place null for the star
+   */
+  const beat = async (name, title, place) => {
+    for (let falls = 0; ;) {
+      const [how, w] = await fight(name, title);
+      if (how === "leave") return false;
+      if (how === "over") {
+        falls++;
+        const { levels } = fall(save, w);
+        screens.keep();
+        pose("map");
+        if (await screens.defeat(w, levels, DEFEAT[save.best.falls % DEFEAT.length], falls)) continue;
+        return false;
+      }
+      const gained = win(save, w, place);
+      save.oaths = [];
+      screens.keep();
+      pose("hull");
+      // A place that already gives a rite or a shard leaves nothing else.
+      const { gives } = place ? nightAt(save.night).places[place] : {};
+      const choices = gives?.rite || gives?.shard ? [] : offer(save, save.night * 11 + Object.keys(save.done).length);
+      await screens.result(w, gained, choices);
+      return true;
+    }
+  };
+
+  /** What happens once a place is reached or won: words, gifts, question, consequence. Written at the end only. */
+  const settle = async () => {
+    const id = save.place;
+    const { lines, gives, ask: question, answers } = encounter(save, id);
+    await talk(lines);
+    const first = apply(save, gives);
+    if (first.length) (pose("map"), await screens.gains(first));
+    let answer = null;
+    if (answers.length) {
+      pose("map");
+      answer = await screens.choice(question, answers);
+      const got = apply(save, answer.do);
+      await talk(heard(save, answer.after));
+      if (got.length) (pose("map"), await screens.gains(got));
+    }
+    leavePlace(save, id, answer?.i);
+    screens.keep();
+  };
+
+  /** Goes to the star of the night. */
+  const faceStar = async () => {
+    const { star, name } = nightAt(save.night);
+    rest(save);
+    screens.keep();
+    if (told !== star) await talk(heard(save, STARS_SAY[star].before));
+    told = star;
+    await beat(star, name, null);
+  };
+  let told = "";
+
+  /** In front of the beaten star. */
+  const judge = async () => {
+    const { star } = nightAt(save.night);
+    const words = STARS_SAY[star];
+    audio.score("title", 0.5);
+    director.open(star, star);
+    await talk(heard(save, words.beaten));
+    pose("talk");
+    if (save.night === LAST_NIGHT) {
+      const id = await screens.ending();
+      const lines = heard(save, ENDINGS[id].lines);
+      finish(save, id);
+      screens.keep();
+      director.strike(3, 1);
+      await screens.talk(lines);
+      await screens.theEnd(id);
+      told = "";
+      return;
+    }
+    const choice = await screens.verdict();
+    const lines = heard(save, words[choice]);
+    const got = decide(save, choice);
+    screens.keep();
+    director.strike(choice === "devour" ? 2 : 3, 1);
+    director.tremble(1);
+    director.shock(0, 0, 2, 1.4);
+    await screens.talk(lines);
+    await screens.gains(got);
   };
 
   install();
   requestAnimationFrame(frame);
+  const night = () => director.open(nightAt(save.night).star);
+  night();
   pose("title");
   if (!save.settings.warned) await screens.warning();
+  if (justUpdated()) screens.notice(`C'est fait : version ${VERSION}.`);
   audio.score("title", 0.5);
   await screens.title();
 
   if (!save.started) {
-    Object.assign(director, { puppet: null, hideShip: true });
+    pose("talk");
     await screens.talk(PROLOGUE);
+    await screens.level();
     save.started = true;
+    openNight(save);
     screens.keep();
   }
 
-  let talked = "";
   for (;;) {
-    director.hideShip = false;
+    ask();
     if (save.step === "verdict") {
-      pose("camp");
-      audio.score("title", 0.5);
-      director.hideShip = true;
-      director.open(3);
-      director.hideShip = true;
-      await screens.talk(VERDICT);
-      const choice = await screens.verdict();
-      decide(save, choice);
-      screens.keep();
-      director.strike(choice === "devour" ? 2 : 3, 1);
-      director.tremble(1);
-      director.shock(0, 0, 2, 1.4);
-      await screens.talk(VERDICTS[choice].after);
+      await judge();
       continue;
     }
-    director.open(save.wave);
-    pose("camp");
+    night();
     audio.score("camp", 0.5);
-    const here = `${save.night}.${save.wave}`;
-    if (talked !== here) {
-      talked = here;
-      director.hideShip = true;
-      await screens.talk(linesBefore(save.night, save.wave));
-      director.hideShip = false;
-    }
-    await screens.camp();
-    for (;;) {
-      const [how, w] = await fight();
-      if (how === "leave") break;
-      if (how === "over") {
-        const levels = fall(save, w);
-        screens.keep();
-        pose("camp");
-        director.hideShip = true;
-        if (await screens.defeat(w, levels, DEFEAT[save.best.falls % DEFEAT.length])) continue;
-        break;
-      }
-      const choices = offer(save, save.night, save.wave);
-      const levels = win(save, w);
+    if (save.step === "opening") {
+      const { lines, event } = dusk(save);
+      await talk(lines);
+      const got = apply(save, event);
+      save.step = "map";
       screens.keep();
-      pose("camp");
-      await screens.result(w, levels, choices);
-      break;
+      if (got.length) (pose("map"), await screens.gains(got));
     }
+    if (save.place) {
+      await settle();
+      continue;
+    }
+    pose("map");
+    const id = await screens.map();
+    if (id === null) {
+      await faceStar();
+      continue;
+    }
+    const place = nightAt(save.night).places[id];
+    await talk(heard(save, place.intro));
+    if (place.fight) await beat(place.fight, place.name, id);
+    else save.place = id;
   }
-}
-
-/**
- * Keeps a copy of the game for playing without a network, when it is served by a site of its own.
- * Opened from a disk or inside another page, there is nothing to install.
- */
-function install() {
-  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
-  if (window.top !== window || !navigator.serviceWorker || !$("html").dataset.site) return;
-  document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "rancune.webmanifest" }));
-  navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 /**

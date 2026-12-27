@@ -28,8 +28,17 @@ export function brain(w, seed, level = "usual") {
       if (w.held.t >= will) input.press = true;
     } else will = 0;
     if (w.mode === "fight") {
+      if (w.rites.length && tick % 20 === 0) {
+        // Rites leave when many enemies are there, or many shots are close.
+        const [crowd, danger] = [
+          w.foes.filter((f) => !f.away && f.kind !== "soul").length,
+          w.orbs.filter((o) => Math.hypot(o.x - w.me.x, o.y - w.me.y) < 2.6).length,
+        ];
+        const slot = tick % 40 === 0 ? 0 : 1;
+        if (w.charge > 55 && (crowd > 3 || danger > 5) && chance(luck) < skill.aim) input.rite = slot;
+      }
       const marked = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away).length;
-      const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away).length));
+      const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away && !f.unmarked).length));
       if (marked >= many && w.charge > 22 && w.seized <= 0) input.hold = false;
       if (tick % skill.react === 0) {
         const cost = (x, y) => {
@@ -42,8 +51,16 @@ export function brain(w, seed, level = "usual") {
             }
           }
           for (const z of w.zones) if (z.t < z.warn + z.last && inZone(z, x, y, 0.45)) c += 20 * skill.see;
-          for (const f of w.foes) if (!f.away) c += Math.max(0, 1.9 - Math.hypot(f.x - x, f.y - y)) * 8;
-          const prey = w.foes.filter((f) => !f.away && !f.mark).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || w.foes[0];
+          for (const f of w.foes) if (!f.away && f.kind !== "soul") c += Math.max(0, 1.9 - Math.hypot(f.x - x, f.y - y)) * 8;
+          const prey =
+            w.foes
+              .filter((f) => !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0))
+              .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || w.foes[0];
+          // People in the air and embers are worth a detour, not a wound.
+          const soul = w.foes.find((f) => f.kind === "soul" && f.y < 3);
+          if (soul) c += Math.hypot(soul.x - x, soul.y - y) * 0.9 * skill.see;
+          const relic = w.relics[0] ?? w.embers[0];
+          if (relic) c += Math.hypot(relic.x - x, relic.y - y) * 0.5 * skill.see;
           if (prey) c += Math.abs(prey.x - x) * 0.8;
           return c + Math.abs(y + 5) * 0.35 + Math.max(0, Math.abs(x) - 3.8) * 2;
         };
@@ -66,18 +83,58 @@ export function brain(w, seed, level = "usual") {
 }
 
 /**
- * Plays one wave to its end.
- * @param {{ seed: number, wave: number, night?: number, hero?: object, lives?: number, level?: string, limit?: number }} from
+ * Plays one fight to its end.
+ * @param {{ seed: number, fight: string, night?: number, hero?: object, lives?: number, robot?: string, limit?: number }} from
  */
-export function play({ seed, wave, night = 1, hero = {}, lives, level = "usual", limit = 400 }) {
-  const w = newWorld({ seed, wave, night, hero, lives });
-  const act = brain(w, seed, level);
+export function play({ seed, fight, night = 1, robot = "usual", limit = 420, ...more }) {
+  const w = newWorld({ seed, fight, night, hero: {}, ...more });
+  const act = brain(w, seed, robot);
   const events = {};
   while (w.t < limit && w.mode !== "over" && w.mode !== "won") {
     step(w, act());
-    for (const e of w.events)
-      events[e.type === "blow" ? `blow:${e.blow}` : e.type] = (events[e.type === "blow" ? `blow:${e.blow}` : e.type] || 0) + 1;
+    for (const e of w.events) {
+      const name = e.type === "blow" ? `blow:${e.blow}` : e.type;
+      events[name] = (events[name] || 0) + 1;
+    }
     w.events.length = 0;
   }
   return { mode: w.mode, time: w.t, lives: w.me.lives, grip: w.grip, tally: w.tally, events, world: w };
+}
+
+/** Fights of each night, the star last. */
+const NIGHTS = [
+  ["quay", "market", "clinic", "pier", "betelgeuse"],
+  ["tunnel", "cranes", "register", "antares"],
+  ["school", "ferry", "hush", "mira"],
+  ["guard", "names", "capella"],
+  ["house", "water", "algol"],
+];
+
+/**
+ * Night of a fight.
+ * @param {string} fight
+ */
+export const nightOf = (fight) => NIGHTS.findIndex((n) => n.includes(fight)) + 1;
+
+/**
+ * Hero of an ordinary player on a night: points spread evenly, two rites found on the way.
+ * @param {number} night
+ * @param {boolean} late whether the fights of the night have already been won
+ */
+export function heroOf(night, late = false) {
+  const points = Math.round((night - 1) * 4.2 + (late ? 3 : 1));
+  const keys = ["power", "will", "rate", "reflex"];
+  const qualities = Object.fromEntries(keys.map((k, i) => [k, Math.floor((points + 3 - i) / 4)]));
+  const worn =
+    night === 1 && !late
+      ? []
+      : [
+          ["swarm", "suture"],
+          ["palm", "grasp"],
+          ["web", "sting"],
+          ["toll", "absence"],
+          ["suns", "call"],
+        ][night - 1];
+  const rank = Math.min(3, 1 + Math.floor(night / 2));
+  return { qualities, worn, rites: Object.fromEntries(worn.map((k) => [k, rank])), set: ["tooth", "nail", "breath"].slice(0, night) };
 }

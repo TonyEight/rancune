@@ -20,8 +20,8 @@ export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trai
 /** Codes of the signs, in the order of the Signs program. */
 export const SIGN = { orb: 0, needle: 1, sigil: 2, line: 3, ring: 4, danger: 5, zone: 6, arc: 7 };
 
-/** Colours of light: enemy, Algol, bone. */
-export const HUE = { red: 0, pale: 1, bone: 2, ink: 3 };
+/** Colours of light: enemy, Algol, bone, ink, then the ones of the other stars. Gold is also the one of embers. */
+export const HUE = { red: 0, pale: 1, bone: 2, ink: 3, gold: 4, violet: 5, jade: 6 };
 
 /** Material of a model when the director does not say otherwise. */
 const PLAIN = {
@@ -152,7 +152,7 @@ export function createStage(canvas, modelData) {
     if (W === stage.width && H === stage.height && targets[0]?.w === sw) return;
     [canvas.width, canvas.height] = [W, H];
     targets.forEach((t) => t.drop());
-    targets = [target(gl, sw, sh, true)];
+    targets = [target(gl, sw, sh, true, true)];
     for (const k of [4, 4, 16, 16]) targets.push(target(gl, Math.max(2, Math.ceil(sw / k)), Math.max(2, Math.ceil(sh / k))));
     Object.assign(stage, { width: W, height: H, aspect: W / H, pitch: clamp(Math.min(W / 120, H / 190), 3.6, 11) });
   }
@@ -222,8 +222,10 @@ export function createStage(canvas, modelData) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, main.frame);
     gl.viewport(0, 0, main.w, main.h);
     gl.depthMask(true);
-    gl.clearColor(0, 0, 0, 1);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
 
@@ -301,6 +303,8 @@ export function createStage(canvas, modelData) {
       gl.depthMask(true);
     }
 
+    // The bodies also write their shape, on the second surface.
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     gl.useProgram(mesh.p);
     const lamps = new Float32Array(16);
     const lampLight = new Float32Array(12);
@@ -323,7 +327,10 @@ export function createStage(canvas, modelData) {
     // Solid models first, ghosts after: they let what is behind them show through.
     for (const ghosts of [false, true]) {
       gl.depthMask(!ghosts);
-      if (ghosts) gl.blendFunc(gl.ONE, gl.ONE);
+      if (ghosts) {
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]);
+        gl.blendFunc(gl.ONE, gl.ONE);
+      }
       for (const [name, matrix, asked] of stage.models) {
         const m = { ...PLAIN, ...asked };
         if (m.ghost < 1 !== ghosts) continue;
@@ -376,6 +383,7 @@ export function createStage(canvas, modelData) {
       uScene: { unit: 1, texture: main.texture },
       uNear: { unit: 2, texture: near.texture },
       uWide: { unit: 3, texture: wide.texture },
+      uForm: { unit: 4, texture: main.form },
       uSize: size,
       uTime: time,
       uBoil: beat % 997,
