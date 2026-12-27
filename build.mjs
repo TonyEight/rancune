@@ -21,7 +21,7 @@ const journal = await readFile("CHANGELOG.md", "utf8");
 const [, released] = journal.match(/^## (\d{2}\/\d{2}\/\d{4})/m);
 
 /** The three latest changes, as the player reads them: titles in bold of the latest entry of the changelog. */
-const news = [...journal.split(/^## /m)[1].matchAll(/^- \*\*(.+?)\*\*/gm)]
+const news = [...journal.matchAll(/^- \*\*(.+?)\*\*/gm)]
   .slice(0, 3)
   .map(([, title]) => title[0].toLowerCase() + title.slice(1))
   .join(", ")

@@ -5,7 +5,7 @@
  * the settings of the picture (camera, star, ink), the stage draws them and forgets the lists.
  */
 import { airCopy } from "./airs.js";
-import { FACE, FACE_SHADOW } from "./faces.js";
+import { FACE, FACE_DEPTH } from "./faces.js";
 import { loadPeople } from "./people.js";
 import { batch, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
 import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY } from "./shaders.js";
@@ -154,7 +154,7 @@ export function createStage(canvas, modelData, peopleData) {
   const [mesh, sky, city, disc, effects, signs, blur, ink, gaze, face] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE, FACE].map(
     make,
   );
-  const faceShadow = make(FACE_SHADOW);
+  const faceDepth = make(FACE_DEPTH);
   const empty = gl.createVertexArray();
 
   const towers = batch(gl, box(), [4, 3], 420, gl.TRIANGLES);
@@ -296,11 +296,11 @@ export function createStage(canvas, modelData, peopleData) {
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(faceShadow.p);
+    gl.useProgram(faceDepth.p);
     return stage.faces.slice(0, 2).map((asked, i) => {
       const uSun = sunView(asked[1], way);
       gl.viewport(i * SHADE, 0, SHADE, SHADE);
-      bust(faceShadow, asked, { uView: uSun, uSun });
+      bust(faceDepth, asked, { uView: uSun, uSun });
       return uSun;
     });
   };
@@ -421,6 +421,17 @@ export function createStage(canvas, modelData, peopleData) {
     if (stage.faces.length) {
       // The mask of the skin is under one: with blending, the back of the head would show through it.
       gl.disable(gl.BLEND);
+      // Depths first, then the paint of what is in front only.
+      gl.useProgram(faceDepth.p);
+      gl.colorMask(false, false, false, false);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(0, 8);
+      for (const asked of stage.faces) bust(faceDepth, asked, { uView: stage.view, uSun: FAR });
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.colorMask(true, true, true, true);
+      // Without writing depths, the card can drop a hidden point before painting it, even in a program that cuts.
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       gl.useProgram(face.p);
       set(gl, face.u, {
@@ -435,6 +446,8 @@ export function createStage(canvas, modelData, peopleData) {
         uRimLight: air.rim,
       });
       stage.faces.forEach((asked, i) => bust(face, asked, { uShade: shade, uSlot: i, uSun: suns[i] ?? FAR }));
+      gl.depthFunc(gl.LESS);
+      gl.depthMask(true);
       gl.enable(gl.BLEND);
     }
 

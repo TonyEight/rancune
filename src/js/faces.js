@@ -14,6 +14,7 @@ const MOVE = `
 in vec3 aAt;in vec2 aShade;in vec4 aNormal;in vec3 aRest;in float aBind;
 uniform mat4 uView,uModel,uSun;uniform float uScale,uHead,uTotal,uMuscle[12];uniform highp sampler2D uMuscles;
 uniform vec4 uNeck,uBrow;
+invariant gl_Position;
 out vec3 vRest,vWorld,vNormal,vRound;out vec2 vShade;out float vKind;out vec3 vSun;
 void turn(inout vec2 v,float a){float c=cos(a),s=sin(a);v=vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
 vec3 pull(int line,int id){int i=line*int(uTotal)+id;return texelFetch(uMuscles,ivec2(i&1023,i>>10),0).xyz;}
@@ -37,8 +38,23 @@ void main(){
 /** Names of the locations of the program. */
 const PLACES = ["aAt", "aShade", "aNormal", "aRest", "aBind"];
 
-/** What the light sees: only how far each point is from it. */
-export const FACE_SHADOW = { attributes: PLACES, vertex: MOVE, fragment: "void main(){}" };
+/** What is cut out of a face: ears under long hair, the chest under the coat, and lashes one by one. */
+const CUT = `bool cut(vec3 r,float kind){float x=abs(r.x);if(uHead<.5)return false;
+  if(kind<.5)return r.y<-1.42||uSkull.x<.5&&x>.50&&r.z<.12&&r.y>-.40&&r.y<.30;
+  return kind>6.5&&length(vec3(x,r.y,r.z)-vec3(.216,.018,.405))>.128+.055*uLash-abs(fract(x*38.)-.5)*.030;}
+`;
+
+/**
+ * How far each point is, and nothing else: for the light first, then for the eye. The painting is long, so it only
+ * happens where this pass has left the nearest point.
+ */
+export const FACE_DEPTH = {
+  attributes: PLACES,
+  vertex: MOVE,
+  fragment: `
+in vec3 vRest;in float vKind;uniform vec2 uSkull;uniform float uLash,uHead;
+${CUT}void main(){if(cut(vRest,vKind))discard;}`,
+};
 
 /** Program of the busts. Whatever is painted on a face is placed on the average face of people.js. */
 export const FACE = {
@@ -51,18 +67,17 @@ uniform vec3 uEye,uKeyWay,uKeyLight,uFillWay,uFillLight,uRimLight;uniform float 
 uniform vec3 uSkin,uHair,uTips,uCloth,uTrim,uIris,uIris2,uLips,uBrowInk;
 uniform vec2 uSkull;uniform vec4 uLids,uBrow,uPaint,uGaze,uMarks;uniform float uChild,uCrease,uLine,uLash,uHead,uSlot;uniform sampler2DShadow uShade;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
-float stroke(float d,float w){return smoothstep(w,w*.25,abs(d));}
+${CUT}float stroke(float d,float w){return smoothstep(w,w*.25,abs(d));}
 /* Share of the light stopped by the rest of the person: hair on the brow, nose on the cheek, chin on the neck. */
 float veil(){vec3 q=vSun*.5+.5;if(any(lessThan(q,vec3(.01)))||any(greaterThan(q,vec3(.99))))return 0.;q.x=(q.x+uSlot)*.5;q.z-=.0065;float s=0.;
   for(int i=0;i<4;i++)s+=texture(uShade,q+vec3(float(i&1)-.5,float(i>>1)-.5,0.)*vec3(.0007,.0014,0.));return 1.-s*.25;}
 void main(){
+  if(cut(vRest,vKind))discard;
   vec3 r=vRest,n=normalize(vNormal),v=normalize(uEye-vWorld);float way=r.x<0.?-1.:1.,x=abs(r.x),ao=vShade.x;
   vec3 e=vec3(x,r.y,r.z)-vec3(.216,.018,.405);float R=length(e);
   bool head=uHead>.5,hair=!head&&vKind>.5,cloth=!head&&vKind<-.4,ball=head&&vKind>5.5&&vKind<6.5;
-  /* Long hair hides the ears. */
-  if(head&&vKind<.5&&uSkull.x<.5&&x>.50&&r.z<.12&&r.y>-.40&&r.y<.30)discard;
   /* Lashes: ink, cut in points. */
-  if(head&&vKind>6.5){float cut_=abs(fract(x*38.)-.5)*.030;if(R>.128+.010*uLash+.045*uLash-cut_)discard;color=vec4(uBrowInk*.12,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),.86);return;}
+  if(head&&vKind>6.5){color=vec4(uBrowInk*.12,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),.86);return;}
   vec4 g=N(r.xy*.55+.13)*.6+N(r.zy*.55+.4)*.4;float fine=N(r.xy*2.3).a*.5+N(r.zy*2.3+.2).a*.5;
   vec3 base,shadow,add=vec3(0.);float roots=9.,gloss_=0.,round_=0.,gloss=0.,sharp=20.,soft=.10,wrap=0.,flesh=0.;
   if(ball){
@@ -84,7 +99,6 @@ void main(){
     color=vec4(c,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),1.);return;
   }
   /* Shaved or tight hair is painted on the skull, down to its own line. */
-  if(head&&vKind<.5&&r.y<-1.42)discard;
   if(head&&vKind<.5&&uMarks.w<.5){float line=max(uLine-.92*x*x-1.3*max(.24-r.z,0.),mix(-.40,-.06,smoothstep(-.34,.06,r.z)))+.03*(N(vec2(r.x*2.8+r.z*2.,.3)).a-.5);roots=line-r.y;hair=r.y>line+.02*fine&&(x<.505||length(vec2((r.z+.15)/.27,(r.y+.06)/.19))>1.);}
   if(hair){
     if(head)ao=max(ao,.86);

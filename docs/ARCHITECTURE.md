@@ -63,7 +63,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 1. `tools/people.py` lit les données libres de MakeHuman et règle l'âge, l'ossature et les traits des sept personnes. Toutes gardent le même maillage : un sourire sert donc à tout le monde. Les dents et le fond de la bouche sont refaits.
 2. `tools/wardrobe.py` sculpte cheveux, foulard, barbe, lunettes et manteaux sur chaque crâne, puis Blender mesure la lumière cachée dans les plis.
 3. `people.bin` transporte peu de points. `people.js` les lisse au démarrage, une seule fois.
-4. `faces.js` tire les douze muscles, puis peint. La peinture est placée sur le visage moyen : elle suit les traits de chacun, quoi que fasse le visage.
+4. `faces.js` tire les douze muscles, relève les profondeurs, puis peint seulement ce qui est devant : peindre un visage est l'étape la plus coûteuse d'un dialogue. La peinture est placée sur le visage moyen : elle suit les traits de chacun, quoi que fasse le visage.
 
 ## Un dialogue, étape par étape
 

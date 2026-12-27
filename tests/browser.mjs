@@ -84,17 +84,18 @@ export const screen = (page, name) => page.locator(`#screen.${name}`).waitFor();
 
 /** Skips a dialogue, when there is one, until the given screen comes. */
 export async function skipTo(page, name) {
+  // A click waits for several pictures, and a talk drawn without a graphics card gives three per second.
   for (let i = 0; i < 40; i++) {
     if (await page.locator(`#screen.${name}`).count()) return;
     if (await page.locator("#screen.chapter .main").count())
       await page
         .locator("#screen.chapter .main")
-        .click({ timeout: 2000 })
+        .click({ timeout: 8000 })
         .catch(() => {});
     if (await page.locator(".skip").count())
       await page
         .locator(".skip")
-        .click({ timeout: 2000 })
+        .click({ timeout: 8000 })
         .catch(() => {});
     await page.waitForTimeout(100);
   }

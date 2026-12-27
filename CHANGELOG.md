@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.3.0, des dialogues plus légers
+
+### Corrections
+
+- **Des dialogues plus légers** : seul ce qui se voit d'un visage est peint. Une image demande environ 18 % de calcul en moins qu'en 3.2.0, mesuré sans carte graphique.
+- L'annonce d'une version montre toujours trois changements, même quand la dernière n'en apporte qu'un.
+
 ## 27/12/2026 - Version 3.2.1, des gros plans qui montrent la bouche
 
 ### Corrections
