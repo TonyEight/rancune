@@ -41,7 +41,7 @@ Il a dit à quarante et une personnes que le bac suivant arrivait. Mèches en d�
 
 ![Nova sur fond orange à rayons noirs, l'oeil droit rouge, trois larmes d'encre sous l'oeil](03-nova.webp)
 
-Sa soeur, partie devant. Les cheveux tombent d'un seul côté. **Ses marques** sont trois larmes d'encre, chacune plus petite que la précédente. Son rouge est le seul du jeu qui ne vise pas toujours le joueur.
+Sa soeur, partie devant. Des mèches passent devant l'oeil qu'elle a cédé, sans le cacher. **Ses marques** sont trois larmes d'encre, chacune plus petite que la précédente. Son rouge est le seul du jeu qui ne vise pas toujours le joueur.
 
 ## 4. Suri Kanté
 
@@ -61,13 +61,15 @@ Elle commande les Veilleurs et ne hausse pas la voix. Son visage bouge moins que
 
 Trois visages de Port-Sel, trois tissus. Awa porte le foulard de son atelier. Josué garde le col qu'il avait dans l'eau. L'enfant a un gilet orange trop grand, le même orange que les deux bandes du vaisseau.
 
+**D'où viennent ces visages.** Les sept têtes partent du corps humain de MakeHuman, un modèle libre, puis chacune reçoit son âge, son ossature et ses traits. Les cheveux, le foulard, la barbe et les manteaux sont sculptés sur ce crâne avec Blender. Le jeu fait le reste : la peau, les ombres, l'encre et les expressions.
+
 ## 7. Quatorze humeurs
 
 ![Quatorze visages, chacun dans une humeur différente, et six formes de bouche](07-emotions.webp)
 
 Chaque réplique porte une humeur. Elle règle les sourcils, les paupières, les coins de la bouche, la nuque et le regard, puis choisit le cadre, la lumière et le fond. Deux répliques qui se suivent n'ont jamais le même cadre.
 
-**Les lèvres suivent les lettres du texte.** Un "o" arrondit, un "m" ferme, un "a" ouvre la mâchoire. Celui qui écoute réagit aussi.
+**Les lèvres suivent les lettres du texte.** Douze muscles, les mêmes pour les sept visages, tirent la peau. Un "o" arrondit, un "m" ferme, un "a" ouvre la mâchoire. Celui qui écoute réagit aussi.
 
 ## 8. Le vaisseau
 

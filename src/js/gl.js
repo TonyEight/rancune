@@ -65,6 +65,7 @@ export function set(gl, u, values) {
       gl.bindTexture(gl.TEXTURE_2D, v.texture);
       gl.uniform1i(at, v.unit);
     } else if (v.length === 16) gl.uniformMatrix4fv(at, false, v);
+    else if (v.length === 12) gl.uniform1fv(at, v);
     else if (v.length === 2) gl.uniform2fv(at, v);
     else if (v.length === 3) gl.uniform3fv(at, v);
     else gl.uniform4fv(at, v);
@@ -130,6 +131,27 @@ export function target(gl, w, h, depth = false, shape = false) {
 }
 
 /**
+ * A surface that only keeps how far things are from the light, read afterwards as a shadow.
+ * @param {WebGL2RenderingContext} gl
+ * @param {number} w
+ * @param {number} h
+ */
+export function shadowTarget(gl, w, h) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  const frame = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  return { texture, frame };
+}
+
+/**
  * Repeating noise in four channels, each one with several sizes of grain: smoke, bone, ink and fire.
  * @param {WebGL2RenderingContext} gl
  * @param {() => number} random
@@ -183,6 +205,7 @@ export function loadModels(gl, data) {
       ...mesh(gl, new Uint8Array(data, at, vertices * 12), new Uint8Array(data, at + vertices * 12, triangles * 6)),
       scale,
       count: triangles * 3,
+      rows: new DataView(data, at, vertices * 12),
     };
   }
   return models;

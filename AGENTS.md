@@ -11,7 +11,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Play: `npm start`, then the address shown.
 - Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
 - Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
-- Models: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification).
+- Models: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification). People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (same modules plus `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
 
 ## Done means
 
@@ -40,6 +40,9 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - The day exchanges ink and paper: a colour written by hand in the style sheet disappears there. Use the variables.
 - A list that can be taller than a small phone is never centred with `justify-content`: its top becomes unreachable.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
+- `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
+- The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
+- Blending is off while faces are drawn: the alpha of their colour carries the matter for the ink.
 - The build refuses a page over 4 MB. Make room first; raising the limit is the owner's decision.
 - Prettier breaks `src/index.html`: format with `npx prettier@3 --write` on scripts and styles only.
 
@@ -58,6 +61,7 @@ Reopen one only for a new fact, and name that fact.
 - Difficulty never closes a place, a rite or an ending.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act, a ship of black glass. The owner found the former picture monotonous and the bone ship soft.
 - The art book never shows the last two nights: no `ash` nor `noon` air.
+- Faces, 27/12/2026: the heads start from MakeHuman (public domain, CC0) and are prepared in Blender, at the request of the owner, who found the ones sculpted by formulas erratic and Nova not feminine. Real proportions first, then one exaggerated feature per person. Only its data, never its code (AGPL).
 - Everything is drawn and synthesised by the page: no image and no audio file. It is what keeps the picture in one hand and the weight low.
 - No runtime dependency, no measurement of the player, no compulsory account. One other site is allowed since 27/12/2026, at the request of the owner: the Google Drive of the player, only if `site.json` carries an identifier and only when the player asks. Never a server of ours, never a wider right than `drive.appdata`, never a client secret in the repository.
 - The version number is computed at each commit by `hooks/pre-commit`, from the share of code changed since `origin/main`: never write it by hand. `npm install` enables the hook.

@@ -33,6 +33,7 @@ const letters = css.slice(css.indexOf(".wordmark .far"), css.indexOf(".title .na
 const own = await readFile(new URL("artbook.css", import.meta.url), "utf8");
 
 const studio = await build({ entryPoints: [new URL("artbook.js", import.meta.url).pathname], bundle: true, write: false, format: "iife" });
+const people = (await readFile(new URL("src/models/people.bin", root))).toString("base64");
 const models = (await readFile(new URL("src/models/models.bin", root))).toString("base64");
 
 const path = ["/opt/pw-browsers/chromium"].find((p) => existsSync(p));
@@ -43,7 +44,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1800, height: 1200 } });
 page.on("pageerror", (e) => console.error(e.message));
 await page.setContent(`<!doctype html><html lang="fr"><style>${fonts.join("")}${letters}${own}</style><main></main>`);
-await page.addScriptTag({ content: `window.MODELS="${models}"` });
+await page.addScriptTag({ content: `window.MODELS="${models}";window.PEOPLE="${people}"` });
 await page.addScriptTag({ content: studio.outputFiles[0].text });
 
 const only = process.argv.slice(2);

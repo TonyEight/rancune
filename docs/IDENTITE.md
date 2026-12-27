@@ -47,7 +47,7 @@ Le jeu s'inspire des mangas de combat occulte pour le rythme : la mise en place,
 - **Lou**, un gilet orange trop grand. Parle peu, compte ses pas, ne reproche rien.
 - **Josué**, le seul du quai encore en vie. Poli jusqu'au bout.
 
-Chaque visage se reconnaît à sa silhouette : mèches et queue nouée pour Ilan, cheveux longs d'un seul côté pour Nova, tresses et chignon pour Suri, raie au milieu et lunettes pour Dorn.
+Chaque visage se reconnaît à sa silhouette : mèches et queue nouée pour Ilan, cheveux longs et rouges, mèches devant l'oeil cédé pour Nova, tresses et chignon pour Suri, raie au milieu et lunettes pour Dorn.
 
 ## Le dessin
 
@@ -73,7 +73,8 @@ Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir
 
 ### Les matières
 
-- **La peau** : un aplat clair, une seule ombre franche, un peu de rouge aux joues et au nez, des cernes. Le grain reste fin.
+- **La peau** : un aplat clair, puis des ombres franches et vraies : celle du nez sur la joue, d'une mèche sur le front, d'une paire de lunettes sur la tempe. Un peu de rouge aux joues et au nez, des cernes, des rides selon l'âge.
+- **Les cheveux** : des mèches peintes dans le sens où elles tombent, avec un reflet cassé.
 - **Les ennemis** : une matière chacun, et ce que le temps en a fait. Porcelaine tachée, corne brûlée, cuivre verdi, métal mangé par le sel.
 - **La ville** : béton strié par le coffrage, rouille aux angles, quelques fenêtres allumées, des enseignes pour personne.
 - **Le ciel** : des nuages peints à bords nets.
@@ -97,6 +98,7 @@ Titres et noms en Shippori Mincho B1, dialogues et textes en Barlow. Shippori n'
 
 ![Quatorze humeurs et six formes de bouche](artbook/07-emotions.webp)
 
+- **Des proportions humaines d'abord.** Les sept têtes partent d'un même corps humain libre de droits (MakeHuman), préparé dans Blender. Le dessin exagère ensuite un seul trait par personne : la mâchoire d'Ilan, le regard de Nova, les pommettes de Suri, l'arcade de Dorn. Les yeux sont à peine agrandis, un peu plus chez l'enfant.
 - **Une humeur par réplique** : calme, tristesse, chagrin, colère, dureté, peur, stupeur, sourire, tendresse, ironie, doute, fatigue, question, ailleurs. Elle règle les sourcils, les paupières, la bouche, la nuque et le regard.
 - **Les lèvres suivent les lettres** à mesure que le texte s'écrit, et s'arrêtent avec lui. Celui qui écoute réagit.
 - **Une réplique, un plan** : l'humeur choisit un cadre, une lumière et un fond. Le même cadre ne revient jamais deux fois de suite, et chacun garde son côté de l'image.

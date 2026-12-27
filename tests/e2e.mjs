@@ -557,21 +557,26 @@ const journeys = {
 };
 
 const chosen = process.argv[2];
-const results = await Promise.all(
-  Object.entries(journeys)
-    .filter(([name]) => !chosen || name.includes(chosen))
-    .map(async ([name, act]) => {
-      const from = Date.now();
-      try {
-        await act();
-        console.log(`ok   ${name} (${Math.round((Date.now() - from) / 1000)} s)`);
-        return true;
-      } catch (e) {
-        console.log(`FAIL ${name}\n${e.stack}`);
-        return false;
-      }
-    }),
-);
+const waiting = Object.entries(journeys).filter(([name]) => !chosen || name.includes(chosen));
+const results = [];
+
+/** Takes journeys one after the other until none is left. */
+async function walk() {
+  for (let next; (next = waiting.shift());) {
+    const [name, act] = next;
+    const from = Date.now();
+    try {
+      await act();
+      console.log(`ok   ${name} (${Math.round((Date.now() - from) / 1000)} s)`);
+      results.push(true);
+    } catch (e) {
+      console.log(`FAIL ${name}\n${e.stack}`);
+      results.push(false);
+    }
+  }
+}
+// Four at a time: all at once, a fight played for real runs out of processor and never reaches its end.
+await Promise.all(Array.from({ length: 4 }, walk));
 await close();
 if (problems.length) console.log(problems.join("\n"));
 process.exit(results.every(Boolean) && !problems.length ? 0 : 1);

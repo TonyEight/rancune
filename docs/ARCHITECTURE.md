@@ -29,6 +29,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `spectacle.js` | rites, braises, reliques, âmes |
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
 | | `faces.js` | humeurs, lèvres, peau, et ce qui distingue chaque personnage |
+| | `people.js` | les sept têtes et leurs douze muscles, lissés une fois par le navigateur |
 | | `airs.js`, `pigments.js` | couleurs de chaque lieu, puis matière de chaque corps |
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
 | | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
@@ -50,12 +51,19 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 ## Une image, étape par étape
 
 1. Le ciel, la ville et l'étoile se dessinent avec les couleurs du lieu (`airs.js`).
-2. Les visages et les modèles s'éclairent. Ils sont sculptés par `tools/sculpt.py` à partir de formules, puis allégés.
+2. Les visages et les modèles s'éclairent. Un visage projette d'abord ses ombres sur lui-même : nez, mèches, lunettes. Les ennemis et les vaisseaux sont sculptés par `tools/sculpt.py` à partir de formules, puis allégés. Les personnages ont leur propre chaîne, décrite plus bas.
 3. Les effets s'ajoutent : flammes, fumée, coupures.
 4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Un impact ne garde que deux tons.
 5. Les signes utiles au jeu (tirs ennemis, marques, dangers) se posent après l'encre pour rester lisibles.
 
 Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.
+
+## Un visage, de MakeHuman au jeu
+
+1. `tools/people.py` lit les données libres de MakeHuman et règle l'âge, l'ossature et les traits des sept personnes. Toutes gardent le même maillage : un sourire sert donc à tout le monde. Les dents et le fond de la bouche sont refaits.
+2. `tools/wardrobe.py` sculpte cheveux, foulard, barbe, lunettes et manteaux sur chaque crâne, puis Blender mesure la lumière cachée dans les plis.
+3. `people.bin` transporte peu de points. `people.js` les lisse au démarrage, une seule fois.
+4. `faces.js` tire les douze muscles, puis peint. La peinture est placée sur le visage moyen : elle suit les traits de chacun, quoi que fasse le visage.
 
 ## Un dialogue, étape par étape
 
@@ -85,7 +93,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **Un modèle** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
 - **Une expression** : `MOODS` (`faces.js`) pour les muscles, `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
-- **Un personnage** : son crâne dans `tools/sculpt.py`, ses couleurs dans `LOOKS` (`faces.js`).
+- **Un personnage** : ses traits dans `PEOPLE` (`tools/people.py`), ses cheveux et ses vêtements dans `tools/wardrobe.py`, ses couleurs dans `LOOKS` (`faces.js`). Puis `MAKEHUMAN=dossier npm run people -- nom`, environ trois minutes pour tout le monde. Il faut une copie de MakeHuman et le module `bpy` de Blender : les commandes sont en tête du fichier.
 - **Les lettres du titre** : `python3 tools/lettering.py` (Python avec numpy et shapely), puis `node tools/icons.mjs`.
 - **L'art book et les images du README** : `node tools/artbook.mjs`, planches décrites dans `tools/artbook-plates.mjs`.
 
@@ -98,6 +106,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |
+| Des têtes tirées de MakeHuman, préparées dans Blender | des proportions justes, demandées par le propriétaire après un premier essai sculpté par formules | refaire un visage demande ces deux outils. Jouer ou assembler la page n'en demande aucun |
 | Aucune bibliothèque dans la page | rien à mettre à jour, rien d'inconnu dans le fichier | le moteur de dessin est à notre charge |
 
 ## La sauvegarde

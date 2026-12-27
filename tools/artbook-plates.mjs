@@ -93,7 +93,7 @@ export const PLATES = {
     "ember",
     "Nova Vesper",
     "Sa soeur. Elle avait une place dans le bac, elle n'est pas montée.",
-    "Elle a signé avant lui, et reste dehors par choix. Ses cheveux tombent d'un seul côté, celui de l'oeil qu'elle a cédé. Le rouge lui appartient autant qu'au danger.",
+    "Elle a signé avant lui, et reste dehors par choix. Ses mèches passent devant l'oeil qu'elle a cédé, sans le cacher. Le rouge lui appartient autant qu'au danger.",
     [["angry"], ["wry", "Ironie", {}], ["sad", "Regret", {}], ["hard", "Refus", {}], ["tender", "Avant tout cela", {}]],
   ),
   "04-suri": person(
@@ -196,7 +196,7 @@ export const PLATES = {
             S.shoot(624, 690, (t) => {
               t.air("mint", { way: [-0.6, 0.4, 0.6] });
               t.back("window", 0.1);
-              t.face("suri", "calm", 0, 0.62, 2.3, { turn: -0.12, jaw, round, wide });
+              t.face("suri", "calm", 0, 0.98, 2.3, { turn: -0.12, jaw, round, wide });
             }),
             l,
           ),
