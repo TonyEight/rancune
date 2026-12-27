@@ -1,0 +1,18 @@
+{
+  "name": "Rancune",
+  "short_name": "Rancune",
+  "description": "Les étoiles meurent. Leur haine arrive avant la nuit.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#070708",
+  "theme_color": "#070708",
+  "categories": ["games", "action"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

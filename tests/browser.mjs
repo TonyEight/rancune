@@ -1,0 +1,86 @@
+/** Opens the game in a browser with a chosen save, and gathers everything that goes wrong. */
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
+import { newSave } from "../src/js/save.js";
+import { serve } from "./serve.mjs";
+
+/** Browser already present on cloud machines, or the one of Playwright. */
+const path =
+  process.env.CHROMIUM_PATH || ["/opt/pw-browsers/chromium"].find((p) => existsSync(p) && !existsSync(chromium.executablePath()));
+const site = await serve();
+const browser = await chromium.launch({
+  executablePath: path,
+  args: [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--autoplay-policy=no-user-gesture-required",
+  ],
+});
+
+/** Problems met on any page. */
+export const problems = [];
+
+/**
+ * A save further in the game.
+ * @param {(s: ReturnType<typeof newSave>) => void} change
+ */
+export function saved(change = () => {}) {
+  const s = newSave();
+  s.started = true;
+  s.settings.warned = true;
+  change(s);
+  return s;
+}
+
+/**
+ * Opens the game.
+ * Machines without a graphics card draw slowly: unless drawn is asked, the 3D orders are received but not
+ * carried out, and the game runs at its real speed.
+ * @param {{ save?: object, raw?: string, size?: number[], touch?: boolean, options?: object, init?: () => void, drawn?: boolean }} how
+ */
+export async function open({ save, raw, size = [390, 780], touch = false, options = {}, init, drawn = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, ...options });
+  context.setDefaultTimeout(20000);
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`exception: ${e.stack}`));
+  page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
+  page.on("request", (r) => /^(data|blob):/.test(r.url()) || r.url().startsWith(site.url) || problems.push(`request: ${r.url()}`));
+  if (!drawn && !process.env.PHOTOS)
+    await page.addInitScript(() => {
+      for (const k of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"])
+        WebGL2RenderingContext.prototype[k] = () => {};
+    });
+  if (init) await page.addInitScript(init);
+  if (save || raw)
+    await page.addInitScript(
+      (v) => sessionStorage.seeded || ((sessionStorage.seeded = 1), localStorage.setItem("rancune", v)),
+      raw ?? JSON.stringify(save),
+    );
+  await page.goto(site.url);
+  return page;
+}
+
+/** Name of the screen shown. */
+export const screen = (page, name) => page.locator(`#screen.${name}`).waitFor();
+
+/** Skips a dialogue, when there is one, until the given screen comes. */
+export async function skipTo(page, name) {
+  for (let i = 0; i < 40; i++) {
+    if (await page.locator(`#screen.${name}`).count()) return;
+    if (await page.locator(".skip").count())
+      await page
+        .locator(".skip")
+        .click({ timeout: 2000 })
+        .catch(() => {});
+    await page.waitForTimeout(100);
+  }
+  await screen(page, name);
+}
+
+/** Closes everything. */
+export async function close() {
+  await browser.close();
+  site.stop();
+}

@@ -1,0 +1,19 @@
+/** The numbering rule: how much of the code changed decides the step. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { next, share } from "../version.mjs";
+
+test("the share of changed code chooses between correction, novelty and overhaul", () => {
+  assert.equal(next("2.3.4", 0), "2.3.5");
+  assert.equal(next("2.3.4", 0.0009), "2.3.5");
+  assert.equal(next("2.3.4", 0.001), "2.4.0");
+  assert.equal(next("2.9.4", 0.09), "2.10.0");
+  assert.equal(next("2.3.4", 0.1), "3.0.0");
+});
+
+test("only code counts, not its comments nor its layout", () => {
+  const code = "const a = 1;\nconst b = 2;";
+  assert.equal(share(code, `/** Why. */\n// How.\n  const a = 1;\n\n    const b = 2;`), 0);
+  assert.equal(share(code, "const a = 1;\nconst b = 3;"), 0.5);
+  assert.equal(share("", ""), 0);
+});

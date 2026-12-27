@@ -1,0 +1,85 @@
+/**
+ * Accessibility of the menus: rules of axe, size of the targets, no sideways scrolling, keyboard focus.
+ *
+ * The fight itself is an action game on a canvas: what it cannot offer is written in the documentation.
+ */
+import { createRequire } from "node:module";
+import { readFile } from "node:fs/promises";
+import { close, open, problems, saved, screen, skipTo } from "./browser.mjs";
+
+const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const issues = [];
+let seen = 0;
+
+/** Checks what is on the screen now. */
+async function check(page, where) {
+  seen++;
+  await page.waitForTimeout(500);
+  // The page forbids foreign scripts: the tool goes through the debugger, not through a tag.
+  const found = await page.evaluate(
+    `${axe};axe.run(document.querySelector("dialog[open]") || document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"] }).then((r) => r.violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target + " " + (n.any[0]?.message || "")).join(" | ")))`,
+  );
+  const more = await page.evaluate(() => {
+    const out = [];
+    const root = document.querySelector("dialog[open]") || document.body;
+    if (document.documentElement.scrollWidth > innerWidth) out.push(`sideways scrolling: ${document.documentElement.scrollWidth}`);
+    for (const el of root.querySelectorAll("button, summary, input:not([type=checkbox])")) {
+      const b = el.getBoundingClientRect();
+      if (b.width && (b.width < 44 || b.height < 44))
+        out.push(
+          `target ${Math.round(b.width)} x ${Math.round(b.height)}: ${el.textContent.slice(0, 30) || el.getAttribute("aria-label")}`,
+        );
+      if (b.width && (b.left < -1 || b.right > innerWidth + 1)) out.push(`outside the screen: ${el.textContent.slice(0, 30)}`);
+    }
+    if (!document.activeElement || document.activeElement === document.body) out.push("no focus");
+    return out;
+  });
+  for (const x of [...found, ...more]) issues.push(`${where}: ${x}`);
+}
+
+const rich = () =>
+  saved((s) => (Object.assign(s.hero, { level: 5, points: 2, owned: ["tooth", "ash"], set: ["tooth"] }), Object.assign(s, { wave: 1 })));
+for (const [name, how] of Object.entries({
+  phone: { size: [360, 640], touch: true },
+  narrow: { size: [320, 568] },
+  computer: { size: [1280, 720] },
+})) {
+  const first = await open(how);
+  await screen(first, "warning");
+  await check(first, `${name}, warning`);
+  await first.close();
+
+  const page = await open({ ...how, save: rich() });
+  await screen(page, "title");
+  await check(page, `${name}, title`);
+  for (const label of ["Comment jouer", "Réglages"]) {
+    await page.getByRole("button", { name: label }).click();
+    for (const s of await page.locator("dialog summary").all()) await s.click();
+    await check(page, `${name}, ${label}`);
+    await page.keyboard.press("Escape");
+  }
+  await page.getByRole("button", { name: "Reprendre" }).click();
+  await screen(page, "dialogue");
+  await check(page, `${name}, dialogue`);
+  await skipTo(page, "camp");
+  await check(page, `${name}, camp`);
+  await page.locator(".slot").first().click();
+  await check(page, `${name}, shards`);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Décoller" }).click();
+  await page.waitForTimeout(6500);
+  await page.locator("#pause").click();
+  await screen(page, "paused");
+  await check(page, `${name}, pause`);
+  await page.close();
+
+  const end = await open({ ...how, save: saved((s) => Object.assign(s, { wave: 3, step: "verdict" })) });
+  await end.getByRole("button", { name: "Reprendre" }).click();
+  await skipTo(end, "choice");
+  await check(end, `${name}, choice`);
+  await end.close();
+}
+await close();
+console.log(`${seen} screens, ${issues.length} issues`);
+for (const x of [...new Set(issues), ...problems]) console.log(`- ${x}`);
+process.exit(issues.length || problems.length ? 1 : 0);

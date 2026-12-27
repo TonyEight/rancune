@@ -1,0 +1,264 @@
+/** Plays the sounds, places them in space and lets the music follow the fight. */
+import { createMusic } from "./music.js";
+import { chance, clamp, newChance } from "./math.js";
+import { D3, RECIPES } from "./sounds.js";
+
+/** Notes of the scale of the game, in semitones from D: dark, with two narrow steps. */
+export const SCALE = [0, 1, 5, 7, 8];
+
+/**
+ * Creates the sound of the game. Nothing exists before wake(), which browsers only allow on a gesture.
+ * @param {{ music: number, sound: number }} levels from 0 to 1
+ */
+export function createAudio(levels) {
+  let [ctx, bank, out] = [null, null, null];
+  let music = null;
+  const last = {};
+
+  const audio = {
+    ready: false,
+
+    /** Opens the sound card, then prepares the sounds in small slices to keep the picture fluid. */
+    async wake() {
+      if (ctx) return void ctx.resume?.().catch(() => {});
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      ctx = new Context({ latencyHint: "interactive" });
+      const press = ctx.createDynamicsCompressor();
+      Object.entries({ threshold: -14, knee: 10, ratio: 5, attack: 0.004, release: 0.16 }).forEach(([k, v]) => (press[k].value = v));
+      const node = (value, to) => {
+        const g = ctx.createGain();
+        g.gain.value = value;
+        g.connect(to);
+        return g;
+      };
+      const master = node(0.78, ctx.destination);
+      press.connect(master);
+      out = { press, sound: node(levels.sound, press), music: node(levels.music, press) };
+      // The music passes through a door that closes when time stops.
+      out.door = ctx.createBiquadFilter();
+      Object.assign(out.door, { type: "lowpass" });
+      out.door.frequency.value = 18000;
+      out.score = node(0.62, out.door);
+      out.door.connect(out.music);
+      out.hall = ctx.createConvolver();
+      out.hall.buffer = hall(ctx);
+      out.hall.connect(out.press);
+      out.wet = node(0.5, out.hall);
+      out.hush = node(0.3, out.hall);
+      out.score.connect(out.hush);
+      bank = {};
+      for (const [name, recipe] of Object.entries(RECIPES)) {
+        const samples = recipe(ctx.sampleRate);
+        bank[name] = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+        bank[name].copyToChannel(samples, 0);
+        await new Promise((done) => setTimeout(done));
+      }
+      music = createMusic(ctx, bank, out.score, SCALE);
+      audio.ready = true;
+      if (audio.wanted) music.play(...audio.wanted);
+    },
+
+    /** Takes the settings of the player into account. */
+    mix() {
+      if (!ctx) return;
+      out.sound.gain.setTargetAtTime(levels.sound, ctx.currentTime, 0.05);
+      out.music.gain.setTargetAtTime(levels.music, ctx.currentTime, 0.05);
+    },
+
+    /** Silences everything while the game is out of sight. */
+    sleep: () => ctx?.suspend?.().catch(() => {}),
+
+    /**
+     * Plays a sound.
+     * @param {string} name
+     * @param {{ gain?: number, note?: number, rate?: number, pan?: number, wait?: number, wet?: number, every?: number }} how
+     */
+    play(name, { gain = 1, note = 0, rate = 1, pan = 0, wait = 0, wet = 0.25, every = 0 } = {}) {
+      if (!audio.ready || ctx.state !== "running") return;
+      const now = ctx.currentTime + wait;
+      if (every && now - (last[name] ?? -9) < every) return;
+      last[name] = now;
+      const s = ctx.createBufferSource();
+      s.buffer = bank[name];
+      s.playbackRate.value = rate * 2 ** (note / 12);
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+      if (p.pan) p.pan.value = clamp(pan, -0.8, 0.8);
+      s.connect(g).connect(p);
+      p.connect(out.sound);
+      if (wet) {
+        const w = ctx.createGain();
+        w.gain.value = wet * levels.sound;
+        p.connect(w).connect(out.wet);
+      }
+      s.start(now);
+    },
+
+    /**
+     * Chooses the piece of music.
+     * @param {string | null} piece
+     * @param {number} heat from 0 to 1, how many layers play
+     */
+    score(piece, heat = 0.5) {
+      audio.wanted = [piece, heat];
+      music?.play(piece, heat);
+    },
+
+    /**
+     * Follows the state of the fight at each picture: silence when time stops, muffled on the last life.
+     * @param {object | null} w
+     */
+    follow(w) {
+      if (!audio.ready) return;
+      music.tick();
+      const held = w?.mode === "held";
+      const deep = w && (w.mode === "strike" ? w.strike.blow === "medusa" && w.strike.done : false);
+      const cut = held ? 190 : deep ? 420 : w?.domain > 0 ? 1500 : w && w.flow < 0.5 ? 900 : 18000;
+      if (cut !== audio.cut) {
+        audio.cut = cut;
+        const now = ctx.currentTime;
+        out.door.frequency.cancelScheduledValues(now);
+        out.door.frequency.setTargetAtTime(cut, now, held ? 0.02 : 0.09);
+        out.score.gain.cancelScheduledValues(now);
+        out.score.gain.setTargetAtTime(held ? 0.1 : deep ? 0.25 : 0.62, now, held ? 0.02 : 0.08);
+      }
+      if (held || (w && w.mode === "fight" && w.me.lives === 1))
+        audio.play("heart", { gain: held ? 0.95 : 0.5, wet: 0, every: held ? 0.66 : 1.05 });
+    },
+
+    /**
+     * Sounds of what has just happened.
+     * @param {object} w
+     */
+    watch(w) {
+      if (!audio.ready) return;
+      for (const e of w.events) heard[e.type]?.(e, w);
+    },
+  };
+
+  const side = (e) => (e.x || 0) / 6;
+  const { play } = audio;
+  const note = (n) => SCALE[n % SCALE.length] + 12 * Math.floor(n / SCALE.length);
+
+  /** What each event sounds like. */
+  const heard = {
+    fire: (e) => play("shot", { gain: 0.1, pan: side(e) * 0.5, wet: 0, rate: 0.96 + Math.random() * 0.08 }),
+    touch: (e) => play(e.shut ? "tick" : "hat", { gain: 0.16, pan: side(e), wet: 0, every: 0.05 }),
+    // Each new mark climbs the scale: the ear counts for the player.
+    mark: (e) => play("mark", { gain: 0.34, note: note(e.n - 1), pan: side(e), wet: 0.5 }),
+    graze: (e) => play("tick", { gain: 0.3, pan: side(e), rate: 1.4, every: 0.04 }),
+    dash: (e) => (
+      play("dash", { gain: 0.6, pan: side(e) }),
+      e.close && (play("bell", { gain: 0.3, note: 7, wet: 0.6 }), play("kick", { gain: 0.7 }))
+    ),
+    kill: (e) => (
+      play("kill", { gain: e.boss ? 1 : 0.55, pan: side(e), rate: 0.85 + Math.random() * 0.3, every: 0.03 }),
+      e.stone && play("break", { gain: 0.35, pan: side(e), rate: 1.2, every: 0.08 })
+    ),
+    hold: () => (play("impact", { gain: 0.4, rate: 1.6, wet: 0.7 }), play("lock", { gain: 0.25, note: -12, wet: 0.8 })),
+    release: (e) => {
+      if (e.perfect)
+        (play("bell", { gain: 0.75, wet: 0.9 }),
+          play("bell", { gain: 0.4, note: note(2 + e.chain), wait: 0.05, wet: 0.9 }),
+          play("metal", { gain: 0.5, note: -5, wet: 0.5 }));
+      play("breath", { gain: 0.8, wet: 0.3 });
+    },
+    slash: (e) => (
+      play("slash", { gain: 0.8, pan: side(e), rate: 0.9 + e.i * 0.07 }),
+      play("kick", { gain: 0.65, rate: 1 + e.i * 0.05, wet: 0.1 })
+    ),
+    blow: (e) => {
+      if (e.blow === "medusa") {
+        play("choir", { gain: 0.9, wet: 0.9 });
+        play("choir", { gain: 0.7, note: 1, wet: 0.9 });
+        play("impact", { gain: 0.7, rate: 0.7, wet: 0.7 });
+        play("breath", { gain: 0.9, wait: 0.85, wet: 0.5 });
+      } else {
+        play("impact", { gain: 1, wet: 0.6, rate: e.blow === "eclipse" ? 0.62 : 1 });
+        play("slash", { gain: 0.8, rate: 0.7, wet: 0.5 });
+        play("metal", { gain: 0.45, note: -12, wet: 0.6 });
+        if (e.blow === "eclipse") for (const n of [0, 7, 13]) play("choir", { gain: 0.75, note: n - 12, wet: 0.9 });
+      }
+    },
+    hurt: () => (play("hurt", { gain: 1, wet: 0.4 }), play("impact", { gain: 0.6, rate: 1.3 })),
+    veil: (e) => play(e.broken ? "break" : "bell", { gain: 0.5, note: 5, wet: 0.5 }),
+    heal: () => [0, 2, 4].forEach((n, i) => play("wire", { gain: 0.5, note: note(n), wait: i * 0.08, wet: 0.6 })),
+    seized: () => (
+      play("roar", { gain: 1, wet: 0.6 }),
+      play("roar", { gain: 0.8, rate: 0.7, wait: 0.9, wet: 0.7 }),
+      play("impact", { gain: 1, wait: 0.95, wet: 0.6 })
+    ),
+    freed: () => play("roar", { gain: 0.5, rate: 0.55, wet: 0.8 }),
+    claw: (e) => play("slash", { gain: 0.5, pan: side(e), rate: 1.2 + Math.random() * 0.3, every: 0.05 }),
+    crown: () => play("beam", { gain: 0.28, rate: 1.6, wet: 0.3 }),
+    lock: (e) => play("lock", { gain: 0.55, pan: side(e), wet: 0.5 }),
+    rush: (e) => play("dash", { gain: 0.7, rate: 0.7, pan: side(e) }),
+    slam: () => (play("impact", { gain: 1, rate: 0.75, wet: 0.7 }), play("taiko", { gain: 1, rate: 0.7, wet: 0.5 })),
+    zone: ({ zone: z }) => {
+      if (z.beam) play("beam", { gain: 0.8, wet: 0.4, every: 0.06 });
+      else if (z.slash) (play("slash", { gain: 0.9, rate: 0.75, wet: 0.4 }), play("metal", { gain: 0.3, note: -7 }));
+      else if (z.claw) (play("impact", { gain: 0.6, rate: 1.4 }), play("break", { gain: 0.3 }));
+      else if (z.points) (play("slash", { gain: 0.8, wet: 0.4 }), play("impact", { gain: 0.45, rate: 1.4 }));
+    },
+    boss: (e) => (
+      play("choir", { gain: 0.8, note: -12, wet: 0.9 }),
+      play("roar", { gain: 0.6, rate: e.kind === "nova" ? 1.25 : 0.6, wait: 1.1, wet: 0.8 }),
+      play("impact", { gain: 1, wait: e.kind === "star" ? 0.4 : 1.2, wet: 0.7 })
+    ),
+    split: () => (play("roar", { gain: 0.7, rate: 1.4, wet: 0.7 }), play("break", { gain: 0.6, wet: 0.5 })),
+    phase: () => (
+      play("impact", { gain: 1, rate: 0.8, wet: 0.8 }),
+      play("roar", { gain: 0.9, rate: 0.5, wet: 0.8 }),
+      play("break", { gain: 0.7, wait: 0.1 })
+    ),
+    vanish: () => play("dash", { gain: 0.8, rate: 1.3, wet: 0.5 }),
+    moons: () => [0, 1, 2, 3, 4, 5, 6].forEach((i) => play("mark", { gain: 0.2, note: note(i) - 12, wait: i * 0.05, wet: 0.7 })),
+    collapse: () => play("breath", { gain: 1, rate: 0.32, wet: 0.6 }),
+    burst: () => (play("impact", { gain: 1, rate: 0.6, wet: 0.8 }), play("beam", { gain: 0.8, rate: 0.7 })),
+    domainEnd: () => play("break", { gain: 0.8, wet: 0.6 }),
+    over: () => (play("impact", { gain: 1, rate: 0.55, wet: 1 }), play("choir", { gain: 0.6, note: -13, wait: 0.3, wet: 1 })),
+  };
+
+  /**
+   * Sounds asked by the staging or the interface rather than by the rules.
+   * @param {string} name
+   */
+  audio.cue = (name) => {
+    if (name === "break") (play("break", { gain: 1, wet: 0.5 }), play("impact", { gain: 0.9, wet: 0.5 }));
+    else if (name === "crack") (play("break", { gain: 0.7, rate: 0.8, wet: 0.6 }), play("taiko", { gain: 0.9 }));
+    else if (name === "fall") (play("impact", { gain: 1, rate: 0.5, wet: 1 }), play("roar", { gain: 0.6, rate: 0.45, wet: 1 }));
+    else if (name === "launch")
+      (play("beam", { gain: 0.6, rate: 0.6, wait: 0.35, wet: 0.5 }),
+        play("impact", { gain: 0.8, wait: 0.5, wet: 0.5 }),
+        play("breath", { gain: 0.8 }));
+    else if (name === "line") play("wire", { gain: 0.16, note: note(Math.floor(Math.random() * 5)) - 12, wet: 0.6 });
+    else if (name === "level")
+      ([0, 2, 3, 5].forEach((n, i) => play("wire", { gain: 0.5, note: note(n), wait: i * 0.07, wet: 0.7 })), play("taiko", { gain: 0.6 }));
+    else if (name === "seal") (play("metal", { gain: 0.5, wet: 0.7 }), play("taiko", { gain: 0.9, wet: 0.4 }));
+    else play("touch", { gain: 0.5 });
+  };
+  return audio;
+}
+
+/**
+ * Echo of a very large empty place.
+ * @param {AudioContext} ctx
+ */
+function hall(ctx) {
+  const [life, luck] = [2.6, newChance(5)];
+  const buffer = ctx.createBuffer(2, Math.floor(ctx.sampleRate * life), ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const data = buffer.getChannelData(c);
+    let y = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / data.length;
+      y += (chance(luck) * 2 - 1 - y) * (0.65 - 0.5 * t);
+      data[i] = y * (1 - t) ** 3.2 * Math.min(1, i / 300);
+    }
+  }
+  return buffer;
+}
+
+export { D3 };

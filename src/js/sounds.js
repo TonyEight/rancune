@@ -1,0 +1,331 @@
+/**
+ * Sounds of the game, computed once at the first gesture: no audio file travels with the page.
+ *
+ * Each recipe returns a list of samples between -1 and 1. Pitched ones are tuned on D, so that the
+ * music and the blows always agree.
+ */
+import { newChance, chance, clamp, TAU } from "./math.js";
+
+/** Reference note of pitched sounds: D3. */
+export const D3 = 146.83;
+
+/**
+ * Fills a buffer from a function of time.
+ * @param {number} rate
+ * @param {number} life
+ * @param {(t: number, i: number) => number} f
+ */
+function fill(rate, life, f) {
+  const out = new Float32Array(Math.floor(rate * life));
+  for (let i = 0; i < out.length; i++) out[i] = f(i / rate, i);
+  // A short fade at the end: a sound cut dry would click.
+  const tail = Math.min(out.length, Math.floor(rate * 0.012));
+  for (let i = 0; i < tail; i++) out[out.length - 1 - i] *= i / tail;
+  return out;
+}
+
+/**
+ * Saturation that keeps the body of a sound and rounds its peaks.
+ * @param {number} x
+ * @param {number} k strength
+ */
+const drive = (x, k) => Math.tanh(x * k) / Math.tanh(k);
+
+/** White noise that is the same at each launch. */
+const hiss = () => {
+  const c = newChance(41);
+  return () => chance(c) * 2 - 1;
+};
+
+/** One pole low-pass filter: the higher k, the brighter. */
+const dull = () => {
+  let y = 0;
+  return (x, k) => (y += (x - y) * clamp(k));
+};
+
+/**
+ * Two pole resonant band, for voices, metal and wind.
+ * @param {number} rate sampling rate
+ */
+const band = (rate) => {
+  let [a, b] = [0, 0];
+  return (x, freq, q) => {
+    const f = 2 * Math.sin((Math.PI * Math.min(freq, rate * 0.16)) / rate);
+    a += f * b;
+    const high = x - a - b / q;
+    b += f * high;
+    return b;
+  };
+};
+
+/** Recipes, by name. Each one receives the sampling rate. */
+export const RECIPES = {
+  /** Large skin drum. */
+  taiko(r) {
+    const n = hiss();
+    const d = dull();
+    return fill(r, 1.3, (t) => {
+      const f = 62 + 70 * Math.exp(-t * 26);
+      const body = Math.sin(TAU * (62 * t + (70 / 26) * (1 - Math.exp(-t * 26)))) * Math.exp(-t * 4.2);
+      const second = Math.sin(TAU * f * 1.59 * t) * Math.exp(-t * 11) * 0.35;
+      return drive(body + second + d(n(), 0.18) * Math.exp(-t * 55) * 2.4, 1.7) * 0.95;
+    });
+  },
+  /** Bass drum, short and heavy. */
+  kick: (r) =>
+    fill(r, 0.5, (t) =>
+      drive(Math.sin(TAU * (44 * t + (150 / 38) * (1 - Math.exp(-t * 38)))) * Math.exp(-t * 7.5) + Math.exp(-t * 500) * 0.6, 2.6),
+    ),
+  /** Snare drum, dry. */
+  snare(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(
+      r,
+      0.34,
+      (t) =>
+        drive(
+          b(n(), 2300, 0.8) * Math.exp(-t * 15) * 1.1 + Math.sin(TAU * 196 * t + 5 * Math.exp(-t * 60)) * Math.exp(-t * 24) * 0.8,
+          1.9,
+        ) * 0.8,
+    );
+  },
+  /** Edge of a drum, for the ghost notes. */
+  tick(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.09, (t) => b(n(), 5200, 2.2) * Math.exp(-t * 70) * 1.3);
+  },
+  /** Closed cymbal. */
+  hat(r) {
+    const n = hiss();
+    let p = 0;
+    return fill(r, 0.07, (t) => {
+      const x = n();
+      const y = x - p;
+      p = x;
+      return y * 0.6 * Math.exp(-t * 80);
+    });
+  },
+  /** Struck iron, with overtones that disagree. */
+  metal(r) {
+    const n = hiss();
+    const parts = [1, 1.483, 2.091, 2.713, 3.557, 4.231, 5.611].map((k, i) => [k * 293.66, 0.5 / (1 + i * 0.55), 2.2 + i * 1.5]);
+    return fill(
+      r,
+      1.9,
+      (t) =>
+        drive(
+          parts.reduce((s, [f, a, d]) => s + Math.sin(TAU * f * t + beating(f, t)) * a * Math.exp(-t * d), 0) +
+            n() * Math.exp(-t * 130) * 0.7,
+          1.3,
+        ) * 0.62,
+    );
+  },
+  /** Saturated bass on D, long enough to be cut by the music. */
+  bass(r) {
+    const d = dull();
+    return fill(r, 1.2, (t) => {
+      const f = D3 / 4;
+      const saw = (k) => 2 * ((f * k * t) % 1) - 1;
+      const x = saw(1) + 0.7 * saw(1.007) + 0.8 * Math.sin(TAU * f * t);
+      return drive(d(drive(x, 2.4), 0.07 + 0.3 * Math.exp(-t * 5)), 2) * Math.min(1, t * 200) * Math.exp(-t * 1.5) * 0.8;
+    });
+  },
+  /** Bowed string, for the runs. */
+  string(r) {
+    const d = dull();
+    return fill(r, 0.6, (t) => {
+      const f = D3 * (1 + 0.004 * Math.sin(TAU * 6 * t));
+      const x = 2 * ((f * t) % 1) - 1 + 0.8 * (2 * ((f * 1.004 * t) % 1) - 1) + 0.6 * (2 * ((f * 2.003 * t) % 1) - 1);
+      return d(x, 0.24) * Math.min(1, t * 70) * Math.exp(-t * 7) * 0.42;
+    });
+  },
+  /** Choir without words: noise and saws through the shape of a mouth. */
+  choir(r) {
+    const n = hiss();
+    const mouth = [
+      [430, 5, 1],
+      [820, 7, 0.55],
+      [2450, 9, 0.2],
+    ].map(([f, q, a]) => [band(r), f, q, a]);
+    const voices = [0.994, 0.998, 1.003, 1.007, 0.5].map((k, i) => ({ k, p: i * 0.31 }));
+    return fill(r, 4.2, (t) => {
+      let x = n() * 0.12;
+      for (const v of voices) {
+        v.p = (v.p + (D3 * v.k * (1 + 0.004 * Math.sin(TAU * (4.6 + v.k) * t))) / r) % 1;
+        x += (2 * v.p - 1) * 0.4;
+      }
+      const y = mouth.reduce((s, [b, f, q, a]) => s + b(x, f, q) * a, 0);
+      return drive(y * Math.min(1, t * 1.6) * Math.min(1, (4.2 - t) * 1.1), 0.9) * 0.55;
+    });
+  },
+  /** Plucked wire: a string that loses its brightness by itself. */
+  wire(r) {
+    const n = hiss();
+    const l = Math.round(r / (D3 * 2));
+    const line = Float32Array.from({ length: l }, () => n());
+    let p = 0;
+    return fill(r, 1.5, () => {
+      const a = line[p];
+      const b = line[(p + 1) % l];
+      line[p] = (a * 0.52 + b * 0.476) * 0.998;
+      p = (p + 1) % l;
+      return a * 0.6;
+    });
+  },
+
+  /** A blade passes. */
+  slash(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.42, (t) => {
+      const wind = b(n(), 6800 * Math.exp(-t * 7) + 700, 1.6) * Math.sin(Math.PI * clamp(t / 0.2)) ** 0.6 * Math.exp(-t * 7);
+      const ring = (Math.sin(TAU * 3120 * t) + Math.sin(TAU * 4417 * t) * 0.6) * Math.exp(-t * 17) * 0.16 * clamp((t - 0.02) * 90);
+      return drive(wind * 1.5 + ring, 1.5) * 0.85;
+    });
+  },
+  /** The landing of a blow: a wall falls. */
+  impact(r) {
+    const n = hiss();
+    const d = dull();
+    return fill(r, 1.9, (t) =>
+      drive(
+        Math.sin(TAU * (34 * t + (190 / 20) * (1 - Math.exp(-t * 20)))) * Math.exp(-t * 3) * 1.5 +
+          d(n(), 0.05 + 0.5 * Math.exp(-t * 18)) * Math.exp(-t * 5.5) * 1.5,
+        2.3,
+      ),
+    );
+  },
+  /** Stone and glass breaking. */
+  break(r) {
+    const n = hiss();
+    const c = newChance(9);
+    const bits = Array.from({ length: 34 }, () => [chance(c) ** 1.8 * 1.1, 900 + chance(c) * 5200, 0.12 + chance(c) * 0.3]);
+    const b = band(r);
+    return fill(
+      r,
+      1.7,
+      (t) =>
+        drive(
+          b(n(), 3400, 0.7) * Math.exp(-t * 15) * 1.4 +
+            bits.reduce((s, [at, f, a]) => (t < at ? s : s + Math.sin(TAU * f * (t - at)) * a * Math.exp(-(t - at) * 38)), 0),
+          1.3,
+        ) * 0.8,
+    );
+  },
+  /** Breath drawn before the blow. */
+  breath(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.62, (t) => b(n(), 420 + 2600 * (t / 0.62) ** 2, 1.4) * (t / 0.62) ** 2.4 * 1.3);
+  },
+  /** Low pulse, as a heart heard from inside. */
+  heart: (r) =>
+    fill(
+      r,
+      0.62,
+      (t) =>
+        (Math.sin(TAU * 47 * t) * Math.exp(-t * 15) + (t > 0.2 ? Math.sin(TAU * 41 * (t - 0.2)) * Math.exp(-(t - 0.2) * 12) * 0.75 : 0)) *
+        Math.min(1, t * 200) *
+        1.15,
+    ),
+  /** Needle leaving the ship: quiet, because it returns ten times per second. */
+  shot(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.09, (t) => (Math.sin(TAU * (1500 * t - 5200 * t * t)) * 0.35 + b(n(), 3600, 1.2) * 0.35) * Math.exp(-t * 46));
+  },
+  /** Something occult gives way. */
+  kill(r) {
+    const n = hiss();
+    const d = dull();
+    return fill(
+      r,
+      0.6,
+      (t) =>
+        drive((d(n(), 0.42 * Math.exp(-t * 7) + 0.02) * 1.6 + Math.sin(TAU * (120 * t - 70 * t * t)) * 0.7) * Math.exp(-t * 8), 2) * 0.75,
+    );
+  },
+  /** A mark takes hold. */
+  mark: (r) =>
+    fill(
+      r,
+      0.5,
+      (t) => (Math.sin(TAU * D3 * 8 * t) * 0.4 + Math.sin(TAU * D3 * 12.02 * t) * 0.22) * Math.exp(-t * 12) * Math.min(1, t * 500),
+    ),
+  /** The right moment. */
+  bell: (r) =>
+    fill(r, 2.6, (t) =>
+      [1, 2.004, 2.76, 4.07, 5.4].reduce(
+        (s, k, i) => s + Math.sin(TAU * D3 * 4 * k * t) * Math.exp(-t * (1.5 + i * 1.4)) * (0.42 / (1 + i * 0.6)),
+        0,
+      ),
+    ),
+  /** The hull is hit. */
+  hurt(r) {
+    const n = hiss();
+    const d = dull();
+    return fill(r, 1.1, (t) =>
+      drive(
+        Math.sin(TAU * (84 * t - 26 * t * t)) * Math.exp(-t * 4) +
+          d(n(), 0.3) * Math.exp(-t * 12) * 1.8 +
+          Math.sin(TAU * 311 * t) * Math.sin(TAU * 33 * t) * Math.exp(-t * 6) * 0.35,
+        3,
+      ),
+    );
+  },
+  /** Voice of the beast. */
+  roar(r) {
+    const n = hiss();
+    const [b, c] = [band(r), band(r)];
+    let p = 0;
+    return fill(r, 2.1, (t) => {
+      p = (p + (58 + 34 * Math.sin(Math.PI * clamp(t / 1.5)) + 7 * n()) / r) % 1;
+      const x = (2 * p - 1) * 1.1 + n() * 0.35;
+      return (
+        drive(
+          (b(x, 380 + 420 * Math.sin(Math.PI * clamp(t / 1.7)), 3) + c(x, 1250, 4) * 0.6) *
+            Math.min(1, t * 9) *
+            Math.min(1, (2.1 - t) * 1.7),
+          2.6,
+        ) * 0.85
+      );
+    });
+  },
+  /** Quick dodge. */
+  dash(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.3, (t) => b(n(), 900 + 2600 * Math.sin(Math.PI * clamp(t / 0.22)), 1.5) * Math.sin(Math.PI * clamp(t / 0.28)) * 0.8);
+  },
+  /** A gaze locks on. */
+  lock: (r) => fill(r, 0.5, (t) => (Math.sin(TAU * 622 * t) + Math.sin(TAU * 659 * t)) * 0.22 * Math.min(1, t * 60) * Math.exp(-t * 7)),
+  /** Beam of the star. */
+  beam(r) {
+    const n = hiss();
+    const d = dull();
+    return fill(
+      r,
+      0.95,
+      (t) =>
+        drive(
+          (d(n(), 0.35) * 1.2 + (2 * ((55 * t) % 1) - 1) * 0.9 + (2 * ((58.3 * t) % 1) - 1) * 0.6) *
+            Math.min(1, t * 60) *
+            Math.exp(-t * 3.4),
+          2.6,
+        ) * 0.75,
+    );
+  },
+  /** Interface: a small bone. */
+  touch: (r) => fill(r, 0.09, (t) => Math.sin(TAU * (880 * t - 1900 * t * t)) * Math.exp(-t * 60) * 0.5),
+};
+
+/**
+ * Slight beating between the overtones of the metal.
+ * @param {number} f
+ * @param {number} t
+ */
+function beating(f, t) {
+  return 0.6 * Math.sin(t * f * 0.021);
+}

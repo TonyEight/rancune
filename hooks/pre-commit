@@ -1,0 +1,3 @@
+#!/bin/sh
+# Chooses the version number and rebuilds the page at every commit. See version.mjs.
+node version.mjs && npm run --silent build && git add package.json package-lock.json CHANGELOG.md index.html

@@ -1,0 +1,83 @@
+/** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
+import { newWorld, step, STEP, RING, inZone } from "../src/js/world.js";
+import { chance, newChance } from "../src/js/math.js";
+
+/** Three ways to play: clumsy, usual, expert. */
+export const LEVELS = {
+  clumsy: { see: 0.35, react: 14, aim: 0.25, marks: 3, speed: 9 },
+  usual: { see: 0.6, react: 8, aim: 0.55, marks: 5, speed: 12 },
+  expert: { see: 0.95, react: 3, aim: 0.9, marks: 6, speed: 16 },
+};
+
+/**
+ * A player for one fight: returns a function that gives the gestures of each step.
+ * @param {object} w
+ * @param {number} seed
+ * @param {string} level
+ */
+export function brain(w, seed, level = "usual") {
+  const skill = LEVELS[level];
+  const luck = newChance(seed + 99);
+  let [goal, tick, will] = [[0, -5], 0, 0];
+  return () => {
+    tick++;
+    const input = { dx: 0, dy: 0, hold: true, press: false, flick: null };
+    if (w.mode === "held") {
+      input.hold = false;
+      if (!will) will = RING + 0.12 + (chance(luck) < skill.aim ? (chance(luck) - 0.5) * 0.08 : 0.25 + chance(luck) * 0.2);
+      if (w.held.t >= will) input.press = true;
+    } else will = 0;
+    if (w.mode === "fight") {
+      const marked = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away).length;
+      const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away).length));
+      if (marked >= many && w.charge > 22 && w.seized <= 0) input.hold = false;
+      if (tick % skill.react === 0) {
+        const cost = (x, y) => {
+          let c = 0;
+          for (const o of w.orbs) {
+            if (Math.hypot(o.x - w.me.x, o.y - w.me.y) > 5) continue;
+            for (const t of [0.05, 0.18, 0.35, 0.55]) {
+              const d = Math.hypot(o.x + o.vx * t - x, o.y + o.vy * t - y);
+              if (d < 1.1) c += ((1.1 - d) * 6 * skill.see) / (t + 0.2);
+            }
+          }
+          for (const z of w.zones) if (z.t < z.warn + z.last && inZone(z, x, y, 0.45)) c += 20 * skill.see;
+          for (const f of w.foes) if (!f.away) c += Math.max(0, 1.9 - Math.hypot(f.x - x, f.y - y)) * 8;
+          const prey = w.foes.filter((f) => !f.away && !f.mark).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || w.foes[0];
+          if (prey) c += Math.abs(prey.x - x) * 0.8;
+          return c + Math.abs(y + 5) * 0.35 + Math.max(0, Math.abs(x) - 3.8) * 2;
+        };
+        let best = Infinity;
+        for (let i = 0; i < 26; i++) {
+          const [x, y] = i ? [w.me.x + (chance(luck) - 0.5) * 5, w.me.y + (chance(luck) - 0.5) * 4] : [w.me.x, w.me.y];
+          if (Math.abs(x) > 4.4 || y < -7.8 || y > 2) continue;
+          const c = cost(x, y);
+          if (c < best) [best, goal] = [c, [x, y]];
+        }
+        if (best > 14 && w.me.dashWait <= 0 && chance(luck) < skill.see) input.flick = [goal[0] - w.me.x || 0.1, goal[1] - w.me.y];
+      }
+      const [gx, gy] = [goal[0] - w.me.x, goal[1] - w.me.y];
+      const l = Math.hypot(gx, gy) || 1;
+      const m = Math.min(l, skill.speed * STEP);
+      [input.dx, input.dy] = [(gx / l) * m, (gy / l) * m];
+    }
+    return input;
+  };
+}
+
+/**
+ * Plays one wave to its end.
+ * @param {{ seed: number, wave: number, night?: number, hero?: object, lives?: number, level?: string, limit?: number }} from
+ */
+export function play({ seed, wave, night = 1, hero = {}, lives, level = "usual", limit = 400 }) {
+  const w = newWorld({ seed, wave, night, hero, lives });
+  const act = brain(w, seed, level);
+  const events = {};
+  while (w.t < limit && w.mode !== "over" && w.mode !== "won") {
+    step(w, act());
+    for (const e of w.events)
+      events[e.type === "blow" ? `blow:${e.blow}` : e.type] = (events[e.type === "blow" ? `blow:${e.blow}` : e.type] || 0) + 1;
+    w.events.length = 0;
+  }
+  return { mode: w.mode, time: w.t, lives: w.me.lives, grip: w.grip, tally: w.tally, events, world: w };
+}

@@ -1,0 +1,244 @@
+/** The few WebGL 2 tools the drawing needs: programs, targets, buffers, models. */
+
+/**
+ * Opens the drawing surface, or returns null when the device cannot.
+ * @param {HTMLCanvasElement} canvas
+ */
+export function open(canvas) {
+  const gl = canvas.getContext("webgl2", {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: "high-performance",
+  });
+  if (!gl) return null;
+  // Light goes beyond white before the ink: half floats keep it, plain bytes are the fallback.
+  gl.deep = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+  gl.getExtension("OES_texture_float_linear");
+  return gl;
+}
+
+/**
+ * Compiles a program and lists its uniforms by name.
+ * @param {WebGL2RenderingContext} gl
+ * @param {string} vertex
+ * @param {string} fragment
+ * @param {string[]} attributes names, in the order of their locations
+ */
+export function program(gl, vertex, fragment, attributes = []) {
+  const p = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${source}`);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  attributes.forEach((name, i) => gl.bindAttribLocation(p, i, name));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+  const u = {};
+  for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
+    const name = gl.getActiveUniform(p, i).name.replace("[0]", "");
+    u[name] = gl.getUniformLocation(p, name);
+  }
+  return { p, u };
+}
+
+/**
+ * Sets the uniforms of the program in use. The shape of the value chooses the call.
+ * @param {WebGL2RenderingContext} gl
+ * @param {Record<string, WebGLUniformLocation>} u
+ * @param {Record<string, any>} values
+ */
+export function set(gl, u, values) {
+  for (const name in values) {
+    const [at, v] = [u[name], values[name]];
+    if (!at) continue;
+    if (typeof v === "number") gl.uniform1f(at, v);
+    else if (v.unit !== undefined) {
+      gl.activeTexture(gl.TEXTURE0 + v.unit);
+      gl.bindTexture(gl.TEXTURE_2D, v.texture);
+      gl.uniform1i(at, v.unit);
+    } else if (v.length === 16) gl.uniformMatrix4fv(at, false, v);
+    else if (v.length === 2) gl.uniform2fv(at, v);
+    else if (v.length === 3) gl.uniform3fv(at, v);
+    else gl.uniform4fv(at, v);
+  }
+}
+
+/**
+ * A surface to draw into, readable afterwards as a texture.
+ * @param {WebGL2RenderingContext} gl
+ * @param {number} w
+ * @param {number} h
+ * @param {boolean} depth
+ */
+export function target(gl, w, h, depth = false) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  if (gl.deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const frame = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  let buffer = null;
+  if (depth) {
+    buffer = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, buffer);
+  }
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && gl.deep) {
+    gl.deep = false;
+    return target(gl, w, h, depth);
+  }
+  return {
+    texture,
+    frame,
+    w,
+    h,
+    drop() {
+      gl.deleteTexture(texture);
+      gl.deleteFramebuffer(frame);
+      if (buffer) gl.deleteRenderbuffer(buffer);
+    },
+  };
+}
+
+/**
+ * Repeating noise in four channels, each one with several sizes of grain: smoke, bone, ink and fire.
+ * @param {WebGL2RenderingContext} gl
+ * @param {() => number} random
+ */
+export function noiseTexture(gl, random) {
+  const [S, data] = [256, new Uint8Array(256 * 256 * 4)];
+  for (let c = 0; c < 4; c++) {
+    const sum = new Float32Array(S * S);
+    let [amp, total] = [1, 0];
+    for (let cells = [4, 8, 16, 32][c]; cells <= 128; cells *= 2, amp *= 0.55) {
+      const g = Float32Array.from({ length: cells * cells }, random);
+      total += amp;
+      for (let y = 0; y < S; y++) {
+        const fy = (y / S) * cells;
+        const y0 = fy | 0;
+        const ty = (fy - y0) ** 2 * (3 - 2 * (fy - y0));
+        for (let x = 0; x < S; x++) {
+          const fx = (x / S) * cells;
+          const x0 = fx | 0;
+          const tx = (fx - x0) ** 2 * (3 - 2 * (fx - x0));
+          const at = (i, j) => g[(j % cells) * cells + (i % cells)];
+          const top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx;
+          const low = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx;
+          sum[y * S + x] += amp * (top + (low - top) * ty);
+        }
+      }
+    }
+    // Stretched to use the whole range: sums of noise crowd around the middle.
+    for (let i = 0; i < S * S; i++) data[i * 4 + c] = Math.max(0, Math.min(255, 255 * ((sum[i] / total - 0.5) * 1.9 + 0.5)));
+  }
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  return texture;
+}
+
+/**
+ * Sends the sculpted models to the graphics card. The layout is the one written by tools/sculpt.py.
+ * @param {WebGL2RenderingContext} gl
+ * @param {ArrayBuffer} data
+ */
+export function loadModels(gl, data) {
+  const size = new DataView(data).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)));
+  const models = {};
+  for (const [name, [scale, start, vertices, triangles]] of Object.entries(head)) {
+    const at = 4 + size + start;
+    models[name] = {
+      ...mesh(gl, new Uint8Array(data, at, vertices * 12), new Uint8Array(data, at + vertices * 12, triangles * 6)),
+      scale,
+      count: triangles * 3,
+    };
+  }
+  return models;
+}
+
+/**
+ * One model: 12 bytes per vertex (position, shade, glow, normal).
+ * @param {WebGL2RenderingContext} gl
+ * @param {Uint8Array} vertices
+ * @param {Uint8Array} indices
+ */
+function mesh(gl, vertices, indices) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  gl.vertexAttribPointer(0, 3, gl.SHORT, true, 12, 0);
+  gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, true, 12, 6);
+  gl.vertexAttribPointer(2, 3, gl.BYTE, true, 12, 8);
+  for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
+  gl.bindVertexArray(null);
+  return { vao };
+}
+
+/**
+ * Many copies of one small shape, each one described by a few numbers rewritten at every frame.
+ * @param {WebGL2RenderingContext} gl
+ * @param {number[]} shape corners, three numbers each
+ * @param {number[]} sizes how many numbers each attribute takes
+ * @param {number} max
+ * @param {number} mode
+ */
+export function batch(gl, shape, sizes, max, mode = gl.TRIANGLE_STRIP) {
+  const stride = sizes.reduce((a, b) => a + b, 0);
+  const data = new Float32Array(max * stride);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(shape), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+  let offset = 0;
+  sizes.forEach((n, i) => {
+    gl.enableVertexAttribArray(i + 1);
+    gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, stride * 4, offset * 4);
+    gl.vertexAttribDivisor(i + 1, 1);
+    offset += n;
+  });
+  gl.bindVertexArray(null);
+  return {
+    count: 0,
+    /** @param {...number} values one copy, forgotten when the batch is full */
+    add(...values) {
+      if (this.count < max) data.set(values, this.count++ * stride);
+    },
+    /** Draws the copies, then forgets them. */
+    draw(keep = false) {
+      if (!this.count) return;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, this.count * stride);
+      gl.drawArraysInstanced(mode, 0, shape.length / 3, this.count);
+      if (!keep) this.count = 0;
+    },
+  };
+}

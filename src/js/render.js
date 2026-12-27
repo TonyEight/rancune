@@ -1,0 +1,447 @@
+/**
+ * Draws one picture: sky and city, models, light effects, ink, then the signs.
+ *
+ * Nothing here knows the rules of the game. The director fills the lists (models, effects, signs) and
+ * the settings of the picture (camera, star, ink), the stage draws them and forgets the lists.
+ */
+import { batch, loadModels, noiseTexture, open, program, set, target } from "./gl.js";
+import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY } from "./shaders.js";
+import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
+
+/** Half width of the battlefield, in units of the world. */
+export const FIELD_X = 4.8;
+
+/** Half height of the battlefield. */
+export const FIELD_Y = 8.5;
+
+/** Codes of the light effects, in the order of the Effects program. */
+export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trail: 6, chip: 7, ink: 8 };
+
+/** Codes of the signs, in the order of the Signs program. */
+export const SIGN = { orb: 0, needle: 1, sigil: 2, line: 3, ring: 4, danger: 5, zone: 6, arc: 7 };
+
+/** Colours of light: enemy, Algol, bone. */
+export const HUE = { red: 0, pale: 1, bone: 2, ink: 3 };
+
+/** Material of a model when the director does not say otherwise. */
+const PLAIN = {
+  tint: [0.8, 0.76, 0.68],
+  glow: [2.4, 0.3, 0.14],
+  rim: [0.5, 0.06, 0.03],
+  cut: [0, 0, 0, 99],
+  flash: 0,
+  stone: 0,
+  burn: 0,
+  ghost: 1,
+  seed: 0,
+  bump: 1,
+  wave: 0,
+};
+
+/** Settings of the picture at rest. The director changes them, the stage only reads them. */
+export const restingLook = () => ({
+  camera: { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0 },
+  city: { x: 0, height: 58, pitch: 0.2, roll: 0, travel: 0, rise: 0, shown: 1, haze: 0.3, flash: [0, 0, 0] },
+  star: { x: 0, y: 0.62, size: 0.2, power: 1, open: 0, look: [0, 0], pupil: 0.1, reach: 1, hot: 1, tint: 0 },
+  key: { way: [-0.62, 0.66, 0.3], light: [1.25, 1.14, 1.0] },
+  fill: { way: [0.75, -0.35, 0.45], light: [0.6, 0.06, 0.03] },
+  lamps: [],
+  shocks: [],
+  gain: 1,
+  boil: 12,
+  impact: 0,
+  hold: 0,
+  void: 0,
+  bars: 0,
+  wipe: 0,
+  wipeWay: 0,
+  hurt: 0,
+  zoom: 0,
+  fade: 1,
+  speed: [0.5, 0.5, 0],
+  shatter: [0.5, 0.5, 0],
+  gaze: null,
+  time: 0,
+});
+
+/** Corners of a square, for the copies of effects and signs. */
+const SQUARE = [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0];
+
+/** The thirty six corners of a box standing on the ground. */
+function box() {
+  const out = [];
+  for (const [u, v, w, s] of [
+    [0, 1, 2, 1],
+    [0, 1, 2, -1],
+    [2, 1, 0, 1],
+    [2, 1, 0, -1],
+    [0, 2, 1, 1],
+  ])
+    for (const [a, b] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      const p = [0, 0, 0];
+      [p[u], p[v], p[w]] = [a, b, s];
+      out.push(p[0] / 2, p[1] / 2 + 0.5, p[2] / 2);
+    }
+  return out;
+}
+
+/**
+ * Prepares the stage on a canvas. Returns null when the device has no WebGL 2.
+ * @param {HTMLCanvasElement} canvas
+ * @param {ArrayBuffer} modelData
+ */
+export function createStage(canvas, modelData) {
+  const gl = open(canvas);
+  if (!gl) return null;
+  const luck = newChance(7);
+  const noise = { unit: 0, texture: noiseTexture(gl, () => chance(luck)) };
+  const models = loadModels(gl, modelData);
+  const make = (s) => program(gl, s.vertex, s.fragment, s.attributes);
+  const [mesh, sky, city, disc, effects, signs, blur, ink, gaze] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE].map(make);
+  const empty = gl.createVertexArray();
+
+  const towers = batch(gl, box(), [4, 3], 420, gl.TRIANGLES);
+  const plan = Array.from({ length: 400 }, (_, i) => {
+    const [row, col] = [Math.floor(i / 16), i % 16];
+    const tall = chance(luck) ** 2.4;
+    return {
+      x: (col - 7.5) * 9.5 + (chance(luck) - 0.5) * 3 + (row % 2) * 3,
+      z: row * 10.5 + (chance(luck) - 0.5) * 3,
+      w: 3.4 + chance(luck) * 3.6,
+      d: 3.4 + chance(luck) * 3.6,
+      h: 2.5 + tall * 21,
+      seed: chance(luck),
+    };
+  });
+
+  const stage = {
+    gl,
+    /** Effects and signs asked for the next picture. */
+    fx: batch(gl, SQUARE, [3, 4, 4, 1], 3600),
+    signs: batch(gl, SQUARE, [3, 4, 4, 1], 1400),
+    models: [],
+    discs: [],
+    quality: 1,
+    width: 0,
+    height: 0,
+    aspect: 1,
+    view: null,
+    /** Units of the world visible from the centre to the top of the screen. */
+    half: FIELD_Y,
+  };
+
+  let targets = [];
+
+  /** Rebuilds the drawing surfaces when the window or the quality changes. */
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.max(2, Math.round(canvas.clientWidth * ratio));
+    const h = Math.max(2, Math.round(canvas.clientHeight * ratio));
+    // The ink is drawn at the size of the screen, up to a limit; the light can be coarser.
+    const top = Math.min(1, Math.sqrt((3.4e6 * Math.min(1, stage.quality * 1.25)) / (w * h)));
+    const [W, H] = [Math.round(w * top), Math.round(h * top)];
+    const inner = Math.min(1, Math.sqrt((1.15e6 * stage.quality) / (W * H)));
+    const [sw, sh] = [Math.max(2, Math.round(W * inner)), Math.max(2, Math.round(H * inner))];
+    if (W === stage.width && H === stage.height && targets[0]?.w === sw) return;
+    [canvas.width, canvas.height] = [W, H];
+    targets.forEach((t) => t.drop());
+    targets = [target(gl, sw, sh, true)];
+    for (const k of [4, 4, 16, 16]) targets.push(target(gl, Math.max(2, Math.ceil(sw / k)), Math.max(2, Math.ceil(sh / k))));
+    Object.assign(stage, { width: W, height: H, aspect: W / H, pitch: clamp(Math.min(W / 120, H / 190), 3.6, 11) });
+  }
+
+  /** Draws the whole screen with the program in use. */
+  const whole = () => {
+    gl.bindVertexArray(empty);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  /**
+   * Softens one surface into another.
+   * @param {object} from
+   * @param {object} to
+   * @param {number} x
+   * @param {number} y
+   */
+  const soften = (from, to, x, y) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to.frame);
+    gl.viewport(0, 0, to.w, to.h);
+    set(gl, blur.u, { uFrom: { unit: 1, texture: from.texture }, uStep: [x / to.w, y / to.h] });
+    whole();
+  };
+
+  /**
+   * Camera of the battlefield: the whole field always fits, whatever the screen.
+   * @param {ReturnType<typeof restingLook>["camera"]} c
+   */
+  stage.aim = (c) => {
+    resize();
+    const fov = 0.5;
+    stage.half = Math.max(FIELD_Y + 0.4, (FIELD_X + 0.1) / stage.aspect);
+    const far = stage.half / Math.tan(fov / 2) / c.zoom;
+    const eye = [c.x + Math.sin(c.yaw) * Math.cos(c.pitch) * far, c.y - Math.sin(c.pitch) * far, Math.cos(c.yaw) * Math.cos(c.pitch) * far];
+    stage.eye = eye;
+    stage.view = multiply(perspective(fov, stage.aspect, 1, 400), lookAt(eye, [c.x, c.y, 0], c.roll));
+  };
+
+  /**
+   * Point of the screen, from 0 to 1, where a point of the battlefield is seen.
+   * @param {number} x
+   * @param {number} y
+   * @param {number} z
+   */
+  stage.seen = (x, y, z = 0) => {
+    const [a, b] = project(stage.view, x, y, z);
+    return [a * 0.5 + 0.5, b * 0.5 + 0.5];
+  };
+
+  /**
+   * Asks for a model in the next picture.
+   * @param {string} name
+   * @param {Float32Array} matrix
+   * @param {Partial<typeof PLAIN>} look
+   */
+  stage.model = (name, matrix, look = {}) => stage.models.push([name, matrix, look]);
+
+  /**
+   * Draws the picture and empties the lists.
+   * @param {ReturnType<typeof restingLook>} look
+   */
+  stage.draw = (look) => {
+    const { time } = look;
+    const beat = Math.floor(time * look.boil);
+    const [main, near, near2, wide, wide2] = targets;
+    const span = [stage.aspect, 1];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, main.frame);
+    gl.viewport(0, 0, main.w, main.h);
+    gl.depthMask(true);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+
+    const { star, city: town } = look;
+    const cityFov = 0.9;
+    const horizon = Math.tan(town.pitch) / Math.tan(cityFov / 2);
+    gl.useProgram(sky.p);
+    set(gl, sky.u, {
+      uNoise: noise,
+      uSpan: span,
+      uStar: [star.x, star.y, star.size, star.power],
+      uTime: time,
+      uOpen: star.open,
+      uHot: star.hot,
+      uLook: star.look,
+      uPupil: star.pupil,
+      uTint: star.tint,
+      uHaze: town.haze,
+      uVoid: Math.min(look.void, 1),
+      uReach: star.reach,
+      uHorizon: horizon,
+    });
+    whole();
+
+    gl.enable(gl.DEPTH_TEST);
+    if (town.shown > 0.01 && look.void < 1) {
+      const view = multiply(
+        perspective(cityFov, stage.aspect, 1, 500),
+        lookAt([town.x, town.height, 0], [town.x, town.height - Math.tan(town.pitch) * 10, -10], town.roll),
+      );
+      const depth = 25 * 10.5;
+      gl.useProgram(city.p);
+      set(gl, city.u, {
+        uNoise: noise,
+        uView: view,
+        uTime: time,
+        uHaze: town.haze,
+        uTint: star.tint,
+        uFar: 170,
+        uHot: star.hot,
+        uRise: town.rise,
+        uFlash: town.flash,
+      });
+      for (const t of plan) {
+        const z = (((t.z - town.travel) % depth) + depth) % depth;
+        towers.add(t.x, 0, 14 - z, t.seed, t.w, t.h, t.d);
+      }
+      towers.draw();
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+    }
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    for (const d of stage.discs) {
+      gl.depthMask(false);
+      gl.useProgram(disc.p);
+      set(gl, disc.u, {
+        uNoise: noise,
+        uView: stage.view,
+        uTime: time,
+        uBox: [d.x, d.y, d.size, 3.9],
+        uReach: 1,
+        uHot: 1,
+        uOpen: 1,
+        uLook: [0, 0],
+        uPupil: 0.1,
+        uTint: 0,
+        uFade: 1,
+        uCrack: 0,
+        uBurn: 0,
+        ...d.look,
+      });
+      gl.bindVertexArray(empty);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.depthMask(true);
+    }
+
+    gl.useProgram(mesh.p);
+    const lamps = new Float32Array(16);
+    const lampLight = new Float32Array(12);
+    look.lamps.slice(0, 4).forEach((l, i) => {
+      lamps.set([l.x, l.y, l.z ?? 1.2, l.power], i * 4);
+      lampLight.set(l.light, i * 3);
+    });
+    set(gl, mesh.u, {
+      uNoise: noise,
+      uView: stage.view,
+      uTime: time,
+      uEye: stage.eye,
+      uKeyWay: unit(look.key.way),
+      uKeyLight: look.key.light,
+      uFillWay: unit(look.fill.way),
+      uFillLight: look.fill.light,
+    });
+    gl.uniform4fv(mesh.u.uLamp, lamps);
+    gl.uniform3fv(mesh.u.uLampLight, lampLight);
+    // Solid models first, ghosts after: they let what is behind them show through.
+    for (const ghosts of [false, true]) {
+      gl.depthMask(!ghosts);
+      if (ghosts) gl.blendFunc(gl.ONE, gl.ONE);
+      for (const [name, matrix, asked] of stage.models) {
+        const m = { ...PLAIN, ...asked };
+        if (m.ghost < 1 !== ghosts) continue;
+        set(gl, mesh.u, {
+          uModel: matrix,
+          uScale: models[name].scale,
+          uTint: m.tint,
+          uGlow: m.glow,
+          uRim: m.rim,
+          uCut: m.cut,
+          uFlash: m.flash,
+          uStone: m.stone,
+          uBurn: m.burn,
+          uGhost: m.ghost,
+          uSeed: m.seed,
+          uBump: m.bump,
+          uWave: m.wave,
+        });
+        gl.bindVertexArray(models[name].vao);
+        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    // Flames lit behind a body stay behind it; sparks and cuts pass in front.
+    gl.depthMask(false);
+    gl.useProgram(effects.p);
+    set(gl, effects.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat });
+    stage.fx.draw();
+    gl.depthMask(true);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    gl.useProgram(blur.p);
+    soften(main, near2, 1, 0);
+    soften(near2, near, 0, 1);
+    soften(near, wide2, 1, 0);
+    soften(wide2, wide, 0, 1);
+    soften(wide, wide2, 1.6, 0);
+    soften(wide2, wide, 0, 1.6);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, stage.width, stage.height);
+    gl.useProgram(ink.p);
+    const shocks = new Float32Array(12);
+    look.shocks.slice(-3).forEach((s, i) => shocks.set([...stage.seen(s.x, s.y), s.radius, s.force], i * 4));
+    const size = [stage.width, stage.height];
+    set(gl, ink.u, {
+      uNoise: noise,
+      uScene: { unit: 1, texture: main.texture },
+      uNear: { unit: 2, texture: near.texture },
+      uWide: { unit: 3, texture: wide.texture },
+      uSize: size,
+      uTime: time,
+      uBoil: beat % 997,
+      uPitch: stage.pitch,
+      uGain: look.gain,
+      uImpact: look.impact,
+      uVoid: look.void,
+      uBars: look.bars,
+      uWipe: look.wipe,
+      uWipeWay: look.wipeWay,
+      uHurt: look.hurt,
+      uHold: look.hold,
+      uZoom: look.zoom,
+      uAspect: stage.aspect,
+      uFade: look.fade,
+      uSpeed: look.speed,
+      uShatter: look.shatter,
+    });
+    gl.uniform4fv(ink.u.uShock, shocks);
+    whole();
+
+    gl.enable(gl.BLEND);
+    gl.useProgram(signs.p);
+    set(gl, signs.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat });
+    stage.signs.draw();
+    if (look.gaze) {
+      gl.useProgram(gaze.p);
+      set(gl, gaze.u, {
+        uNoise: noise,
+        uSize: size,
+        uAspect: stage.aspect,
+        uTime: time,
+        uBoil: beat % 997,
+        uPitch: stage.pitch,
+        uOpen: 1,
+        uBand: 0.17,
+        uSlide: 0,
+        uEyeHue: 1,
+        uPossessed: 0,
+        uSkin: 0.7,
+        uBrow: 1,
+        uTilt: 0.16,
+        uPupil: 0.09,
+        uScar: 0,
+        uAge: 0,
+        uLift: 0,
+        ...look.gaze,
+      });
+      whole();
+    }
+    gl.disable(gl.BLEND);
+    stage.models.length = 0;
+    stage.discs.length = 0;
+    stage.pixels?.(gl);
+  };
+
+  return stage;
+}
+
+/**
+ * Same direction, length one.
+ * @param {number[]} v
+ */
+function unit(v) {
+  const l = Math.hypot(...v) || 1;
+  return v.map((k) => k / l);
+}
+
+export { place, TAU };

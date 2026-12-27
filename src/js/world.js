@@ -1,0 +1,706 @@
+/**
+ * Rules of a fight, without any drawing, sound or clock of their own.
+ *
+ * step() advances the world by one sixtieth of a second from the gestures of the player and writes
+ * what happened in world.events. The same seed and the same gestures always give the same fight: that
+ * is what lets tests replay it and robots set the difficulty.
+ */
+import { buildOf } from "./build.js";
+import { chance, clamp, mix, newChance, TAU } from "./math.js";
+import { actFoe, foeOf } from "./foes.js";
+import { advance, waveAt } from "./waves.js";
+
+/** Length of a step, in seconds. */
+export const STEP = 1 / 60;
+
+/** Limits of the field for the ship. */
+export const EDGE = { x: 4.45, top: 7.2, low: -7.9 };
+
+/** Marks needed for the smallest constellation, which cuts. */
+export const BLADE = 3;
+/** Marks needed to turn the field to stone. */
+export const MEDUSA = 5;
+/** Marks needed to erase the sky. */
+export const ECLIPSE = 7;
+
+/** Time for the circle to close on the constellation. */
+export const RING = 0.85;
+
+/** How long Algol holds the controls. */
+export const SEIZED = 7;
+
+/**
+ * A world ready for a wave.
+ * @param {{ seed: number, wave: number, night: number, hero: object, lives?: number, grip?: number }} from
+ */
+export function newWorld({ seed, wave, night, hero, lives, grip }) {
+  const build = buildOf(hero);
+  return {
+    t: 0,
+    wave,
+    night,
+    /** Hardness: grows with the nights. */
+    hard: (1 + 0.16 * (night - 1)) * (hero?.gentle ? 0.8 : 1),
+    luck: newChance(seed),
+    build,
+    me: {
+      x: 0,
+      y: -5,
+      vx: 0,
+      vy: 0,
+      lives: Math.min(lives ?? build.lives, build.lives),
+      max: build.lives,
+      safe: 1.5,
+      dash: 0,
+      dashWait: 0,
+      fire: 0,
+      veil: 0,
+      crown: 2,
+    },
+    foes: [],
+    shots: [],
+    orbs: [],
+    zones: [],
+    /** Frozen time in reserve, from 0 to 100. */
+    charge: 60,
+    grip: clamp(Math.max(grip ?? 0, build.gripStart), 0, 95),
+    flow: 1,
+    mode: "fight",
+    held: null,
+    strike: null,
+    seized: 0,
+    domain: 0,
+    chain: 0,
+    combo: 0,
+    comboTime: 0,
+    healed: false,
+    tally: { kills: 0, strikes: 0, perfect: 0, best: 0, xp: 0, grazes: 0, hurt: 0, longest: 0 },
+    script: waveAt(wave, night),
+    beat: { i: -1, t: 0 },
+    next: 1,
+    events: [],
+  };
+}
+
+/**
+ * Tells the outside what has just happened.
+ * @param {object} w
+ * @param {string} type
+ * @param {object} more
+ */
+export const say = (w, type, more = {}) => w.events.push({ type, ...more });
+
+/**
+ * Next number between two bounds, from the chance of this world.
+ * @param {object} w
+ * @param {number} a
+ * @param {number} b
+ */
+export const between = (w, a, b) => a + (b - a) * chance(w.luck);
+
+/**
+ * Brings an enemy in.
+ * @param {object} w
+ * @param {string} kind
+ * @param {number} x
+ * @param {number} y
+ * @param {object} more
+ */
+export function spawn(w, kind, x, y, more = {}) {
+  const foe = {
+    id: w.next++,
+    kind,
+    x,
+    y,
+    t: 0,
+    clock: 0,
+    step: 0,
+    turn: 0,
+    mark: 0,
+    stone: 0,
+    hit: 0,
+    dead: false,
+    ...foeOf(kind, w.hard),
+    ...more,
+  };
+  foe.full = foe.life;
+  w.foes.push(foe);
+  say(w, "enter", { id: foe.id, kind, x, y });
+  return foe;
+}
+
+/**
+ * Sends an enemy shot.
+ * @param {object} w
+ * @param {number} x
+ * @param {number} y
+ * @param {number} angle
+ * @param {number} speed
+ * @param {object} more
+ */
+export function orb(w, x, y, angle, speed, more = {}) {
+  if (w.orbs.length > 420 || w.domain > 0) return;
+  const s = speed * (0.88 + 0.12 * w.hard);
+  w.orbs.push({ x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s, r: 0.17, t: 0, grazed: false, shape: 0, ...more });
+}
+
+/**
+ * Direction from a point to the ship.
+ * @param {object} w
+ * @param {number} x
+ * @param {number} y
+ */
+export const toward = (w, x, y) => Math.atan2(w.me.y - y, w.me.x - x);
+
+/**
+ * Enemies that a mark can link, in the order of the drawing: around their centre, from the nearest.
+ * @param {object} w
+ */
+export function constellation(w) {
+  const marked = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away);
+  if (!marked.length) return [];
+  const cx = marked.reduce((s, f) => s + f.x, 0) / marked.length;
+  const cy = marked.reduce((s, f) => s + f.y, 0) / marked.length;
+  const round = marked.map((f) => ({ f, a: Math.atan2(f.y - cy, f.x - cx) })).sort((p, q) => p.a - q.a || p.f.id - q.f.id);
+  const near = round.reduce(
+    (best, p, i) =>
+      Math.hypot(p.f.x - w.me.x, p.f.y - w.me.y) < Math.hypot(round[best].f.x - w.me.x, round[best].f.y - w.me.y) ? i : best,
+    0,
+  );
+  return [...round.slice(near), ...round.slice(0, near)].map((p) => p.f);
+}
+
+/**
+ * Name of the blow for a number of marks.
+ * @param {number} n
+ */
+export const blowOf = (n) => (n >= ECLIPSE ? "eclipse" : n >= MEDUSA ? "medusa" : n >= BLADE ? "blade" : null);
+
+/**
+ * Hurts an enemy. Returns true when it dies.
+ * @param {object} w
+ * @param {object} f
+ * @param {number} amount
+ * @param {{ how?: string, angle?: number }} by
+ */
+export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
+  if (f.dead || f.away) return false;
+  if (f.shut) {
+    if (how === "shot") say(w, "clang", { x: f.x, y: f.y, id: f.id });
+    amount *= how === "shot" ? 0 : 0.35;
+  }
+  if (f.stone > 0) amount *= 1.8;
+  f.life -= amount;
+  f.hit = 1;
+  if (f.of && !f.of.dead) wound(w, f.of, amount * (f.share ?? 0.4), { how: "echo" });
+  if (f.life > 0) return false;
+  f.dead = true;
+  w.tally.kills++;
+  w.tally.xp += f.xp;
+  w.combo++;
+  w.comboTime = 4;
+  w.tally.longest = Math.max(w.tally.longest, w.combo);
+  if (w.build.has("hunger")) w.grip = Math.max(w.build.gripStart, w.grip - 1.5);
+  say(w, "kill", {
+    id: f.id,
+    kind: f.kind,
+    x: f.x,
+    y: f.y,
+    how,
+    angle,
+    turn: f.turn,
+    stone: f.stone > 0,
+    size: f.size ?? 1,
+    boss: !!f.boss,
+    xp: f.xp,
+  });
+  if (f.boss) {
+    w.orbs.forEach((o) => say(w, "ash", { x: o.x, y: o.y }));
+    w.orbs = [];
+    w.zones = [];
+    w.foes.forEach((o) => o !== f && !o.dead && ((o.dead = true), say(w, "kill", { ...o, how: "echo", angle: 0, boss: false })));
+  }
+  return true;
+}
+
+/**
+ * Hurts the player, unless something protects them.
+ * @param {object} w
+ * @param {number} x
+ * @param {number} y
+ */
+export function hurt(w, x, y) {
+  const { me } = w;
+  if (me.safe > 0 || w.seized > 0 || w.domain > 0 || w.mode !== "fight") return;
+  if (me.dash > 0) return;
+  w.orbs = w.orbs.filter((o) => Math.hypot(o.x - me.x, o.y - me.y) > 3.4 || (say(w, "ash", { x: o.x, y: o.y }), false));
+  if (me.veil) {
+    me.veil = 0;
+    me.safe = 1;
+    say(w, "veil", { x: me.x, y: me.y, broken: true });
+    return;
+  }
+  me.lives--;
+  me.safe = 1.9;
+  w.tally.hurt++;
+  w.combo = 0;
+  addGrip(w, 5);
+  say(w, "hurt", { x, y, lives: me.lives });
+  if (w.build.has("thorn")) for (const f of w.foes) if (Math.hypot(f.x - me.x, f.y - me.y) < 4.5) wound(w, f, 60, { how: "wave" });
+  if (me.lives <= 0) {
+    w.mode = "over";
+    say(w, "over", { x: me.x, y: me.y });
+  }
+}
+
+/**
+ * Raises the hold of Algol. When it is complete, she takes the controls.
+ * @param {object} w
+ * @param {number} amount
+ */
+function addGrip(w, amount) {
+  if (w.seized > 0) return;
+  w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, 100);
+  if (w.grip >= 100) {
+    w.seized = SEIZED;
+    say(w, "seized", { x: w.me.x, y: w.me.y });
+  }
+}
+
+/**
+ * Starts the blow that links the marks.
+ * @param {object} w
+ * @param {boolean} perfect
+ */
+function release(w, perfect) {
+  const links = w.held.links.filter((f) => !f.dead);
+  const { me } = w;
+  w.mode = "strike";
+  w.held = null;
+  w.strike = { links, blow: blowOf(links.length), perfect, i: 0, t: 0, from: [me.x, me.y], home: [me.x, me.y], done: false, wait: 0 };
+  w.tally.strikes++;
+  if (perfect) {
+    w.chain++;
+    w.tally.perfect++;
+    w.tally.best = Math.max(w.tally.best, w.chain);
+    if (w.build.has("ash") && !w.healed && me.lives < me.max) {
+      w.healed = true;
+      me.lives++;
+      say(w, "heal", { x: me.x, y: me.y });
+    }
+  } else w.chain = 0;
+  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count: links.length });
+}
+
+/**
+ * Seconds spent on each leg of the blow: it speeds up.
+ * @param {number} i
+ */
+const leg = (i) => Math.max(0.055, 0.13 - i * 0.016);
+
+/** Seconds the last picture of each blow is held. */
+export const LANDING = { blade: 0.42, medusa: 1.55, eclipse: 1.5 };
+
+/**
+ * The ship crosses its marks one by one, then the constellation falls.
+ * @param {object} w
+ * @param {number} dt
+ */
+function strike(w, dt) {
+  const s = w.strike;
+  const { me } = w;
+  s.t += dt;
+  const force = w.build.damage * (s.perfect ? 2.5 * (1 + 0.15 * Math.min(w.chain - 1, 4)) : 1);
+  if (s.i < s.links.length) {
+    const f = s.links[s.i];
+    const k = clamp(s.t / leg(s.i));
+    me.x = mix(s.from[0], f.x, k);
+    me.y = mix(s.from[1], f.y, k);
+    if (k < 1) return;
+    const angle = Math.atan2(f.y - s.from[1], f.x - s.from[0]);
+    say(w, "slash", { x: f.x, y: f.y, from: s.from, angle, i: s.i, n: s.links.length, perfect: s.perfect });
+    wound(w, f, 30 * force, { how: "slash", angle });
+    f.mark = 0;
+    s.from = [f.x, f.y];
+    s.i++;
+    s.t = 0;
+    return;
+  }
+  if (!s.done) {
+    s.done = true;
+    s.wait = LANDING[s.blow];
+    say(w, "blow", { blow: s.blow, perfect: s.perfect, points: s.links.map((f) => [f.x, f.y]), chain: w.chain });
+    land(w, s, force);
+    s.t = 0;
+    return;
+  }
+  // The ship comes back during the last part of the landing.
+  const k = clamp((s.t - s.wait + 0.2) / 0.2);
+  me.x = mix(s.from[0], s.home[0], k);
+  me.y = mix(s.from[1], s.home[1], k);
+  if (s.t < s.wait) return;
+  w.mode = "fight";
+  w.strike = null;
+  w.flow = 0.05;
+  me.safe = Math.max(me.safe, 0.9);
+  addGrip(w, s.perfect ? 5 : 8 + s.links.length * 2.6);
+  if (s.perfect) w.charge = Math.min(100, w.charge + 34);
+  say(w, "resume", {});
+}
+
+/**
+ * Effect of each constellation on the field.
+ * @param {object} w
+ * @param {{ links: object[], blow: string, perfect: boolean }} s
+ * @param {number} force
+ */
+function land(w, s, force) {
+  const alive = w.foes.filter((f) => !f.dead && !f.away);
+  const points = s.links.map((f) => [f.x, f.y]);
+  if (w.build.has("veil") && s.links.length >= 4 && !w.me.veil) {
+    w.me.veil = 1;
+    say(w, "veil", { x: s.home[0], y: s.home[1] });
+  }
+  if (s.blow === "blade") {
+    for (const f of alive) if (reach(points, f.x, f.y) < 0.8) wound(w, f, 34 * force, { how: "blow", angle: 0.6 });
+    w.orbs = w.orbs.filter((o) => reach(points, o.x, o.y) > 1.3 || (say(w, "ash", { x: o.x, y: o.y }), false));
+    return;
+  }
+  for (const o of w.orbs) say(w, "ash", { x: o.x, y: o.y, stone: s.blow === "medusa" });
+  w.orbs = [];
+  w.zones = w.zones.filter((z) => z.lasting);
+  for (const f of alive) {
+    if (s.blow === "medusa") {
+      f.stone = f.boss ? 1.8 : 3.2;
+      wound(w, f, 52 * force * (f.boss ? 0.8 : 1), { how: "medusa" });
+    } else wound(w, f, 85 * force, { how: "eclipse" });
+  }
+  if (s.blow === "eclipse") {
+    w.domain = 5.5;
+    say(w, "domain", {});
+  }
+}
+
+/**
+ * Distance from a point to a closed drawing, zero inside.
+ * @param {number[][]} points
+ * @param {number} x
+ * @param {number} y
+ */
+export function reach(points, x, y) {
+  let [inside, best] = [false, Infinity];
+  points.forEach(([ax, ay], i) => {
+    const [bx, by] = points[(i + 1) % points.length];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    best = Math.min(best, away(ax, ay, bx, by, x, y));
+  });
+  return inside ? 0 : best;
+}
+
+/**
+ * Distance from a point to a segment.
+ * @param {number} ax
+ * @param {number} ay
+ * @param {number} bx
+ * @param {number} by
+ * @param {number} x
+ * @param {number} y
+ */
+export function away(ax, ay, bx, by, x, y) {
+  const [dx, dy] = [bx - ax, by - ay];
+  const k = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
+  return Math.hypot(x - ax - dx * k, y - ay - dy * k);
+}
+
+/**
+ * Moves the ship, handles the dodge and the hold of Algol.
+ * @param {object} w
+ * @param {{ dx: number, dy: number, hold: boolean, flick?: number[] | null }} input
+ * @param {number} dt
+ */
+function pilot(w, input, dt) {
+  const { me } = w;
+  let [dx, dy] = [input.dx || 0, input.dy || 0];
+  me.safe = Math.max(0, me.safe - dt);
+  me.dash = Math.max(0, me.dash - dt);
+  me.dashWait = Math.max(0, me.dashWait - dt);
+  if (w.seized > 0) {
+    // She chooses the way; the player only leans on it.
+    const prey = w.foes.filter((f) => !f.dead && !f.away).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x) || a.id - b.id)[0];
+    const tx = prey ? prey.x : 0;
+    const ty = prey ? clamp(prey.y - 3.2, EDGE.low + 1, 2.5) : -4;
+    dx = dx * 0.35 + clamp(tx - me.x, -1, 1) * 11 * dt;
+    dy = dy * 0.35 + clamp(ty - me.y, -1, 1) * 9 * dt;
+  }
+  if (input.flick && me.dashWait <= 0 && w.seized <= 0) {
+    const l = Math.hypot(...input.flick) || 1;
+    me.dash = 0.3;
+    me.dashWait = w.build.dashWait + 0.3;
+    me.dashWay = [input.flick[0] / l, input.flick[1] / l];
+    const close =
+      w.orbs.filter((o) => Math.hypot(o.x - me.x, o.y - me.y) < 1.15).length +
+      w.zones.filter((z) => z.live && inZone(z, me.x, me.y, 0.7)).length;
+    const rush = w.foes.some((f) => !f.dead && f.rush && Math.hypot(f.x - me.x, f.y - me.y) < 2.6);
+    say(w, "dash", { x: me.x, y: me.y, way: me.dashWay, close: close > 0 || rush });
+    if (close || rush) {
+      w.charge = Math.min(100, w.charge + 22);
+      w.slow = 0.55;
+      if (w.build.has("mirror"))
+        w.foes
+          .filter((f) => !f.dead && !f.away && !f.mark && f.y < 8.4)
+          .sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y) || a.id - b.id)
+          .slice(0, 3)
+          .forEach((f) => mark(w, f));
+    }
+  }
+  if (me.dash > 0.12) {
+    dx += me.dashWay[0] * 13 * dt;
+    dy += me.dashWay[1] * 13 * dt;
+  }
+  if (w.pull) dy += w.pull * dt * w.flow;
+  const [ox, oy] = [me.x, me.y];
+  me.x = clamp(me.x + dx, -EDGE.x, EDGE.x);
+  me.y = clamp(me.y + dy, EDGE.low, EDGE.top);
+  me.vx = mix(me.vx, (me.x - ox) / dt, 0.22);
+  me.vy = mix(me.vy, (me.y - oy) / dt, 0.22);
+}
+
+/**
+ * Whether a point is in a dangerous zone.
+ * @param {object} z
+ * @param {number} x
+ * @param {number} y
+ * @param {number} more
+ */
+export function inZone(z, x, y, more = 0) {
+  if (z.shape === "circle") return Math.hypot(x - z.x, y - z.y) < z.r + more;
+  if (z.shape === "poly") return reach(z.points, x, y) < more + 0.05;
+  return away(z.x, z.y, z.x2, z.y2, x, y) < z.r + more;
+}
+
+/**
+ * Puts a mark on an enemy.
+ * @param {object} w
+ * @param {object} f
+ */
+function mark(w, f) {
+  const first = !(f.mark > 0);
+  f.mark = w.build.markTime;
+  if (!first) return;
+  const n = w.foes.filter((o) => o.mark > 0 && !o.dead && !o.away).length;
+  say(w, "mark", { x: f.x, y: f.y, id: f.id, n });
+}
+
+/**
+ * Shots of the ship: they leave, bend a little toward the enemy, hit.
+ * @param {object} w
+ * @param {boolean} firing
+ * @param {number} dt
+ */
+function shoot(w, firing, dt) {
+  const { me, build } = w;
+  const mad = w.domain > 0 || w.seized > 0;
+  me.fire -= dt;
+  if (firing && me.fire <= 0) {
+    me.fire = build.pace * (mad ? 0.6 : 1);
+    const lanes = build.has("tooth") ? [-0.26, 0, 0.26] : [-0.2, 0.2];
+    if (mad) lanes.push(-0.75, 0.75);
+    for (const x of lanes) w.shots.push({ x: me.x + x, y: me.y + 1.1 - Math.abs(x), vx: x * (mad ? 5 : 0.6), vy: 25, t: 0 });
+    say(w, "fire", { x: me.x, y: me.y + 1.2 });
+  }
+  if (build.has("crown")) {
+    me.crown -= dt;
+    if (me.crown <= 0) {
+      me.crown = 2;
+      let some = false;
+      for (const f of w.foes)
+        if (!f.dead && !f.away && Math.hypot(f.x - me.x, f.y - me.y) < 7 && f.y < 8.2)
+          ((some = true), wound(w, f, 20 * build.damage, { how: "wave" }));
+      if (some) say(w, "crown", { x: me.x, y: me.y });
+    }
+  }
+  const live = w.foes.filter((f) => !f.dead && !f.away);
+  const pull = w.domain > 0 ? 90 : 14;
+  for (const s of w.shots) {
+    s.t += dt;
+    let [best, near] = [null, w.domain > 0 ? 30 : 3.4];
+    for (const f of live) {
+      const d = Math.abs(f.x - s.x) + (f.y < s.y ? 9 : 0) * (w.domain > 0 ? 0 : 1);
+      if (d < near && f.y < 8.6) [best, near] = [f, d];
+    }
+    if (best) {
+      const a = Math.atan2(best.y - s.y, best.x - s.x);
+      s.vx += Math.cos(a) * pull * dt;
+      s.vy += Math.sin(a) * pull * dt;
+      const v = Math.hypot(s.vx, s.vy);
+      [s.vx, s.vy] = [(s.vx / v) * 25, (s.vy / v) * 25];
+    }
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    if (Math.abs(s.x) > 7 || s.y > 9.4 || s.y < -10 || s.t > 1.6) s.gone = true;
+    for (const f of live) {
+      if (s.gone || f.dead || Math.hypot(f.x - s.x, (f.y - s.y) * 0.85) > f.r + 0.22) continue;
+      s.gone = true;
+      const force = 2.7 * build.damage * (mad ? 2.1 : 1);
+      say(w, "touch", { x: s.x, y: s.y, id: f.id, shut: !!f.shut });
+      wound(w, f, force);
+      if (!f.dead && !f.shut && !f.unmarked) mark(w, f);
+      if (build.has("string") && f.mark > 0) for (const o of live) if (o !== f && o.mark > 0) wound(w, o, force * 0.3, { how: "echo" });
+      if (w.seized <= 0) w.charge = Math.min(100, w.charge + 0.12);
+    }
+  }
+  w.shots = w.shots.filter((s) => !s.gone);
+}
+
+/**
+ * Enemy shots: they fly, brush against the ship, or hit it.
+ * @param {object} w
+ * @param {number} dt
+ */
+function threaten(w, dt) {
+  const { me } = w;
+  for (const o of w.orbs) {
+    o.t += dt;
+    if (o.turn) {
+      const [c, s] = [Math.cos(o.turn * dt), Math.sin(o.turn * dt)];
+      [o.vx, o.vy] = [o.vx * c - o.vy * s, o.vx * s + o.vy * c];
+    }
+    if (o.push) {
+      const k = 1 + o.push * dt;
+      o.vx *= k;
+      o.vy *= k;
+    }
+    if (o.fall) o.vy -= o.fall * dt;
+    o.x += o.vx * dt;
+    o.y += o.vy * dt;
+    if (Math.abs(o.x) > 7.5 || Math.abs(o.y) > 11 || o.t > 14) o.gone = true;
+    const d = Math.hypot(o.x - me.x, o.y - me.y);
+    if (d < o.r + 0.13) {
+      if (me.dash <= 0 && me.safe <= 0 && w.seized <= 0) {
+        o.gone = true;
+        hurt(w, o.x, o.y);
+      }
+    } else if (d < 0.85 && !o.grazed && me.safe <= 0) {
+      o.grazed = true;
+      w.charge = Math.min(100, w.charge + 4.5);
+      w.tally.grazes++;
+      say(w, "graze", { x: o.x, y: o.y });
+    }
+  }
+  w.orbs = w.orbs.filter((o) => !o.gone);
+  for (const z of w.zones) {
+    z.t += dt;
+    const was = z.live;
+    z.live = z.t >= z.warn && z.t < z.warn + z.last;
+    if (z.live && !was) say(w, "zone", { zone: z });
+    if (z.live && inZone(z, me.x, me.y, 0.1)) hurt(w, me.x, me.y);
+  }
+  w.zones = w.zones.filter((z) => z.t < z.warn + z.last + (z.after ?? 0));
+}
+
+/**
+ * Announces a dangerous zone that strikes after a delay.
+ * @param {object} w
+ * @param {object} zone shape, position, r, warn (delay), last (duration)
+ */
+export function threat(w, zone) {
+  w.zones.push({ t: 0, live: false, warn: 0.8, last: 0.18, ...zone });
+}
+
+/**
+ * Advances the world by one step.
+ * @param {object} w
+ * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, flick?: number[] | null }} input
+ * @param {number} dt
+ */
+export function step(w, input, dt = STEP) {
+  w.t += dt;
+  if (w.mode === "over") return;
+  if (w.mode === "won") {
+    // The ship still answers, and what was fired flies away.
+    w.flow = 1;
+    pilot(w, input, dt);
+    w.shots = w.shots.filter((s) => (s.y += s.vy * dt) < 10);
+    return;
+  }
+  if (w.mode === "strike") return strike(w, dt);
+  if (w.mode === "held") {
+    const h = w.held;
+    h.t += dt;
+    w.flow = 0;
+    w.charge -= w.build.drain * dt;
+    // The circle closes, waits a little, then starts again.
+    const turn = (h.t - 0.12) % (RING + 0.28);
+    h.ring = turn / RING;
+    if (input.press && h.t > 0.1) return release(w, Math.abs(turn - RING) < w.build.window);
+    if (w.charge <= 0) {
+      w.charge = 0;
+      release(w, false);
+    }
+    return;
+  }
+
+  w.slow = Math.max(0, (w.slow || 0) - dt);
+  const links = input.hold || w.seized > 0 ? null : constellation(w);
+  if (links && links.length >= BLADE && w.charge > 6 && w.me.safe < 1.7) {
+    w.mode = "held";
+    w.held = { t: 0, ring: 0, links: links.slice(0, 9) };
+    say(w, "hold", { n: w.held.links.length, blow: blowOf(w.held.links.length) });
+    return;
+  }
+  // Without enough marks, a raised thumb only slows the world down, on the same reserve.
+  // Once it is empty, time flows again until the thumb comes back.
+  let wanted = 1;
+  if (input.hold || w.seized > 0) w.spent = false;
+  if (!input.hold && w.seized <= 0 && !w.spent) {
+    wanted = 0.22;
+    w.charge = Math.max(0, w.charge - w.build.drain * 0.55 * dt);
+    w.spent = w.charge === 0;
+  } else w.charge = Math.min(100, w.charge + 2.2 * dt);
+  if (w.slow > 0) wanted = Math.min(wanted, 0.25);
+  if (w.domain > 0) wanted = 0.55;
+  w.flow = mix(w.flow, wanted, wanted > w.flow ? 0.09 : 0.35);
+
+  pilot(w, input, dt);
+  shoot(w, input.hold || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5));
+  const flow = dt * w.flow;
+  if (w.seized > 0) {
+    w.seized -= dt;
+    for (const f of w.foes)
+      if (!f.dead && !f.away && Math.hypot(f.x - w.me.x, f.y - w.me.y) < 2.6 + f.r)
+        (f.claw = (f.claw || 0) - dt) <= 0 &&
+          ((f.claw = 0.22),
+          say(w, "claw", { x: f.x, y: f.y }),
+          wound(w, f, 24 * w.build.damage, { how: "slash", angle: between(w, 0, TAU) }));
+    if (w.seized <= 0) {
+      w.seized = 0;
+      w.grip = Math.max(30, w.build.gripStart);
+      w.me.safe = 1.6;
+      if (w.me.lives > 1) w.me.lives--;
+      say(w, "freed", { lives: w.me.lives });
+    }
+  }
+  if (w.domain > 0 && (w.domain -= dt) <= 0) {
+    w.domain = 0;
+    w.me.safe = 1.2;
+    say(w, "domainEnd", {});
+  }
+  if ((w.comboTime -= flow) <= 0) w.combo = 0;
+  addGrip(w, 0.3 * flow);
+
+  for (const f of w.foes) {
+    f.hit = Math.max(0, f.hit - dt * 7);
+    if (f.mark > 0 && (f.mark -= flow) <= 0) say(w, "fade", { id: f.id });
+    if (f.stone > 0) {
+      f.stone -= flow;
+      if (f.stone <= 0) say(w, "thaw", { id: f.id, x: f.x, y: f.y });
+      continue;
+    }
+    f.t += flow;
+    actFoe(w, f, flow);
+    if (!f.dead && !f.away && f.touch !== false && Math.hypot(f.x - w.me.x, f.y - w.me.y) < f.r * 0.7 + 0.15) hurt(w, f.x, f.y);
+  }
+  w.foes = w.foes.filter((f) => !f.dead && !f.left);
+  threaten(w, flow);
+  if (w.mode === "fight") advance(w, flow);
+}
