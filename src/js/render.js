@@ -4,6 +4,8 @@
  * Nothing here knows the rules of the game. The director fills the lists (models, effects, signs) and
  * the settings of the picture (camera, star, ink), the stage draws them and forgets the lists.
  */
+import { airCopy } from "./airs.js";
+import { FACE } from "./faces.js";
 import { batch, loadModels, noiseTexture, open, program, set, target } from "./gl.js";
 import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY } from "./shaders.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
@@ -26,6 +28,9 @@ export const HUE = { red: 0, pale: 1, bone: 2, ink: 3, gold: 4, violet: 5, jade:
 /** Material of a model when the director does not say otherwise. */
 const PLAIN = {
   tint: [0.8, 0.76, 0.68],
+  stain: [0.42, 0.36, 0.34],
+  cloth: [0.6, 0.55, 0.48],
+  lacquer: [0.2, 0.18, 0.2],
   glow: [2.4, 0.3, 0.14],
   rim: [0.5, 0.06, 0.03],
   cut: [0, 0, 0, 99],
@@ -45,6 +50,8 @@ export const restingLook = () => ({
   star: { x: 0, y: 0.62, size: 0.2, power: 1, open: 0, look: [0, 0], pupil: 0.1, reach: 1, hot: 1, tint: 0 },
   key: { way: [-0.62, 0.66, 0.3], light: [1.25, 1.14, 1.0] },
   fill: { way: [0.75, -0.35, 0.45], light: [0.6, 0.06, 0.03] },
+  /** Colours of the sky, of the walls and of the lamps. */
+  air: airCopy("dusk"),
   lamps: [],
   shocks: [],
   gain: 1,
@@ -52,8 +59,14 @@ export const restingLook = () => ({
   impact: 0,
   hold: 0,
   void: 0,
-  /** 1: the ink and the paper change places, colours stay. */
+  /** 1 in full daylight: no more stars nor lit windows. */
   day: 0,
+  /** 1: what is behind the bodies is out of focus. */
+  focus: 0,
+  /** What stands behind a face: 0 for the city, or one of the backgrounds of the Sky program. */
+  back: 0,
+  /** From 0 to 1: moves the light on a wall, the lamps and the rain from one shot to the next. */
+  seed: 0,
   bars: 0,
   wipe: 0,
   wipeWay: 0,
@@ -106,7 +119,9 @@ export function createStage(canvas, modelData) {
   const noise = { unit: 0, texture: noiseTexture(gl, () => chance(luck)) };
   const models = loadModels(gl, modelData);
   const make = (s) => program(gl, s.vertex, s.fragment, s.attributes);
-  const [mesh, sky, city, disc, effects, signs, blur, ink, gaze] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE].map(make);
+  const [mesh, sky, city, disc, effects, signs, blur, ink, gaze, face] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE, FACE].map(
+    make,
+  );
   const empty = gl.createVertexArray();
 
   const towers = batch(gl, box(), [4, 3], 420, gl.TRIANGLES);
@@ -129,6 +144,8 @@ export function createStage(canvas, modelData) {
     fx: batch(gl, SQUARE, [3, 4, 4, 1], 3600),
     signs: batch(gl, SQUARE, [3, 4, 4, 1], 1400),
     models: [],
+    /** Faces asked for the next picture: [model, matrix, look]. */
+    faces: [],
     discs: [],
     quality: 1,
     width: 0,
@@ -231,7 +248,7 @@ export function createStage(canvas, modelData) {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
 
-    const { star, city: town } = look;
+    const { star, city: town, air } = look;
     const cityFov = 0.9;
     const horizon = Math.tan(town.pitch) / Math.tan(cityFov / 2);
     gl.useProgram(sky.p);
@@ -249,6 +266,16 @@ export function createStage(canvas, modelData) {
       uVoid: Math.min(look.void, 1),
       uReach: star.reach,
       uHorizon: horizon,
+      uTop: air.top,
+      uLow: air.low,
+      uCloud: air.cloud,
+      uDay: look.day,
+      uDrift: town.x * 0.02,
+      uBack: look.back,
+      uSeed: look.seed,
+      uWall: air.wall,
+      uLamp: air.lamp,
+      uNeon: air.neon,
     });
     whole();
 
@@ -270,6 +297,15 @@ export function createStage(canvas, modelData) {
         uHot: star.hot,
         uRise: town.rise,
         uFlash: town.flash,
+        uTop: air.top,
+        uLow: air.low,
+        uCloud: air.cloud,
+        uWall: air.wall,
+        uLamp: air.lamp,
+        uNeon: air.neon,
+        uKey: air.key,
+        uFill: air.fill,
+        uDay: look.day,
       });
       for (const t of plan) {
         const z = (((t.z - town.travel) % depth) + depth) % depth;
@@ -305,6 +341,27 @@ export function createStage(canvas, modelData) {
       gl.depthMask(true);
     }
 
+    if (stage.faces.length) {
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      gl.useProgram(face.p);
+      set(gl, face.u, {
+        uNoise: noise,
+        uView: stage.view,
+        uTime: time,
+        uEye: stage.eye,
+        uKeyWay: unit(look.key.way),
+        uKeyLight: look.key.light,
+        uFillWay: unit(look.fill.way),
+        uFillLight: look.fill.light,
+        uRimLight: air.rim,
+      });
+      for (const [name, matrix, asked] of stage.faces) {
+        set(gl, face.u, { uModel: matrix, uScale: models[name].scale, ...asked });
+        gl.bindVertexArray(models[name].vao);
+        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
     // The bodies also write their shape, on the second surface.
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     gl.useProgram(mesh.p);
@@ -323,6 +380,7 @@ export function createStage(canvas, modelData) {
       uKeyLight: look.key.light,
       uFillWay: unit(look.fill.way),
       uFillLight: look.fill.light,
+      uSky: look.air.fill,
     });
     gl.uniform4fv(mesh.u.uLamp, lamps);
     gl.uniform3fv(mesh.u.uLampLight, lampLight);
@@ -340,6 +398,9 @@ export function createStage(canvas, modelData) {
           uModel: matrix,
           uScale: models[name].scale,
           uTint: m.tint,
+          uStain: m.stain,
+          uCloth: m.cloth,
+          uLacquer: m.lacquer,
           uGlow: m.glow,
           uRim: m.rim,
           uCut: m.cut,
@@ -393,7 +454,7 @@ export function createStage(canvas, modelData) {
       uGain: look.gain,
       uImpact: look.impact,
       uVoid: look.void,
-      uDay: look.day,
+      uFocus: look.focus,
       uBars: look.bars,
       uWipe: look.wipe,
       uWipeWay: look.wipeWay,
@@ -433,12 +494,15 @@ export function createStage(canvas, modelData) {
         uScar: 0,
         uAge: 0,
         uLift: 0,
+        uFlesh: [0.74, 0.5, 0.375],
+        uFill: air.fill,
         ...look.gaze,
       });
       whole();
     }
     gl.disable(gl.BLEND);
     stage.models.length = 0;
+    stage.faces.length = 0;
     stage.discs.length = 0;
     stage.pixels?.(gl);
   };

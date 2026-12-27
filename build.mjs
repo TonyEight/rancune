@@ -7,7 +7,8 @@
 import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { gzipSync } from "node:zlib";
+import { deflateRawSync, gzipSync } from "node:zlib";
+import { columns } from "./src/js/squeeze.js";
 
 /** Heaviest page allowed, in bytes. Decided for this game on 27/12/2026: see docs/ACCESSIBILITE_SOBRIETE.md. */
 const BUDGET = 4_000_000;
@@ -64,6 +65,8 @@ const csp = [
   "form-action 'none'",
 ].join("; ");
 
+// The models travel folded: see src/js/squeeze.js.
+const models = columns(new Uint8Array(await readFile("src/models/models.bin")));
 const template = (await readFile("src/index.html", "utf8")).replace(/\n\s*/g, "\n");
 // Function replacements: the bundle may contain "$&"-like sequences.
 const html = template
@@ -73,7 +76,7 @@ const html = template
   .replace("__ICON__", (await readFile("icone.svg")).toString("base64"))
   .replace("__CSP__", () => csp)
   .replace("__CSS__", () => style)
-  .replace("__MODELS__", (await readFile("src/models/models.bin")).toString("base64"))
+  .replace("__MODELS__", `${models.length} ${deflateRawSync(models, { level: 9 }).toString("base64")}`)
   .replace("__JS__", () => script);
 const bytes = Buffer.byteLength(html);
 if (bytes > BUDGET) throw new Error(`Budget de poids dépassé : ${bytes} octets pour ${BUDGET} au plus.`);

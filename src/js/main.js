@@ -17,6 +17,8 @@ import { createScreens } from "./screens.js";
 import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { lasting, reflection } from "./vault.js";
+import { airOfHour, airOfPlace, TOUR } from "./airs.js";
+import { inflate, rows } from "./squeeze.js";
 import { newWorld, step, STEP } from "./world.js";
 
 /** Longest slice of time handled at once: after a slow picture, the fight slows down instead of jumping. */
@@ -170,17 +172,21 @@ async function start() {
   const pose = (place) => {
     const wide = stage.aspect > 1;
     director.hideShip = false;
+    director.tour = null;
     director.scripted = true;
     director.fade = 1;
     if (place === "title") {
-      director.puppet = { x: 0, y: -1.4, size: 1.15, safe: 0, grip: 45, vx: 0, vy: 0, form: 2 };
+      director.puppet = { x: 0, y: -1.4, size: 1.15, safe: 0, grip: 45, vx: 0, vy: 0, form: 1 };
       Object.assign(director.aim, { x: 0, y: 1.2, zoom: 1.08, roll: 0.06, yaw: 0.2, pitch: -0.25, speed: 1.2 });
       Object.assign(director, { starSize: wide ? 0.27 : 0.2, starAt: wide ? 0.62 : 0.33, starOpen: 1 });
+      director.tour = nightAt(save.night).day ? null : TOUR;
     } else if (place !== "hull") {
       // The map and the dialogues: the city of the night, and its star that rises as the hours go.
       const near = 1 - Math.min(1, save.hours / nightAt(save.night).hours);
       director.hideShip = true;
       Object.assign(director.aim, { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 1.4 });
+      const { star, hours } = nightAt(save.night);
+      if (place === "map") director.air = airOfHour(star, save.hours, hours);
       Object.assign(director, { starSize: (wide ? 0.16 : 0.1) + 0.07 * near, starAt: 0.79 - 0.02 * near, starOpen: near > 0.7 ? 1 : 0 });
     } else {
       // Between two fights the hull turns slowly, and shows how much of it Algol has taken.
@@ -268,9 +274,10 @@ async function start() {
   };
 
   /** Dialogue in front of the city, when there is something to say. */
-  const talk = async (lines) => {
+  const talk = async (lines, air) => {
     if (!lines.length) return;
     pose("talk");
+    if (air) director.enter(air);
     await screens.talk(lines);
   };
 
@@ -323,7 +330,9 @@ async function start() {
   const settle = async () => {
     const id = save.place;
     const { lines, gives, ask: question, answers } = encounter(save, id);
-    await talk(lines);
+    const { star, places } = nightAt(save.night);
+    const air = airOfPlace(star, id, places[id].fight);
+    await talk(lines, air);
     const first = apply(save, gives);
     if (first.length) (pose("map"), await screens.gains(first));
     let answer = null;
@@ -331,7 +340,7 @@ async function start() {
       pose("map");
       answer = await screens.choice(question, answers);
       const got = apply(save, answer.do);
-      await talk(heard(save, answer.after));
+      await talk(heard(save, answer.after), air);
       if (got.length) (pose("map"), await screens.gains(got));
     }
     leavePlace(save, id, answer?.i);
@@ -405,7 +414,11 @@ async function start() {
 
   if (!save.started) {
     pose("talk");
+    director.enter("sodium");
+    // He gives his eye with the last word: until then, both are his.
+    director.taken = PROLOGUE.length - 1;
     await screens.talk(PROLOGUE);
+    director.taken = null;
     await screens.level();
     save.started = true;
     openNight(save);
@@ -444,7 +457,7 @@ async function start() {
       continue;
     }
     const place = nightAt(save.night).places[id];
-    await talk(heard(save, place.intro));
+    await talk(heard(save, place.intro), airOfPlace(nightAt(save.night).star, id, place.fight));
     if (place.fight) await beat(place.fight, place.name, id);
     else save.place = id;
   }
@@ -455,10 +468,11 @@ async function start() {
  * @param {string} text
  */
 function unpack(text) {
-  const raw = atob(text.trim());
+  const [size, words] = text.trim().split(" ");
+  const raw = atob(words);
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return bytes.buffer;
+  return rows(inflate(bytes, Number(size)));
 }
 
 start();

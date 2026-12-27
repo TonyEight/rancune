@@ -44,7 +44,7 @@ Ouvert comme un simple fichier, le jeu ne demande rien à personne, ne s'install
 
 1. Décrire la livraison en tête de `CHANGELOG.md`, sous un titre `## JJ/MM/AAAA - Version x.y.z, sujet`. Le numéro se corrige tout seul. Les trois premiers titres en gras deviennent l'annonce faite au joueur : courts, en mots simples.
 2. `npm run build`, puis les trois suites de tests. Les robots aussi si une règle ou un nombre a changé.
-3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone.
+3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone. Si le dessin a changé, refaire l'art book et les images du README (`node tools/artbook.mjs`, une à deux minutes), puis regarder chaque planche.
 4. Faire le commit et envoyer `main`.
 5. Poser l'étiquette du numéro (`v` puis le numéro) et créer la release GitHub avec le texte du journal.
 6. Attendre que le site se mette à jour ([Mise en ligne](MISE_EN_LIGNE.md)), puis vérifier le numéro affiché dans les réglages.

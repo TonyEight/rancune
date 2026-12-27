@@ -2,6 +2,23 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 27/12/2026 - Version 3.1.0, des visages et des couleurs
+
+### Évolutions
+
+- **Des visages qui jouent** : quatorze humeurs, des lèvres qui suivent le texte, et un cadre, une lumière et un fond qui changent à chaque réplique. Awa, Josué et l'enfant au gilet ont maintenant leur visage.
+- **Une palette de couleurs enfin visible** : chaque lieu a son ciel, ses lampes et sa lumière, et une même nuit en traverse plusieurs. La carte les montre avant d'y aller.
+- **Un vaisseau de verre noir** : une lame fendue, des éclats qui flottent autour, et des pointes qui poussent avec l'emprise.
+- Les matières sont repeintes : peau à ombres franches, béton strié et rouillé, porcelaine, corne, cuivre verdi.
+- Ilan et Nova portent les marques noires de leur pacte. Au prologue, Ilan ne les a pas encore.
+- Le titre est taillé à la lame, du noir au rouge sang, et l'icône reprend sa quatrième lettre.
+- La documentation gagne un art book de quinze planches, dessinées par le moteur du jeu.
+- La page pèse 0,7 Mo de moins, malgré les nouveaux visages.
+
+### Corrections
+
+- La couleur des étoiles et des lieux était presque entièrement effacée par le passage à l'encre : on ne la voyait qu'à peine en jouant.
+
 ## 27/12/2026 - Version 3.0.2, R4NCūN3 et ses dix fins
 
 ### Évolutions

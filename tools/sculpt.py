@@ -89,49 +89,103 @@ def taper(a, b=None, start=0.12, power=1.0):
 # --- Models. Each one returns (field, glow) for the points of the grid.
 
 
+def outline(p, *points):
+    """Signed distance to a polygon seen from the front, the same all along the depth."""
+    xy = p[:, :, 0, :2]
+    pts = np.array(points, float)
+    near, inside = np.full(xy.shape[:2], 1e9), np.zeros(xy.shape[:2], bool)
+    for a, b in zip(pts, np.roll(pts, -1, 0)):
+        t = np.clip(((xy - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
+        near = np.minimum(near, np.linalg.norm(xy - a - t[..., None] * (b - a), axis=-1))
+        up = (a[1] > xy[..., 1]) != (b[1] > xy[..., 1])
+        inside ^= up & (xy[..., 0] < (b[0] - a[0]) * (xy[..., 1] - a[1]) / (b[1] - a[1] + 1e-12) + a[0])
+    return np.where(inside, -near, near)[:, :, None]
+
+
+def plate(p, d, at, slope, deep, lift=0.0):
+    """A plate cut like a blade: thin at its outline, rising at a constant slope up to a flat top."""
+    rise = 0.008 + lift + slope * np.minimum(np.maximum(-d, 0), deep)
+    return np.maximum(d, (np.abs(p[..., 2] - at) - rise) * 0.8)
+
+
+def seam(p, *points):
+    """Distance to a broken line seen from the front."""
+    xy, near = p[:, :, 0, :2], 1e9
+    for a, b in zip(np.array(points[:-1], float), np.array(points[1:], float)):
+        t = np.clip(((xy - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
+        near = np.minimum(near, np.linalg.norm(xy - a - t[..., None] * (b - a), axis=-1))
+    return near[:, :, None]
+
+
+#: Matters of a hard body, as (glow, kind): black glass, bare steel, painted band, light.
+GLASS, STEEL, PAINT, LIGHT = (0, 1), (0.16, 0), (0, -1), (1, 0)
+
+
+def armour(p, plates, lights=(), marks=()):
+    """Plates of black glass, a wire of steel around each, lights and bands laid on them. Each matter is its own body:
+    two of them never share a vertex, so their border stays as sharp as a cut."""
+    glass, steel, light, paint = (np.full(p.shape[:3], 9.0, np.float32) for _ in range(4))
+    for d, at, slope, deep in plates:
+        glass = np.minimum(glass, plate(p, d, at, slope, deep))
+        steel = np.minimum(steel, np.maximum(np.abs(d + 0.012) - 0.026, np.abs(p[..., 2] - at) - 0.046))
+        for line, wide in lights:
+            light = np.minimum(light, np.maximum(plate(p, d + 0.03, at, slope, deep, 0.030), line - wide))
+        for band in marks:
+            paint = np.minimum(paint, np.maximum(plate(p, d + 0.02, at, slope, deep, 0.018), band))
+    return [b for b in ((glass, GLASS), (steel, STEEL), (light, LIGHT), (paint, PAINT)) if b[0].min() < 0]
+
+
 def hull(p, shape):
-    """A dagger of bone: segmented spine, three pairs of jointed ribs, a socket with its eyelids."""
+    """A fighter of black glass: a sabre split in two along its light, wings like inverted crescents, one open eye."""
     q = mirror(p)
-    keel = blade(p, bezier((0, -1.05, 0), (0, 0.15, 0.10), (0, 2.15, 0)), lambda t: 0.25 * np.sin(np.pi * np.clip(t * 0.93 + 0.07, 0, 1) ** 0.62) ** 0.9 * (1 - t * 0.5) + 0.004, 0.62)
-    # Facets along the blade of the prow, then one groove on each side of its edge.
-    keel = smax(keel, np.abs(p[..., 0]) * 0.8 + p[..., 2] * 0.62 - 0.150 + 0.036 * np.clip(p[..., 1], 0, 2.2), 0.02)
-    f = smax(keel, -tube(q, bezier((0.050, 0.62, 0.15), (0.045, 1.1, 0.125), (0.018, 1.75, 0.055)), lambda t: 0.017 * (1 - 0.5 * t)), 0.008)
-    spine = np.minimum.reduce([ellipsoid(p, (0, y, 0.19 - 0.05 * abs(y + 0.3)), (0.075 - 0.010 * i, 0.050, 0.060)) for i, y in enumerate((-0.42, -0.54, -0.66, -0.78, -0.90))])
-    f = smin(f, spine, 0.018)
-    for y, l, d, w in ((0.36, 0.92, 0.62, 0.105), (0.02, 1.14, 0.82, 0.118), (-0.34, 1.00, 1.00, 0.10)):
-        c = bezier((0.08, y, 0.03), (0.10 + l * 0.62, y + 0.30, 0.20), (0.12 + l, y - d * 0.28, 0.04), (0.02 + l * 0.98, y - d, -0.10))
-        rib = blade(q, c, taper(w, power=0.75), 0.42)
-        # Two joints: the rib is cut, and each cut wears a knuckle with a spur.
-        for t in (0.30, 0.56):
-            at = c[int(t * 159)]
-            rib = smax(rib, -(np.linalg.norm(q - at, axis=-1) - w * 0.62), 0.012)
-            rib = np.minimum(rib, np.linalg.norm(q - at, axis=-1) - w * 0.50)
-            rib = smin(rib, blade(q, bezier(tuple(at), tuple(at + [0.05, 0.11, 0.02]), tuple(at + [0.03, 0.21, -0.02])), taper(w * 0.34), 0.6), 0.015)
-        f = smin(f, rib, 0.035)
-    f = smin(f, blade(q, bezier((0.10, 0.52, 0.05), (0.30, 0.80, 0.10), (0.26, 1.20, 0.02)), taper(0.075), 0.5), 0.03)
-    f = smin(f, blade(q, bezier((0.05, -0.85, 0.03), (0.22, -1.10, 0.02), (0.20, -1.55, -0.04)), taper(0.065), 0.6), 0.03)
-    f = smax(f, -ellipsoid(p, (0, 0.12, 0.24), (0.070, 0.31, 0.13)), 0.014)
-    f = smin(f, blade(q, bezier((0.0, 0.46, 0.17), (0.115, 0.14, 0.20), (0.0, -0.22, 0.17)), lambda t: 0.024 + 0 * t, 0.9), 0.012)
-    core = ellipsoid(p, (0, 0.12, 0.15), (0.052, 0.275, 0.05))
-    f = np.minimum(f, core)
-    vents = np.minimum.reduce([ellipsoid(q, (0.15, y, 0.12), (0.11, 0.013, 0.10)) for y in (0.56, 0.63, 0.70, 0.77)])
-    f = smax(f, -vents, 0.008)
-    return f + 0.006 * noise(shape, 3, 4, 10), np.exp(-np.clip(core, 0, 1) / 0.012)
+    # The two halves of the prow. The left one is broken: the ship has already been used.
+    right = outline(p, (0.040, 2.32), (0.135, 1.35), (0.300, 0.42), (0.200, 0.20), (0.040, 0.30))
+    left = outline(p, (-0.040, 1.62), (-0.150, 1.80), (-0.165, 1.20), (-0.300, 0.42), (-0.200, 0.20), (-0.040, 0.30))
+    body = outline(q, (-0.30, 0.62), (0.0, 0.62), (0.215, 0.46), (0.375, 0.10), (0.270, -0.46), (0.110, -1.12), (0.0, -1.30), (-0.30, -1.30))
+    # A wing: the front point announces, the back one cuts.
+    wing = outline(q, (0.30, 0.26), (0.86, 0.17), (1.10, 0.36), (1.26, 1.34), (1.33, 0.20), (1.55, -1.42), (1.10, -0.52), (0.72, -0.24), (0.30, -0.20))
+    fin = outline(q, (0.17, -0.86), (0.36, -0.52), (0.44, -1.02), (0.30, -2.05), (0.27, -1.36))
+    plates = [
+        (right, 0.02, 0.85, 0.11),
+        (left, 0.02, 0.85, 0.11),
+        (wing, -0.02, 0.62, 0.16),
+        (fin, -0.06, 0.70, 0.09),
+        (body, 0.03, 0.62, 0.26),
+    ]
+    lights = [
+        (seam(q, (0.40, 0.03), (0.90, -0.06), (1.17, 0.16), (1.235, 0.86)), 0.019),
+        (seam(q, (1.20, -0.10), (1.42, -0.98)), 0.017),
+        (seam(q, (0.285, -0.80), (0.325, -1.62)), 0.015),
+    ]
+    marks = [outline(q, (1.02, -0.30), (1.50, -0.12), (1.50, -0.23), (1.02, -0.41)), outline(q, (1.02, -0.50), (1.50, -0.32), (1.50, -0.38), (1.02, -0.56))]
+    bodies = dict((matter, f) for f, matter in armour(p, plates, lights, marks))
+    # Between the two halves, the light that holds them.
+    core = np.maximum(np.maximum(np.abs(p[..., 0]) - 0.030 * np.clip((1.95 - p[..., 1]) * 1.2, 0, 1), np.abs(p[..., 2] - 0.02) - 0.05), np.maximum(0.35 - p[..., 1], p[..., 1] - 1.95))
+    # The eye: a long lozenge in its socket, an iris that burns, and a slit that stays black.
+    lozenge = lambda w, h: (q[..., 0] / w + np.abs(p[..., 1] - 0.04) / h - 1) * min(w, h) * 0.9
+    bodies[GLASS] = np.maximum(bodies[GLASS], -np.maximum(lozenge(0.185, 0.42), 0.115 - p[..., 2]))
+    bodies[STEEL] = np.minimum(bodies[STEEL], np.maximum(np.abs(lozenge(0.195, 0.44)) - 0.013, np.abs(p[..., 2] - 0.15) - 0.05))
+    iris = np.maximum(np.maximum(lozenge(0.140, 0.335), np.abs(p[..., 2] - 0.10) - 0.045), -lozenge(0.045, 0.26))
+    bodies[LIGHT] = np.minimum(bodies[LIGHT], np.minimum(core, iris))
+    bodies[GLASS] = np.minimum(bodies[GLASS], np.maximum(lozenge(0.055, 0.28), np.abs(p[..., 2] - 0.10) - 0.03))
+    return [(f, matter) for matter, f in bodies.items()]
+
+
+def splinter(p, shape):
+    """A blade that broke away from the ship and follows it without touching it."""
+    d = outline(p, (0.02, 1.02), (0.17, 0.30), (0.12, -0.18), (-0.06, -1.08), (-0.13, 0.05))
+    return armour(p, [(d, 0, 0.75, 0.10)], [(seam(p, (0.035, 0.52), (0.015, -0.48)), 0.019)])
 
 
 def scythe(p, shape):
-    f = blade(p, bezier((0, 0, 0), (0.75, 0.75, 0.22), (1.75, 0.35, 0.10), (1.62, -1.75, -0.25)), taper(0.24, power=0.7), 0.26, 0.05)
-    inner = blade(p, bezier((0.05, -0.10, 0), (0.55, 0.30, 0.10), (1.10, -0.05, 0.0), (1.05, -0.95, -0.15)), taper(0.13, power=0.8), 0.3)
-    f = smin(f, inner, 0.08)
-    for t in (0.35, 0.5, 0.64, 0.77):
-        c = bezier((0, 0, 0), (0.75, 0.75, 0.22), (1.75, 0.35, 0.10), (1.62, -1.75, -0.25))[int(t * 159)]
-        f = smin(f, blade(p, bezier(tuple(c), tuple(c + [0.22, 0.12, 0]), tuple(c + [0.36, 0.42 - t * 0.5, -0.05])), taper(0.055), 0.5), 0.03)
-    return f + 0.005 * noise(shape, 5, 4, 10), np.zeros(shape)
+    """What opens when the star tightens its hold: a second wing, broken into two points."""
+    d = outline(p, (0.0, 0.14), (0.62, 0.66), (1.52, 0.72), (2.02, 1.42), (1.96, 0.30), (1.72, -1.98), (1.46, -0.16), (1.10, 0.10), (0.98, -0.92), (0.76, 0.14), (0.0, -0.14))
+    return armour(p, [(d, 0, 0.60, 0.16)], [(seam(p, (0.20, 0.10), (0.74, 0.42), (1.62, 0.44), (1.72, -0.88)), 0.022)])
 
 
 def horn(p, shape):
-    f = blade(p, bezier((0, 0, 0), (0.45, 0.35, 0.10), (0.62, 1.10, 0.12), (0.18, 1.85, -0.05)), taper(0.15, power=0.8), 0.55, 0.10)
-    return f + 0.008 * noise(shape, 6, 3, 10), np.zeros(shape)
+    d = outline(p, (0.0, -0.12), (0.0, 0.10), (0.34, 0.46), (0.22, 1.94), (0.70, 0.62), (0.52, 0.02))
+    return armour(p, [(d, 0, 0.70, 0.12)], [(seam(p, (0.22, 0.08), (0.48, 0.52), (0.36, 1.20)), 0.019)])
 
 
 def mask(p, shape):
@@ -416,8 +470,15 @@ def vertebra(p, shape):
 # --- Faces. The same skull for all, then what a life made of it.
 
 
-def head(p, shape, wide=1.0, jaw=1.0, chin=0.0, cheek=1.0, nose=(1.0, 0.0), brow=1.0, lip=1.0, age=0.0, lid=0.0, tense=0.0, sunk=0.0):
-    """A bust, looking ahead. Returns the skin, the eyes and the half space used for symmetric details."""
+def head(p, shape, wide=1.0, jaw=1.0, chin=0.0, cheek=1.0, nose=(1.0, 0.0), brow=1.0, lip=1.0, age=0.0, lid=0.0, tense=0.0, sunk=0.0, short=1.0, neck=1.0, ears=1.0):
+    """A bust, looking ahead, lips apart. Returns the skin and the eyes.
+
+    The places of the eyes, of the mouth and of the brows are known by heart by the FACE program, which
+    moves them: change them here and there together. short: above one, the lower face of a child.
+    """
+    body = p
+    p = p * np.array((1, 1, 1))
+    p[..., 1] = np.where(p[..., 1] < 0, p[..., 1] * short, p[..., 1])
     q = mirror(p) / np.array((wide, 1, 1))
     y = p[..., 1]
     f = ellipsoid(q, (0, 0.30, -0.12), (0.555, 0.60, 0.66))
@@ -439,10 +500,19 @@ def head(p, shape, wide=1.0, jaw=1.0, chin=0.0, cheek=1.0, nose=(1.0, 0.0), brow
     f = smax(f, -blade(p, bezier((0, -0.310, 0.640), (0, -0.35, 0.620), (0, -0.385, 0.615)), lambda t: 0.012, 1.0), 0.02)
     # Mouth.
     f = smin(f, ellipsoid(q, (0, -0.430, 0.480), (0.170, 0.115, 0.125)), 0.05)
-    f = smin(f, blade(q, bezier((0, -0.402, 0.618), (0.075, -0.385, 0.600), (0.165, -0.440, 0.500)), lambda t: 0.024 * lip * (1 - 0.6 * t) + 0.003, 1.0), 0.012)
-    f = smin(f, blade(q, bezier((0, -0.468, 0.606), (0.070, -0.478, 0.590), (0.150, -0.446, 0.505)), lambda t: 0.030 * lip * (1 - 0.6 * t) + 0.003, 1.0), 0.012)
-    f = smax(f, -blade(q, bezier((0, -0.434, 0.645), (0.085, -0.428, 0.610), (0.185, -0.452, 0.500)), lambda t: 0.0105, 1.6), 0.005)
-    # Eyes: a ball, two lids, the iris is a hole with a glint left in it.
+    f = smin(f, blade(q, bezier((0, -0.398, 0.618), (0.075, -0.380, 0.600), (0.165, -0.438, 0.500)), lambda t: 0.026 * lip * (1 - 0.6 * t) + 0.003, 1.0), 0.012)
+    f = smin(f, blade(q, bezier((0, -0.474, 0.606), (0.070, -0.484, 0.590), (0.150, -0.452, 0.505)), lambda t: 0.031 * lip * (1 - 0.6 * t) + 0.003, 1.0), 0.012)
+    # The lips are apart, over a hollow that holds two rows of teeth: the program closes them, or opens them more.
+    line = -0.434 - 0.6 * q[..., 0] ** 2
+    gap = 0.0165 * np.sqrt(np.clip(1 - (q[..., 0] / 0.175) ** 2, 0, 1)) - 0.0005
+    slit = np.maximum.reduce([np.abs(y - line) - gap, 0.40 - p[..., 2], q[..., 0] - 0.175])
+    f = smax(f, -slit, 0.006)
+    f = smax(f, -ellipsoid(q, (0, -0.440, 0.395), (0.155, 0.085, 0.155)), 0.01)
+    arch = 0.545 - 2.1 * q[..., 0] ** 2
+    row = np.maximum(np.abs(p[..., 2] - arch) - 0.017, q[..., 0] - 0.125)
+    f = np.minimum(f, np.maximum(row, np.abs(y - (line + 0.034)) - 0.030))
+    f = np.minimum(f, np.maximum(row + 0.004, np.abs(y - (line - 0.042)) - 0.028))
+    # Eyes: a ball and two lids. The iris is painted, so that it can look somewhere.
     c = np.array((0.215, 0.018, 0.405))
     ball = np.linalg.norm(q - c, axis=-1) - 0.128
     shell = np.linalg.norm(q - c, axis=-1) - 0.147
@@ -454,12 +524,10 @@ def head(p, shape, wide=1.0, jaw=1.0, chin=0.0, cheek=1.0, nose=(1.0, 0.0), brow
     f = smin(f, smax(up, -opening, 0.006), 0.022)
     crease = np.maximum(np.abs(shell - 0.004) - 0.010, np.abs(q[..., 1] - 0.018 - top - 0.034) - 0.0065)
     f = smax(f, -crease, 0.005)
-    iris = np.hypot(q[..., 0] - 0.212, y - 0.022)
-    ball = np.maximum(ball, -np.maximum(np.maximum(iris - 0.050, -(q[..., 2] - 0.42)), -(iris - 0.018) * 0 - 1))
     ear = smax(ellipsoid(q, (0.545, 0.02, -0.12), (0.055, 0.165, 0.115)), -ellipsoid(q, (0.600, 0.03, -0.085), (0.035, 0.105, 0.070)), 0.02)
-    f = smin(f, ear, 0.02)
-    f = smin(f, tube(p, bezier((0, -0.35, -0.16), (0, -0.85, -0.16), (0, -1.35, -0.22)), lambda t: 0.300 - 0.03 * np.sin(np.pi * t)), 0.09)
-    f = smin(f, tube(q, bezier((0.40, -0.30, -0.18), (0.24, -0.80, 0.04), (0.05, -1.16, 0.12)), lambda t: 0.055), 0.07)
+    f = smin(f, ear + 0.05 * (1 - ears), 0.02)
+    f = smin(f, tube(body, bezier((0, -0.35, -0.16), (0, -0.85, -0.16), (0, -1.35, -0.22)), lambda t: neck * (0.300 - 0.03 * np.sin(np.pi * t))), 0.09)
+    f = smin(f, tube(mirror(body), bezier((0.40 * neck, -0.30, -0.18), (0.24 * neck, -0.80, 0.04), (0.05, -1.16, 0.12)), lambda t: 0.055 * neck), 0.07)
     if age:
         for (a, b, c2, w) in (((0.115, -0.255, 0.600), (0.200, -0.36, 0.555), (0.215, -0.500, 0.470), 0.013), ((0.09, 0.335, 0.560), (0.2, 0.350, 0.530), (0.34, 0.325, 0.430), 0.010), ((0.08, 0.410, 0.545), (0.2, 0.425, 0.510), (0.32, 0.400, 0.420), 0.009), ((0.12, -0.085, 0.545), (0.22, -0.125, 0.535), (0.33, -0.075, 0.455), 0.010), ((0.36, 0.02, 0.40), (0.42, 0.00, 0.33), (0.46, -0.03, 0.26), 0.008)):
             f = smax(f, -tube(q, bezier(a, b, c2), lambda t: w * age), 0.012)
@@ -475,16 +543,12 @@ def locks(p, list_, blend=0.03, flat=0.45):
     return out
 
 
-def bust(p, f, eyes, extra, seed, shape):
-    """Skin, hair and clothes together. Only the eyes are marked as glowing: the drawing whitens them."""
-    f = np.minimum(f + 0.0025 * noise(shape, seed, 4, 9), eyes)
-    for e in extra:
-        f = np.minimum(f, e)
-    q = mirror(p)
-    near = np.exp(-np.clip(eyes, 0, 1) / 0.006) * (np.hypot(q[..., 0] - 0.206, p[..., 1] - 0.022) > 0.052)
-    for e in extra:
-        near = np.where(e < eyes, 0, near)
-    return f, near
+def bust(p, f, eyes, hair, cloth, seed, shape, metal=None):
+    """Skin, hair and clothes together. Returns the field, the metal and what each point is made of."""
+    skin = np.minimum(f + 0.0022 * noise(shape, seed, 4, 9), eyes)
+    parts = [skin, hair, cloth] + ([metal] if metal is not None else [])
+    kind = np.argmin(parts, axis=0)
+    return np.minimum.reduce(parts), (kind == 3) * 1.0, np.where(kind == 1, 1.0, np.where(kind == 2, -1.0, 0.0))
 
 
 def collar(p, high=0.0, open_=0.10):
@@ -518,7 +582,7 @@ def ilan(p, shape):
     hair = smin(cap, locks(p, L, 0.012, 0.36), 0.015)
     # Stubble-free, tired, a scar that opens the right brow where Algol came in.
     f = smax(f, -tube(p, bezier((0.27, 0.36, 0.52), (0.235, 0.18, 0.60), (0.30, -0.16, 0.50)), lambda t: 0.012), 0.006)
-    return bust(p, f, eyes, [hair, collar(p, 0.06)], 51, shape)
+    return bust(p, f, eyes, hair, collar(p, 0.06), 51, shape)
 
 
 def nova(p, shape):
@@ -537,7 +601,7 @@ def nova(p, shape):
     cap = ellipsoid(p, (0, 0.36, -0.17), (0.560, 0.555, 0.630))
     cap = np.maximum(cap, -(p[..., 1] - 0.42 + 0.42 * np.clip(-p[..., 2], -0.5, 1)))
     f = smax(f, -np.minimum.reduce([tube(p, bezier((0.30, y, 0.36), (0.42, y - 0.03, 0.26), (0.50, y - 0.02, 0.10)), lambda t: 0.010) for y in (-0.22, -0.28, -0.34)]), 0.005)
-    return bust(p, f, eyes, [smin(cap, locks(p, L), 0.02), collar(p, 0.16, 0.02)], 52, shape)
+    return bust(p, f, eyes, smin(cap, locks(p, L), 0.02), collar(p, 0.16, 0.02), 52, shape)
 
 
 def suri(p, shape):
@@ -556,7 +620,7 @@ def suri(p, shape):
     hair = np.minimum.reduce([cap + 0.01] + L)
     knot = np.linalg.norm((p - np.array((0, 0.98, -0.62))) / np.array((1, 0.9, 1)), axis=-1) - 0.24 - 0.022 * np.sin(np.arctan2(p[..., 1] - 0.98, p[..., 0]) * 7 + p[..., 2] * 16)
     ring = np.hypot(np.hypot(mirror(p)[..., 0] - 0.565, p[..., 1] + 0.235) - 0.070, p[..., 2] + 0.09) - 0.013
-    return bust(p, f, eyes, [np.minimum(hair, knot), ring, collar(p, -0.04, 0.16)], 53, shape)
+    return bust(p, f, eyes, np.minimum(hair, knot), collar(p, -0.04, 0.16), 53, shape, ring)
 
 
 def dorn(p, shape):
@@ -576,14 +640,84 @@ def dorn(p, shape):
     frame = np.hypot(glass, p[..., 2] - 0.640 + 0.55 * np.clip(q[..., 0] - 0.12, 0, 1) ** 1.5) - 0.0125
     bridge = tube(q, bezier((0, -0.050, 0.690), (0.05, -0.040, 0.670), (0.09, -0.060, 0.645)), lambda t: 0.012)
     arm = tube(q, bezier((0.345, -0.055, 0.575), (0.50, 0.00, 0.20), (0.555, 0.06, -0.10)), lambda t: 0.011)
-    return bust(p, f, eyes, [smin(hair, bun, 0.03), np.minimum(np.minimum(frame, bridge), arm), collar(p, 0.20, 0.0)], 54, shape)
+    return bust(p, f, eyes, smin(hair, bun, 0.03), collar(p, 0.20, 0.0), 54, shape, np.minimum(np.minimum(frame, bridge), arm))
 
+
+def awa(p, shape):
+    """The hands and the cheekbones of her daughter, thirty years later, under a scarf she sewed herself."""
+    f, eyes, q = head(p, shape, wide=1.0, jaw=1.0, nose=(0.95, -0.004), brow=0.7, lip=1.4, lid=0.010, cheek=1.25, age=0.8, neck=0.95)
+    f = smin(f, ellipsoid(mirror(p), (0.082, -0.248, 0.600), (0.052, 0.040, 0.056)), 0.02)
+    # The scarf: tight on the brow, wound in three turns, knotted on the side.
+    wrap = ellipsoid(p, (0, 0.42, -0.18), (0.600, 0.560, 0.690))
+    wrap = np.maximum(wrap, -(p[..., 1] - 0.33 + 0.42 * np.clip(-p[..., 2], -0.6, 1) - 0.10 * p[..., 0]))
+    for i, (lift, w) in enumerate(((0.40, 0.085), (0.56, 0.095), (0.73, 0.090))):
+        a = np.linspace(0, 2 * np.pi, 160)
+        r = 0.61 - 0.10 * i
+        turn = np.stack([r * np.sin(a), lift + 0.10 * np.sin(a) + 0.07 * np.cos(a), -0.20 + (r + 0.07) * np.cos(a)], -1)
+        wrap = smin(wrap, tube(p, turn, lambda t, w=w: w * (1 + 0.10 * np.sin(t * 50))), 0.03)
+    for c in (((-0.44, 0.66, 0.28), (-0.62, 0.92, 0.34), (-0.70, 0.98, 0.12)), ((-0.44, 0.64, 0.28), (-0.74, 0.66, 0.30), (-0.86, 0.50, 0.10))):
+        wrap = smin(wrap, blade(p, bezier(*c), taper(0.13, power=0.5), 0.45), 0.03)
+    ring = np.linalg.norm(mirror(p) - np.array((0.565, -0.185, -0.06)), axis=-1) - 0.036
+    return bust(p, f, eyes, wrap, collar(p, -0.10, 0.20), 55, shape, ring)
+
+
+def josue(p, shape):
+    """He swam. Short hair, a grey beard kept neat, the jacket he put on for the visit."""
+    f, eyes, q = head(p, shape, wide=1.04, jaw=1.10, chin=0.02, nose=(1.06, 0.010), brow=1.25, lip=0.85, age=1.35, lid=0.022, sunk=0.9, cheek=1.1, neck=1.05)
+    cap = ellipsoid(p, (0, 0.34, -0.17), (0.570, 0.560, 0.630))
+    cap = np.maximum(cap, -(p[..., 1] - 0.50 + 0.70 * np.clip(-p[..., 2], -0.5, 1) + 0.5 * np.clip(mirror(p)[..., 0] - 0.36, 0, 1)))
+    hair = cap + 0.030 * noise(shape, 61, 3, 22)
+    # The beard follows the jaw and leaves the lips free.
+    m = mirror(p)
+    jaw = smin(tube(m, bezier((0.50, -0.02, -0.06), (0.52, -0.56, 0.06), (0.10, -0.76, 0.44)), lambda t: 0.085 + 0.045 * t), ellipsoid(m, (0, -0.70, 0.45), (0.21, 0.15, 0.14)), 0.10)
+    lip = tube(m, bezier((0, -0.352, 0.625), (0.10, -0.360, 0.600), (0.205, -0.480, 0.475), (0.17, -0.62, 0.47)), lambda t: 0.034)
+    beard = smin(jaw, lip, 0.05) + 0.040 * noise(shape, 62, 3, 24)
+    beard = smax(beard, -ellipsoid(m, (0, -0.445, 0.60), (0.165, 0.060, 0.20)), 0.02)
+    return bust(p, f, eyes, np.minimum(hair, beard), collar(p, -0.06, 0.10), 56, shape)
+
+
+def lou(p, shape):
+    """Nine years old, a fringe cut at home, and a vest much too big for her."""
+    f, eyes, q = head(p, shape, wide=0.95, jaw=0.86, chin=-0.06, nose=(0.90, -0.012), brow=0.35, lip=1.05, lid=-0.016, cheek=0.7, short=1.16, neck=0.72, ears=0.9)
+    f = smin(f, ellipsoid(mirror(p), (0.27, -0.215, 0.270), (0.150, 0.130, 0.140)), 0.08)
+    L = []
+    rng = np.random.default_rng(12)
+    for i in range(24):
+        k = i / 23
+        for s in (1, -1):
+            L.append((((s * 0.03, 0.89 - 0.05 * k, 0.22 - 0.72 * k), (s * 0.56, 0.84, 0.28 - 0.74 * k), (s * 0.70, 0.15, 0.20 - 0.60 * k), (s * (0.50 + rng.uniform(-0.04, 0.03)), -0.42 + rng.uniform(-0.07, 0.05), 0.20 - 0.50 * k)), 0.080))
+    for i in range(11):
+        x = -0.40 + 0.08 * i
+        L.append((((x * 0.3, 0.90, 0.26), (x * 0.9, 0.86, 0.60), (x * 1.02, 0.52, 0.62 - abs(x) * 0.38), (x * 1.04 + rng.uniform(-0.03, 0.03), 0.235 + rng.uniform(-0.05, 0.04), 0.565 - abs(x) * 0.42)), 0.062))
+    for i in range(9):
+        x = -0.44 + 0.11 * i
+        L.append((((x, 0.62, -0.62), (x * 1.1, 0.10, -0.86), (x, -0.44 + rng.uniform(-0.05, 0.04), -0.62)), 0.085))
+    cap = ellipsoid(p, (0, 0.36, -0.17), (0.575, 0.560, 0.640))
+    cap = np.maximum(cap, -(p[..., 1] - 0.40 + 0.50 * np.clip(-p[..., 2], -0.5, 1)))
+    # The vest stands away from the shoulders, closed up to the chin.
+    m = mirror(p)
+    vest = ellipsoid(p, (0, -1.66, -0.16), (0.98, 0.66, 0.60))
+    vest = smax(vest, -ellipsoid(p, (0, -0.98, -0.06), (0.36, 0.40, 0.38)), 0.03)
+    neck = tube(m, bezier((0.0, -1.12, 0.36), (0.36, -1.04, 0.26), (0.46, -0.88, -0.12), (0.24, -0.84, -0.46)), lambda t: 0.105)
+    vest = smin(vest, neck, 0.04)
+    vest = smax(vest, -tube(m, bezier((0.40, -1.10, 0.30), (0.42, -1.40, 0.42), (0.40, -1.70, 0.44)), lambda t: 0.016), 0.01)
+    zipper = np.maximum(np.abs(p[..., 0]) - 0.020, np.abs(vest) - 0.012)
+    zipper = np.maximum(zipper, -(p[..., 2] - 0.1))
+    return bust(p, f, eyes, smin(cap, locks(p, L, 0.02, 0.40), 0.02), vest, 57, shape, zipper)
+
+
+#: Share of the triangles given to each matter of a hard body.
+SHARES = {GLASS: 0.42, STEEL: 0.34, LIGHT: 0.17, PAINT: 0.07}
+
+#: How much the simplifier may flatten each matter: glass is made of large planes, a thin line would vanish.
+FORCE = {GLASS: 6, STEEL: 5, LIGHT: 3.5, PAINT: 4}
 
 #: name: (function, half size of the box, step of the grid, triangles kept)
 MODELS = {
-    "hull": (hull, (1.45, 2.30, 0.55), 0.0150, 15000),
-    "scythe": (scythe, (2.3, 2.1, 0.55), 0.020, 6000),
-    "horn": (horn, (0.9, 2.05, 0.4), 0.018, 2600),
+    "hull": (hull, (1.62, 2.40, 0.26), 0.0100, 13000),
+    "splinter": (splinter, (0.24, 1.12, 0.14), 0.0090, 900),
+    "scythe": (scythe, (2.12, 2.08, 0.18), 0.0110, 4000),
+    "horn": (horn, (0.78, 2.02, 0.16), 0.0110, 1800),
     "mask": (mask, (1.0, 1.3, 0.80), 0.0140, 13000),
     "horned": (horned, (1.75, 1.95, 0.65), 0.0195, 9000),
     "pilgrim": (pilgrim, (1.55, 2.05, 0.95), 0.021, 10500),
@@ -601,47 +735,101 @@ MODELS = {
     "soul": (soul, (0.60, 1.05, 0.75), 0.0190, 2600),
     "sting": (sting, (0.70, 1.70, 0.60), 0.0190, 4000),
     "vertebra": (vertebra, (0.80, 0.45, 0.65), 0.0190, 2200),
-    "ilan": (ilan, (1.12, 1.62, 1.05), 0.0150, 17000),
-    "nova": (nova, (1.12, 1.62, 1.05), 0.0150, 17000),
-    "suri": (suri, (1.12, 1.62, 1.05), 0.0150, 17000),
-    "dorn": (dorn, (1.12, 1.62, 1.12), 0.0150, 17000),
+    "ilan": (ilan, (1.12, 1.62, 1.05), 0.0125, 21000),
+    "nova": (nova, (1.12, 1.62, 1.05), 0.0125, 21000),
+    "suri": (suri, (1.12, 1.62, 1.05), 0.0125, 21000),
+    "dorn": (dorn, (1.12, 1.62, 1.12), 0.0125, 21000),
+    "awa": (awa, (1.12, 1.62, 1.12), 0.0125, 17000),
+    "josue": (josue, (1.12, 1.62, 1.05), 0.0125, 17000),
+    "lou": (lou, (1.12, 1.62, 1.12), 0.0125, 18000),
 }
 
 
+def surface(f, half, step, keep, force=4):
+    """Vertices and triangles of a field, brought down to a number of triangles. force: how far from the field it may go."""
+    v, tri, _, _ = marching_cubes(f, 0, spacing=(step,) * 3)
+    v = v - np.array(half)
+    return fast_simplification.simplify(v.astype(np.float32), tri.astype(np.int32), target_count=max(4, min(keep, len(tri) - 4)), agg=force)
+
+
+def hollow(v, n, at, f):
+    """How open to the sky each vertex is, from the distance to the body along its normal."""
+    ao = np.ones(len(v))
+    for d, w in ((0.04, 0.55), (0.10, 0.45), (0.22, 0.35), (0.42, 0.22)):
+        ao -= w * np.clip(1 - at(v + n * d, f) / d, 0, 1)
+    return np.clip(ao, 0, 1)
+
+
+def hard(v, tri, crease=0.90):
+    """Splits the vertices where the surface turns: each facet keeps its own light."""
+    face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    unit = face / (np.linalg.norm(face, axis=1, keepdims=True) + 1e-12)
+    around = [[] for _ in v]
+    for i, t in enumerate(tri):
+        for k in t:
+            around[k].append(i)
+    seen, vs, ns, out = {}, [], [], np.zeros_like(tri)
+    for i, t in enumerate(tri):
+        for c, k in enumerate(t):
+            near = [j for j in around[k] if unit[j] @ unit[i] > crease]
+            m = face[near].sum(0) if near else unit[i]
+            m = m / (np.linalg.norm(m) + 1e-12)
+            key = (k, *np.round(m * 12).astype(int))
+            if key not in seen:
+                seen[key] = len(vs)
+                vs.append(v[k])
+                ns.append(m)
+            out[i, c] = seen[key]
+    return np.array(vs), np.array(ns), out
+
+
 def make(name):
-    """Turns a field into triangles: vertices, normals, occlusion, glow, indices."""
+    """Turns a field into triangles: vertices, normals, occlusion, glow, indices, and matter.
+
+    A field returned with its glow and its matter gives a soft body. A list of (field, matter) gives a hard one."""
     field, half, step, keep = MODELS[name]
     axes = [np.arange(-h, h + step, step, dtype=np.float32) for h in half]
     shape = tuple(len(a) for a in axes)
     p = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
-    f, glow = field(p, shape)
-    f = f.astype(np.float32)
-    v, tri, _, _ = marching_cubes(f, 0, spacing=(step,) * 3)
-    v = v - np.array(half)
-    v, tri = fast_simplification.simplify(v.astype(np.float32), tri.astype(np.int32), target_count=min(keep, len(tri) - 4), agg=4)
     at = lambda q, a: nd.map_coordinates(a, ((q + np.array(half)) / step).T, order=1, mode="nearest")
+    made = field(p, shape)
+    if isinstance(made, list):
+        whole = np.minimum.reduce([f for f, _ in made]).astype(np.float32)
+        parts, first = [], 0
+        for f, matter in made:
+            v, tri = surface(f.astype(np.float32), half, step, int(keep * SHARES[matter]), FORCE[matter])
+            v, n, tri = hard(v, tri)
+            # Marching cubes may turn its triangles inwards: the field says which side is out.
+            if np.mean(at(v + n * step, f.astype(np.float32)) - at(v - n * step, f.astype(np.float32))) < 0:
+                n, tri = -n, tri[:, ::-1]
+            glow, kind = (np.full(len(v), float(m)) for m in matter)
+            parts.append((v, n, hollow(v, n, at, whole), glow, tri + first, kind))
+            first += len(v)
+        v, n, ao, glow, tri, kind = (np.concatenate(x) for x in zip(*parts))
+        return name, v, n, ao, glow, tri, kind
+    f, glow, *more = made
+    f = f.astype(np.float32)
+    v, tri = surface(f, half, step, keep)
     smooth = nd.gaussian_filter(f, 0.8)
     n = np.stack([at(v, g) for g in np.gradient(smooth, step)], -1)
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
-    ao = np.ones(len(v))
-    for d, w in ((0.04, 0.55), (0.10, 0.45), (0.22, 0.35), (0.42, 0.22)):
-        ao -= w * np.clip(1 - at(v + n * d, f) / d, 0, 1)
     a, b, c = v[tri[:, 0]], v[tri[:, 1]], v[tri[:, 2]]
     if np.einsum("ij,ij->i", np.cross(b - a, c - a), n[tri[:, 0]]).mean() < 0:
         tri = tri[:, ::-1]
-    return name, v, n, np.clip(ao, 0, 1), np.clip(at(v, glow.astype(np.float32)), 0, 1), tri
+    kind = np.clip(at(v, more[0].astype(np.float32)), -1, 1) if more else np.zeros(len(v))
+    return name, v, n, hollow(v, n, at, f), np.clip(at(v, glow.astype(np.float32)), 0, 1), tri, kind
 
 
 def pack(made):
     """Header {name: [scale, first byte, vertices, triangles]} then 12 bytes per vertex and 16 bit indices."""
     head, body = {}, b""
-    for name, v, n, ao, glow, tri in made:
+    for name, v, n, ao, glow, tri, kind in made:
         scale = float(np.abs(v).max())
         assert len(v) < 65536, name
         rec = np.zeros(len(v), dtype=[("p", "<i2", 3), ("a", "u1"), ("g", "u1"), ("n", "i1", 4)])
         rec["p"] = np.round(v / scale * 32767)
         rec["a"], rec["g"] = np.round(ao * 255), np.round(glow * 255)
-        rec["n"][:, :3] = np.round(n * 127)
+        rec["n"][:, :3], rec["n"][:, 3] = np.round(n * 127), np.round(kind * 127)
         data = rec.tobytes() + tri.astype("<u2").tobytes()
         head[name] = [round(scale, 5), len(body), len(v), len(tri)]
         body += data + b"\0" * (-len(data) % 4)
@@ -657,7 +845,7 @@ def unpack(data):
     for name, (scale, start, nv, nt) in head.items():
         rec = np.frombuffer(body, [("p", "<i2", 3), ("a", "u1"), ("g", "u1"), ("n", "i1", 4)], nv, start)
         tri = np.frombuffer(body, "<u2", nt * 3, start + nv * 12).reshape(-1, 3)
-        yield name, rec["p"] / 32767 * scale, rec["n"][:, :3] / 127, rec["a"] / 255, rec["g"] / 255, tri
+        yield name, rec["p"] / 32767 * scale, rec["n"][:, :3] / 127, rec["a"] / 255, rec["g"] / 255, tri, rec["n"][:, 3] / 127
 
 
 if __name__ == "__main__":

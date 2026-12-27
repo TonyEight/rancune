@@ -2,12 +2,12 @@
  * Programs that run on the graphics card.
  *
  * The world is first drawn as light (Mesh, Sky, City, Effects), then the Ink program turns that light
- * into solid blacks, engraved hatching and one colour, twelve times per second like a drawn animation.
+ * into flat paint, solid blacks and engraved hatching, twelve times per second like a drawn animation.
  * What the player must read at a glance (bullets, marks, constellation) is drawn after the ink.
  */
 
 /** Six ways to colour light: the enemy, Algol, bone, then the three other stars. */
-const LIGHT = `
+export const LIGHT = `
 uniform sampler2D uNoise;
 #define TAU 6.2831853
 vec4 N(vec2 p){return textureLod(uNoise,p,0.);}
@@ -25,17 +25,17 @@ float ridge(vec2 p){vec2 q=p+.12*(N(p*.7).rg-.5);return 1.-abs(N(q).g*2.-1.);}
 export const MESH = {
   attributes: ["aAt", "aShade", "aNormal"],
   vertex: `
-in vec3 aAt;in vec2 aShade;in vec3 aNormal;
+in vec3 aAt;in vec2 aShade;in vec4 aNormal;
 uniform mat4 uView,uModel;uniform float uScale,uTime,uWave;
-out vec3 vAt,vWorld,vNormal;out vec2 vShade;
+out vec3 vAt,vWorld,vNormal;out vec2 vShade;out float vKind;
 void main(){
   vAt=aAt*uScale;vec3 p=vAt;
   p.x+=uWave*sin(uTime*3.+p.y*2.)*p.y*p.y*.05;
-  vec4 w=uModel*vec4(p,1.);vWorld=w.xyz;vNormal=mat3(uModel)*aNormal;vShade=aShade;gl_Position=uView*w;
+  vec4 w=uModel*vec4(p,1.);vWorld=w.xyz;vNormal=mat3(uModel)*aNormal.xyz;vShade=aShade;vKind=aNormal.w;gl_Position=uView*w;
 }`,
   fragment: `${LIGHT}
-in vec3 vAt,vWorld,vNormal;in vec2 vShade;
-uniform vec3 uEye,uTint,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
+in vec3 vAt,vWorld,vNormal;in vec2 vShade;in float vKind;
+uniform vec3 uCloth,uLacquer,uEye,uTint,uStain,uSky,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
 uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
@@ -46,18 +46,28 @@ void main(){
   float edge=1.;
   if(uCut.w<90.){float c=dot(vAt.xy,uCut.xy)-uCut.z+(g.a-.5)*.10;if(c*uCut.w<0.)discard;edge=smoothstep(0.,.10,abs(c));}
   if(uBurn>0.){float b=g.r*.75+g.b*.25-uBurn*1.25+.12;if(b<0.)discard;edge=min(edge,smoothstep(0.,.10,b));}
-  float h=(g.b*.6+g.a*.4+.9*ridge(q.xy*1.3+q.z))*.034*uBump;
+  float glass=smoothstep(.35,.75,abs(vKind)),h=(g.b*.6+g.a*.4+.9*ridge(q.xy*1.3+q.z))*.034*uBump*(1.-glass);
   vec3 n=normalize(vNormal);if(!gl_FrontFacing&&uCut.w<90.)n=-n;
   vec3 dx=dFdx(vWorld),dy=dFdy(vWorld),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
   n=normalize(abs(det)*n-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)+1e-6);
   vec3 v=normalize(uEye-vWorld);
   float ao=vShade.x*vShade.x,mark=.55+.65*g.b;
-  vec3 base=uTint*mark;
+  /* Two matters on each body: the bare one, and what time laid on it, thicker in the hollows. */
+  float old=smoothstep(.50,.62,g.r*.62+g.a*.25+(1.-vShade.x)*.22),grain=N(q.xy*3.7+q.z).a*.5+N(q.zy*3.7+q.x).a*.5;
+  float streak=smoothstep(.55,.70,N(vec2(vAt.x*.9+vAt.z*.6,vAt.y*.09)+uSeed).b);
+  vec3 base=mix(uTint,uStain,clamp(old*.85+streak*.30,0.,1.))*mark*(.80+.40*grain);
+  /* Black glass of the ships, bare steel at its edges, and the orange bands of a rescue vest. */
+  base=mix(base,mix(uLacquer,uTint,0.)*(.8+.4*streak),smoothstep(.4,.6,vKind));base=mix(base,uCloth*(.75+.5*grain),smoothstep(.4,.6,-vKind));
   vec3 l=uKeyLight*(pow(max(dot(n,uKeyWay),0.),2.1)+.35*pow(max(dot(n,normalize(uKeyWay+v)),0.),18.));
   l+=uFillLight*pow(max(dot(n,uFillWay),0.),1.3);
   for(int i=0;i<4;i++){vec3 d=uLamp[i].xyz-vWorld;float k=dot(d,d);l+=uLampLight[i]*uLamp[i].w*max(dot(n,normalize(d))*.8+.2,0.)/(1.+k*.35);}
   float rim=pow(1.-max(dot(n,v),0.),3.);
-  vec3 c=base*(l*(.12+.88*ao)*ao+.010)+uRim*rim*(.35+.65*ao);
+  /* Glass gives back the light in hard flakes, one per facet. */
+  l+=glass*(uKeyLight*2.6+uSky*3.)*smoothstep(.86,.90,dot(n,normalize(uKeyWay+v)));
+  l+=uSky*(.35+.35*n.y);
+  /* Two painted tones, with a clean border between them. */
+  float tone=max(l.r,max(l.g,l.b));l*=mix(1.,(smoothstep(.16,.30,tone)*.55+smoothstep(.62,.86,tone)*.40+.18)/(tone+.05)*max(tone,.35),.45);
+  vec3 c=base*(l*(.30+.70*ao)*sqrt(ao+.02)*1.75+uSky*.55*(.4+.6*ao)+.07)+uRim*smoothstep(.10,.40,rim)*(.35+.65*ao);
   c+=uGlow*vShade.y*2.2;
   if(uStone>0.){float s=smoothstep(uStone*1.5-.35,uStone*1.5-.45,g.r*.6+(vAt.y*.18+.3));float cr=smoothstep(.93,.985,ridge(q.xy*2.2+q.z));vec3 st=vec3(.42,.45,.48)*(.15+dot(l,vec3(.33))*ao*.9)*(1.-cr*.9)+cold(cr*.5*uStone);c=mix(c,st,s);}
   c+=(uCut.w<90.?bone(1.6):uGlow*1.4+bone(.4))*(1.-edge);
@@ -110,15 +120,50 @@ export const SKY = {
   vertex: FULL,
   fragment: `${LIGHT}${STAR}
 in vec2 vUv;out vec4 color;
-uniform vec2 uSpan,uLook;uniform vec4 uStar;uniform float uTime,uOpen,uHot,uPupil,uTint,uHaze,uVoid,uReach,uHorizon;
+uniform vec2 uSpan,uLook;uniform vec4 uStar;uniform vec3 uTop,uLow,uCloud;
+uniform float uTime,uOpen,uHot,uPupil,uTint,uHaze,uVoid,uReach,uHorizon,uDay,uDrift,uBack,uSeed;uniform vec3 uWall,uLamp,uNeon;
+float bank(vec2 q){vec2 w=q+.10*(N(q*.6+3.).rg-.5);return N(w).r*.58+N(w*2.3+.2).g*.27+N(w*5.1).a*.15;}
+/* What stands behind a face when it is not the city: a room, rain, lamps out of focus, a burst, water. */
+vec3 behind(vec2 p,int kind){
+  float n=bank(p*.09+uTime*.003),g=N(p*.23+.4).g;
+  if(kind==1){
+    vec3 c=uWall*(1.05+.7*n)*mix(.55,1.15,smoothstep(-1.,1.1,p.y))+uTop*.25;float s=uSeed<.5?-1.:1.;p.x=p.x*s-.45*(fract(uSeed*7.)-.3);vec2 w=vec2(p.x+p.y*(.25+.4*fract(uSeed*3.))+.12*sin(uTime*.13),p.y-p.x*.16-.30-.4*fract(uSeed*5.))/(.8+.6*fract(uSeed*11.));
+    vec2 q=abs(w)-vec2(.56,.44);float beam=smoothstep(.05,-.05,max(q.x,q.y));float bars=smoothstep(.02,.06,abs(fract(w.x*1.79)-.5))*smoothstep(.02,.05,abs(w.y));
+    float leaf=smoothstep(.44,.60,N(w*.33+vec2(uTime*.004,.2)).r);return c+(uLow*.75+uLamp*.22)*beam*bars*(.45+.75*leaf)*(.8+.4*g);}
+  if(kind==2){
+    vec3 c=mix(uLow*.62,uTop*1.5+.02,smoothstep(-.6,1.,p.y+(n-.5)*.5));
+    for(int i=0;i<3;i++){float f=float(i),z=2.6+f*2.1;vec2 q=vec2(p.x*z+p.y*z*.16+f*3.7,p.y*z*.13+uTime*(1.5-.25*f));vec2 id=vec2(floor(q.x*3.),0.);float r=N(id*.0371+f*.13+.002).a;
+      float y=fract(q.y+r*7.),x=abs(fract(q.x*3.)-.5);c+=(uCloud*.7+.10)*smoothstep(.10,.0,x)*smoothstep(.0,.05,y)*smoothstep(.34,.06,y)*step(.30,r)*(.9-.22*f);}
+    return c;}
+  if(kind==3){
+    vec3 c=mix(uLow*.42,uTop*1.35,smoothstep(-.7,1.1,p.y))*(.7+.6*n);
+    for(int i=0;i<22;i++){vec4 h=N(vec2(float(i)*.137+uSeed,float(i)*.071+.31));vec2 o=vec2((h.r-.5)*4.4*max(uSpan.x,.8),(h.g-.42)*3.4)+vec2(sin(uTime*.12+h.b*9.),cos(uTime*.10+h.a*9.))*.05;
+      float R=.07+.17*h.b*h.b*2.2,d=length(p-o),disc_=smoothstep(R,R*.90,d)*(.42+.58*smoothstep(R*.72,R*.98,d));c+=mix(uLamp,uNeon,step(.52,h.a))*disc_*(.16+.34*h.r);}
+    return c;}
+  if(kind==4){
+    vec2 q=p-vec2(0.,.42);float a=atan(q.y,q.x)/TAU,r=length(q),t=floor(uTime*2.5)*.037;float n1=N(vec2(a*6.,t)).a*.6+N(vec2(a*14.,t+.4)).b*.4;
+    float ray=smoothstep(.44,.54,n1+.22*(r-.75));vec3 c=mix(uTop*1.2+uWall*.4,uLow*1.15+uLamp*.10,ray);return mix(c,uLamp*.55+uCloud*.6,smoothstep(.60,.66,n1+.16*(r-.9))*.8);}
+  float net=pow(ridge(p*.30+vec2(uTime*.012,.1)),7.)*.8+pow(ridge(p*.47-vec2(.1,uTime*.016)),9.)*.7;
+  return mix(uTop*1.6,uLow*.72,smoothstep(1.2,-.8,p.y+(n-.5)*.6))+(uCloud*.7+uNeon*.14)*net*(.35+.8*smoothstep(-.8,1.,p.y));
+}
 void main(){
-  vec2 p=(vUv*2.-1.)*uSpan;vec3 c=vec3(0.);float clear=1.;
-  vec2 q=p*9.+vec2(0.,uTime*.05);vec2 id=floor(q);vec4 h=N(id*.0713+.5/256.);
-  float tw=pow(max(h.a-.62,0.)*2.6,3.);c+=cold(tw*1.4*exp(-dot(fract(q)-h.rg*.6-.2,fract(q)-h.rg*.6-.2)*90.));
-  if(uStar.w>0.){vec2 s=(p-uStar.xy)/uStar.z;if(length(s)<7.){vec4 k=star(s,.37,uTime,uReach,uHot,uOpen,uLook,uPupil,uTint);c=c*(1.-k.a)*exp(-max(0.,2.2-length(s)))+k.rgb*uStar.w;clear=1.-k.a*.9*min(uStar.w,1.);}}
-  vec2 m=p*.05+vec2(0.,uTime*.006);float n=N(m+.12*(N(m*1.7+3.).rg-.5)).r*.6+N(m*2.3-uTime*.004).g*.4;
-  float hz=exp(-pow((p.y-uHorizon)/(uSpan.y*.42),2.));
-  c+=hue(uTint,max(n*1.7-.62,0.)*uHaze*(.10+.50*hz)*clear);c*=.55+.75*n;
+  if(uBack>.5){vec2 p=(vUv*2.-1.)*uSpan;color=vec4(behind(p,int(uBack+.5)),1.);return;}
+  vec2 p=(vUv*2.-1.)*uSpan;float up=(p.y-uHorizon)/(uSpan.y*1.25);
+  /* A painted sky: three washes, laid with a wide brush. */
+  float wash=up+(N(p*vec2(.05,.11)+.3).r-.5)*.22;
+  vec3 mid=mix(uLow,uTop,.62)+uCloud*.06;vec3 c=mix(uLow,mid,smoothstep(-.05,.34,wash));c=mix(c,uTop,smoothstep(.26,.92,wash));float clear=1.;
+  vec2 q=p*9.+vec2(uDrift*3.,uTime*.05);vec2 id=floor(q);vec4 h=N(id*.0713+.5/256.);
+  float tw=pow(max(h.a-.62,0.)*2.6,3.);c+=vec3(.75,.88,1.)*tw*1.1*(1.-uDay)*smoothstep(.10,.6,up)*exp(-dot(fract(q)-h.rg*.6-.2,fract(q)-h.rg*.6-.2)*90.);
+  if(uStar.w>0.){vec2 s=(p-uStar.xy)/uStar.z;if(length(s)<7.){vec4 k=star(s,.37,uTime,uReach,uHot,uOpen,uLook,uPupil,uTint);
+    c=c*(1.-k.a)*mix(1.,exp(-max(0.,1.1-length(s))),1.-uDay)+k.rgb*uStar.w*mix(1.,.55,uDay*(1.-k.a));c+=hue(uTint,.20*exp(-length(s)*.75))*uStar.w;clear=1.-k.a*.75*min(uStar.w,1.);}}
+  /* Clouds: flat bellies in shadow, tops that catch the light, and a torn edge. */
+  vec2 m=vec2(p.x*.030+uDrift*.05,(p.y-uHorizon)*.085)+vec2(uTime*.0016,uTime*.0022);
+  float n=bank(m),above=bank(m+vec2(-.008,.022)),cover=mix(.60,.44,clamp(uHaze*1.5,0.,1.))+.10*smoothstep(.1,1.2,up);
+  float puff=smoothstep(cover,cover+.07,n)*clear*mix(.45,1.,smoothstep(1.4,.1,up)),lit=smoothstep(.0,.10,n-above+.02);
+  vec3 body=mix(mix(uTop,uLow,.42)*.92,uCloud,lit*(.35+.65*smoothstep(1.1,.0,up)));body+=uCloud*.35*smoothstep(cover+.035,cover+.0,n);
+  c=mix(c,body,puff*.80);
+  float hz=exp(-pow((p.y-uHorizon)/(uSpan.y*.34),2.));c=mix(c,uLow*1.12,hz*(.30+.5*uHaze));
+  c*=.86+.28*N(p*.21+.7).g;
   if(uVoid>0.){vec2 s=p/(uSpan.y*.60);float r=length(s),a=atan(s.y,s.x)/TAU;
     vec4 k=star(s,.71,uTime*2.,1.3,1.1,-1.,vec2(0.),.1,1.);float ray=smoothstep(.55,.95,N(vec2(a*4.,uTime*.02)).b)*smoothstep(1.,2.,r);
     c=mix(c,k.rgb+cold(ray*.5),uVoid);}
@@ -159,23 +204,38 @@ void main(){
 }`,
   fragment: `${LIGHT}
 in vec3 vWorld,vLocal;in vec4 vSeed;in float vDepth;out vec4 color;
-uniform float uTime,uHaze,uTint,uFar,uHot;uniform vec3 uFlash;
+uniform float uTime,uHaze,uTint,uFar,uHot,uDay;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
 void main(){
-  vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));float s=vSeed.x;
+  vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));float s=vSeed.x,wallX=abs(n.x),roof=smoothstep(.6,.8,abs(n.y));
   float top=vSeed.z-vLocal.y;vec4 g=N((vLocal.xy+vLocal.z)*.11+s);
   if(top<1.6&&g.b<.52-top*.25)discard;
-  vec2 cell=fract(vec2((abs(n.x)>.5?vLocal.z:vLocal.x)*1.9,vLocal.y*1.4));
-  float side=1.-abs(n.y),frame=step(.22,cell.x)*step(.30,cell.y);
-  float lit=side*(.05+.16*abs(n.x))*(1.-.8*frame)+abs(n.y)*(.02+.05*g.g);
-  lit+=side*.5*exp(-max(top,0.)*1.8)*(.3+g.a)*uHot;
-  float fireAt=step(.80,fract(s*13.7));
-  lit+=fireAt*exp(-vWorld.y*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*.9;
-  float haze=1.-exp(-pow(vDepth/uFar,2.2));
-  float smoke=N(vWorld.xz*.016+vec2(0.,uTime*.004)).r;
-  haze=clamp(haze+exp(-vWorld.y*.13)*(smoke*1.3-.35)*.6,0.,1.);
-  vec3 c=hue(uTint,lit*(1.-haze)*1.1)+hue(uTint,haze*uHaze*(.35+.75*smoke));
-  c+=uFlash*lit*3.*(1.-haze);
-  color=vec4(c,1.);
+  vec2 q=vec2(wallX>.5?vLocal.z:vLocal.x,vLocal.y);float k1=fract(s*13.7),k2=fract(s*37.1),k3=fract(s*71.9);
+  /* Concrete: each tower has its own paint, darker where the rain ran, bare where it peeled. */
+  vec3 paint=uWall*(.72+.65*k2);paint=mix(paint,uWall.gbr*1.05,.30*step(.7,k3));paint=mix(paint,uWall*uLamp*1.1,.45*step(.82,k1));
+  float run=N(vec2(q.x*.62+s*3.,q.y*.035+s)).a,peel=smoothstep(.60,.66,N(q*.095+s*2.).r),crack=smoothstep(.955,.985,ridge(q*.19+s));
+  paint*=1.-.50*smoothstep(.46,.72,run);paint=mix(paint,paint*1.45+.015,peel*.6);paint*=1.-.55*crack;
+  paint=mix(paint,vec3(.42,.17,.07)*(.3+dot(uKey,vec3(.25))),.6*smoothstep(.60,.75,N(vec2(q.x*.8,q.y*.05)+.4+s).b)*step(.45,k2));
+  /* Windows, floors, balconies. */
+  vec2 grid=k1<.5?vec2(1.9,1.4):vec2(1.15,1.75),u=vec2(q.x*grid.x,q.y*grid.y),id=floor(u),cell=fract(u);vec4 r=N((id+s*91.)*.0831+.5/256.);
+  float pane=step(.20,cell.x)*step(cell.x,.86)*step(.30,cell.y)*step(cell.y,.88)*step(.9,top)*(1.-roof),sill=step(cell.y,.11)*(1.-roof),blind=step(cell.y,.30+.58*r.r);
+  float on=step(.735,r.a)*pane*(1.-uDay),flick=step(.12,N(vec2(uTime*.4+r.g*7.,.3)).g);
+  vec3 glass=mix(uTop*1.2,uCloud*.55,smoothstep(.2,1.,cell.y)*(.4+.8*r.b));
+  /* Light: one side takes the sky, the other the street. */
+  float day=roof*.95+(1.-roof)*mix(.42,.95,smoothstep(.4,.6,wallX)*step(0.,n.x*1.)+.5*step(.5,abs(n.z)));
+  vec3 light=uKey*day*.95+uFill*.62*(1.-.6*day)+uLow*.30;
+  vec3 c=paint*light*(1.05-.45*sill);c=mix(c,glass*(.55+.4*r.b),pane*.88);
+  vec3 bulb=mix(uLamp,uNeon,step(.80,r.g));c=mix(c,bulb*(.55+.55*r.r)*mix(.45,1.,blind)*(.8+.2*flick),on*.95);
+  c+=bulb*.10*exp(-abs(cell.y-.6)*3.)*step(.735,r.a)*(1.-roof)*(1.-uDay);
+  c+=(1.-roof)*exp(-max(top,0.)*1.7)*(.25+g.a)*uCloud*.42*uHot;c+=roof*uCloud*.10*g.g;
+  /* A sign down some façades, a fire at the foot of others, and the street that glows. */
+  float sign_=step(.80,k3)*step(abs(q.x+.8*(k2-.5)),.30)*step(.35,fract(q.y*.55))*step(vSeed.z*.35,q.y)*step(q.y,vSeed.z*.82)*(1.-roof);
+  c=mix(c,mix(uNeon,uLamp,step(.5,k2))*(.8+.3*step(.3,N(vec2(uTime*.7,s)).b)),sign_*.92*(1.-uDay*.6));
+  c+=step(.84,k1)*exp(-vWorld.y*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay);
+  c+=uLamp*.24*exp(-vWorld.y*.34)*(.4+.9*g.r)*(1.-uDay);
+  c+=uFlash*(.25+.75*day)*.8;
+  float smoke=N(vWorld.xz*.016+vec2(0.,uTime*.004)).r,haze=1.-exp(-pow(vDepth/uFar,1.9)*(1.+1.5*uHaze));
+  haze=clamp(haze+exp(-vWorld.y*.13)*(smoke*1.3-.35)*(.35+.6*uHaze),0.,1.);
+  color=vec4(mix(c,uLow*(.62+.55*smoke)+hue(uTint,.05),haze),1.);
 }`,
 };
 
@@ -268,16 +328,6 @@ float hatch(vec2 px,float k,float pitch,float turn,float boil){
   float u=q.x*cos(turn)+q.y*sin(turn)+n*5.+m*.10,t=abs(fract(u)*2.-1.),f=clamp(2.4/pitch,.06,.5);
   return smoothstep(-f,f,k*1.14-t-.02+m*.26)*step(.004,k);
 }
-vec3 inked(vec3 c,float L,float v){
-  float M=max(c.r,max(c.g,c.b)),s=(M-min(c.r,min(c.g,c.b)))/(M+.001);
-  float red=smoothstep(.62,.80,s)*step(c.b,c.r),pale=smoothstep(.02,.14,c.b-c.r);
-  vec3 o=mix(mix(BONE,PALE,pale),RED,red);
-  /* The other stars: gold keeps green over blue, violet loses green, jade loses red. */
-  float au=smoothstep(.24,.40,(c.g-c.b)/(M+.001))*step(c.g,c.r),vi=smoothstep(.10,.26,(min(c.r,c.b)-c.g)/(M+.001)),ja=smoothstep(.14,.34,(c.g-c.r)/(M+.001))*step(c.b,c.g);
-  o=mix(o,GOLD,au);o=mix(o,VIOLET,vi);o=mix(o,JADE,ja);
-  o=mix(o,BONE,smoothstep(.88,.98,L)*max(max(red,au),max(vi,ja)));
-  return mix(INK,o,v);
-}
 `;
 
 /** From light to ink, with everything a blow does to the picture. */
@@ -286,7 +336,7 @@ export const INK = {
   fragment: `${LIGHT}${HATCH}
 in vec2 vUv;out vec4 color;
 uniform sampler2D uScene,uNear,uWide,uForm;uniform vec2 uSize;uniform vec4 uShock[3];uniform vec3 uSpeed,uShatter;
-uniform float uTime,uBoil,uPitch,uGain,uImpact,uFreeze,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade,uDay;
+uniform float uTime,uBoil,uPitch,uGain,uImpact,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade,uFocus;
 vec2 cell(vec2 p,out float edge){vec2 g=floor(p),best=vec2(0.);float d1=9.,d2=9.;
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=g+vec2(x,y);vec2 o=N(c*.0371+.21).rg;float d=distance(p,c+.5+(o-.5)*.95);if(d<d1){d2=d1;d1=d;best=c;}else if(d<d2)d2=d;}
   edge=d2-d1;return best;}
@@ -299,34 +349,36 @@ void main(){
   for(int i=0;i<3;i++){vec4 s=uShock[i];if(s.w>0.){vec2 d=(uv-s.xy)*span;float r=length(d),k=exp(-pow((r-s.z)/.045,2.));uv-=normalize(d+1e-4)/span*k*s.w*.06;}}
   vec3 c=texture(uScene,uv).rgb;
   if(uZoom>.001){vec2 d=(uSpeed.xy-uv)*uZoom;for(int i=1;i<6;i++)c+=texture(uScene,uv+d*float(i)*.2).rgb;c/=6.;}
-  vec3 near=texture(uNear,uv).rgb,wide=texture(uWide,uv).rgb;
-  c=c+near*.24+wide*.17;c=1.-exp(-c*uGain);near=1.-exp(-near*uGain*1.3);
+  vec3 near=texture(uNear,uv).rgb,wide=texture(uWide,uv).rgb;float here=texture(uForm,uv).a;
+  /* When someone speaks, the scenery behind goes out of focus, as with a long lens. */
+  c=mix(c,near,uFocus*(1.-here));c=c+near*.20+wide*.16;c=1.-exp(-c*uGain);near=1.-exp(-near*uGain*1.3);
   float L=max(c.r,max(c.g,c.b)),B=max(near.r,max(near.g,near.b));L=pow(L,.89);L=clamp(L+.85*(L-pow(B,.89)),0.,1.);
   vec2 px=vUv*uSize;
   if(uSpeed.z>0.){vec2 d=(vUv-uSpeed.xy)*span;float r=length(d),a=atan(d.y,d.x)/TAU;float n=N(vec2(a*5.,uBoil*.23)).a*.6+N(vec2(a*2.,uBoil*.41)).b*.4;
-    float ray=smoothstep(.60,.66,n)*smoothstep(.55-.35*uSpeed.z,.95,r+.25*n);L=mix(L,uImpact>.5?1.:step(.5,N(vec2(a*7.,uBoil*.1)).g),ray*uSpeed.z);if(ray>.5)c=vec3(L);}
-  if(uHold>0.){float g=dot(c,vec3(.4,.35,.25));c=mix(c,vec3(.80,.92,1.06)*g,uHold*.92);L*=1.-.18*uHold;}
+    float ray=smoothstep(.60,.66,n)*smoothstep(.55-.35*uSpeed.z,.95,r+.25*n);L=mix(L,uImpact>.5?1.:step(.5,N(vec2(a*7.,uBoil*.1)).g),ray*uSpeed.z);if(ray>.5)c=mix(c*.35,min(c*2.6+.08,vec3(1.)),L);}
+  if(uHold>0.){float g=dot(c,vec3(.4,.35,.25));c=mix(c,vec3(.80,.92,1.06)*g,uHold*.80);L*=1.-.18*uHold;}
   /* Bodies are drawn with a finer pen than the scenery: thinner hatching, lines on every fold, and a
      black outline that detaches them from what is behind. */
   vec4 f=texture(uForm,uv);float body=f.a,pen=max(uPitch*.17,1.),fold=0.,halo=0.;vec2 one=pen/uSize;
   for(int i=0;i<8;i++){float a=float(i)*TAU/8.;vec2 d=vec2(cos(a),sin(a));vec4 g=texture(uForm,uv+d*one);
     fold=max(fold,g.a*(smoothstep(.17,.40,distance(g.xy,f.xy))*.9+smoothstep(.028,.070,abs(g.z-f.z))));halo=max(halo,texture(uForm,uv+d*one*3.1).a);}
   fold=clamp(fold,0.,1.)*body;halo=halo*(1.-body);
-  float k=pow(clamp((L-mix(.10,.12,body))/mix(.52,.40,body),0.,1.),.9),pitch=uPitch*mix(1.,.56,step(.5,body));
+  /* Painted first, then inked. The paint keeps its colour in the dark: only the pen is black. */
+  float M=max(c.r,max(c.g,c.b)),g0=dot(c,vec3(.32,.5,.18));vec3 paint=max(mix(vec3(g0),c,1.16),0.);
+  float steps=mix(6.,9.,body),q0=M*steps,q1=(floor(q0)+smoothstep(.25,.75,fract(q0)))/steps;paint*=mix(1.,q1/(M+.001),.55);
+  float paper=N(px/uPitch*.021).a*.6+N(px/uPitch*.0061+.3).g*.4;paint*=.88+.24*paper;paint=mix(paint,paint*paint*(3.-2.*paint),.45);
+  float k=pow(clamp((L-.015)/mix(.30,.26,body),0.,1.),.8),pitch=uPitch*mix(.86,.50,step(.5,body));
   float v=hatch(px,k,pitch,mix(.9,1.15,step(.5,body)),uBoil);
-  float cross_=hatch(px+31.,clamp(k*1.25-.05,0.,1.),pitch*1.02,-.55,uBoil+3.);v=mix(v,min(v,cross_),smoothstep(.55,.12,k)*.75);
-  v*=1.-fold*(1.-smoothstep(.93,1.,L));v*=1.-halo*.94;
-  vec3 o=inked(c,L,v);
+  float cross_=hatch(px+31.,clamp(k*1.5,0.,1.),pitch*1.02,-.55,uBoil+3.);v=mix(v,min(v,cross_),smoothstep(.40,.05,k)*.7);
+  float pen_=(1.-v)*mix(.52,.62,body)*(1.-.75*uFocus*(1.-body));
+  pen_=max(pen_,fold*(1.-.35*smoothstep(.8,1.,L)));pen_=max(pen_,halo*.94);
+  vec3 o=mix(paint,INK,pen_);
   if(uVoid>0.){float g=dot(o,vec3(.333));vec3 z=mix(PALE,INK,smoothstep(.25,.6,g));vec3 y=mix(INK,PALE,smoothstep(.3,.6,g));o=mix(o,uVoid>1.?z:y,min(uVoid,1.)*step(o.r-o.b,.35));}
   if(uHurt>0.){float e=length((vUv-.5)*vec2(1.7,1.55));float n=N(vUv*vec2(uAspect,1.)*.9+uBoil*.17).g;float s=smoothstep(.03,0.,1.25-uHurt*.62-e+n*.42);o=mix(o,RED*(.35+.65*hatch(px,.55,uPitch,.9,uBoil)),s);}
   if(uImpact>.5){float s=step(uImpact>2.5?.30:.36,L);
     if(uImpact<1.5)o=mix(BONE,INK,s);else if(uImpact<2.5)o=mix(RED,INK,s);else o=mix(INK,BONE,s);}
   if(uShatter.z>0.)o=mix(mix(o,INK,gone),BONE,crack*(1.-gone));
   if(uWipe>0.){float n=N(vUv*vec2(uAspect,1.)*.55).r*.6+N(vUv*vec2(uAspect,1.)*1.7).b*.25;float d=mix(vUv.y,1.-vUv.y,uWipeWay)*.85+n*.5;float e=d-uWipe*1.6+.02;o=mix(INK,o,smoothstep(0.,.012,e));}
-  /* In full daylight the plate is printed the other way round: paper for ink, ink for bone. Colours stay, a
-     little darker, and the pale blue of the player becomes a deep one. */
-  if(uDay>0.){float M=max(o.r,max(o.g,o.b)),s=(M-min(o.r,min(o.g,o.b)))/(M+.001),blue=smoothstep(.02,.10,o.b-o.r);
-    vec3 z=mix(BONE,mix(INK,vec3(.07,.25,.42),blue),clamp((M-.03)/.87,0.,1.));o=mix(o,mix(z,o*.86,smoothstep(.30,.5,s)*smoothstep(.12,.3,M)),uDay);}
   float bar=step(vUv.y,uBars)+step(1.-uBars,vUv.y);o=mix(o,INK,min(bar,1.));
   o*=uFade;o+=(fract(sin(dot(px,vec2(12.98,78.23))+uBoil)*43758.5)-.5)*.022;
   color=vec4(o,1.);
@@ -338,7 +390,7 @@ export const GAZE = {
   vertex: FULL,
   fragment: `${LIGHT}${HATCH}
 in vec2 vUv;out vec4 color;
-uniform vec2 uSize;uniform float uAspect,uTime,uBoil,uPitch,uOpen,uBand,uSlide,uEyeHue,uPossessed,uSkin,uBrow,uTilt,uPupil,uScar,uAge,uLift;
+uniform vec2 uSize;uniform float uAspect,uTime,uBoil,uPitch,uOpen,uBand,uSlide,uEyeHue,uPossessed,uSkin,uBrow,uTilt,uPupil,uScar,uAge,uLift;uniform vec3 uFlesh,uFill;
 float line(float d,float w){return smoothstep(w,w*.35,abs(d));}
 /* One eye. s: 1 for the eye on the right of the screen. Returns light, then how much it glows. */
 vec3 eye(vec2 p,float s,float own){
@@ -383,7 +435,9 @@ void main(){
   float k=pow(clamp((L-.06)/.70,0.,1.),.9),v=hatch(vUv*uSize,k,uPitch,.9,uBoil);
   float x=hatch(vUv*uSize+31.,clamp(k*1.25,0.,1.),uPitch,-.55,uBoil+3.);v=mix(v,min(v,x),smoothstep(.55,.15,k)*.7);
   vec3 hueC=uEyeHue<.5?RED:uEyeHue<1.5?PALE:BONE;float glow=max(clamp(b.y*1.5,0.,1.),ve);
-  vec3 o=mix(INK,mix(BONE,hueC,max(glow,step(.5,uEyeHue)*0.)),v);
+  /* The skin keeps its colour, cold on the side of the shadow. The whites of the eyes stay bone. */
+  float ball=max(a.z,b.z),tone=.42+.40*smoothstep(.16,.30,L)+.36*smoothstep(.44,.56,L);vec3 flesh=mix(uFlesh*(uFill*.9+.22),uFlesh*1.12,smoothstep(.22,.42,L))*tone*.92*(.9+.2*n);
+  vec3 o=mix(flesh,BONE,ball);o=mix(o,hueC*1.15,glow);o=mix(o,INK,(1.-v)*mix(smoothstep(.26,.05,L),1.,ball));
   o=mix(uEyeHue<.5?RED:BONE,o,inside);color=vec4(o*border,border);
 }`,
 };

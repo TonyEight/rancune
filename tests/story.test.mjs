@@ -26,6 +26,7 @@ import { chance, newChance } from "../src/js/math.js";
 import { NIGHTS, nightAt } from "../src/js/nights.js";
 import { RITES } from "../src/js/rites.js";
 import { newSave, repair } from "../src/js/save.js";
+import { cast } from "../src/js/shots.js";
 import * as story from "../src/js/story.js";
 
 /** Every line of the story, with its condition. */
@@ -185,7 +186,7 @@ test("what the story gives exists", () => {
 
 test("every speaker has a name, every line can be read at a glance", () => {
   for (const [who, text] of LINES) {
-    assert.ok(who === null || story.NAMES[who], who);
+    assert.ok(who === null || story.NAMES[cast(who).name], who);
     assert.ok(text.length > 1 && text.length < 130, text);
   }
 });

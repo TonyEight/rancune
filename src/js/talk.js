@@ -5,6 +5,7 @@
  * and speakers are told apart by the shape and the name, never by the colour alone.
  */
 import { h } from "./dom.js";
+import { cast } from "./shots.js";
 import { NAMES } from "./story.js";
 
 /** Time between two letters at the ordinary pace, in milliseconds. */
@@ -24,7 +25,10 @@ export function createTalk({ save, audio, director }, panels) {
   const past = [];
 
   /** One line of the list of what was said. */
-  const row = ([who, text]) => h("p.said", { "data-who": who || "none" }, who && h("strong", { text: NAMES[who] }), h("span", { text }));
+  const row = ([who, text]) => {
+    const { name } = cast(who);
+    return h("p.said", { "data-who": name || "none" }, name && h("strong", { text: NAMES[name] }), h("span", { text }));
+  };
 
   /** Opens what has just been said, the latest at the bottom. */
   const reread = async () => {
@@ -57,13 +61,15 @@ export function createTalk({ save, audio, director }, panels) {
         };
         const say = (n) => {
           i = n;
-          const [speaker, text] = lines[i];
-          director.speak(speaker);
+          const text = lines[i][1];
+          const speaker = cast(lines[i][0]).name;
+          director.speak(lines, i, sheet.offsetHeight / (innerHeight || 1));
           sheet.dataset.who = speaker || "none";
           who.textContent = speaker ? NAMES[speaker] : "";
           who.hidden = !speaker;
           const last = lines[i - 1];
-          before.textContent = last ? `${last[0] && last[0] !== speaker ? `${NAMES[last[0]]} : ` : ""}${last[1]}` : "";
+          const previous = last && cast(last[0]).name;
+          before.textContent = last ? `${previous && previous !== speaker ? `${NAMES[previous]} : ` : ""}${last[1]}` : "";
           count.textContent = `${i + 1} / ${lines.length}`;
           back.disabled = i === 0;
           letters = 0;

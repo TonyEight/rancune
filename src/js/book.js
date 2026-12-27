@@ -8,6 +8,7 @@ import { apply, asks, decide, dusk, encounter, heard, LAST_NIGHT, leavePlace, op
 import { nightAt } from "./nights.js";
 import { PAGES, STAR_PAGES } from "./pages.js";
 import { newSave } from "./save.js";
+import { cast } from "./shots.js";
 import { ENDINGS, PROLOGUE, SIGNATURE, STARS_SAY, VOICES } from "./story.js";
 
 /** How each voice is introduced once a line has been said: asked, called out, or simply said. */
@@ -50,7 +51,8 @@ function spoken(who, text, plain) {
  */
 function novel(lines) {
   const speeches = [];
-  for (const [who, text] of lines) {
+  for (const [head, text] of lines) {
+    const who = cast(head).name;
     const last = speeches.at(-1);
     if (who && last?.who === who) last.text += ` ${text}`;
     else speeches.push({ who, text });

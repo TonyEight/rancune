@@ -1,0 +1,127 @@
+# R4NCūN3, carnet de direction artistique
+
+![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
+
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les quinze planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+
+| | |
+| --- | --- |
+| **Le nom** | [Sept lettres taillées à la lame](#1-le-nom) |
+| **Les gens** | [Ilan](#2-ilan-vesper), [Nova](#3-nova-vesper), [Suri](#4-suri-kanté), [Dorn](#5-capella-dorn), [ceux du quai](#6-ceux-du-quai), [les humeurs](#7-quatorze-humeurs) |
+| **Les machines** | [Le vaisseau](#8-le-vaisseau), [ses détails](#9-lisible-à-60-pixels) |
+| **La rancune** | [Le bestiaire](#10-le-bestiaire), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
+| **La ville** | [Les ambiances](#12-douze-ambiances), [Port-Sel](#13-port-sel) |
+| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement) |
+
+## Trois règles
+
+1. **Le noir est posé en premier.** Une ombre a un bord franc. La couleur vient dans la lumière, et la lumière dit l'heure.
+2. **Rien n'est neuf.** Le béton est strié, le cuivre a verdi, la peau garde ses mauvaises nuits. Seul le verre du vaisseau est intact.
+3. **Le rouge se mérite.** En combat, un rond rouge cerclé de noir te blesse, quelle que soit la couleur du ciel.
+
+---
+
+## 1. Le nom
+
+![Le titre R4NCūN3 en grand sur fond d'os, et l'oeil de la lettre u en détail](01-titre.webp)
+
+Des lettres hautes et serrées, qui s'écartent en pointes comme des entailles. Elles partent du noir et finissent dans le sang. Le liseré d'os est ébréché coup par coup : aucun bord n'est droit, aucun n'est répété.
+
+Le "ū" porte tout le jeu. Le "u" est la coque du bac, le trait au-dessus une paupière, et l'oeil reste ouvert. C'est aussi l'icône.
+
+## 2. Ilan Vesper
+
+![Ilan de trois quarts, l'oeil droit bleu, une échelle de marques noires sur la joue, et quatre expressions](02-ilan.webp)
+
+Il a dit à quarante et une personnes que le bac suivant arrivait. Mèches en désordre, barbe de quatre jours, col de secouriste.
+
+**Ses marques** sont l'échelle de tirant d'eau peinte sur une coque : elles disent jusqu'où l'eau est montée. Elles n'apparaissent qu'après le pacte. Au prologue, son visage est nu et ses deux yeux sont à lui.
+
+## 3. Nova Vesper
+
+![Nova sur fond orange à rayons noirs, l'oeil droit rouge, trois larmes d'encre sous l'oeil](03-nova.webp)
+
+Sa soeur, partie devant. Les cheveux tombent d'un seul côté. **Ses marques** sont trois larmes d'encre, chacune plus petite que la précédente. Son rouge est le seul du jeu qui ne vise pas toujours le joueur.
+
+## 4. Suri Kanté
+
+![Suri dans une lumière de clinique, tresses serrées, chignon et anneaux d'or](04-suri.webp)
+
+L'infirmière qui met une assiette de trop. Tout est attaché, rien ne doit tomber dans une plaie. Sa lumière est celle d'une clinique à quatre heures du matin : menthe, avec une lampe chaude derrière.
+
+## 5. Capella Dorn
+
+![Dorn dans une lumière de laiton, lunettes d'or et raie au milieu](05-dorn.webp)
+
+Elle commande les Veilleurs et ne hausse pas la voix. Son visage bouge moins que les autres : un sourcil, un coin de lèvre. Quand elle ouvre grand la bouche, c'est un ordre.
+
+## 6. Ceux du quai
+
+![Awa et son foulard bleu et or, Josué et sa barbe grise, l'enfant au gilet orange](06-ville.webp)
+
+Trois visages de Port-Sel, trois tissus. Awa porte le foulard de son atelier. Josué garde le col qu'il avait dans l'eau. L'enfant a un gilet orange trop grand, le même orange que les deux bandes du vaisseau.
+
+## 7. Quatorze humeurs
+
+![Quatorze visages, chacun dans une humeur différente, et six formes de bouche](07-emotions.webp)
+
+Chaque réplique porte une humeur. Elle règle les sourcils, les paupières, les coins de la bouche, la nuque et le regard, puis choisit le cadre, la lumière et le fond. Deux répliques qui se suivent n'ont jamais le même cadre.
+
+**Les lèvres suivent les lettres du texte.** Un "o" arrondit, un "m" ferme, un "a" ouvre la mâchoire. Celui qui écoute réagit aussi.
+
+## 8. Le vaisseau
+
+![Le vaisseau de verre noir au-dessus de la ville, sous l'étoile](08-vaisseau.webp)
+
+Algol, quand elle accepte de porter quelqu'un. Du verre noir taillé à plat, des arêtes d'acier, une lumière froide à l'intérieur. La lame centrale est fendue et ne tient que par elle.
+
+## 9. Lisible à 60 pixels
+
+![Le vaisseau vu de dessus avec ses quatre détails, ses formes et sa silhouette](09-vaisseau-details.webp)
+
+Sur un téléphone, il mesure un ongle. Tout part donc de la silhouette : un H aux pointes tendues. Plus l'emprise d'Algol monte, plus il lui pousse de pointes. Celui de Nova a la même coupe, dans le sang séché.
+
+Les deux bandes orange viennent du gilet de secours d'Ilan. C'est la seule partie du vaisseau qui ne soit pas à Algol.
+
+## 10. Le bestiaire
+
+![Douze ennemis, chacun sur sa couleur](10-ennemis.webp)
+
+La rancune habite ce qu'on a laissé : un masque, une cloche, une lanterne, une bouée, un wagon. Chacun se reconnaît à sa forme avant de tirer. Chacun a aussi sa matière et ce que le temps en a fait, porcelaine tachée, corne brûlée ou métal mangé par le sel.
+
+## 11. Cinq nuits, cinq couleurs
+
+![Cinq étoiles noires côte à côte : rouge, verte, violette, dorée et blanche](11-etoiles.webp)
+
+Une étoile morte est un trou noir avec un oeil dedans. Sa couronne donne la couleur de la nuit, jusque dans les flammes des ennemis.
+
+## 12. Douze ambiances
+
+![Douze ciels au-dessus de la ville, chacun avec sa gamme de couleurs](12-ambiances.webp)
+
+L'étoile dit qui regarde, l'ambiance dit où l'on est. Une nuit traverse plusieurs lieux, donc plusieurs ciels : la halle est violette, la jetée sous l'orage, la clinique menthe. Une ambiance règle le ciel, les nuages, le béton, les lampes, les enseignes et la lumière sur les visages.
+
+## 13. Port-Sel
+
+![La ville à l'aube, une rue sous les lampadaires, la ville vue de haut](13-port-sel.webp)
+
+Personne n'a éteint. Quelques fenêtres restent allumées et les enseignes clignotent encore. Le béton porte les stries du coffrage et la rouille des angles.
+
+## 14. La planche en mouvement
+
+![Cinq moments de combat : une vague, le temps figé, une main géante, un impact en noir et blanc, Antarès](14-combat.webp)
+
+Le trait est redessiné douze fois par seconde, comme dans un dessin animé, pendant que la caméra reste fluide. Le temps figé retire la couleur. L'impact la supprime : un ou deux dessins au burin, puis tout repart.
+
+---
+
+## Refaire une planche
+
+```bash
+node tools/artbook.mjs            # les quinze planches et trois images du README
+node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
+```
+
+Les planches sont décrites dans `tools/artbook-plates.mjs`. Une image de combat vient d'un vrai combat joué par un robot, avec un hasard fixé : elle ressort identique tant que les règles et le dessin ne changent pas.
+
+Les dessins, les personnages et les lettres sont les nôtres, sous [licence GNU GPL 3](../../LICENSE). Le carnet laisse des surprises de côté : l'histoire complète est dans [Récit et décisions](../RECIT.md). Les règles à respecter pour dessiner la suite sont dans [Identité](../IDENTITE.md).
