@@ -606,7 +606,7 @@ export const PLATES = {
         ["cranes", "Une grue tombe", 6, 2.6],
         ["clinic", "La lumière se coupe", 5, 4],
         ["dam", "L'eau monte", 4, 6],
-        ["tunnel", "Le tunnel se resserre", 4, 4],
+        ["tunnel", "Le tunnel se resserre", 4, 5],
         ["chapel", "Les cierges s'éteignent", 5, 4],
         ["guard", "Les projecteurs s'allument", 5, 4],
         ["school", "La marelle", 4, 4.4],
@@ -661,7 +661,7 @@ export const PLATES = {
     (S) =>
       [
         ["betelgeuse", 4, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 6],
-        ["dam", 4, (w) => full(w, 5, 2)],
+        ["dam", 4, (w) => full(w, 4, 1)],
         ["mira", 5, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 8],
         ["roof", 4, (w) => full(w, 3, 0) && w.orbs.length > 2],
         ["algol", 5, (w, d) => d.time > 14 && w.mode === "fight" && w.orbs.length > 8],

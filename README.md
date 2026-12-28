@@ -70,7 +70,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 ## La survie
 
 <p align="center">
-  <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : l'accueil et ses deux entrées, le choix des pouvoirs, la vague 1, le choix d'un renfort, la vague 22 et le bilan.">
+  <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : le choix du pilote, la lame de Nova, l'évolution de l'arme de Suri, son fil, le choix d'un renfort et le bilan du défi du jour.">
 </p>
 
 Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
