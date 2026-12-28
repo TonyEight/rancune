@@ -57,6 +57,16 @@ for (const [name, how] of Object.entries({
   const first = await open(how);
   await screen(first, "warning");
   await check(first, `${name}, warning`);
+  await first.locator("button.main").click();
+  await first.getByRole("button", { name: "Signer" }).click();
+  await screen(first, "dialogue");
+  await first.locator(".skip").click();
+  await first.locator(".recap").waitFor();
+  await check(first, `${name}, beginning in short`);
+  await first.locator(".recap .main").click();
+  await first.locator("#coach .step").waitFor();
+  await first.waitForTimeout(2500);
+  await check(first, `${name}, first flight`);
   await first.close();
 
   const page = await open({ ...how, save: rich() });
@@ -76,6 +86,19 @@ for (const [name, how] of Object.entries({
     await check(page, `${name}, ${label}`);
     await page.keyboard.press("Escape");
   }
+  await page.getByRole("button", { name: "Carnet" }).click();
+  for (const s of await page.locator("dialog details.powers summary").all()) await s.click();
+  await check(page, `${name}, cards of the powers`);
+  await page
+    .getByRole("button", { name: /^Essayer/ })
+    .first()
+    .click();
+  await page.locator("#coach .step").waitFor();
+  await page.waitForTimeout(2500);
+  await check(page, `${name}, trial of a rite`);
+  await page.locator("#coach button").click();
+  await page.locator("dialog .power").first().waitFor();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /Coque/ }).click();
   await check(page, `${name}, hull`);
   await page.locator(".slot").first().click();

@@ -142,6 +142,18 @@ export const RECIPES = {
     });
   },
   /** Choir without words: noise and saws through the shape of a mouth. */
+  /** Bowed string that holds its note, and starts to shake a little late: the voice of the melodies. */
+  bow(r) {
+    const [d, low, high, n] = [dull(), band(r), band(r), hiss()];
+    let p = 0;
+    return fill(r, 2.6, (t) => {
+      const shake = 0.007 * Math.min(1, Math.max(0, t - 0.16) * 5);
+      p += (D3 * (1 + shake * Math.sin(TAU * 5.6 * t))) / r;
+      const x = 2 * (p % 1) - 1 + 0.7 * (2 * ((p * 1.0025) % 1) - 1) + n() * 0.05;
+      const y = d(x, 0.3) * 0.5 + low(x, 760, 2.2) * 0.8 + high(x, 1900, 3) * 0.7;
+      return drive(y * Math.min(1, t * 34) * (0.72 + 0.28 * Math.exp(-t * 5)) * Math.min(1, (2.6 - t) * 6), 1.3) * 0.42;
+    });
+  },
   choir(r) {
     const n = hiss();
     const mouth = [

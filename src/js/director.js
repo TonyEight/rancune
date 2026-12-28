@@ -361,6 +361,15 @@ export function createDirector(stage, taste) {
       if (e.boss) strike(1);
       d.show?.("riposte");
     },
+    // First flight: a light reached, a gesture made.
+    light(e) {
+      bit(FX.wave, e.x, e.y, { w: 0.9, h: 0.9, life: 0.4, hue: HUE.pale, grow: 2, power: 1.6 });
+      sparks(e.x, e.y, 16, 12, { hue: HUE.pale });
+    },
+    learned(e) {
+      bit(FX.wave, e.x, e.y, { w: 1.2, h: 1.2, life: 0.5, hue: HUE.pale, grow: 4, power: 1.6 });
+      shock(e.x, e.y, 0.8, 1.8);
+    },
     rage(e) {
       sparks(e.x, e.y, e.boss ? 40 : 10, 12, { hue: enemy(), size: 1.3 });
       bit(FX.wave, e.x, e.y, { w: 0.8, h: 0.8, life: 0.4, hue: enemy(), grow: 3, power: 1.2 });
@@ -876,6 +885,8 @@ export function createDirector(stage, taste) {
       sucking: 0,
       hideShip: false,
       puppet: null,
+      // A flight without danger can be left before its launch has ended.
+      flight: null,
       dying: null,
       seized: 0,
     });
@@ -1842,6 +1853,13 @@ export function createDirector(stage, taste) {
   /** Where a breakthrough would go, and how long before the next one. */
   const aimed = (w) => {
     const { me } = w;
+    if (w.drill?.goal) {
+      // Where the first flight asks to go: two rings that breathe.
+      const [x, y] = w.drill.goal;
+      const r = 0.85 + 0.12 * Math.sin(d.time * 5);
+      stage.signs.add(x, y, 0.2, r, r, 0, 0, SIGN.ring, 0, HUE.pale, 1.4, 0.05);
+      stage.signs.add(x, y, 0.2, r * 0.5, r * 0.5, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.05);
+    }
     if (w.mode !== "fight" || w.seized > 0 || w.oaths.has("still") || d.scripted) return;
     if (me.dashWait > 0) {
       const all = w.build.dashWait + 0.3;

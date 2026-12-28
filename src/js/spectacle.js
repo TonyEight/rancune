@@ -77,7 +77,7 @@ export function createSpectacle(d, stage) {
       d.show?.("mirror", name, hue);
     },
     rite(e, w) {
-      const { name, hue } = RITES[e.id];
+      const { hue } = RITES[e.id];
       const colour = HUE[hue];
       casts[e.id](e, colour, w);
       shock(e.x, e.y, e.set ? 1.6 : 0.9, 1.9);
@@ -85,7 +85,7 @@ export function createSpectacle(d, stage) {
       tremble(e.set ? 0.8 : 0.4);
       if (HEAVY.includes(e.id)) strike(e.set ? 2 : 1);
       if (e.set) freeze(0.12);
-      d.show?.("rite", name, hue);
+      d.show?.("rite", e.id);
     },
     riteHit(e) {
       const hue = HUE[RITES[e.id].hue];

@@ -53,7 +53,7 @@ test("two lines in a row are never shown in the same way", () => {
 });
 
 test("the prologue uses at least six frames, and the first night at least six airs", () => {
-  assert.ok(new Set(board(PROLOGUE).map((s) => s.frame)).size >= 6);
+  assert.ok(new Set(PROLOGUE.flatMap((p) => board(p.lines)).map((s) => s.frame)).size >= 6);
   const { star, hours, places } = NIGHTS[0];
   const airs = Object.entries(places).map(([id, p]) => airOfPlace(star, id, p.fight));
   for (let h = 0; h <= hours; h++) airs.push(airOfHour(star, h, hours));

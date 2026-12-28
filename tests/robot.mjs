@@ -11,6 +11,9 @@ export const LEVELS = {
   expert: { see: 0.95, react: 3, aim: 0.9, marks: 6, speed: 16 },
 };
 
+/** The enemy that a hand at rest would go for: a player sees it wherever the ship is going. */
+const nearest = (w) => target({ ...w, me: { ...w.me, push: [0, 0] } });
+
 /**
  * A player for one fight: returns a function that gives the gestures of each step.
  * @param {object} w
@@ -21,6 +24,8 @@ export function brain(w, seed, level = "usual") {
   const skill = LEVELS[level];
   const luck = newChance(seed + 99);
   let [goal, tick, will] = [[0, -5], 0, 0];
+  /** Steps left before the breakthrough, and where it goes: the hand leans that way first. */
+  let [lean, at] = [0, null];
   return () => {
     tick++;
     const input = { dx: 0, dy: 0, hold: true, press: false };
@@ -79,14 +84,16 @@ export function brain(w, seed, level = "usual") {
           if (c < best) [best, goal] = [c, [x, y]];
         }
         // The same gesture as a player: with three marks the thumb opens a constellation, without them it pierces.
-        const pressed = best > 14 ? chance(luck) < skill.see : target(w) && chance(luck) < skill.aim;
-        if (pressed && w.me.dashWait <= 0) {
-          if (marked < 3) input.press = true;
+        const pressed = best > 14 ? chance(luck) < skill.see : chance(luck) < skill.aim && nearest(w);
+        if (pressed && !lean && w.me.dashWait <= 0) {
+          if (marked < 3) [lean, at] = [best > 14 ? 1 : 5, best > 14 ? null : pressed];
           else if (w.charge > 22 && w.seized <= 0) input.hold = false;
         }
       }
+      if (lean > 0 && !--lean) [input.press, at] = [true, null];
       const [hx, hy] = w.me.leap?.home ?? [w.me.x, w.me.y];
-      const [gx, gy] = [goal[0] - hx, goal[1] - hy];
+      const [tx, ty] = at ? [at.x, at.y] : goal;
+      const [gx, gy] = [tx - hx, ty - hy];
       const l = Math.hypot(gx, gy) || 1;
       const m = Math.min(l, skill.speed * STEP);
       [input.dx, input.dy] = [(gx / l) * m, (gy / l) * m];
@@ -118,7 +125,7 @@ export function play({ seed, fight, night = 1, robot = "usual", limit = 420, ...
 const NIGHTS = Object.keys(FIGHTS).reduce(
   (nights, fight) => {
     nights.at(-1).push(fight);
-    if (FIGHTS[fight].score === "star") nights.push([]);
+    if (FIGHTS[fight].star) nights.push([]);
     return nights;
   },
   [[]],

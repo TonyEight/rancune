@@ -134,3 +134,5 @@ Chacun se reconnaît à sa silhouette avant de tirer : le Masque est un ovale, l
 ## Le son
 
 Tambours, basse saturée, cordes rapides, choeur sans paroles, métal. Tout est en ré, sur une gamme à deux pas étroits. Chaque marque monte d'une note : l'oreille compte pour le joueur. Le temps figé coupe la musique et laisse un battement de coeur. L'impact revient après un souffle.
+
+Chaque étoile a son thème, avec sa vitesse et son instrument. Un thème de combat tient plus d'une minute sans se répéter : plusieurs parties, une respiration où les tambours se taisent, et une mélodie de huit mesures ou plus. Il passe à la partie suivante quand une vague arrive ou quand l'étoile change de phase.

@@ -18,15 +18,17 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 
 ## Ce qu'on y fait
 
+- **Apprendre en volant** : six répliques, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
 - **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
-- **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
+- **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs, dans le sens de ton mouvement. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
 - **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.
-- **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation.
+- **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation. Chacun s'essaie dix secondes, sans danger, dès qu'on le trouve.
 - **Changer de réponse à chaque ennemi** : une porte de navire à contourner, un banc à relier d'un seul trait, un voleur à rattraper, un passeur à interrompre avant qu'il relève les morts.
 - **Prendre les dépouilles** : chaque sorte d'ennemi laisse la sienne, selon la façon de l'abattre. Elles agissent tout de suite, trois à la fois, et certaines s'annulent.
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés plus durs et plus généreux, serments prêtés avant un combat.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
+- **Écouter la nuit** : chaque étoile a son thème, et chaque combat change de musique à mesure qu'il avance.
 - **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs dessinées jusque dans l'encre, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
 - **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
 - **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.

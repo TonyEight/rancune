@@ -2,10 +2,55 @@
 import { createMusic } from "./music.js";
 import { chance, clamp, newChance } from "./math.js";
 import { RITES } from "./rites.js";
+import { SCALE } from "./scores.js";
 import { D3, RECIPES } from "./sounds.js";
 
-/** Notes of the scale of the game, in semitones from D: dark, with two narrow steps. */
-export const SCALE = [0, 1, 5, 7, 8];
+/** Strength of the music before the last compressor. */
+const SCORE = 0.62;
+
+/**
+ * Everything the sounds go through before the ear: echo, compressor, general volume.
+ * @param {BaseAudioContext} ctx
+ * @param {{ music: number, sound: number }} levels
+ */
+export function wire(ctx, levels) {
+  const press = ctx.createDynamicsCompressor();
+  Object.entries({ threshold: -14, knee: 10, ratio: 5, attack: 0.004, release: 0.16 }).forEach(([k, v]) => (press[k].value = v));
+  const node = (value, to) => {
+    const g = ctx.createGain();
+    g.gain.value = value;
+    g.connect(to);
+    return g;
+  };
+  // Low enough for the loudest bar of every theme to stay under the limit of the loudspeaker.
+  press.connect(node(0.68, ctx.destination));
+  const out = { press, sound: node(levels.sound, press), music: node(levels.music, press) };
+  // The music passes through a door that closes when time stops.
+  out.door = ctx.createBiquadFilter();
+  Object.assign(out.door, { type: "lowpass" });
+  out.door.frequency.value = 18000;
+  out.score = node(SCORE, out.door);
+  out.door.connect(out.music);
+  out.hall = ctx.createConvolver();
+  out.hall.buffer = hall(ctx);
+  out.hall.connect(out.press);
+  out.wet = node(0.5, out.hall);
+  out.hush = node(0.3, out.hall);
+  out.score.connect(out.hush);
+  return out;
+}
+
+/**
+ * One sound of the bank, computed from its recipe.
+ * @param {BaseAudioContext} ctx
+ * @param {(rate: number) => Float32Array} recipe
+ */
+export function cook(ctx, recipe) {
+  const samples = recipe(ctx.sampleRate);
+  const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+  buffer.copyToChannel(samples, 0);
+  return buffer;
+}
 
 /**
  * Creates the sound of the game. Nothing exists before wake(), which browsers only allow on a gesture.
@@ -25,37 +70,13 @@ export function createAudio(levels) {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) return;
       ctx = new Context({ latencyHint: "interactive" });
-      const press = ctx.createDynamicsCompressor();
-      Object.entries({ threshold: -14, knee: 10, ratio: 5, attack: 0.004, release: 0.16 }).forEach(([k, v]) => (press[k].value = v));
-      const node = (value, to) => {
-        const g = ctx.createGain();
-        g.gain.value = value;
-        g.connect(to);
-        return g;
-      };
-      const master = node(0.78, ctx.destination);
-      press.connect(master);
-      out = { press, sound: node(levels.sound, press), music: node(levels.music, press) };
-      // The music passes through a door that closes when time stops.
-      out.door = ctx.createBiquadFilter();
-      Object.assign(out.door, { type: "lowpass" });
-      out.door.frequency.value = 18000;
-      out.score = node(0.62, out.door);
-      out.door.connect(out.music);
-      out.hall = ctx.createConvolver();
-      out.hall.buffer = hall(ctx);
-      out.hall.connect(out.press);
-      out.wet = node(0.5, out.hall);
-      out.hush = node(0.3, out.hall);
-      out.score.connect(out.hush);
+      out = wire(ctx, levels);
       bank = {};
       for (const [name, recipe] of Object.entries(RECIPES)) {
-        const samples = recipe(ctx.sampleRate);
-        bank[name] = ctx.createBuffer(1, samples.length, ctx.sampleRate);
-        bank[name].copyToChannel(samples, 0);
+        bank[name] = cook(ctx, recipe);
         await new Promise((done) => setTimeout(done));
       }
-      music = createMusic(ctx, bank, out.score, SCALE);
+      music = createMusic(ctx, bank, out.score);
       audio.ready = true;
       if (audio.wanted) music.play(...audio.wanted);
     },
@@ -113,7 +134,7 @@ export function createAudio(levels) {
      */
     follow(w) {
       if (!audio.ready) return;
-      music.tick();
+      if (ctx.state === "running") music.tick();
       const held = w?.mode === "held";
       const deep = w && (w.mode === "strike" ? w.strike.blow === "medusa" && w.strike.done : false);
       const cut = held ? 190 : deep ? 420 : w?.domain > 0 ? 1500 : w && w.flow < 0.5 ? 900 : 18000;
@@ -123,7 +144,7 @@ export function createAudio(levels) {
         out.door.frequency.cancelScheduledValues(now);
         out.door.frequency.setTargetAtTime(cut, now, held ? 0.02 : 0.09);
         out.score.gain.cancelScheduledValues(now);
-        out.score.gain.setTargetAtTime(held ? 0.1 : deep ? 0.25 : 0.62, now, held ? 0.02 : 0.08);
+        out.score.gain.setTargetAtTime(held ? 0.1 : deep ? 0.25 : SCORE, now, held ? 0.02 : 0.08);
       }
       if (held || (w && w.mode === "fight" && w.me.lives === 1))
         audio.play("heart", { gain: held ? 0.95 : 0.5, wet: 0, every: held ? 0.66 : 1.05 });
@@ -135,6 +156,8 @@ export function createAudio(levels) {
      */
     watch(w) {
       if (!audio.ready) return;
+      // A new wave, or a boss that breaks: the music goes on to its next part.
+      if (w.events.some((e) => (e.type === "beat" && e.i > 0) || e.type === "phase" || (e.type === "rage" && e.boss))) music.turn();
       for (const e of w.events) heard[e.type]?.(e, w);
     },
   };
@@ -259,6 +282,9 @@ export function createAudio(levels) {
     raised: (e) => (play("choir", { gain: 0.5, note: -10, pan: side(e), wet: 1 }), play("breath", { gain: 0.5, rate: 0.7, wet: 0.7 })),
     lurk: (e) => play("roar", { gain: 0.35, rate: 0.55, pan: side(e), wet: 0.8 }),
     ash: (e) => play("tick", { gain: 0.2, rate: 0.5, pan: side(e), wet: 0.3, every: 0.05 }),
+    light: (e) => play("bell", { gain: 0.3, note: 7, pan: side(e), wet: 0.7 }),
+    learned: (e) => [0, 2, 4].forEach((n, i) => play("wire", { gain: 0.45, note: note(n + e.i), wait: i * 0.06, wet: 0.7 })),
+    missed: () => play("tick", { gain: 0.3, rate: 0.6, wet: 0.4 }),
     saved: (e) => play("wire", { gain: 0.5, note: 12, pan: side(e), wet: 0.9 }),
     lost: (e) => play("choir", { gain: 0.3, note: -13, pan: side(e), wet: 0.9 }),
     tollFoe: (e) => play("bell", { gain: 0.7, note: -17, pan: side(e), wet: 0.9 }),
@@ -312,4 +338,4 @@ function hall(ctx) {
   return buffer;
 }
 
-export { D3 };
+export { D3, SCALE };

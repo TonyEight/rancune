@@ -72,17 +72,25 @@ function novel(lines) {
  */
 export function tell(from) {
   const s = newSave();
-  Object.assign(s, { cycle: from.cycle, voices: [...from.known] });
+  Object.assign(s, { cycle: from.cycle, voices: [...from.known], told: PROLOGUE.length });
   openNight(s);
+  const tale = (text) => ({ tale: true, text });
   const chapters = [
     {
       number: "Prologue",
       title: "Un oeil, pour commencer",
-      scenes: [{ parts: novel(PROLOGUE.map(([who, text]) => [who, text])) }],
+      scenes: [
+        {
+          parts: [
+            ...novel(PROLOGUE[0].lines),
+            tale("Tu signes. La ville s'éloigne sous toi, et Algol t'apprend à voler."),
+            ...novel(PROLOGUE[1].lines),
+          ],
+        },
+      ],
     },
   ];
   const fallen = (where) => FALLS[Math.min(3, from.trips?.[where] ?? 0)];
-  const tale = (text) => ({ tale: true, text });
   let end = null;
 
   for (let n = 1; n <= Math.min(from.night, LAST_NIGHT); n++) {
@@ -91,13 +99,16 @@ export function tell(from) {
     apply(s, event);
     const scenes = [{ parts: novel(lines) }];
     const seen = Object.keys(from.done).filter((k) => k.startsWith(`${n}.`));
-    for (const key of seen) {
+    for (const [i, key] of seen.entries()) {
       const id = key.slice(2);
       const place = night.places[id];
       const [arrival, passages] = PAGES[key];
-      const parts = [tale(arrival), ...novel(heard(s, place.intro))];
+      // The end of the beginning is told where the player heard it: on the quay, then on the way to the next place.
+      const early = n === 1 && i === 1 ? novel(PROLOGUE[3].lines) : [];
+      const parts = [...early, tale(arrival), ...novel(heard(s, place.intro))];
       if (fallen(`${n}.${place.fight}`)) parts.push(tale(fallen(`${n}.${place.fight}`)));
       const { lines: after, gives } = encounter(s, id);
+      if (key === "1.quay") parts.push(...novel(PROLOGUE[2].lines));
       parts.push(...novel(after));
       apply(s, gives);
       const chosen = from.done[key];
@@ -116,7 +127,11 @@ export function tell(from) {
     const met = !end && (n < from.night || (from.end && from.end !== "stay"));
     if (met) {
       const words = STARS_SAY[night.star];
-      const parts = [...novel(heard(s, words.before)), tale(STAR_PAGES[night.star])];
+      const parts = [
+        ...(n === 1 && seen.length === 1 ? novel(PROLOGUE[3].lines) : []),
+        ...novel(heard(s, words.before)),
+        tale(STAR_PAGES[night.star]),
+      ];
       if (fallen(`${n}.${night.star}`)) parts.push(tale(fallen(`${n}.${night.star}`)));
       parts.push(...novel(heard(s, words.beaten)));
       const choice = asks(night.star) ? (from.pacts[night.star] ?? "soothe") : null;

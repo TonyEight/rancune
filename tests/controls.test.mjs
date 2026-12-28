@@ -5,7 +5,7 @@ import { newWorld, step } from "../src/js/world.js";
 
 const page = new EventTarget();
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener: page.addEventListener.bind(page) });
-const { createControls } = await import("../src/js/controls.js");
+const { createControls, PACE } = await import("../src/js/controls.js");
 
 const surface = Object.assign(new EventTarget(), {
   clientHeight: 800,
@@ -15,8 +15,8 @@ const surface = Object.assign(new EventTarget(), {
 const send = (target, type, more) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), more));
 
 /** A fight without anybody, played with the real controls. */
-const game = () => {
-  const c = createControls(surface, () => ({ half: 10, aspect: 0.5 }));
+const game = (reach) => {
+  const c = createControls(surface, () => ({ half: 10, aspect: 0.5 }), reach);
   const w = newWorld({ seed: 1, fight: "quay", night: 1, hero: {} });
   Object.assign(w.beat, { i: 99, wait: 1e9 });
   c.live = true;
@@ -85,4 +85,56 @@ test("keyboard: space let go pierces, shift does nothing", () => {
   assert.equal(run(6), 0);
   send(page, "keyup", { code: "Space" });
   assert.equal(run(6), 1);
+});
+
+test("keyboard: a short press adjusts, a long one goes faster than before", () => {
+  const { c, w, run } = game();
+  /** Speed of the ship in the former versions, whatever the length of the press. */
+  const FORMER = 10.5;
+  w.me.x = -4;
+  send(page, "keydown", { code: "ArrowRight" });
+  c.mode = "keys";
+  run(4);
+  const short = w.me.x + 4;
+  assert.ok(short > 0.1 && short < (FORMER * 4) / 60, `short: ${short}`);
+  run(20);
+  const from = w.me.x;
+  run(10);
+  send(page, "keyup", { code: "ArrowRight" });
+  assert.ok((w.me.x - from) * 6 > FORMER * 1.2 && PACE.long > FORMER, `long: ${(w.me.x - from) * 6}`);
+});
+
+test("mouse: the ship is under the pointer in less than a quarter of a second", () => {
+  const { w, run } = game();
+  send(surface, "pointermove", { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0 });
+  run(40);
+  send(surface, "pointermove", { pointerType: "mouse", pointerId: 2, clientX: 330, clientY: 420, button: 0 });
+  run(14);
+  assert.ok(Math.hypot(w.me.x - 3.25, w.me.y + 0.5) < 0.15, `${w.me.x}, ${w.me.y}`);
+});
+
+test("each way to play has its own sensitivity", () => {
+  const far = (reach, mode) => {
+    const { c, w, run } = game(reach);
+    c.mode = mode;
+    c.reset();
+    const at = w.me.x;
+    if (mode === "touch") {
+      const thumb = { pointerType: "touch", pointerId: 1, clientX: 100, clientY: 600 };
+      send(surface, "pointerdown", thumb);
+      send(surface, "pointermove", { ...thumb, clientX: 130 });
+      run(8);
+      send(surface, "pointerup", thumb);
+    } else {
+      send(page, "keydown", { code: "ArrowRight" });
+      run(8);
+      send(page, "keyup", { code: "ArrowRight" });
+    }
+    return w.me.x - at;
+  };
+  const plain = { touch: 1, mouse: 1, keys: 1 };
+  for (const mode of ["touch", "keys"]) {
+    const [slow, usual, fast] = [0.5, 1, 1.5].map((v) => far({ ...plain, [mode]: v }, mode));
+    assert.ok(slow < usual * 0.7 && fast > usual * 1.2, `${mode}: ${slow}, ${usual}, ${fast}`);
+  }
 });

@@ -2,11 +2,12 @@
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
 import { SHELF } from "./fate.js";
-import { FINE, LEVELS, plainFine } from "./levels.js";
+import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
 import { RANK_MAX, RITES } from "./rites.js";
-import { ENDINGS, VOICES } from "./story.js";
+import { SPOILS } from "./spoils.js";
+import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
 
 /** Place of the save in the browser. */
 const KEY = "rancune";
@@ -26,6 +27,8 @@ export const newSave = () => ({
   night: 1,
   hours: NIGHTS[0].hours,
   step: "opening",
+  /** Pieces of the beginning already told. */
+  told: 0,
   /** Place whose fight is won and whose choice remains to be made. */
   place: null,
   lives: null,
@@ -59,6 +62,8 @@ export const newSave = () => ({
     pacts: {},
   },
   oaths: [],
+  /** Spoils already taken once: the notebook only shows those. */
+  found: [],
   learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
@@ -69,6 +74,8 @@ export const newSave = () => ({
     buzz: true,
     text: 1,
     pace: 1,
+    /** Sensitivity for each way to play. */
+    reach: { touch: 1, mouse: 1, keys: 1 },
     warned: false,
     home: true,
     level: "fair",
@@ -176,6 +183,9 @@ export function repair(from) {
     from[k] && typeof from[k] === "object" ? from[k] : {},
   );
   s.started = from.started === true;
+  // Before the pieces existed, whoever had started had heard everything.
+  s.told = whole(from.told, 0, PROLOGUE.length, s.started ? PROLOGUE.length : 0);
+  s.found = known(from.found, SPOILS);
   s.cycle = whole(from.cycle, 1, 99, 1);
   s.night = whole(from.night, 1, NIGHTS.length, 1);
   const night = nightAt(s.night);
@@ -235,6 +245,8 @@ export function repair(from) {
   s.settings.buzz = settings.buzz !== false;
   if (Number.isFinite(settings.text)) s.settings.text = clamp(settings.text, 0.85, 1.6);
   if (Number.isFinite(settings.pace)) s.settings.pace = clamp(settings.pace, 0, 2);
+  for (const k of Object.keys(s.settings.reach))
+    if (Number.isFinite(settings.reach?.[k])) s.settings.reach[k] = clamp(settings.reach[k], TOUCHY.low, TOUCHY.high);
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
   for (const [k, f] of Object.entries(FINE))
     if (Number.isFinite(settings.fine?.[k])) s.settings.fine[k] = clamp(settings.fine[k], f.low, f.high);

@@ -94,7 +94,8 @@ export function leave(w, x, y, kind, strong = false) {
  */
 export function strip(w, f, how) {
   const kind = LEFT[f.kind];
-  if (!kind || f.raised || f.boss || f.limb) return;
+  // Nothing falls in a flight without danger: one thing to learn at a time.
+  if (!kind || f.raised || f.boss || f.limb || w.drill) return;
   let linked = LINKED.includes(how) && w.mode === "strike";
   let strong = !!f.elite || (f.open > 0 && !!f.cut);
   if (f.school) {

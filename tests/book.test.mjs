@@ -73,7 +73,8 @@ test("a story in progress can be read, from the first evening on", () => {
   const book = tell({ ...save, pacts: {}, time: 0 });
   assert.equal(book.end, null);
   assert.equal(book.chapters.length, 2);
-  assert.ok(words(book) > 200);
+  assert.ok(words(book) > 150);
+  assert.match(plain(book), /Ilan Vesper[\s\S]*Un oeil\. Pour commencer/);
 });
 
 test("every place and every star has its page, one sentence per answer", () => {
@@ -92,8 +93,28 @@ test("dialogues are written as in a novel", () => {
   const save = newSave();
   openNight(save);
   const text = plain(tell({ ...save, done: { "1.quay": 0 }, pacts: {}, time: 0 }));
-  assert.match(text, /- Des rancunes \? demandes-tu\./);
+  assert.match(text, /- Qui leur a dit ça \? demande Suri\./);
   assert.doesNotMatch(text, /\w[?!]/, "a space before the marks");
   assert.doesNotMatch(text, / {2}|\.\./);
   for (const who of Object.keys(NAMES)) assert.ok(!text.includes(`dit ${who}`), who);
+});
+
+test("the pieces of the beginning are in the book, where the player heard them", () => {
+  const save = newSave();
+  openNight(save);
+  const text = plain(tell({ ...save, done: { "1.quay": 0, "1.market": 0 }, pacts: {}, time: 0 }));
+  let at = 0;
+  for (const said of [
+    "Un oeil. Pour commencer",
+    "Tu n'as rien senti",
+    "Cinq étoiles",
+    "soixante places",
+    "des valises",
+    "La halle",
+    "ne répond plus",
+  ]) {
+    const found = text.indexOf(said, at);
+    assert.notEqual(found, -1, said);
+    at = found;
+  }
 });

@@ -13,36 +13,57 @@ export const NAMES = {
   lou: "Lou Vesper",
 };
 
-/** Before the very first flight: the world in four sentences, then the contract. */
+/**
+ * The beginning, told in pieces between the moments when the player flies. recap: what is shown to whoever skips it.
+ *
+ * In order: before the first flight, after it, on the quay once its fight is won, then on the way to the next place.
+ */
 export const PROLOGUE = [
-  [null, "Quand une étoile meurt, elle tombe. Là où elle tombe, il ne reste rien : ni maisons, ni gens."],
-  [null, "On peut l'arrêter en plein ciel. Il faut monter à sa rencontre, et se battre."],
-  [null, "Ceux qui le font s'appellent les Veilleurs. Chacun signe un pacte avec une petite étoile."],
-  [null, "Elle lui prête sa force. Il lui cède un morceau de lui."],
-  [null, "Ce soir, à Port-Sel, un homme se présente pour signer."],
-  ["dorn hard", "Commandante Dorn. Votre nom, votre métier."],
-  ["ilan doubt", "Ilan Vesper. Secouriste. Enfin, je l'étais."],
-  ["dorn hard", "Vesper. C'est vous qui chargiez le bac, la nuit où l'on a évacué cette ville."],
-  ["ilan tired", "Il y a deux ans. Oui."],
-  ["dorn hard", "Rappelez-moi les chiffres."],
-  ["ilan tired", "Cent une personnes sur le quai. Un seul bac. Soixante places."],
-  ["dorn hard", "Et aux quarante et une autres, vous avez dit quoi ?"],
-  ["ilan tired", "Que le suivant arrivait."],
-  ["dorn hard", "Il n'y avait pas de suivant. Je vous l'avais dit moi-même, à la radio."],
-  ["ilan sad", "Je sais."],
-  [null, "On ne les a jamais retrouvés. Aucun des quarante et un."],
-  [
-    "dorn hard",
-    "Votre soeur Nova avait une place sur ce bac. Elle n'est pas montée. Elle a signé ici, la même nuit, et elle ne répond plus.",
-  ],
-  ["ilan sad", "C'est pour elle que je viens."],
-  ["dorn hard", "Cinq étoiles vont tomber sur Port-Sel, une par nuit. En face, de l'autre côté de l'eau, neuf mille personnes dorment."],
-  ["dorn ask", "Arrêtez les étoiles. Avant qu'elles se lèvent, cherchez ce que vous voulez dans la ville."],
-  ["algol", "Bonsoir, Ilan. Moi, c'est Algol. Je serai ton vaisseau, ton arme, et la voix dans ta tête."],
-  ["ilan doubt", "Et le prix ?"],
-  ["algol", "Un oeil. Pour commencer."],
-  ["ilan", "Prends-le."],
-  ["algol", "C'est fait. Tu n'as rien senti ? Tant mieux. Tu me diras, plus tard, s'il te manque autre chose."],
+  {
+    lines: [
+      [null, "Quand une étoile meurt, elle tombe. Là où elle tombe, il ne reste rien : ni maisons, ni gens."],
+      [null, "Les Veilleurs montent l'arrêter. Chacun signe avec une petite étoile : elle prête sa force, il cède un morceau de lui."],
+      ["ilan tired", "Ilan Vesper. J'étais secouriste. Je cherche ma soeur, Nova."],
+      ["algol", "Et moi, Algol. Je serai ton vaisseau et ton arme."],
+      ["ilan doubt", "Et le prix ?"],
+      ["algol", "Un oeil. Pour commencer."],
+    ],
+    recap:
+      "Une étoile qui meurt tombe, et il ne reste rien là où elle tombe. Pour l'arrêter et retrouver sa soeur Nova, Ilan donne un oeil à Algol, qui devient son vaisseau.",
+  },
+  {
+    lines: [
+      ["algol", "Voilà. Ton oeil est à moi. Tu n'as rien senti ?"],
+      ["ilan", "Non."],
+      ["algol", "Tant mieux. Tu me diras, plus tard, s'il te manque autre chose."],
+    ],
+    recap: "Algol a pris un oeil à Ilan, qui n'a rien senti. Elle le prévient : il lui manquera peut-être autre chose.",
+  },
+  {
+    lines: [
+      [
+        "dorn hard",
+        "Vesper, sur votre canal privé. C'est vous qui chargiez le bac, ici, la nuit de l'évacuation. Rappelez-moi les chiffres.",
+      ],
+      ["ilan tired", "Il y a deux ans. Cent une personnes sur le quai, un seul bac, soixante places."],
+      ["dorn hard", "Et aux quarante et une autres, vous avez dit quoi ?"],
+      ["ilan tired", "Que le suivant arrivait."],
+      ["dorn hard", "Il n'y avait pas de suivant. Je vous l'avais dit moi-même, à la radio."],
+      ["ilan sad", "Je sais."],
+    ],
+    recap:
+      "Il y a deux ans, Ilan chargeait le bac de Port-Sel : soixante places pour cent une personnes. Aux quarante et une autres, il a dit que le suivant arrivait, alors que Dorn lui avait assuré le contraire.",
+  },
+  {
+    lines: [
+      ["dorn", "On ne les a jamais retrouvés, vos quarante et un. Aucun."],
+      ["dorn tired", "Votre soeur avait une place sur ce bac. Elle n'est pas montée."],
+      ["dorn hard", "Elle a signé chez nous, la même nuit. Et elle ne répond plus."],
+      ["ilan sad", "C'est pour elle que je suis là."],
+    ],
+    recap:
+      "Les quarante et un du quai n'ont jamais été retrouvés. Nova avait une place et n'est pas montée : elle a signé la même nuit, et elle ne répond plus.",
+  },
 ];
 
 /**
@@ -78,9 +99,10 @@ export const VOICES_NEEDED = 12;
  * shows the whole list, and each new night begins with the last ones.
  */
 export const FACTS = [
-  { text: "Il y a deux ans, tu chargeais le bac de Port-Sel : soixante places pour cent une personnes." },
-  { text: "Aux quarante et une autres, tu as dit qu'un second bac arrivait. Tu croyais que c'était faux." },
-  { text: "Ta soeur Nova avait une place. Elle n'est pas montée. Depuis, elle a disparu." },
+  { when: "night<6", text: "Cinq étoiles vont tomber sur Port-Sel, une par nuit. Tu as signé avec Algol pour les arrêter." },
+  { when: "told>=3", text: "Il y a deux ans, tu chargeais le bac de Port-Sel : soixante places pour cent une personnes." },
+  { when: "told>=3", text: "Aux quarante et une autres, tu as dit qu'un second bac arrivait. Tu croyais que c'était faux." },
+  { when: "told>=4", text: "Ta soeur Nova avait une place. Elle n'est pas montée. Depuis, elle a disparu." },
   { when: "1.lighthouse", text: "Dorn t'avait prévenu par radio à 23 h 40. Le gardien du phare l'a écrit." },
   { when: "1.pier", text: "Les plus grosses rancunes s'appellent des Mains. Elles gardent des objets de cette nuit-là." },
   { when: "stub", text: "On a donné cent deux billets, pour cent une personnes dans ton souvenir." },
@@ -105,7 +127,8 @@ export const FACTS = [
 
 /** What remains to be understood. until: condition that answers the question. */
 export const QUESTIONS = [
-  { until: "2.tower|2.register", text: "Pourquoi personne ne se souvient-il des quarante et un ?" },
+  { until: "told>=3", text: "Qui sont les quarante et une personnes restées sur le quai ?" },
+  { when: "told>=3", until: "2.tower|2.register", text: "Pourquoi personne ne se souvient-il des quarante et un ?" },
   { until: "3.ferry", text: "Où est Nova ?" },
   { when: "1.clinic|2.dinner|2.cranes", until: "3.archives", text: "Qui est la femme que Suri a oubliée ?" },
   { when: "3.ferry|3.islet", until: "4.tapes", text: "Pourquoi le quai était-il vide quand le bac est revenu ?" },

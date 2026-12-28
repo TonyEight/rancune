@@ -1,7 +1,8 @@
 /** What is written over the fight: lives, hold, frozen time, names of the blows, advice, whispers. */
 import { $, h, replay } from "./dom.js";
 import { TIER_NAMES, TIERS } from "./boosts.js";
-import { GLYPHS } from "./glyphs.js";
+import { BRIEF, drawing } from "./cards.js";
+import { ADVICE, createCoach, HINTS } from "./coach.js";
 import { RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
 import { WHISPERS } from "./story.js";
@@ -22,56 +23,8 @@ const CRIES = {
   phase3: "Le coeur est à nu",
 };
 
-/** What each new enemy asks for, whatever the way to play. */
-const HINTS = {
-  counter: "Un cercle clair entoure l'ennemi qui va attaquer. Perce à cet instant : son attaque est annulée.",
-  lantern: "Tant qu'une lanterne brille, elle protège les autres. Frappe quand elle s'éteint.",
-  sworn: "Une auréole d'os : ennemi juré, plus dur. Il laisse toujours sa dépouille, renforcée.",
-  soul: "Ceux-là ne se combattent pas. Va les chercher.",
-  weaver: "Les fils coupent. Passe avant qu'ils se tendent, ou abats la fileuse.",
-  bell: "La cloche sonne trois fois. Reste entre les ondes.",
-  watcher: "Des pilotes, comme toi. Ils changent de place : fige-les.",
-  buoy: "Une bouée touchée par un tir éclate. Coupe-la avec une frappe, ou passe au large.",
-  wagon: "Le train ne s'arrête pas. Casse un wagon et passe par le trou.",
-  mistress: "Quand elle se retourne, ne bouge plus. Elle tire sur ce qui bouge.",
-  quill: "La plume dessine des traits qui coupent. Abats-la : ils s'effacent.",
-  bearer: "Sa porte arrête tes aiguilles. Perce : tu passes par-dessus, et il s'ouvre par derrière.",
-  fry: "Un banc d'alevins : relie-les. Une seule constellation les atteint tous.",
-  eel: "Une ombre rouge, puis la murène. Écarte-toi, et frappe-la quand elle reprend son souffle.",
-  ferrier: "Le passeur relève ceux que tu abats. Perce-le pendant qu'il appelle.",
-  thief: "Les naufrageurs emportent tes braises. Abats-les avant qu'ils s'enfuient : ils rendent tout.",
-  moored: "Les amarrés partagent une corde. Abats-les ensemble : seul, le survivant enrage.",
-  spoil: "Une constellation fait tomber la dépouille de l'ennemi. Va la chercher : elle agit tout de suite.",
-  rite: "Un rite t'attend en bas de l'écran. Touché pendant le temps figé, il frappe deux fois plus fort.",
-};
-
 /** Titles written above the name of a boss. */
 const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé", shade: "Ce qui te ressemble" };
-
-/** Advice for each way to play. */
-const ADVICE = {
-  touch: {
-    fly: "Garde le pouce posé : le vaisseau tire seul et marque ce qu'il touche.",
-    lift: "Lève le pouce.",
-    strike: "Repose-le quand les deux cercles se touchent.",
-    pierce: "Lève et repose le pouce : tu perces à travers les tirs et les ennemis.",
-    start: "Pose le pouce",
-  },
-  mouse: {
-    fly: "Déplace la souris : le vaisseau tire seul et marque ce qu'il touche.",
-    lift: "Maintiens le clic.",
-    strike: "Relâche quand les deux cercles se touchent.",
-    pierce: "Clique : tu perces à travers les tirs et les ennemis.",
-    start: "",
-  },
-  keys: {
-    fly: "Flèches pour voler : le vaisseau tire seul et marque ce qu'il touche.",
-    lift: "Maintiens espace.",
-    strike: "Relâche quand les deux cercles se touchent.",
-    pierce: "Appuie sur espace : tu perces à travers les tirs et les ennemis.",
-    start: "",
-  },
-};
 
 /**
  * Creates the display of the fight.
@@ -98,6 +51,7 @@ export function createHud(controls, save) {
       "boons",
     ].map((id) => [id, $(`#${id}`)]),
   );
+  const coach = createCoach(controls);
   const shown = {};
   let slots = [];
   let advice = null;
@@ -112,8 +66,10 @@ export function createHud(controls, save) {
     /**
      * Prepares the display for a fight.
      * @param {object} w
+     * @param {() => void} [leave] way out of a flight without danger
      */
-    open(w) {
+    open(w, leave) {
+      coach.open(w, leave);
       slots = w.oaths.has("bare")
         ? []
         : w.rites.map((rite, i) =>
@@ -158,16 +114,18 @@ export function createHud(controls, save) {
         el.status.textContent = title;
         return replay(el.card, "on");
       }
-      if (what === "spoil") {
-        el.cry.replaceChildren(h("strong", { text: more }), h("span", { text: title.text }));
-        Object.assign(el.cry.dataset, { kind: what, hue: title.hue });
+      if (what === "spoil" || what === "rite") {
+        // What has just been received or called: its name, then what it does.
+        const [name, text, hue] = what === "rite" ? [RITES[more].name, BRIEF[more], RITES[more].hue] : [more, title.text, title.hue];
+        el.cry.replaceChildren(h("strong", { text: name }), h("span", { text }));
+        Object.assign(el.cry.dataset, { kind: what, hue });
         return replay(el.cry, "on");
       }
-      // A rite or a step of fervour shouts its own name.
+      // A step of fervour shouts its own name.
       const text = CRIES[what] ?? more;
       el.cry.replaceChildren(h("strong", { text }), what === "syzygie" && more > 1 ? h("span", { text: `${more} de suite` }) : "");
       el.cry.dataset.kind = what;
-      el.cry.dataset.hue = what === "rite" || what === "mirror" ? title : what === "tier" ? "gold" : "";
+      el.cry.dataset.hue = what === "mirror" ? title : what === "tier" ? "gold" : "";
       replay(el.cry, "on");
     },
 
@@ -203,7 +161,8 @@ export function createHud(controls, save) {
      */
     watch(w) {
       for (const e of w.events) {
-        if (e.type === "hurt" && e.lives > 0) hud.whisper(e.lives === 1 ? "last" : "hurt", e.lives === 1 ? 1 : 0.6);
+        if (e.type === "learned" && coach.right(e.name)) hud.cry("right", coach.right(e.name));
+        if (e.type === "hurt" && e.lives > 0 && !w.drill) hud.whisper(e.lives === 1 ? "last" : "hurt", e.lives === 1 ? 1 : 0.6);
         if (e.type === "seized") ((quiet = 0), hud.whisper("seized"));
         if (e.type === "freed") ((quiet = 0), hud.whisper("freed"));
         if (e.type === "release" && e.perfect) hud.whisper("syzygy", 0.35);
@@ -211,7 +170,10 @@ export function createHud(controls, save) {
         if (e.type === "release") save.learned.strike++;
         if (e.type === "pierce") save.learned.pierce++;
         if (e.type === "counter") save.learned.counter++;
-        if (e.type === "spoil") save.learned.spoil++;
+        if (e.type === "spoil") {
+          save.learned.spoil++;
+          if (!save.found.includes(e.kind)) save.found.push(e.kind);
+        }
         if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
         if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
@@ -245,6 +207,7 @@ export function createHud(controls, save) {
     draw(w) {
       const { me } = w;
       const now = performance.now();
+      if (w.drill) coach.draw(w);
       put("lives", `${me.lives}/${me.max}${me.veil ? "v" : ""}`, () => {
         el.lives.replaceChildren(...Array.from({ length: me.max }, (_, i) => h(i < me.lives ? "i" : "i.gone")), me.veil ? h("i.veil") : "");
         el.lives.setAttribute("aria-label", `${me.lives} vies sur ${me.max}`);
@@ -276,15 +239,7 @@ export function createHud(controls, save) {
       const boons = Object.keys(w.boons).filter((k) => w.boons[k] > 0);
       put("boons", boons.map((k) => k + Math.ceil(w.boons[k])).join(), () =>
         el.boons.replaceChildren(
-          ...boons.map((k) => {
-            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            icon.setAttribute("viewBox", "0 0 24 24");
-            icon.setAttribute("aria-hidden", "true");
-            const path = icon.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
-            path.setAttribute("d", GLYPHS[k]);
-            path.setAttribute("fill-rule", "evenodd");
-            return h("span", { "data-hue": SPOILS[k].hue }, icon, `${SPOILS[k].name} ${Math.ceil(w.boons[k])}`);
-          }),
+          ...boons.map((k) => h("span", { "data-hue": SPOILS[k].hue }, drawing(k), `${SPOILS[k].name} ${Math.ceil(w.boons[k])}`)),
         ),
       );
       slots.forEach((slot, i) => {

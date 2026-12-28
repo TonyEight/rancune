@@ -31,7 +31,7 @@ import * as story from "../src/js/story.js";
 
 /** Every line of the story, with its condition. */
 const LINES = [
-  ...story.PROLOGUE,
+  ...story.PROLOGUE.flatMap((p) => p.lines),
   ...Object.values(story.STARS_SAY).flatMap((s) => [...s.before, ...s.beaten, ...(s.devour || []), ...(s.soothe || [])]),
   ...Object.values(story.ENDINGS).flatMap((e) => e.lines),
   ...NIGHTS.flatMap((n) => [
@@ -68,6 +68,8 @@ function wander(seed, seen) {
     return save;
   };
   for (let turn = 0; turn < 90; turn++) {
+    // The end of the beginning is told on the quay.
+    save.told = Object.keys(save.done).length || save.cycle > 1 || save.night > 1 ? story.PROLOGUE.length : 2;
     const night = nightAt(save.night);
     if (save.step === "opening") {
       const { event } = dusk(save);
@@ -129,7 +131,7 @@ test("every place, every answer, every event and every line can be met", () => {
     }
   for (const e of NIGHTS.flatMap((n) => n.events || [])) if (!seen.has(e)) missing.push(`event ${e.when}`);
   for (const f of [...story.FACTS, ...story.QUESTIONS]) if (!seen.has(f.text)) missing.push(`fact ${f.text}`);
-  for (const l of LINES) if (!seen.has(l) && !story.PROLOGUE.includes(l)) missing.push(`line ${l[1]}`);
+  for (const l of LINES) if (!seen.has(l) && !story.PROLOGUE.some((p) => p.lines.includes(l))) missing.push(`line ${l[1]}`);
   assert.deepEqual(missing, []);
 });
 
@@ -214,4 +216,49 @@ test("shards offered are new ones", () => {
   assert.equal(new Set(save.hero.owned).size, Object.keys(SHARDS).length);
   assert.deepEqual(apply(save, { shard: true }), []);
   assert.deepEqual(heard(save, [["ilan", "x", "never"]]), []);
+});
+
+/** Words of a talk, as a reader counts them. */
+const count = (lines) =>
+  lines
+    .map((l) => l[1])
+    .join(" ")
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\d]/u.test(w)).length;
+
+test("the player flies after six lines and seventy words, and the rest of the beginning comes in small pieces", () => {
+  const [first, ...others] = story.PROLOGUE;
+  assert.ok(first.lines.length <= 6 && count(first.lines) <= 70, `${first.lines.length} lines, ${count(first.lines)} words`);
+  const said = first.lines.map((l) => l[1]).join(" ");
+  // Who he is, what he looks for, what falls from the sky.
+  assert.match(said, /étoile meurt, elle tombe[\s\S]*Ilan Vesper[\s\S]*Je cherche ma soeur, Nova/);
+  for (const p of [...others, { lines: NIGHTS[0].opening, recap: NIGHTS[0].recap }]) assert.ok(p.lines.length <= 6, p.recap);
+  for (const { recap } of [...story.PROLOGUE, NIGHTS[0]]) assert.equal(recap.match(/[.!?](\s|$)/g).length, 2, recap);
+});
+
+test("no fact of the former beginning is lost, for those who read and for those who skip", () => {
+  const beginning = [...story.PROLOGUE, { lines: NIGHTS[0].opening, recap: NIGHTS[0].recap }];
+  const [read, skipped] = [beginning.flatMap((p) => p.lines.map((l) => l[1])).join(" "), beginning.map((p) => p.recap).join(" ")];
+  const facts = {
+    "a dying star falls": /étoile/i,
+    "he gives an eye": /oeil/,
+    "he looks for his sister": /soeur/,
+    "a boat of sixty places": /soixante places/,
+    "a hundred and one people": /cent une personnes/i,
+    "forty-one stayed": /quarante et un/i,
+    "he said that the next one was coming": /suivant arrivait/,
+    "he knew": /Je sais|assuré le contraire/,
+    "never found": /jamais (retrouvés|été retrouvés)/,
+    "Nova had a place": /avait une place/,
+    "Nova signed": /a signé/,
+    "she does not answer": /ne répond plus/,
+    "five stars, one per night": /Cinq étoiles[^.]*une par nuit/,
+    "nine thousand people": /neuf mille personnes/,
+    "what a grudge is": /rancune/,
+    "one hour per place": /une heure/,
+  };
+  for (const [name, fact] of Object.entries(facts)) {
+    assert.match(read, fact, `read: ${name}`);
+    assert.match(skipped, fact, `skipped: ${name}`);
+  }
 });

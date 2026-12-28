@@ -20,6 +20,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
 | | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
+| | `practice.js` | le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |
 | | `boosts.js` | braises et ferveur, serments |
 | | `build.js`, `levels.js` | progression et difficulté, traduites en nombres pour les règles |
@@ -38,9 +39,12 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `airs.js`, `pigments.js` | couleurs de chaque lieu, puis matière de chaque corps |
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
 | | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
-| | `audio.js`, `sounds.js`, `music.js` | qui sonne et où, recettes des sons, morceaux |
+| | `audio.js`, `sounds.js` | qui sonne et où, recettes des sons |
+| | `scores.js`, `music.js` | les morceaux écrits, puis l'orchestre qui les joue et passe d'une partie à l'autre |
 | | `buzz.js` | ce que le téléphone fait sentir à la main |
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
+| | `coach.js` | les consignes du premier vol, puis les conseils des premiers combats, selon la main qui joue |
+| | `cards.js` | la fiche de chaque pouvoir : effet, combien, quand |
 | | `panels.js` | ce dont chaque menu est fait |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
 | | `talk.js` | les dialogues : rythme, retour, relecture |
@@ -71,6 +75,18 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 3. `counter()` annule l'attaque, efface les zones que cet ennemi avait annoncées et l'ouvre un instant.
 4. Les corps reculent et se fendent dans la carte graphique, à partir des mêmes modèles : `uCoil` pour la posture, `uWear` pour l'usure.
 
+## Un vol sans danger, étape par étape
+
+1. `practice.js` prépare un vrai combat qui porte `drill` : les règles sont les mêmes, mais rien n'y blesse, rien ne s'y gagne et l'emprise ne monte pas.
+2. `aside()` (`main.js`) met de côté l'écran, les fenêtres, le ciel et la musique, lance le vol, puis remet tout en place. Un essai peut donc partir de n'importe quel menu.
+3. `coach.js` écrit la consigne de l'étape en cours. Il lit le combat sans le changer.
+
+## Une musique, étape par étape
+
+1. `scores.js` décrit chaque morceau : ses parties, leur ordre, sa mélodie. Un tambour est une ligne de "X" et de points.
+2. `music.js` joue une mesure d'avance. `turn()` demande la partie suivante : elle arrive à la mesure qui suit, sans couper une note.
+3. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
+
 ## Un visage, de MakeHuman au jeu
 
 1. `tools/people.py` lit les données libres de MakeHuman et règle l'âge, l'ossature et les traits des sept personnes. Toutes gardent le même maillage : un sourire sert donc à tout le monde. Les dents et le fond de la bouche sont refaits.
@@ -98,12 +114,15 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **Un ennemi** : ses valeurs et son comportement dans `foes.js`, la montée de son attaque dans `WINDS` (`counter.js`), son dessin dans la fonction `paint` de `director.js`. Un test vérifie que chaque ennemi annonce son attaque et peut être interrompu.
 - **La percée, la riposte, la rage** : `PIERCE` (`world.js`), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.
+- **La fiche d'un pouvoir** : `cards.js`. Les tests refusent un rite, une dépouille, un éclat ou un serment sans fiche complète, ou sans chiffre.
+- **Le premier vol** : ses étapes dans `practice.js`, ses mots dans `TAUGHT` (`coach.js`).
+- **La vitesse au clavier et à la souris** : `PACE` et `FOLLOW` (`controls.js`).
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
 - **Un lieu, une réponse, une réplique** : voir [Récit et décisions](RECIT.md).
 - **Un niveau de difficulté** : `levels.js`, voir [Équilibrage](EQUILIBRAGE.md).
 - **L'icône** : `mark.js`, puis `node tools/icons.mjs`.
 - **Une lettre qui manque dans une police** : `tools/fonts.py`.
-- **Une musique** : `music.js`, où chaque tambour est une ligne de "X" et de points.
+- **Une musique** : `scores.js`. `node tools/music.mjs dossier [nom]` l'écrit en fichier mp3 et compte les échantillons saturés. Les tests refusent un thème de combat qui se répète avant soixante secondes.
 - **Un modèle** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
 - **Une expression** : `MOODS` (`faces.js`) pour les muscles et pour l'encre (`weary` sous les yeux et dans l'ombre, `gloom` sur le front, `flush` sur les joues), `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
@@ -118,6 +137,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 | Tout dessiner en direct | une seule main pour toute l'image, et des combats jamais deux fois identiques | la carte graphique travaille en continu |
 | Des règles sans écran | des robots mesurent la difficulté au lieu de la deviner | tout effet visible doit être annoncé par un événement |
 | Un seul geste pour percer et pour frapper | le pouce ne quitte jamais son rôle, et rien n'est à chercher à l'écran | avec trois marques, le joueur ne peut pas percer |
+| Apprendre dans un vrai combat sans danger | ce qui est appris est exactement ce qui servira | chaque règle qui blesse ou qui donne doit connaître `drill` |
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |

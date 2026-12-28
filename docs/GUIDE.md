@@ -1,5 +1,11 @@
 # Guide du joueur
 
+## Le premier vol
+
+Une nouvelle partie commence par six répliques, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
+
+"Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
+
 ## Les gestes
 
 | Action | Au pouce | À la souris | Au clavier |
@@ -9,9 +15,12 @@
 | Frapper | reposer le pouce | relâcher le clic | relâcher espace |
 | Percer, avec moins de trois marques | lever puis reposer le pouce | cliquer | appuyer sur espace |
 | Appeler un rite | toucher son bouton | clic du milieu pour le premier | 1 et 2, ou E et R |
+| Quitter un vol sans danger | "Passer" | "Passer" | Entrée |
 | Mettre en pause | bouton en haut à gauche | bouton en haut à gauche | échap |
 
 Seul le petit cercle clair au centre du vaisseau peut être touché. Les ailes traversent les tirs.
+
+Au clavier, un appui court ajuste la position, un appui long prend de la vitesse. La sensibilité se règle à part pour le pouce, la souris et le clavier, de 50 à 180 %, dans les réglages.
 
 ## Une nuit
 
@@ -23,7 +32,7 @@ Quand tu appelles l'étoile, les lieux qui restent sont perdus pour cette partie
 
 ## Les dialogues
 
-Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
+Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. Au début de l'histoire, il montre à la place un résumé de deux phrases. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
 
 ## Le temps figé
 
@@ -37,13 +46,13 @@ Avec moins de trois marques, lever le pouce ralentit seulement le temps, et le r
 
 ## La percée et la riposte
 
-C'est le même geste que pour frapper : lever, reposer. Avec moins de trois marques, le vaisseau s'élance à travers les tirs et les ennemis, que rien ne peut arrêter. Il revient en une seconde environ, et un petit arc se referme autour du coeur du vaisseau pendant l'attente.
+C'est le même geste que pour frapper : lever, reposer. Avec moins de trois marques, le vaisseau s'élance dans le sens de ton mouvement, à travers les tirs et les ennemis. Il revient en une seconde environ, et un petit arc se referme autour du coeur du vaisseau pendant l'attente.
 
-- **Un ennemi se ramasse avant d'attaquer**, et un cercle clair se resserre autour de lui quand il est à portée. La percée va droit sur lui, puis le vaisseau revient sous ton pouce.
-- **La riposte** : toucher un ennemi à ce moment, par une percée ou une constellation, annule son attaque. Il reste ouvert un instant et prend moitié plus de dégâts.
+- **Un ennemi se ramasse avant d'attaquer**, et un cercle clair se resserre autour de lui quand il est à portée. Si tu te diriges vers lui, ou si tu ne bouges pas, la percée va droit sur lui, puis le vaisseau revient sous ton pouce.
+- **La riposte** : toucher un ennemi à ce moment, par une percée ou une constellation, annule son attaque. Il reste ouvert un instant et prend moitié plus de dégâts. La percée revient aussitôt : tu peux enchaîner sur le suivant.
 - **Les boss résistent mieux** : ils restent ouverts moins longtemps, prennent un quart de dégâts en plus, et ne peuvent plus être interrompus pendant sept secondes.
 - **Au dernier moment**, une percée qui frôle un tir ralentit le temps et recharge la réserve.
-- **Sans ennemi prêt à attaquer**, la percée part dans le sens de ton mouvement : c'est ta façon de sortir d'un mauvais pas.
+- **Pour sortir d'un mauvais pas**, va vers l'espace libre en perçant : ta direction passe avant tout.
 
 ## Lire un ennemi
 
@@ -56,6 +65,8 @@ Quinze pouvoirs à trouver, deux à porter à la fois. Huit viennent des étoile
 - **Appelé seul**, un rite coûte de la réserve.
 - **Touché pendant que le temps est figé**, il se mêle à ta frappe et tombe deux fois plus fort.
 - **Sans assez de réserve**, Algol avance le reste : l'emprise monte.
+
+Quand tu en trouves un, "L'essayer" t'offre dix secondes de vol sans danger avec lui. Tu peux recommencer depuis sa fiche, dans "Rites" ou dans le carnet. En combat, son nom et son effet s'affichent quand tu l'appelles.
 
 Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouver l'élève aussi.
 
@@ -158,7 +169,7 @@ La colonne à droite monte à chaque frappe, moins vite si la frappe est juste. 
 - **Les éclats** changent ce que le vaisseau sait déjà faire. La coque en porte trois à la fois.
 - **Les cendres** élèvent un rite ou recousent une vie, à la coque.
 - **Les vies et l'emprise** ne reviennent pas d'elles-mêmes pendant la nuit. Arriver devant l'étoile avec trois vies est un choix.
-- **Le carnet** garde les noms retrouvés et les fins déjà vues.
+- **Le carnet** garde les noms retrouvés, les fins déjà vues et la fiche de chaque pouvoir que tu as trouvé : ce qu'il fait, combien ou combien de temps, et quand t'en servir. Il s'ouvre depuis la carte et depuis la pause.
 
 Une défaite fait recommencer le combat, sans perdre la nuit.
 

@@ -105,7 +105,8 @@ export function createPanels({ save, audio }) {
           ),
           ...children.flat(2),
         );
-        box.addEventListener("close", () => (box.remove(), done()));
+        // A dialog that steps aside for a flight comes back afterwards: it is not closed yet.
+        box.addEventListener("close", () => "away" in box.dataset || (box.remove(), done()));
         box.addEventListener("click", (e) => e.target === box && box.close());
         document.body.append(box);
         box.showModal();

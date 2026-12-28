@@ -4,8 +4,8 @@
 
 | Commande | Ce qu'elle contrôle | Durée |
 | --- | --- | --- |
-| `npm test` | règles du combat, récit, livre, sauvegarde, copies entre appareils, numéro de version, page livrée, documentation du code | 10 secondes |
-| `npm run test:e2e` | 18 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive | 2 minutes |
+| `npm test` | règles du combat, premier vol, fiches des pouvoirs, musique, récit, livre, sauvegarde, copies entre appareils, numéro de version, page livrée, documentation du code | 10 secondes |
+| `npm run test:e2e` | 22 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive. Le début est joué trois fois : au pouce, à la souris, au clavier | 4 minutes |
 | `npm run test:a11y` | une trentaine d'écrans en trois tailles, de nuit et de jour : contrastes, noms, taille des boutons, débordements | 1 minute |
 | `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 5 minutes |
 

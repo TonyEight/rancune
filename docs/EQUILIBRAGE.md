@@ -40,43 +40,59 @@ Trois robots jouent chaque combat : un malhabile, un habituel, un expert. Ils on
 | Nuit | Combat | Récit | Veille | Cruel | Sans aube | Durée |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | L'embarcadère | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 100 / 100 | 29 s |
-| 1 | La halle | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 99 / 99 | 30 s |
+| 1 | La halle | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 100 | 30 s |
 | 1 | La clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 95 / 100 / 100 | 42 s |
-| 1 | La jetée (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 99 / 100 | 84 / 99 / 100 | 39 s |
-| 1 | Le château d'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 89 / 100 / 100 | 29 s |
-| 1 | **Bételgeuse** | 100 / 100 / 100 | 92 / 95 / 99 | 83 / 89 / 88 | 61 / 56 / 49 | 53 s |
-| 2 | Le tunnel | 100 / 100 / 100 | 98 / 100 / 100 | 97 / 100 / 100 | 82 / 98 / 100 | 27 s |
-| 2 | Les grues | 100 / 100 / 100 | 92 / 100 / 100 | 75 / 97 / 100 | 78 / 84 / 98 | 31 s |
-| 2 | La salle des signatures | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 84 / 94 / 99 | 25 s |
-| 2 | L'usine des eaux | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 90 / 96 / 100 | 36 s |
-| 2 | **Antarès** | 98 / 100 / 100 | 78 / 92 / 94 | 50 / 68 / 70 | 23 / 46 / 49 | 46 s |
-| 3 | L'école | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 99 / 100 | 33 s |
-| 3 | Le bac (Nova) | 100 / 100 / 100 | 95 / 100 / 100 | 91 / 99 / 100 | 74 / 97 / 100 | 44 s |
-| 3 | Le stade | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 46 s |
-| 3 | La chapelle des marins | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 35 s |
-| 3 | L'îlot | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 100 / 100 | 97 / 100 / 100 | 32 s |
-| 3 | **Mira** | 100 / 100 / 100 | 96 / 96 / 96 | 80 / 85 / 79 | 61 / 48 / 36 | 79 s |
-| 4 | Le hangar | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 31 s |
-| 4 | Sous la tour | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 58 s |
-| 4 | Le viaduc | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 46 s |
-| 4 | **Capella** | 97 / 100 / 100 | 67 / 96 / 95 | 24 / 68 / 93 | 24 / 28 / 40 | 63 s |
-| 5 | La maison Vesper | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 83 / 100 / 100 | 47 s |
-| 5 | L'eau | 100 / 100 / 100 | 100 / 100 / 100 | 99 / 100 / 100 | 98 / 100 / 100 | 48 s |
-| 5 | Le toit de la clinique | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 93 / 99 / 100 | 49 s |
-| 5 | La fosse (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 99 / 100 / 100 | 95 / 96 / 100 | 45 s |
-| 5 | **Algol** | 100 / 100 / 100 | 84 / 81 / 93 | 35 / 63 / 54 | 21 / 17 / 26 | 77 s |
-| 6 | La plage (l'ombre) | 100 / 100 / 100 | 100 / 100 / 100 | 59 / 84 / 100 | 23 / 44 / 57 | 32 s |
-| 6 | La sortie à la mer | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 99 / 100 | 41 s |
-| 6 | La sortie de la ville | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 36 s |
-| 6 | **Le soleil d'Algol** | 100 / 100 / 100 | 100 / 100 / 100 | 91 / 82 / 69 | 71 / 49 / 45 | 68 s |
-| 7 | La file d'attente | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 99 / 99 / 100 | 44 s |
-| 7 | Quatre heures dix | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 97 / 100 | 44 s |
-| 7 | La tour, quatre heures onze | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 100 / 100 | 36 s |
-| 7 | **Vesper** | 100 / 100 / 100 | 77 / 90 / 96 | 27 / 50 / 69 | 6 / 7 / 25 | 66 s |
+| 1 | La jetée (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 90 / 99 / 99 | 39 s |
+| 1 | Le château d'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 95 / 100 / 100 | 29 s |
+| 1 | **Bételgeuse** | 100 / 100 / 100 | 95 / 95 / 96 | 85 / 89 / 90 | 65 / 48 / 47 | 52 s |
+| 2 | Le tunnel | 100 / 100 / 100 | 99 / 100 / 100 | 92 / 99 / 100 | 78 / 98 / 100 | 27 s |
+| 2 | Les grues | 100 / 100 / 100 | 89 / 96 / 100 | 67 / 94 / 100 | 65 / 89 / 99 | 31 s |
+| 2 | La salle des signatures | 100 / 100 / 100 | 100 / 100 / 100 | 95 / 98 / 100 | 90 / 97 / 99 | 26 s |
+| 2 | L'usine des eaux | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 93 / 97 / 100 | 36 s |
+| 2 | **Antarès** | 96 / 100 / 100 | 79 / 89 / 94 | 55 / 66 / 63 | 22 / 36 / 53 | 48 s |
+| 3 | L'école | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 94 / 100 / 100 | 33 s |
+| 3 | Le bac (Nova) | 100 / 100 / 100 | 88 / 100 / 100 | 90 / 96 / 100 | 81 / 96 / 99 | 42 s |
+| 3 | Le stade | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 46 s |
+| 3 | La chapelle des marins | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 99 / 100 / 100 | 35 s |
+| 3 | L'îlot | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 100 / 100 | 33 s |
+| 3 | **Mira** | 100 / 100 / 100 | 97 / 96 / 99 | 75 / 83 / 79 | 56 / 56 / 35 | 79 s |
+| 4 | Le hangar | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 30 s |
+| 4 | Sous la tour | 100 / 100 / 100 | 100 / 100 / 100 | 99 / 100 / 100 | 97 / 100 / 100 | 58 s |
+| 4 | Le viaduc | 100 / 100 / 100 | 99 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 47 s |
+| 4 | **Capella** | 90 / 100 / 100 | 72 / 89 / 97 | 29 / 64 / 84 | 19 / 30 / 58 | 63 s |
+| 5 | La maison Vesper | 100 / 100 / 100 | 99 / 100 / 100 | 98 / 100 / 100 | 86 / 100 / 100 | 48 s |
+| 5 | L'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 99 / 100 | 49 s |
+| 5 | Le toit de la clinique | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 94 / 100 / 100 | 48 s |
+| 5 | La fosse (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 91 / 97 / 100 | 44 s |
+| 5 | **Algol** | 100 / 100 / 100 | 83 / 85 / 89 | 43 / 59 / 59 | 14 / 18 / 27 | 78 s |
+| 6 | La plage (l'ombre) | 100 / 100 / 100 | 99 / 100 / 100 | 72 / 88 / 98 | 18 / 52 / 64 | 32 s |
+| 6 | La sortie à la mer | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 99 / 100 | 40 s |
+| 6 | La sortie de la ville | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 36 s |
+| 6 | **Le soleil d'Algol** | 100 / 100 / 100 | 98 / 99 / 98 | 85 / 91 / 75 | 74 / 53 / 42 | 67 s |
+| 7 | La file d'attente | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 45 s |
+| 7 | Quatre heures dix | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 45 s |
+| 7 | La tour, quatre heures onze | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 98 / 100 / 100 | 36 s |
+| 7 | **Vesper** | 99 / 100 / 100 | 71 / 91 / 95 | 39 / 51 / 65 | 11 / 7 / 21 | 64 s |
 
 Mesure du 28/12/2026, avec `npm run test:bots -- 96 all <niveau>`.
 
+## Ce que la percée dirigée a changé
+
+Les 408 cas (34 combats, trois robots, quatre niveaux) ont été rejoués 96 fois quand la percée a commencé à suivre le mouvement du joueur et quand une riposte s'est mise à la rendre aussitôt. Les robots choisissent maintenant leur direction : vers l'ennemi à interrompre, ou vers l'espace libre.
+
+| Écart moyen, en points de victoire | Récit | Veille | Cruel | Sans aube |
+| --- | --- | --- | --- | --- |
+| Malhabile | -0,3 | -0,3 | +0,5 | +0,2 |
+| Habituel | 0 | -0,3 | -0,2 | +0,6 |
+| Expert | 0 | -0,1 | -0,3 | +0,6 |
+
+Un seul cas dépasse 15 points : Capella en Sans aube, robot expert, de 40 à 58 %. L'expert y est un peu moins touché (2,8 fois par combat au lieu de 3) et frappe un peu plus souvent juste (9,5 au lieu de 9,1), sans riposter davantage. Des différences aussi petites n'expliquent pas tout : sur 408 cas, un écart de cette taille peut aussi venir du hasard. L'habituel passe de 28 à 30 % et le malhabile de 24 à 19 %. Le combat reste donc tel quel.
+
+La vitesse au clavier, la souris et la sensibilité n'entrent pas dans cette mesure : les robots ne tiennent ni l'un ni l'autre.
+
 ## Ce que l'équipage noyé et les dépouilles ont changé
+
+Cette mesure date de la version 3.6.0.
 
 Les 408 cas (34 combats, trois robots, quatre niveaux) ont été rejoués 96 fois après l'arrivée des six nouveaux ennemis, des vagues recomposées et des dépouilles. Les robots savent ouvrir une porte, et ils vont chercher une dépouille quand le chemin est sûr.
 

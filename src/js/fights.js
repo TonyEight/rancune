@@ -180,7 +180,7 @@ const last = (kind, y = 12) => ({ calm: 2.2, go: boss(kind, y) });
  * Fight against a star alone.
  * @param {string} kind
  */
-const alone = (kind) => ({ score: "star", heat: 0.55, beats: [{ calm: 0.5, go: boss(kind, 5) }] });
+const alone = (kind) => ({ score: kind, star: true, heat: 0.55, beats: [{ calm: 0.5, go: boss(kind, 5) }] });
 
 /**
  * Fights by name. score: music. beats: go (arrivals), left (enemies that may remain before the next beat),

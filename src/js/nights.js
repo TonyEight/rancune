@@ -22,12 +22,16 @@ export const NIGHTS = [
     aim: "Retrouver la trace des quarante et une personnes restées sur le quai.",
     hours: 7,
     opening: [
-      ["dorn tired", "Port-Sel est vide depuis deux ans. Ce qui bouge encore là-bas n'est plus quelqu'un. Nous appelons ça des rancunes."],
-      ["ilan doubt", "Des rancunes ?"],
-      ["dorn", "C'est ce qui reste d'une personne quand plus personne ne se souvient d'elle. Ne leur parlez pas. Abattez-les."],
-      ["algol", "Première étoile : Bételgeuse. Elle se lève dans quelques heures."],
-      ["algol", "Chaque endroit que tu visites te prend une heure. Tu ne verras pas tout. Personne ne voit tout."],
+      ["dorn hard", "Commandante Dorn. Cinq étoiles vont tomber sur Port-Sel, une par nuit. En face, neuf mille personnes dorment."],
+      [
+        "dorn tired",
+        "La ville est vide depuis deux ans. Ce qui bouge encore, ce sont des rancunes : ce qui reste de ceux que tout le monde a oubliés.",
+      ],
+      ["dorn", "Ne leur parlez pas. Abattez-les, puis cherchez ce que vous voulez dans la ville."],
+      ["algol", "Première étoile : Bételgeuse. D'ici là, chaque endroit te prend une heure. Tu ne verras pas tout. Personne ne voit tout."],
     ],
+    recap:
+      "Cinq étoiles vont tomber sur Port-Sel, une par nuit, en face de neuf mille personnes endormies. D'ici là, chaque endroit visité prend une heure, et ce qui bouge encore est une rancune : il faut l'abattre.",
     places: {
       quay: {
         name: "L'embarcadère",

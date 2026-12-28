@@ -13,7 +13,9 @@ import { apply, asks, decide, dusk, encounter, finish, heard, LAST_NIGHT, leaveP
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
 import { nightAt } from "./nights.js";
+import { newLesson, newTrial } from "./practice.js";
 import { fall, latest, load, win } from "./save.js";
+import { RITES } from "./rites.js";
 import { createScreens } from "./screens.js";
 import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
@@ -56,10 +58,18 @@ async function start() {
   $("#people").remove();
   const audio = createAudio(save.settings);
   const director = createDirector(stage, taste);
-  const controls = createControls(canvas, () => stage);
+  const controls = createControls(canvas, () => stage, save.settings.reach);
   const buzz = createBuzz(save.settings);
   const hud = createHud(controls, save);
-  const screens = createScreens({ save, audio, taste, director, pose: (place) => pose(place) });
+  const screens = createScreens({
+    save,
+    audio,
+    taste,
+    director,
+    pose: (place) => pose(place),
+    lesson: () => aside(lesson),
+    trial: (id) => aside(() => trial(id)),
+  });
   director.show = hud.cry;
   director.sound = audio.cue;
   for (const event of ["pointerdown", "keydown"])
@@ -69,8 +79,9 @@ async function start() {
   /** Instant of the last gesture. */
   let touched = 0;
 
-  /** The fight in progress, or null in the menus. */
+  /** The fight in progress, or null in the menus, and the instant when it started. */
   let world = null;
+  let since = 0;
   let [running, end] = [false, null];
   let [last, spare, slowness, checked] = [0, 0, 0.016, 0];
   let tried = null;
@@ -136,7 +147,7 @@ async function start() {
     controls.live = false;
     audio.sleep();
     hud.close();
-    const what = await screens.paused();
+    const what = await screens.paused(Boolean(world.drill));
     audio.wake();
     paused = false;
     if (what === "leave") return end?.("leave");
@@ -149,6 +160,20 @@ async function start() {
     if ((e.code === "Escape" || e.code === "KeyP") && world && running && !paused) {
       e.preventDefault();
       halt();
+    }
+    // A flight without danger is left with one key. Not at once: a last press may still be meant for the dialogue.
+    if (
+      e.code === "Enter" &&
+      !e.repeat &&
+      world?.drill &&
+      running &&
+      !paused &&
+      performance.now() - since > 1500 &&
+      !e.target.closest?.("button")
+    ) {
+      // The same press would then reach the button that started the flight, and start it again.
+      e.preventDefault();
+      end?.("leave");
     }
   });
   document.addEventListener("visibilitychange", () => {
@@ -172,8 +197,15 @@ async function start() {
     location.reload();
   });
 
+  /** What the menus show behind them: the pose of the ship, then the star and the place of the sky. */
+  let [posed, sky] = ["title", []];
+
+  /** Prepares the sky of the menus. */
+  const open = (...where) => director.open(...(sky = where));
+
   /** Puts the ship in front of the camera, for the menus. */
   const pose = (place) => {
+    posed = place;
     const wide = stage.aspect > 1;
     director.hideShip = false;
     director.tour = null;
@@ -222,11 +254,10 @@ async function start() {
    * @param {string} name
    * @param {string} title
    */
-  const fight = async (name, title) => {
+  const fight = (name, title) => {
     const { night } = save;
-    const { star } = nightAt(night);
-    const { score, heat = 0.35 } = FIGHTS[name];
-    world = newWorld({
+    const { score, heat } = FIGHTS[name];
+    const w = newWorld({
       seed: night * 1000 + Object.keys(FIGHTS).indexOf(name) * 10 + save.best.falls + save.cycle * 7919,
       fight: name,
       night,
@@ -238,13 +269,24 @@ async function start() {
       oaths: save.oaths,
       cycle: save.cycle,
     });
-    director.open(star, name);
+    return fly(w, { star: nightAt(night).star, place: name, over: nightName(night), title, score, heat });
+  };
+
+  /**
+   * Flies through a fight that is ready, dangerous or not.
+   * @param {object} w
+   * @param {{ star: string, place: string, over: string, title: string, score: string, heat?: number }} how
+   */
+  const fly = async (w, { star, place, over, title, score, heat = 0.35 }) => {
+    world = w;
+    since = performance.now();
+    director.open(star, place);
     Object.assign(director, { starSize: null, starAt: null, starOpen: 0 });
     controls.reset();
     controls.live = true;
     [spare, running] = [0, true];
-    hud.open(world);
-    hud.announce(nightName(night), title);
+    hud.open(world, () => end?.("leave"));
+    hud.announce(over, title);
     audio.score(score, heat);
     audio.cue("launch");
     director.launch({ grip: world.grip });
@@ -267,22 +309,88 @@ async function start() {
       await pause(1.5);
     } else if (how === "won") {
       while (director.dying) await pause(0.1);
-      audio.score("camp", 0.5);
-      await pause(0.9);
+      if (!w.drill) audio.score("camp", 0.5);
+      await pause(w.drill ? 0.4 : 0.9);
     }
     running = false;
     world = null;
     hud.close();
-    director.open(star);
+    open(star);
     return [how, ended];
   };
 
-  /** Dialogue in front of the city, when there is something to say. */
-  const talk = async (lines, air) => {
+  /** The first flight: five gestures, nothing to lose. */
+  const lesson = () =>
+    fly(newLesson(save.hero), {
+      star: "betelgeuse",
+      place: "pier",
+      over: "Premier vol",
+      title: "Sous l'oeil d'Algol",
+      score: "hunt",
+      heat: 0.2,
+    });
+
+  /** Ten seconds with a rite. */
+  const trial = (id) =>
+    fly(newTrial(save.hero, id), {
+      star: nightAt(save.night).star,
+      place: "pier",
+      over: "Essai, sans danger",
+      title: RITES[id].name,
+      score: "hunt",
+      heat: 0.4,
+    });
+
+  /**
+   * Leaves a menu for a flight without danger, then puts everything back where it was: screen, dialogs, sky, music.
+   * @param {() => Promise<any>} act
+   */
+  const aside = async (act) => {
+    if (world) return;
+    const screen = $("#screen");
+    const boxes = [...document.querySelectorAll("dialog[open]")];
+    const held = { nodes: [...screen.childNodes], name: screen.className, top: screen.scrollTop, on: document.activeElement };
+    const [place, where, air, wanted] = [posed, sky, director.air, audio.wanted];
+    for (const box of boxes) ((box.dataset.away = ""), box.close());
+    screens.hide();
+    await act();
+    open(...where);
+    pose(place);
+    director.air = air;
+    audio.score(...(wanted ?? [null]));
+    screen.replaceChildren(...held.nodes);
+    Object.assign(screen, { className: held.name, hidden: false, scrollTop: held.top });
+    for (const box of boxes) (delete box.dataset.away, box.showModal());
+    held.on?.focus?.({ preventScroll: true });
+    // The gestures made there count: the advice of the fights knows them.
+    if (save.started) screens.keep();
+  };
+
+  /**
+   * Dialogue in front of the city, when there is something to say.
+   * @param {Array<[string | null, string]>} lines
+   * @param {string} [air]
+   * @param {string} [recap] what is shown to whoever skips it
+   */
+  const talk = async (lines, air, recap) => {
     if (!lines.length) return;
     pose("talk");
     if (air) director.enter(air);
-    await screens.talk(lines);
+    await screens.talk(lines, recap);
+  };
+
+  /**
+   * Tells the beginning up to one of its pieces, without ever telling one twice.
+   * @param {number} upTo
+   * @param {string} [air]
+   */
+  const recount = async (upTo, air) => {
+    while (save.told < upTo) {
+      const { lines, recap } = PROLOGUE[save.told];
+      await talk(lines, air, recap);
+      save.told++;
+      screens.keep();
+    }
   };
 
   /**
@@ -306,6 +414,7 @@ async function start() {
       const gained = win(save, w, place);
       save.oaths = [];
       screens.keep();
+      if (place === "quay") await recount(3, airOfPlace(nightAt(save.night).star, place, name));
       pose("hull");
       // A place that already gives a rite or a shard leaves nothing else.
       const { gives } = place ? nightAt(save.night).places[place] : {};
@@ -336,6 +445,7 @@ async function start() {
     const { lines, gives, ask: question, answers } = encounter(save, id);
     const { star, places } = nightAt(save.night);
     const air = airOfPlace(star, id, places[id].fight);
+    if (id === "quay") await recount(3, air);
     await talk(lines, air);
     const first = apply(save, gives);
     if (first.length) (pose("map"), await screens.gains(first));
@@ -371,7 +481,7 @@ async function start() {
     const { star } = nightAt(save.night);
     const words = STARS_SAY[star];
     audio.score("title", 0.5);
-    director.open(star, star);
+    open(star, star);
     await talk(heard(save, words.beaten));
     pose("talk");
     if (save.night === LAST_NIGHT) return close(await screens.ending());
@@ -383,7 +493,7 @@ async function start() {
       if (!day) return;
       dress();
       audio.score(null);
-      director.open(nightAt(save.night).star);
+      open(nightAt(save.night).star);
       pose("title");
       await screens.falseEnd();
       await screens.title(FALSE_END.title);
@@ -405,7 +515,7 @@ async function start() {
   requestAnimationFrame(frame);
   /** The sixth night is a day: the ink and the paper change places, in the menus as in the picture. */
   const dress = () => $("html").classList.toggle("day", Boolean(nightAt(save.night).day));
-  const night = () => (dress(), director.open(nightAt(save.night).star));
+  const night = () => (dress(), open(nightAt(save.night).star));
   night();
   pose("title");
   if (!save.settings.warned) await screens.warning();
@@ -417,12 +527,14 @@ async function start() {
   let recall = away && save.step === "map";
 
   if (!save.started) {
-    pose("talk");
-    director.enter("sodium");
-    // He gives his eye with the last word: until then, both are his.
-    director.taken = PROLOGUE.length - 1;
-    await screens.talk(PROLOGUE);
+    // He gives his eye by taking off: until then, both are his.
+    director.taken = PROLOGUE[0].lines.length;
+    await recount(1, "sodium");
     director.taken = null;
+    if (save.told < 2) await lesson();
+    audio.score("title", 0.5);
+    await recount(2, "dusk");
+    pose("talk");
     await screens.level();
     save.started = true;
     openNight(save);
@@ -443,8 +555,8 @@ async function start() {
       recall = false;
     }
     if (save.step === "opening") {
-      const { lines, event } = dusk(save);
-      await talk(lines);
+      const { lines, event, recap } = dusk(save);
+      await talk(lines, undefined, recap);
       const got = apply(save, event);
       save.step = "map";
       screens.keep();
@@ -456,6 +568,7 @@ async function start() {
     }
     pose("map");
     const id = await screens.map();
+    if (save.told === 3) await recount(4);
     if (id === null) {
       await faceStar();
       continue;

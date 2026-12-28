@@ -1,6 +1,6 @@
 # Accessibilité et sobriété
 
-Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni un audit externe, ni une déclaration de conformité au RGAA ou au RGESN.
+Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni un audit externe, ni une déclaration de conformité au RGAA ou au RGESN.
 
 ## Accessibilité
 
@@ -12,11 +12,13 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite.
 - "Réduire les éclats" retire aussi les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.
 - L'expression d'un visage n'est jamais la seule source d'une information : le texte la porte toujours.
-- Trois façons de jouer : pouce, souris, clavier.
+- Trois façons de jouer : pouce, souris, clavier, avec une sensibilité réglable pour chacune.
+- Les gestes s'apprennent sans limite de temps et sans rien perdre. Les consignes suivent la façon de jouer, deviennent plus précises après deux essais manqués, et le premier vol se refait à volonté.
 - La difficulté se règle à tout moment : quatre niveaux, puis la vitesse des tirs, leur nombre et des vies en plus. Aucun réglage ne ferme une partie du jeu.
 - Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle une trentaine d'écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
 - Aucune information n'est donnée par la couleur seule : les tirs ennemis ont une forme et un contour, les dangers des hachures, les marques un dessin d'oeil, les ennemis jurés une auréole. La couleur d'une nuit ne change jamais celle du danger.
 - Les dialogues avancent au rythme du joueur, sur un fond uni. On peut revenir d'une réplique, tout relire, passer, changer la taille du texte (de 85 à 160 %) et sa vitesse, jusqu'à l'affichage immédiat.
+- Chaque pouvoir a une fiche courte de même forme, toujours dans le même ordre, à relire dans le carnet.
 - Le but de la nuit et les faits déjà appris se relisent à tout moment : reprendre après une longue pause ne demande pas de mémoire.
 
 ### Ce qui manque
@@ -30,7 +32,7 @@ Autoévaluation du 27/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,0 Mo, soit 2,1 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
+La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,4 Mo, soit 2,4 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
 
 | Contenu | Poids approximatif |
 | --- | --- |

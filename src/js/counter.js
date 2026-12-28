@@ -105,6 +105,8 @@ export function counter(w, f) {
   f.cut = true;
   f.firm = f.boss ? OPEN.firm : 0;
   w.tally.counters++;
+  // The breakthrough comes back at once: one riposte calls the next.
+  w.me.dashWait = 0;
   w.charge = Math.min(100, w.charge + 10);
   say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss });
   return true;

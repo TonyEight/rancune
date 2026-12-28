@@ -6,6 +6,7 @@ import { easier, LEVELS } from "./levels.js";
 import { createMap, nightName } from "./map.js";
 import { nightAt } from "./nights.js";
 import { createPanels } from "./panels.js";
+import { answers } from "./cards.js";
 import { home, installable, putHome } from "./home.js";
 import { slashes } from "./cuts.js";
 import { linked } from "./drive.js";
@@ -21,7 +22,7 @@ export const logo = () => h("h1.logo", {}, h("span.sr", { text: "Rancune" }), wo
 
 /**
  * Creates the menus.
- * @param {{ save: object, audio: object, taste: object, director: object, pose: (place: string) => void }} game
+ * @param {{ save: object, audio: object, taste: object, director: object, pose: (place: string) => void, lesson: () => Promise<void>, trial: (id: string) => Promise<void> }} game
  */
 export function createScreens(game) {
   const { save, audio, taste } = game;
@@ -208,7 +209,7 @@ export function createScreens(game) {
                   "button.shard",
                   { type: "button", "data-first": i === 0, onclick: take(k) },
                   h("strong", { text: SHARDS[k].name }),
-                  h("small", { text: SHARDS[k].text }),
+                  answers("shard", k),
                 ),
               ),
             ),
@@ -313,8 +314,11 @@ export function createScreens(game) {
         );
       }),
 
-    /** Pause. Resolves with "play" or "leave". */
-    paused: () =>
+    /**
+     * Pause. Resolves with "play" or "leave".
+     * @param {boolean} [drill] true in a flight without danger
+     */
+    paused: (drill = false) =>
       new Promise((done) => {
         const go = (what) => () => (hide(), done(what));
         show(
@@ -325,10 +329,11 @@ export function createScreens(game) {
             {},
             main("Reprendre", go("play")),
             button("Comment jouer", books.rules),
+            button("Carnet", books.notebook),
             button("Réglages", books.settings),
-            button("Quitter le combat", go("leave")),
+            button(drill ? "Passer" : "Quitter le combat", go("leave")),
           ),
-          h("p.note", { text: "Quitter le combat ramène à la carte, sans rien gagner ni perdre." }),
+          !drill && h("p.note", { text: "Quitter le combat ramène à la carte, sans rien gagner ni perdre." }),
         );
       }),
   };

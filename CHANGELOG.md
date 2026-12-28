@@ -2,6 +2,22 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 3.7.0, le premier vol
+
+### Évolutions
+
+- **On joue tout de suite** : six répliques, puis le premier vol. Algol t'apprend cinq gestes, sans rien à perdre, et la suite du début vient entre deux combats.
+- **Des pouvoirs qui s'expliquent et s'essaient** : la même fiche courte pour tous, dix secondes d'essai pour chaque rite, et un carnet de ce que tu as trouvé.
+- **Une musique qui avance avec le combat** : un thème par étoile, plus d'une minute sans répétition, et une nouvelle partie à chaque vague.
+- La percée part dans le sens de ton mouvement. Sans mouvement, elle choisit sa cible comme avant.
+- Une riposte réussie rend la percée aussitôt.
+- Au clavier, un appui court ajuste et un appui long va plus vite. À la souris, le vaisseau suit le pointeur de plus près.
+- Une sensibilité à régler pour le pouce, la souris et le clavier.
+- "Passer" résume le début en deux phrases.
+- En combat, appeler un rite affiche son nom et son effet.
+- Le carnet ne montre que ce qui est trouvé : il ne compte plus les noms et les fins qui restent.
+- Une partie en cours ne revoit ni le début ni le premier vol. Il se refait depuis les réglages.
+
 ## 28/12/2026 - Version 3.6.0, l'équipage noyé et ses dépouilles
 
 ### Évolutions

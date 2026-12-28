@@ -1,10 +1,11 @@
 /** Dialogs that can be opened at any time: how to play, settings, rites, notebook, oaths. */
 import { OATHS, OATHS_MAX } from "./boosts.js";
+import { answers, cardView } from "./cards.js";
 import { $, h } from "./dom.js";
 import { raise, thread } from "./fate.js";
 import { installable, putHome } from "./home.js";
 import { lasted } from "./keeper.js";
-import { FINE, LEVELS, plainFine } from "./levels.js";
+import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
 import { aimOf } from "./map.js";
 import { nightAt } from "./nights.js";
@@ -29,23 +30,33 @@ export const dressed = ({ text }) => $("html").style.setProperty("--text", text)
 
 /**
  * Creates the dialogs.
- * @param {{ save: object, audio: object, taste: object }} game
+ * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void> }} game
  * @param {object} panels
  * @param {object} keeper
  * @param {object} reader
  */
-export function createBooks({ save, audio, taste }, panels, keeper, reader) {
+export function createBooks({ save, audio, taste, lesson, trial }, panels, keeper, reader) {
   const { button, dialog, keep, redraw } = panels;
   const strong = (text) => h("strong", { text });
 
   /** Fight in progress: a level chosen now waits for the next one. */
   const later = () => !$("#hud").hidden || $("#screen").classList.contains("paused");
 
+  /** Ten seconds with a rite, unless a fight is waiting. */
+  const tryOut = (id) =>
+    !later() &&
+    button("Essayer dix secondes", () => trial(id), {
+      class: "raise",
+      cue: "launch",
+      "aria-label": `Essayer ${RITES[id].name} dix secondes`,
+    });
+
   return {
     /** How to play. */
     rules: () =>
       dialog(
         "Comment jouer",
+        !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
         h(
           "ol.rules",
           {},
@@ -61,13 +72,13 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
             "li",
             {},
             strong("Perce."),
-            " Avec moins de trois marques, lève et repose le pouce : le vaisseau traverse les tirs et les ennemis. Au dernier moment, tu recharges le temps figé.",
+            " Avec moins de trois marques, lève et repose le pouce : le vaisseau traverse les tirs et les ennemis, dans la direction de ton geste. Au dernier moment, tu recharges le temps figé.",
           ),
           h(
             "li",
             {},
             strong("Riposte."),
-            " Un ennemi se ramasse avant d'attaquer, et un cercle clair l'entoure. Perce ou frappe à cet instant : son attaque est annulée et il reste ouvert.",
+            " Un ennemi se ramasse avant d'attaquer, et un cercle clair l'entoure. Perce ou frappe à cet instant : son attaque est annulée, il reste ouvert, et tu peux percer de nouveau aussitôt.",
           ),
           h(
             "li",
@@ -177,6 +188,12 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
           (v) => (s.pace = 2 - v),
           (v) => PACES[v * 2],
         ),
+        h("h3", { text: "Déplacements" }),
+        h("p", { text: "Plus la sensibilité est haute, plus le vaisseau va loin pour le même geste." }),
+        Object.entries({ touch: "Au pouce", mouse: "À la souris", keys: "Au clavier" }).map(([k, name]) =>
+          range(name, s.reach[k], [TOUCHY.low, TOUCHY.high, TOUCHY.step], (v) => (s.reach[k] = v), share),
+        ),
+        !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
         h("h3", { text: "Son, image et toucher" }),
         mix("Musique", "music", () => audio.mix()),
         mix("Effets sonores", "sound", () => audio.mix()),
@@ -255,9 +272,10 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
                   [1, 2, 3].map((i) => h(i <= rank ? "i.on" : "i")),
                 ),
                 strong(r.name),
-                h("small", { text: r.text }),
+                answers("rite", id),
                 h("small.cost", { text: `Réserve : ${Math.round(r.cost * (1 - 0.1 * (rank - 1)))} sur 100` }),
               ),
+              tryOut(id),
               rank < RANK_MAX &&
                 button(
                   `Élever pour ${cost} cendres`,
@@ -276,15 +294,33 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
       draw();
       return dialog(
         "Rites",
-        h("p", { text: "Deux rites partent avec toi. Touche pour porter ou retirer. Les cendres se gagnent en combat." }),
+        h("p", {
+          text: "Deux rites partent avec toi. Touche pour porter ou retirer. Les chiffres sont ceux du premier rang : chaque rang ajoute un tiers de force. Les cendres se gagnent en combat.",
+        }),
         purse,
         hint,
         list,
       );
     },
 
-    /** The notebook: the thread of the story, the names found, the ways it has ended, the books already written. */
+    /**
+     * The notebook: everything already found, powers first, then the thread of the story, the names, the ends and the
+     * books. It never says that something is missing.
+     */
     notebook() {
+      const { hero } = save;
+      const family = (name, kind, ids, more = () => false) =>
+        ids.length > 0 &&
+        h(
+          "details.powers",
+          {},
+          h("summary", { text: `${name}, ${ids.length}` }),
+          h(
+            "div.list",
+            {},
+            ids.map((id) => cardView(kind, id, more(id))),
+          ),
+        );
       const { facts, questions } = thread(save);
       const list = (all) =>
         h(
@@ -297,26 +333,29 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
         "Carnet",
         h("p.aim", {}, strong(title), h("span", { text: aimOf(save.night) })),
         button("Relire mon histoire depuis le début", () => reader.read(), { class: "raise" }),
+        h("h3", { text: "Tes pouvoirs" }),
+        family("Rites", "rite", Object.keys(hero.rites), tryOut),
+        family("Dépouilles", "spoil", save.found),
+        family("Éclats", "shard", hero.owned),
+        family("Serments", "oath", Object.keys(OATHS)),
         h("h3", { text: "Ce que tu sais" }),
         list(facts),
         !day && questions.length > 0 && [h("h3", { text: "Ce que tu ne sais pas encore" }), list(questions)],
-        h("h3", { text: `Les noms, ${save.voices.length} sur ${Object.keys(VOICES).length}` }),
+        h("h3", { text: `Les noms, ${save.voices.length}` }),
         h("p", { text: `Quarante et une personnes sont restées sur le quai. Avec ${VOICES_NEEDED} noms, tu pourras faire l'appel.` }),
         h(
           "ul.names",
           {},
-          Object.entries(VOICES).map(([id, [name, words]]) =>
-            save.voices.includes(id) ? h("li", {}, strong(name), h("small", { text: words })) : h("li.unknown", {}, "Une ligne blanche"),
-          ),
+          save.voices.map((id) => h("li", {}, strong(VOICES[id][0]), h("small", { text: VOICES[id][1] }))),
         ),
-        h("h3", { text: `Les fins, ${save.endings.length} sur ${Object.keys(ENDINGS).length}` }),
-        h(
-          "ul.names",
-          {},
-          Object.entries(ENDINGS).map(([id, e]) =>
-            save.endings.includes(id) ? h("li", {}, strong(e.name)) : h("li.unknown", {}, "Une fin que tu n'as pas vue"),
+        save.endings.length > 0 && [
+          h("h3", { text: "Les fins que tu as vues" }),
+          h(
+            "ul.names",
+            {},
+            save.endings.map((id) => h("li", {}, strong(ENDINGS[id].name))),
           ),
-        ),
+        ],
         save.shelf.length > 0 && [h("h3", { text: "Tes livres" }), h("div.list", {}, reader.shelf())],
         h("h3", { text: "Depuis le début" }),
         h("p", {
@@ -350,7 +389,7 @@ export function createBooks({ save, audio, taste }, panels, keeper, reader) {
                 },
               },
               strong(o.name),
-              h("small", { text: o.text }),
+              answers("oath", id),
             ),
           ),
         );

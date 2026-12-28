@@ -1,0 +1,179 @@
+/**
+ * Cards of the powers: the same three answers for a rite, a spoil, a shard or an oath.
+ *
+ * What it does is written with the power itself. How much, or how long, and when to use it are written here. Strength
+ * is told in lives of a mask, the enemy everybody knows, so that two powers can be compared.
+ */
+import { OATHS } from "./boosts.js";
+import { SHARDS } from "./build.js";
+import { h } from "./dom.js";
+import { GLYPHS } from "./glyphs.js";
+import { RITES } from "./rites.js";
+import { SPOILS } from "./spoils.js";
+
+/** What each family of powers is called, and where it is described. */
+const FAMILIES = {
+  rite: { name: "Rite", from: RITES },
+  spoil: { name: "Dépouille", from: SPOILS },
+  shard: { name: "Éclat", from: SHARDS },
+  oath: { name: "Serment", from: OATHS },
+};
+
+/** What each rite does, short enough to be read in the middle of a fight. */
+export const BRIEF = {
+  swarm: "Des aiguilles cherchent leur cible",
+  suture: "Six ennemis cousus ensemble",
+  grasp: "Écrase ce qui te fait face",
+  call: "Traverse le ciel quatre fois",
+  web: "Tirs et ennemis englués",
+  toll: "Tirs effacés, ennemis figés",
+  witness: "Tous les ennemis sont marqués",
+  crown: "Un cercle de feu autour de toi",
+  palm: "Arrête les tirs et les renvoie",
+  sting: "Un trait qui traverse tout",
+  slough: "Un leurre, puis une explosion",
+  trail: "Brûle au-dessus de toi",
+  absence: "Intouchable pendant trois secondes",
+  suns: "Quatre astres te protègent",
+  scales: "L'emprise frappe, puis tombe de moitié",
+};
+
+/** How much or how long, then when, for each power. A spoil that lasts takes its seconds from the rules. */
+const CARDS = {
+  rite: {
+    swarm: ["11 aiguilles, plus à chaque rang.", "Quand les ennemis sont dispersés, ou de côté."],
+    suture: ["6 ennemis reliés pendant 6 secondes.", "Juste avant de frapper un groupe."],
+    grasp: ["5 fois la vie d'un masque, en un coup.", "Contre un ennemi lent ou un boss, bien en face."],
+    call: ["4 passages, chacun plus fort que la vie d'un masque.", "Quand il y a trop de monde pour viser."],
+    web: ["5 secondes, tirs et ennemis presque à l'arrêt.", "Quand une salve arrive droit devant toi."],
+    toll: ["Ennemis figés 1,3 seconde.", "Quand les tirs t'encerclent."],
+    witness: ["Tous les ennemis d'un coup, contre 9 d'emprise.", "Juste avant de figer le temps, pour viser sept marques."],
+    crown: ["Presque 3 fois la vie d'un masque, tout autour de toi.", "Quand les ennemis sont près de toi."],
+    palm: ["2,6 secondes. Chaque tir arrêté repart en aiguille.", "Face à une salve serrée."],
+    sting: ["Une demi-seconde, 9 fois la vie d'un masque.", "Contre un boss, bien aligné."],
+    slough: ["Un leurre de 4,5 secondes, puis une explosion.", "Quand tout le monde te vise."],
+    trail: ["5 secondes de feu, à garder sur l'ennemi.", "Contre ce qui reste longtemps au-dessus de toi."],
+    absence: ["3 secondes sans pouvoir être touché.", "Quand il n'y a plus de place où passer."],
+    suns: ["7 secondes, plus fort au contact.", "Quand tu peux te coller aux ennemis."],
+    scales: ["L'emprise divisée par 2. Plus elle était haute, plus le coup est fort.", "Quand l'emprise dépasse la moitié."],
+  },
+  spoil: {
+    bone: ["1 tir, 2 si elle est renforcée.", "Avant de traverser une salve."],
+    blood: [null, "Frappe aussitôt, le plus solide d'abord."],
+    breath: [null, "Fige le temps autant que tu veux."],
+    hush: [null, "Profite du calme pour t'approcher."],
+    face: [null, "Écarte-toi du masque : ils tirent dessus."],
+    wick: [null, "Avance dans les tirs. Chacun use un peu la mèche."],
+    thread: [null, "Tire dans les groupes : sept marques viennent vite."],
+    wing: [null, "Enchaîne les percées et les ripostes."],
+    powder: ["Presque 2 fois la vie d'un masque, une seule fois.", "Va la chercher au milieu des ennemis."],
+    rail: [null, "Aligne-toi sur une file d'ennemis."],
+    gaze: ["1,6 seconde, 2,6 si elle est renforcée.", "Place-toi pour ta prochaine frappe."],
+    ink: [null, "Perce à travers les tirs : ils brûlent sur ton passage."],
+    purse: [null, "Évite les coups : ta ferveur monte vite."],
+    obol: ["25 d'emprise en moins, une seule fois.", "Va la chercher quand l'emprise est haute."],
+    scale: [null, "Occupe-toi d'esquiver, les aiguilles visent seules."],
+    fang: [null, "Perce le plus solide en premier."],
+    knot: [null, "Marque tout le monde, puis vise le plus proche."],
+  },
+  shard: {
+    tooth: ["3 aiguilles au lieu de 2.", "Tout le temps. Encore mieux avec de la Cadence."],
+    string: ["30 % du coup, sur chacun des marqués.", "Contre beaucoup d'ennemis à la fois."],
+    ash: ["1 vie par combat.", "Si tu sais frapper au bon moment."],
+    lid: ["80 % de temps en plus pour viser juste.", "Si tes frappes tombent souvent à côté."],
+    marrow: ["0,8 seconde d'attente au lieu de 1,3.", "Si tu perces souvent."],
+    mirror: ["3 marques d'un coup.", "Pour percer, puis figer le temps aussitôt."],
+    nail: ["16 secondes au lieu de 8.", "Contre des ennemis éloignés les uns des autres."],
+    breath: ["45 % de temps figé en plus.", "Pour attendre le bon moment sans te presser."],
+    hunger: ["1,5 d'emprise en moins par ennemi.", "Si Algol prend souvent les commandes."],
+    thorn: ["1,5 fois la vie d'un masque, tout près de toi.", "Si tu te bats au contact."],
+    kindling: ["14 % de dégâts en plus dès le départ.", "Pour les combats courts."],
+    moth: ["2 fois plus loin.", "Pour faire monter la ferveur sans prendre de risque."],
+    scab: ["1 fois sur 2.", "Si tu perds souvent ta ferveur."],
+    setting: ["50 % de réserve en moins.", "Si tu mêles tes rites à tes frappes."],
+  },
+  oath: {
+    one: ["50 % de dégâts en plus, 1 seule vie.", "Sur un combat que tu connais bien."],
+    bare: ["Constellations 2 fois plus fortes, aucun rite.", "Si tu joues surtout avec le temps figé."],
+    still: ["33 % de dégâts en plus pour les aiguilles.", "Si tu te passes de la percée."],
+    short: ["2 fois moins de temps figé, 1 vie par syzygie.", "Si tu frappes presque toujours juste."],
+    fast: ["42 % de dégâts en plus, jusqu'au premier coup reçu.", "Si tu te fais rarement toucher."],
+    host: ["2 fois plus d'ennemis jurés.", "Si tu veux des dépouilles et que tu es déjà solide."],
+  },
+};
+
+/**
+ * A number as it is written in French.
+ * @param {number} n
+ */
+const written = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+
+/**
+ * Card of a power.
+ * @param {"rite" | "spoil" | "shard" | "oath"} kind
+ * @param {string} id
+ */
+export function cardOf(kind, id) {
+  const power = FAMILIES[kind].from[id];
+  const [much, when] = CARDS[kind][id];
+  return {
+    family: FAMILIES[kind].name,
+    name: power.name,
+    hue: power.hue ?? "pale",
+    does: kind === "spoil" ? `${power.text}.` : power.text,
+    much: much ?? `${written(power.last)} secondes, ${written(power.last * 1.6)} si elle est renforcée.`,
+    when,
+  };
+}
+
+/** The three questions, in the words of the player. */
+const ASKED = [
+  ["does", "Effet"],
+  ["much", "Combien"],
+  ["when", "Quand"],
+];
+
+/**
+ * The three answers of a card, to put under the name of a power.
+ * @param {string} kind
+ * @param {string} id
+ */
+export const answers = (kind, id) => {
+  const card = cardOf(kind, id);
+  return h(
+    "span.answers3",
+    {},
+    ASKED.map(([key, word]) => h("span", {}, h("b", { text: `${word} : ` }), card[key])),
+  );
+};
+
+/**
+ * Drawing of a spoil, as it lies on the field.
+ * @param {string} id
+ */
+export function drawing(id) {
+  const [svg, path] = ["svg", "path"].map((name) => document.createElementNS("http://www.w3.org/2000/svg", name));
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", GLYPHS[id]);
+  path.setAttribute("fill-rule", "evenodd");
+  svg.append(path);
+  return svg;
+}
+
+/**
+ * A whole card: name, family, answers, and what can be done with it.
+ * @param {"rite" | "spoil" | "shard" | "oath"} kind
+ * @param {string} id
+ * @param {...any} more
+ */
+export function cardView(kind, id, ...more) {
+  const { name, hue } = cardOf(kind, id);
+  return h(
+    "div.power",
+    { "data-hue": hue, "data-power": id },
+    h("p.what", {}, kind === "spoil" && drawing(id), h("strong", { text: name })),
+    answers(kind, id),
+    ...more,
+  );
+}

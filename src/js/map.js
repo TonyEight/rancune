@@ -2,6 +2,7 @@
 import { airOfHour, airOfPlace, STAR_AIR, swatch } from "./airs.js";
 import { OATHS } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
+import { answers } from "./cards.js";
 import { slashes } from "./cuts.js";
 import { h } from "./dom.js";
 import { asks, hoursOf, LIFE_COST, mend, placesOf, thread, waysOut } from "./fate.js";
@@ -40,11 +41,11 @@ const DANGERS = ["", "", "Danger élevé", "Danger extrême"];
 
 /**
  * Creates the screens between the fights.
- * @param {{ save: object, audio: object, pose: (place: string) => void }} game
+ * @param {{ save: object, audio: object, pose: (place: string) => void, trial: (id: string) => Promise<void> }} game
  * @param {object} panels
  * @param {object} books
  */
-export function createMap({ save, audio, director, pose }, panels, books) {
+export function createMap({ save, audio, director, pose, trial }, panels, books) {
   const { button, hide, keep, main, redraw, show } = panels;
   const strong = (text) => h("strong", { text });
   const built = () => buildOf(save.hero, save.settings.level, save.settings.fine);
@@ -368,7 +369,7 @@ export function createMap({ save, audio, director, pose }, panels, books) {
                     },
                   },
                   strong(SHARDS[k].name),
-                  h("small", { text: SHARDS[k].text }),
+                  answers("shard", k),
                 );
               })
             : h("p", { text: "Tu n'as encore aucun éclat. Ils se trouvent sur les restes des combats." }),
@@ -416,13 +417,13 @@ export function createMap({ save, audio, director, pose }, panels, books) {
         const words = {
           rite: ({ id, rank, known }) => [
             RITES[id].name,
-            known ? `Rite déjà connu : il passe au rang ${rank}.` : RITES[id].text,
+            known ? `Rite déjà connu : il passe au rang ${rank}.` : answers("rite", id),
             known ? "Rite élevé" : "Rite",
             RITES[id].hue,
           ],
           voice: ({ id }) => [...VOICES[id], "Un nom", "bone"],
           lost: ({ id }) => ["Un nom s'efface", `${VOICES[id][0].split(",")[0]}. Tu l'avais écrit. La page est blanche.`, "Perdu", "red"],
-          shard: ({ id }) => [SHARDS[id].name, SHARDS[id].text, "Éclat", "pale"],
+          shard: ({ id }) => [SHARDS[id].name, answers("shard", id), "Éclat", "pale"],
           ashes: ({ n }) => [many(n, "cendre"), "Pour élever un rite ou recoudre une vie.", "Cendres", "gold"],
           heal: () => ["Coque réparée", "Toutes tes vies sont revenues.", "Repos", "pale"],
           hours: ({ n }) => [
@@ -438,6 +439,7 @@ export function createMap({ save, audio, director, pose }, panels, books) {
             n > 0 ? "red" : "pale",
           ],
         };
+        const fresh = got.find((g) => g.kind === "rite" && !g.known);
         setTimeout(() => audio.cue(got.some((g) => g.kind === "lost") ? "fall" : "level"), 250);
         show(
           "gains",
@@ -446,9 +448,11 @@ export function createMap({ save, audio, director, pose }, panels, books) {
             {},
             got.map((g) => {
               const [name, text, kind, hue] = words[g.kind](g);
-              return h("div.gain", { "data-hue": hue }, h("small", { text: kind }), strong(name), h("p", { text }));
+              return h("div.gain", { "data-hue": hue }, h("small", { text: kind }), strong(name), h("p", {}, text));
             }),
-            main("Continuer", () => (hide(), done())),
+            // A new rite is tried at once, as many times as wanted. Going on stays one touch away.
+            fresh && main("L'essayer, dix secondes", () => trial(fresh.id), { cue: "launch" }),
+            (fresh ? button : main)("Continuer", () => (hide(), done())),
           ),
         );
       }),

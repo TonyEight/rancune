@@ -34,7 +34,7 @@ export function holds(save, when) {
   const one = (word) => {
     const [, who, sign, n] = word.match(/^(\w+)(>=|<)(-?\d+)$/) || [];
     if (who) {
-      const value = { ashes: save.ashes, night: save.night, voices: save.voices.length }[who] ?? save.trust[who];
+      const value = { ashes: save.ashes, night: save.night, voices: save.voices.length, told: save.told }[who] ?? save.trust[who];
       return sign === "<" ? value < Number(n) : value >= Number(n);
     }
     if (word.startsWith("!")) return !one(word.slice(1));
@@ -305,7 +305,8 @@ export const LAST_NIGHT = NIGHTS.length;
 export function dusk(save) {
   const night = nightAt(save.night);
   const event = night.events?.find((e) => holds(save, e.when));
-  return { lines: [...heard(save, night.opening), ...heard(save, event?.lines)], event: event?.do };
+  // Only an opening heard alone can be summed up: what an event adds must be read.
+  return { lines: [...heard(save, night.opening), ...heard(save, event?.lines)], event: event?.do, recap: event ? undefined : night.recap };
 }
 
 /**

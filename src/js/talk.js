@@ -42,8 +42,9 @@ export function createTalk({ save, audio, director }, panels) {
     /**
      * Plays a dialogue.
      * @param {Array<[string | null, string]>} lines
+     * @param {string} [recap] two sentences for whoever skips it
      */
-    talk: (lines) =>
+    talk: (lines, recap) =>
       new Promise((done) => {
         if (!lines.length) return done();
         let [i, letters, timer, furthest] = [-1, 0, 0, -1];
@@ -104,12 +105,30 @@ export function createTalk({ save, audio, director }, panels) {
           hide();
           done();
         };
+        /** Leaves before the end: what mattered is said in two sentences. */
+        const skip = () => {
+          if (!recap || i >= lines.length - 1) return end();
+          clearInterval(timer);
+          past.push(...lines.slice(furthest + 1));
+          furthest = lines.length;
+          director.speak(null);
+          show(
+            "dialogue",
+            h(
+              "div.sheet.recap",
+              {},
+              h("p.who", { text: "En bref" }),
+              h("p.words", { text: recap }),
+              h("div.tools", {}, button("Continuer", end, { class: "main", "data-first": true })),
+            ),
+          );
+        };
         const back = button("Retour", () => i > 0 && say(i - 1), { class: "back", "aria-label": "Réplique précédente" });
         const sheet = h(
           "div.sheet",
           {},
           speech,
-          h("div.tools", {}, back, button("Relire", reread), count, h("button.skip", { type: "button", onclick: end }, "Passer")),
+          h("div.tools", {}, back, button("Relire", reread), count, h("button.skip", { type: "button", onclick: skip }, "Passer")),
         );
         show("dialogue", h("button.next", { type: "button", "data-first": true, "aria-label": "Suite", onclick: next }), sheet);
         // The sheet covers the button that goes on: touching the words goes on too.

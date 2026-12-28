@@ -5,11 +5,17 @@
  * return does: a strike with a constellation, a breakthrough without one.
  * Mouse: the ship follows it, the button held stops time, letting go strikes or pierces. Keyboard: same with space.
  */
-import { clamp } from "./math.js";
+import { clamp, mix } from "./math.js";
 import { STEP } from "./world.js";
 
 /** How much further than the thumb the ship goes. */
 const REACH = 1.35;
+
+/** Mouse: share of the distance made at each step, and longest step. */
+const FOLLOW = { share: 0.62, most: 1.1 };
+
+/** Keyboard: speed of a short press, of a long one, in units per second, and seconds to go from one to the other. */
+export const PACE = { short: 4.5, long: 14, rise: 0.32 };
 
 /** Keys of the two rites. */
 const RITE_KEYS = { Digit1: 0, Numpad1: 0, KeyE: 0, Digit2: 1, Numpad2: 1, KeyR: 1 };
@@ -30,8 +36,9 @@ const KEYS = {
  * Listens to the player.
  * @param {HTMLElement} surface
  * @param {() => { half: number, aspect: number }} lens what the camera shows, in units of the field
+ * @param {{ touch: number, mouse: number, keys: number }} reach sensitivity chosen for each way to play
  */
-export function createControls(surface, lens) {
+export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys: 1 }) {
   const c = {
     /** "touch", "mouse" or "keys": the last one used. */
     mode: matchMedia("(pointer: coarse)").matches ? "touch" : "mouse",
@@ -46,6 +53,8 @@ export function createControls(surface, lens) {
   };
   let finger = null;
   let trail = [];
+  /** Seconds since the arrows have been held. */
+  let held = 0;
   const unit = () => (2 * lens().half) / surface.clientHeight;
 
   surface.addEventListener("pointerdown", (e) => {
@@ -77,8 +86,8 @@ export function createControls(surface, lens) {
     }
     if (e.pointerId !== finger) return;
     const [x, y] = trail;
-    c.drag[0] += (e.clientX - x) * k * REACH;
-    c.drag[1] -= (e.clientY - y) * k * REACH;
+    c.drag[0] += (e.clientX - x) * k * REACH * reach.touch;
+    c.drag[1] -= (e.clientY - y) * k * REACH * reach.touch;
     trail = [e.clientX, e.clientY];
   });
   const lift = (e) => {
@@ -135,10 +144,15 @@ export function createControls(surface, lens) {
       [input.dx, input.dy] = c.drag;
     } else if (c.mode === "mouse") {
       input.hold = !c.down;
-      if (c.aim) [input.dx, input.dy] = [c.aim[0] - x, c.aim[1] - y].map((v) => clamp(v * 0.42, -0.62, 0.62));
+      const [share, most] = [Math.min(0.95, FOLLOW.share * reach.mouse), FOLLOW.most * reach.mouse];
+      if (c.aim) [input.dx, input.dy] = [c.aim[0] - x, c.aim[1] - y].map((v) => clamp(v * share, -most, most));
     } else {
       input.hold = !c.keys.has("Space");
-      [input.dx, input.dy] = arrows().map((v) => v * 10.5 * STEP);
+      // A short press adjusts, a long one crosses the sky.
+      const way = arrows();
+      held = way[0] || way[1] ? held + STEP : 0;
+      const speed = mix(PACE.short, PACE.long, clamp(held / PACE.rise)) * reach.keys;
+      [input.dx, input.dy] = way.map((v) => v * speed * STEP);
     }
     c.drag = [0, 0];
     // A gesture made a little too early waits for the circle to exist. During a strike it is forgotten.

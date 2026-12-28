@@ -13,6 +13,7 @@ import { advance } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
 import { LEVELS } from "./levels.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
+import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
 import { collect, strip } from "./spoils.js";
 
@@ -39,9 +40,10 @@ export const RING = 0.85;
 
 /**
  * The breakthrough: how far it looks for an enemy about to attack, how far it goes without one, then the
- * seconds of the way out, of the way back, and of the moment of grace.
+ * seconds of the way out, of the way back, and of the moment of grace. still: speed of the hand under which it rests.
+ * cone: how straight an enemy must stand on the way asked, 1 for exactly.
  */
-export const PIERCE = { reach: 8.5, leap: 2.6, out: 0.12, back: 0.16, grace: 0.3 };
+export const PIERCE = { reach: 8.5, leap: 2.6, out: 0.12, back: 0.16, grace: 0.3, still: 2.2, cone: 0.8 };
 
 /** How long Algol holds the controls. */
 export const SEIZED = 7;
@@ -82,6 +84,8 @@ export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair"
       lives: Math.min(lives ?? max, max),
       max,
       safe: 1.5,
+      /** Way asked by the hand, in units per second. It outlives the movement a little, and lasts while the thumb is up. */
+      push: [0, 0],
       /** The breakthrough: seconds left of it, seconds before the next one, way of the last movement. */
       dash: 0,
       dashWait: 0,
@@ -345,6 +349,11 @@ export function hurt(w, x, y) {
   const { me } = w;
   if (me.safe > 0 || w.seized > 0 || w.domain > 0 || w.mode !== "fight") return;
   if (me.dash > 0) return;
+  // In a flight without danger, a hit is only a sign.
+  if (w.drill) {
+    me.safe = 0.9;
+    return say(w, "hurt", { x, y, lives: me.lives });
+  }
   w.orbs = w.orbs.filter((o) => Math.hypot(o.x - me.x, o.y - me.y) > 3.4 || (say(w, "ash", { x: o.x, y: o.y }), false));
   if (me.veil) {
     me.veil--;
@@ -372,7 +381,7 @@ export function hurt(w, x, y) {
  * @param {number} amount
  */
 function addGrip(w, amount) {
-  if (w.seized > 0) return;
+  if (w.seized > 0 || w.drill) return;
   w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, 100);
   if (w.grip >= 100) {
     w.seized = SEIZED;
@@ -384,8 +393,9 @@ function addGrip(w, amount) {
  * Starts the blow that links the marks.
  * @param {object} w
  * @param {boolean} perfect
+ * @param {boolean} forced whether time ran out before the player struck
  */
-function release(w, perfect) {
+function release(w, perfect, forced = false) {
   const links = w.held.links.filter((f) => !f.dead);
   const { me } = w;
   const rite = w.rites[w.held.rite] ?? null;
@@ -404,7 +414,7 @@ function release(w, perfect) {
       say(w, "heal", { x: me.x, y: me.y });
     }
   } else w.chain = 0;
-  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count: links.length });
+  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count: links.length, forced });
 }
 
 /**
@@ -547,6 +557,10 @@ export function away(ax, ay, bx, by, x, y) {
 function pilot(w, input, dt) {
   const { me } = w;
   let [dx, dy] = [input.dx || 0, input.dy || 0];
+  // What the hand asks for: it fades when the hand rests, and waits when the thumb is up.
+  const asked = Math.hypot(dx, dy) / dt > PIERCE.still;
+  if (asked) me.push = [mix(me.push[0], dx / dt, 0.5), mix(me.push[1], dy / dt, 0.5)];
+  else if (input.hold) me.push = me.push.map((v) => v * 0.86);
   me.safe = Math.max(0, me.safe - dt);
   me.dash = Math.max(0, me.dash - dt);
   me.dashWait = Math.max(0, me.dashWait - dt);
@@ -570,19 +584,33 @@ function pilot(w, input, dt) {
 }
 
 /**
+ * Way asked by the hand, or null when it rests.
+ * @param {object} w
+ */
+export function heading(w) {
+  const [x, y] = w.me.push;
+  const speed = Math.hypot(x, y);
+  return speed > PIERCE.still ? [x / speed, y / speed] : null;
+}
+
+/**
  * The enemy that a breakthrough would go for right now: the nearest one about to attack, else a door to open.
+ * While the hand moves, only what stands that way counts.
  * @param {object} w
  */
 export function prey(w) {
+  const way = heading(w);
   const far = (f) => Math.hypot(f.x - w.me.x, f.y - w.me.y);
-  const near = (which) => w.foes.filter((f) => far(f) < PIERCE.reach && which(f)).sort((a, b) => far(a) - far(b) || a.id - b.id)[0];
+  const ahead = (f) => !way || (f.x - w.me.x) * way[0] + (f.y - w.me.y) * way[1] > PIERCE.cone * far(f);
+  const near = (which) =>
+    w.foes.filter((f) => far(f) < PIERCE.reach && ahead(f) && which(f)).sort((a, b) => far(a) - far(b) || a.id - b.id)[0];
   // A closed door right in front is always worth it: nothing else opens it.
   return near((f) => ready(w, f)) ?? near((f) => guarded(f) && !f.dead && Math.abs(f.x - w.me.x) < 2.2);
 }
 
 /**
- * Throws the ship through shots and enemies. It goes for the nearest enemy about to attack and comes back; without
- * one, it leaps the way it was going.
+ * Throws the ship through shots and enemies, the way the hand goes. An enemy about to attack on that way is hit, and
+ * the ship comes back. When the hand rests, it goes for the nearest one by itself.
  * @param {object} w
  */
 function pierce(w) {
@@ -591,10 +619,10 @@ function pierce(w) {
   const far = (f) => Math.hypot(f.x - me.x, f.y - me.y);
   const goal = prey(w);
   const d = goal ? far(goal) || 1 : 0;
-  const way = goal ? [(goal.x - me.x) / d, (goal.y - me.y) / d] : me.way;
+  const way = goal ? [(goal.x - me.x) / d, (goal.y - me.y) / d] : (heading(w) ?? me.way);
   const long = goal ? d + 0.9 : PIERCE.leap;
   const to = [clamp(me.x + way[0] * long, -EDGE.x, EDGE.x), clamp(me.y + way[1] * long, EDGE.low, EDGE.top + 1)];
-  me.leap = { t: 0, from: [me.x, me.y], to, home: goal ? [me.x, me.y] : [...to], met: [] };
+  me.leap = { t: 0, from: [me.x, me.y], to, home: goal ? (me.leap?.home ?? [me.x, me.y]) : [...to], met: [] };
   me.dash = PIERCE.out + PIERCE.back;
   me.dashWait = (w.build.dashWait + 0.3) * (w.boons.wing > 0 ? 0.45 : 1);
   w.tally.pierces++;
@@ -823,6 +851,17 @@ export function threat(w, zone) {
  * @param {number} dt
  */
 export function step(w, input, dt = STEP) {
+  live(w, input, dt);
+  if (w.drill) drill(w, dt);
+}
+
+/**
+ * One step of the fight itself.
+ * @param {object} w
+ * @param {object} input
+ * @param {number} dt
+ */
+function live(w, input, dt) {
   w.t += dt;
   if (w.mode === "over") return;
   if (w.mode === "won") {
@@ -847,7 +886,7 @@ export function step(w, input, dt = STEP) {
     if (input.press && h.t > 0.1) return release(w, Math.abs(turn - RING) < w.build.window);
     if (w.charge <= 0) {
       w.charge = 0;
-      release(w, false);
+      release(w, false, true);
     }
     return;
   }
@@ -938,5 +977,5 @@ export function step(w, input, dt = STEP) {
   }
   w.foes = w.foes.filter((f) => !f.dead && !f.left);
   threaten(w, flow);
-  if (w.mode === "fight") advance(w, flow);
+  if (w.mode === "fight" && !w.drill) advance(w, flow);
 }

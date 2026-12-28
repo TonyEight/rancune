@@ -45,6 +45,19 @@ Elles sont dites au joueur, dans cet ordre. Aucune ne change en cours de route.
 
 Les comptes : 60 personnes à bord, Lou comprise, et 41 restées sur le quai. Les survivants n'en comptent que cinquante-neuf, car ils oublient Lou.
 
+## Le début, en morceaux
+
+Le joueur pilote après six répliques. Le reste du prologue vient entre deux moments de jeu, jamais plus de six répliques à la suite.
+
+| Morceau | Quand | Ce qu'il apprend |
+| --- | --- | --- |
+| 1 | avant le premier vol | qui est Ilan, ce qu'il cherche, ce qui tombe du ciel, le pacte avec Algol |
+| 2 | après le premier vol | Algol a pris un oeil, et prévient qu'il manquera peut-être autre chose |
+| 3 | après le premier combat | les chiffres de la nuit du bac et le mensonge, dits par Ilan à Dorn |
+| 4 | avant le lieu suivant | les quarante et un jamais retrouvés, et Nova qui a signé la même nuit et ne répond plus |
+
+Chaque morceau porte un résumé (`recap`), montré à qui le passe : `PROLOGUE` dans `src/js/story.js`. La sauvegarde retient combien ont été dits (`told`). `npm test` refuse plus de six répliques ou de soixante-dix mots avant de piloter.
+
 ## Les personnages
 
 Aucun n'a entièrement raison.

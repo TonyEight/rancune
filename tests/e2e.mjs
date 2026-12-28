@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { NIGHTS } from "../src/js/nights.js";
 import { fromCode } from "../src/js/save.js";
+import { EDGE } from "../src/js/world.js";
 import { address, close, open, problems, saved, screen, skipTo } from "./browser.mjs";
 import { serve } from "./serve.mjs";
 
@@ -46,51 +47,228 @@ async function pilot(page, until, limit = 170) {
   throw new Error(`${until} never came`);
 }
 
+/** A hand on the game: what the thumb, the mouse and the keyboard do for the same gesture. */
+async function hand(page, mode) {
+  const { width, height } = page.viewportSize();
+  const unit = height / 18.4;
+  const wait = (ms) => page.waitForTimeout(ms);
+  const { keyboard, mouse } = page;
+  if (mode === "keys") {
+    const hold = async (key, ms) => (await keyboard.down(key), await wait(ms), await keyboard.up(key));
+    let turn = 0;
+    return {
+      start: () => 0,
+      /** Without eyes, the keyboard sweeps the whole field, line after line. */
+      async fly() {
+        turn++;
+        if (turn % 24 === 1) await hold("ArrowDown", 900);
+        await hold(turn % 2 ? "ArrowLeft" : "ArrowRight", 800);
+        await hold("ArrowUp", 130);
+      },
+      mark: async (k) => hold(k % 2 ? "ArrowLeft" : "ArrowRight", 800),
+      strike: () => hold("Space", 900),
+      async pierce() {
+        await keyboard.down("ArrowUp");
+        await hold("Space", 60);
+        await wait(300);
+        await keyboard.up("ArrowUp");
+      },
+      counter: async () => (await hold("Space", 60), await wait(250)),
+    };
+  }
+  const thumb = mode === "touch" && (await page.context().newCDPSession(page));
+  let at = [width / 2, height * 0.77];
+  let me = [0, -5];
+  const send = (type) => thumb.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: at[0], y: at[1] }] });
+  const fly = thumb ? () => send("touchStart") : () => mouse.up();
+  const freeze = thumb ? () => send("touchEnd") : () => mouse.down();
+  const go = async (x, y) => {
+    if (!thumb) return mouse.move(width / 2 + x * unit, height / 2 - y * unit, { steps: 4 });
+    at = [at[0] + ((x - me[0]) * unit) / 1.35, at[1] - ((y - me[1]) * unit) / 1.35];
+    me = [x, y];
+    await send("touchMove");
+  };
+  /** After a breakthrough the thumb no longer knows where the ship is: a corner of the field tells it again. */
+  const settle = async () => {
+    if (!thumb) return;
+    await send("touchEnd");
+    await wait(60);
+    at = [width - 12, 250];
+    await send("touchStart");
+    at = [12, height - 12];
+    await send("touchMove");
+    await wait(120);
+    me = [-EDGE.x, EDGE.low];
+  };
+  const flick = async () => (await freeze(), await wait(70), await fly());
+  const along = (places) => async (k) => (await go(...places[k % 3]), await wait(450));
+  return {
+    start: fly,
+    fly: along([
+      [-2.6, -3.4],
+      [2.7, -1.6],
+      [0, -5.4],
+    ]),
+    mark: along([
+      [-3.1, -5],
+      [0, -5],
+      [3.1, -5],
+    ]),
+    strike: async () => (await freeze(), await wait(900), await fly()),
+    async pierce() {
+      await settle();
+      await go(0, -4.2);
+      await wait(500);
+      await go(0, -2.7);
+      await flick();
+      await wait(400);
+    },
+    counter: async () => (await flick(), await wait(250)),
+  };
+}
+
+/** From the very first launch to the first fight, by making the five gestures for real. */
+async function beginning(mode) {
+  const page = await open({ touch: mode === "touch", size: mode === "touch" ? [390, 780] : [1100, 760] });
+  await screen(page, "warning");
+  await clean(page);
+  await click(page, "Réduire les éclats");
+  await screen(page, "title");
+  await click(page, "Comment jouer");
+  await click(page, "Fermer");
+  await click(page, "Signer");
+  await screen(page, "dialogue");
+  assert.match(await page.locator(".words .sr").textContent(), /Quand une étoile meurt, elle tombe/);
+  // One touch shows the whole line, the next one goes on.
+  for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
+  assert.equal(await reads(page, ".who"), "Ilan Vesper");
+  assert.match(await reads(page, ".before"), /Les Veilleurs/, "the previous line stays in sight");
+  await click(page, "Réplique précédente");
+  assert.match(await page.locator(".words .sr").textContent(), /Les Veilleurs/);
+  await click(page, "Relire");
+  assert.match(await page.locator("dialog .log").innerText(), /Quand une étoile meurt[\s\S]*Ilan Vesper/);
+  await click(page, "Fermer");
+  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "6", "six lines before flying");
+  for (let i = 0; i < 40 && (await page.locator("#screen.dialogue").count()); i++)
+    await page
+      .getByRole("button", { name: "Suite" })
+      .click({ timeout: 2000 })
+      .catch(() => {});
+
+  // The five gestures, in the words of the hand that plays.
+  await page.locator("#coach .step").waitFor();
+  await page.waitForTimeout(2500);
+  if (mode === "keys") (await page.keyboard.press("ArrowUp"), await page.waitForTimeout(500));
+  const player = await hand(page, mode);
+  await player.start();
+  const word = { touch: /pouce/, mouse: /souris|cli/, keys: /flèche|espace/ }[mode];
+  const moves = { Vole: "fly", Marque: "mark", "Fige et frappe": "strike", Perce: "pierce", Riposte: "counter" };
+  const met = [];
+  for (let k = 0, end = Date.now() + 240_000; Date.now() < end; k++) {
+    // The words stay in the page after the flight: only its end hides them.
+    if (await page.locator("#hud").isHidden()) break;
+    const name = await page
+      .locator("#coach .step strong")
+      .textContent({ timeout: 1500 })
+      .catch(() => null);
+    if (!name) break;
+    if (moves[name] && !met.includes(name)) {
+      met.push(name);
+      const how = await page
+        .locator("#coach .how")
+        .textContent({ timeout: 1500 })
+        .catch(() => "");
+      if (name !== "Marque" && how) assert.match(how, word, name);
+    }
+    if (moves[name]) await player[moves[name]](k);
+    else await page.waitForTimeout(200);
+  }
+  assert.deepEqual(met, Object.keys(moves));
+
+  await screen(page, "dialogue");
+  assert.equal(await page.locator(".count").innerText(), "1 / 3");
+  await skipTo(page, "choice");
+  await click(page, /^Récit/);
+  await screen(page, "chapter");
+  assert.match(await page.locator("#screen").innerText(), /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*Où est Nova/);
+  await skipTo(page, "night");
+  assert.match(await reads(page, "h1"), /Première nuit/);
+  assert.match(await reads(page, ".aim"), /Ce soir : retrouver la trace/);
+  assert.equal(await reads(page, ".about h2"), "L'embarcadère");
+  assert.equal(await page.locator(".spot:not([aria-disabled])").count(), 1, "the first place comes first");
+  await clean(page);
+  const s = await kept(page);
+  assert.deepEqual([s.started, s.told, s.settings.calm, s.settings.level, s.hours, s.step], [true, 2, true, "tale", 7, "map"]);
+  assert.ok(s.learned.strike > 0 && s.learned.pierce > 0 && s.learned.counter > 0, "what was learnt is known");
+  await click(page, "Y aller");
+  await screen(page, "dialogue");
+  await click(page, "Passer");
+  await page.locator("#hud:not(.drill)").waitFor();
+  assert.ok(await page.locator("#lives i").count(), "this time lives count");
+  await clean(page);
+}
+
 const journeys = {
-  async "first launch, prologue, level, first flight with the thumb"() {
-    const page = await open({ touch: true, drawn: true });
+  "first launch to first fight, with the thumb": () => beginning("touch"),
+  "first launch to first fight, with the mouse": () => beginning("mouse"),
+  "first launch to first fight, with the keyboard": () => beginning("keys"),
+
+  async "whoever skips everything still knows the story, and can fly again later"() {
+    const page = await open();
     await screen(page, "warning");
-    await clean(page);
     await click(page, "Réduire les éclats");
-    await screen(page, "title");
-    await click(page, "Comment jouer");
-    await click(page, "Fermer");
     await click(page, "Signer");
+    await click(page, "Passer");
+    assert.match(await page.locator(".recap").innerText(), /sa soeur Nova/);
+    await click(page, "Continuer");
+    await page.locator("#coach .step").waitFor();
+    await page.locator("#coach button").click();
     await screen(page, "dialogue");
-    assert.match(await page.locator(".words .sr").textContent(), /Quand une étoile meurt, elle tombe/);
-    // One touch shows the whole line, the next one goes on.
-    for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
-    assert.equal(await reads(page, ".who"), "Capella Dorn");
-    assert.match(await reads(page, ".before"), /un homme se présente/, "the previous line stays in sight");
-    await click(page, "Réplique précédente");
-    assert.match(await page.locator(".words .sr").textContent(), /un homme se présente/);
-    await click(page, "Relire");
-    assert.match(await page.locator("dialog .log").innerText(), /Quand une étoile meurt[\s\S]*Capella Dorn/);
-    await click(page, "Fermer");
+    assert.equal((await kept(page)).told, 1);
     await skipTo(page, "choice");
     await click(page, /^Récit/);
-    await screen(page, "chapter");
-    assert.match(
-      await page.locator("#screen").innerText(),
-      /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*Où est Nova/,
-    );
     await skipTo(page, "night");
-    assert.match(await reads(page, "h1"), /Première nuit/);
-    assert.match(await reads(page, ".aim"), /Ce soir : retrouver la trace/);
-    assert.equal(await reads(page, ".about h2"), "L'embarcadère");
-    assert.equal(await page.locator(".spot:not([aria-disabled])").count(), 1, "the first place comes first");
+    // From the settings, then back to the same dialog, at the same place.
+    await click(page, "Réglages");
+    await click(page, "Refaire le premier vol");
+    await page.locator("#coach .step").waitFor();
+    await page.waitForTimeout(3500);
+    await page.keyboard.press("Enter");
+    await page.locator("dialog", { hasText: "Déplacements" }).waitFor();
+    assert.match(await reads(page, "#screen h1"), /Première nuit/);
     await clean(page);
-    const s = await kept(page);
-    assert.deepEqual([s.started, s.settings.calm, s.settings.level, s.hours, s.step], [true, true, "tale", 7, "map"]);
-    await click(page, "Y aller");
-    await screen(page, "dialogue");
-    await click(page, "Passer");
-    await page.locator("#advice.on", { hasText: "Pose le pouce" }).waitFor();
-    const finger = await page.context().newCDPSession(page);
-    const touch = (type, x, y) => finger.send("Input.dispatchTouchEvent", { type, touchPoints: x ? [{ x, y }] : [] });
-    await touch("touchStart", 200, 600);
-    await page.locator("#advice.on", { hasText: "Garde le pouce posé" }).waitFor();
-    await clean(page);
+  },
+
+  async "a new rite is tried at once, then again from the notebook"() {
+    const page = await open({
+      save: saved((s) => Object.assign(s, { step: "map", place: "clinic", done: { "1.quay": 0 } })),
+      size: [1000, 700],
+    });
+    await click(page, "Reprendre");
+    await skipTo(page, "gains");
+    const before = await kept(page);
+    await click(page, /L'essayer/);
+    await page.locator("#rites button").waitFor();
+    await page.waitForTimeout(3000);
+    await page.keyboard.press("Digit1");
+    await page.locator('#cry[data-kind="rite"] span').waitFor({ state: "attached" });
+    assert.ok((await page.locator("#cry span").textContent()).length > 5, "its effect is written with its name");
+    // The ten seconds end by themselves, on the screen that was left.
+    await screen(page, "gains");
+    const after = await kept(page);
+    for (const k of ["lives", "grip", "hours", "ashes", "done"]) assert.deepEqual(after[k], before[k], k);
+    await click(page, "Continuer");
+    await skipTo(page, "choice");
+    await page.locator(".answer").first().click();
+    await skipTo(page, "night");
+    await click(page, "Carnet");
+    await page.locator("dialog summary", { hasText: "Rites" }).click();
+    assert.match(await page.locator("dialog .power").first().innerText(), /Effet[\s\S]*Combien[\s\S]*Quand/);
+    assert.doesNotMatch(await page.locator("dialog").innerText(), /inconnu|ligne blanche|pas vue/);
+    await click(page, /^Essayer/);
+    await page.locator("#coach .step").waitFor();
+    await page.locator("#coach button").click();
+    await page.locator("dialog .power").first().waitFor();
   },
 
   async "a place: fight, question, consequence, hour gone, then back later"() {

@@ -53,3 +53,6 @@ export const plainFine = () => Object.fromEntries(Object.entries(FINE).map(([k, 
  * @param {string} level
  */
 export const easier = (level) => Object.keys(LEVELS)[Object.keys(LEVELS).indexOf(level) - 1] ?? null;
+
+/** Least and most of each sensitivity: how far the ship goes for the same gesture. 1 is the ordinary one. */
+export const TOUCHY = { low: 0.5, high: 1.8, step: 0.1 };

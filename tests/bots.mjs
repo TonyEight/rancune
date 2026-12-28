@@ -11,7 +11,7 @@ for (const robot of Object.keys(LEVELS))
     if (only && only !== "all" && fight !== only) continue;
     const night = nightOf(fight);
     const all = Array.from({ length: Number(games) }, (_, i) =>
-      play({ seed: 100 + i, fight, night, robot, level, hero: heroOf(night, FIGHTS[fight].score === "star") }),
+      play({ seed: 100 + i, fight, night, robot, level, hero: heroOf(night, FIGHTS[fight].star) }),
     );
     const mean = (f) => (all.reduce((s, r) => s + f(r), 0) / all.length).toFixed(1);
     const share = (m) => `${Math.round((100 * all.filter((r) => r.mode === m).length) / all.length)}%`;

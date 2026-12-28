@@ -11,6 +11,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Play: `npm start`, then the address shown.
 - Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
 - Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
+- Music: `node tools/music.mjs folder [name]` writes each theme of `src/js/scores.js` as an mp3 and counts the clipped samples (`CHROMIUM_PATH` when the browser of Playwright is missing).
 - Models: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification). People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (same modules plus `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
 
 ## Done means
@@ -40,6 +41,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - The day exchanges ink and paper: a colour written by hand in the style sheet disappears there. Use the variables.
 - A list that can be taller than a small phone is never centred with `justify-content`: its top becomes unreachable.
 - `windup()` in `counter.js` is the only source of the moment before an attack: the drawing and the counter both read it. A new enemy needs its line in `WINDS`, and a danger it announces needs `by: its id`, or the counter leaves the danger behind. It also needs its spoil in `LEFT` (`spoils.js`) with a drawing in `glyphs.js`, and its first night: a new enemy comes alone the first time (`alone` in `fights.js`), then among others.
+- A key that leaves a flight without danger must be stopped (`preventDefault`): the same press would reach the button that started it, once back.
+- A rule that hurts, pays or drops something must know `w.drill`, the flight without danger.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
 - `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
@@ -62,6 +65,10 @@ Reopen one only for a new fact, and name that fact.
 - The story is about a lie, not about good and evil: no moral label, no visible morality score, no character who is simply right.
 - Difficulty never closes a place, a rite or an ending.
 - One gesture in a fight, 27/12/2026: the thumb put back strikes with three marks, pierces with less. It replaces the dodge by a flick, which the owner found rare in this kind of game and badly placed. Never add a second gesture for it.
+- Beginning, 28/12/2026: the player flies after six lines and seventy words at most, then learns the five gestures by making them. The rest of the prologue comes in pieces of six lines at most between two moments of play. The owner found twenty-five lines in a row far too long: they make one want to press "Passer".
+- Breakthrough, 28/12/2026: the direction of the movement decides, and the automatic target only serves whoever does not move.
+- Powers, 28/12/2026: one card for all of them, in `cards.js` (effect, how much, when). The notebook never shows what is left to find.
+- Music, 28/12/2026: one theme per star, sixty seconds at least without a repeat, and the next part comes with a wave or a phase. The owner found a loop of fifteen seconds monotonous.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act, a ship of black glass. The owner found the former picture monotonous and the bone ship soft.
 - Spoils, 28/12/2026: they act as soon as they are taken and nothing is stored. The way an enemy falls decides what it leaves: embers for needles, the spoil for a constellation, a stronger one for a riposte. Three effects at most, never red. Masks and horned ones stay under 35 % of the ordinary enemies.
 - The art book never shows the last two nights: no `ash` nor `noon` air, no spoil of an enemy that only lives there.

@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { newSave } from "../src/js/save.js";
+import { PROLOGUE } from "../src/js/story.js";
 import { serve } from "./serve.mjs";
 
 /** Browser already present on cloud machines, or the one of Playwright. */
@@ -32,6 +33,7 @@ export const problems = [];
 export function saved(change = () => {}) {
   const s = newSave();
   s.started = true;
+  s.told = PROLOGUE.length;
   s.settings.warned = true;
   change(s);
   return s;
@@ -92,11 +94,13 @@ export async function skipTo(page, name) {
         .locator("#screen.chapter .main")
         .click({ timeout: 8000 })
         .catch(() => {});
-    if (await page.locator(".skip").count())
-      await page
-        .locator(".skip")
-        .click({ timeout: 8000 })
-        .catch(() => {});
+    // Whoever skips the beginning is shown two sentences instead.
+    for (const way of [".skip", ".recap .main"])
+      if (await page.locator(way).count())
+        await page
+          .locator(way)
+          .click({ timeout: 8000 })
+          .catch(() => {});
     await page.waitForTimeout(100);
   }
   await screen(page, name);
