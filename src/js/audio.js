@@ -244,7 +244,21 @@ export function createAudio(levels) {
       play("taiko", { gain: 0.6 + 0.12 * e.tier, wet: 0.4 })
     ),
     cool: () => play("breath", { gain: 0.35, rate: 1.4, wet: 0.4 }),
-    relic: (e) => (play("bell", { gain: 0.45, note: 12, pan: side(e), wet: 0.8 }), play("metal", { gain: 0.3, note: 5, wet: 0.6 })),
+    spoil: (e) => (
+      play("bell", { gain: 0.45, note: e.strong ? 12 : 7, pan: side(e), wet: 0.8 }),
+      play("metal", { gain: 0.3, note: 5, wet: 0.6 }),
+      e.kind === "powder" && play("impact", { gain: 1, rate: 0.7, wet: 0.7 })
+    ),
+    left: (e) => play("wire", { gain: 0.3, note: e.strong ? 7 : 0, pan: side(e), wet: 0.8 }),
+    clang: (e) => play("metal", { gain: 0.14, note: 4, pan: side(e), wet: 0.2, every: 0.09 }),
+    gate: (e) => (play("impact", { gain: 0.7, rate: 0.7, pan: side(e), wet: 0.5 }), play("metal", { gain: 0.45, note: -12, wet: 0.7 })),
+    pry: (e) => (play("metal", { gain: 0.5, note: -5, pan: side(e), wet: 0.6 }), play("slash", { gain: 0.5, rate: 0.9 })),
+    steal: (e) => play("tick", { gain: 0.18, rate: 0.7, pan: side(e), wet: 0.1, every: 0.05 }),
+    stolen: () => play("breath", { gain: 0.5, rate: 1.5, wet: 0.5 }),
+    call: (e) => play("bell", { gain: 0.5, note: -8, pan: side(e), wet: 1 }),
+    raised: (e) => (play("choir", { gain: 0.5, note: -10, pan: side(e), wet: 1 }), play("breath", { gain: 0.5, rate: 0.7, wet: 0.7 })),
+    lurk: (e) => play("roar", { gain: 0.35, rate: 0.55, pan: side(e), wet: 0.8 }),
+    ash: (e) => play("tick", { gain: 0.2, rate: 0.5, pan: side(e), wet: 0.3, every: 0.05 }),
     saved: (e) => play("wire", { gain: 0.5, note: 12, pan: side(e), wet: 0.9 }),
     lost: (e) => play("choir", { gain: 0.3, note: -13, pan: side(e), wet: 0.9 }),
     tollFoe: (e) => play("bell", { gain: 0.7, note: -17, pan: side(e), wet: 0.9 }),

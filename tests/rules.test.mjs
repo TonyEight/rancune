@@ -187,7 +187,23 @@ test("a constellation also cuts the attacks of those it strikes", () => {
 });
 
 test("every enemy that attacks shows it first, and can be cut there", () => {
-  const kinds = ["mask", "horned", "pilgrim", "lantern", "bell", "weaver", "wagon", "mistress", "quill", "watcher", "echo"];
+  const kinds = [
+    "mask",
+    "horned",
+    "pilgrim",
+    "lantern",
+    "bell",
+    "weaver",
+    "wagon",
+    "mistress",
+    "quill",
+    "watcher",
+    "echo",
+    "bearer",
+    "thief",
+    "ferrier",
+    "eel",
+  ];
   for (const kind of [...kinds, "hand", "nova", "shade", ...Object.keys(STARS).filter((k) => STARS[k].star)]) {
     const w = quiet();
     const f = spawn(w, kind, 0, 4, { tx: 0, ty: 4, way: 1, speed: 0.1, life: 1e6 });

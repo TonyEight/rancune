@@ -4,6 +4,7 @@
  * windup() is the only source: the staging bends the bodies with it, the rules allow a counter with it.
  * What the player sees gathering is therefore exactly what they can interrupt.
  */
+import { loosen } from "./crew.js";
 import { clamp } from "./math.js";
 import { STARS } from "./stars.js";
 import { say } from "./world.js";
@@ -33,6 +34,12 @@ const WINDS = {
   quill: (f) => (f.t > 0.5 ? clamp((f.clock - 0.5) / 0.65) : 0),
   watcher: (f) => (f.burst || f.t < 0.5 ? 0 : clamp((f.clock - 0.45) / 0.45)),
   echo: (f) => clamp((f.clock - 1.9) / 0.5),
+  bearer: (f) => (f.t > 0.7 ? f.charge : 0),
+  thief: (f) => (f.t < 0.6 ? 0 : f.state === "run" ? f.charge : clamp((f.clock - 1.9) / 0.6)),
+  ferrier: (f) => (f.t > 0.7 ? f.charge : 0),
+  fry: (f) => f.charge,
+  eel: (f) => (f.state === "bend" ? f.charge : 0),
+  moored: (f) => (f.t > 0.7 ? f.charge : 0),
   hand: (h) => (h.state === "slam" && h.step < 2 && h.clock < 0.56 ? (h.step + h.clock / 0.56) / 2 : 0),
   nova: (n) => (n.state === "drift" ? clamp((n.step - 6) / 3) : 0),
   shade: (s) => (s.back > 0 ? 1 - s.back / 0.7 : s.count % 14 > 5 && s.count % 14 < 9 ? ((s.count % 14) - 5) / 3 : 0),
@@ -75,6 +82,10 @@ const FORGETS = {
   hand: { state: "wait", step: 0 },
   nova: { state: "drift", step: 6 },
   shade: { back: 0, count: 10 },
+  thief: { state: "", t: 5 },
+  ferrier: { state: "", soul: null },
+  eel: { state: "rest", clock: 1 },
+  moored: { state: "" },
 };
 
 /**
@@ -89,10 +100,27 @@ export function counter(w, f) {
   // A star only catches its breath: its rest is almost over when it closes again.
   Object.assign(f, { clock: 0, charge: 0 }, f.star ? { state: "rest", clock: 1.1, step: 0, whip: null } : FORGETS[f.kind]);
   w.zones = w.zones.filter((z) => z.by !== f.id);
+  loosen(w, f);
   f.open = f.boss ? OPEN.boss : OPEN.foe;
+  f.cut = true;
   f.firm = f.boss ? OPEN.firm : 0;
   w.tally.counters++;
   w.charge = Math.min(100, w.charge + 10);
   say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss });
+  return true;
+}
+
+/**
+ * Forces an enemy open although it was not attacking: the door of a bearer, or any target of a fang. Returns
+ * whether it gave way. Its spoil stays an ordinary one.
+ * @param {object} w
+ * @param {object} f
+ */
+export function pry(w, f) {
+  if (f.open > 0 || f.firm > 0 || f.stone > 0 || f.unmarked) return false;
+  f.open = f.boss ? OPEN.boss : OPEN.foe * 1.2;
+  f.cut = false;
+  f.firm = f.boss ? OPEN.firm : 0;
+  say(w, "pry", { x: f.x, y: f.y, id: f.id });
   return true;
 }

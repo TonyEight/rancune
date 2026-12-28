@@ -5,6 +5,8 @@
  */
 import { AIRS, airCopy, swatch } from "../src/js/airs.js";
 import { cuts } from "../src/js/cuts.js";
+import { GLYPHS } from "../src/js/glyphs.js";
+import { LEFT, SPOILS } from "../src/js/spoils.js";
 import { createDirector, TINTS } from "../src/js/director.js";
 import { createFace, LOOKS, MODEL } from "../src/js/faces.js";
 import { multiply, place } from "../src/js/math.js";
@@ -114,6 +116,8 @@ window.studio = {
   airs: Object.fromEntries(Object.entries(AIRS).map(([k, v]) => [k, { ...v, swatch: swatch(k) }])),
   looks: LOOKS,
   pigments: PIGMENTS,
+  /** What an enemy leaves: name, effect, colour and drawing. */
+  spoil: (foe) => ({ ...SPOILS[LEFT[foe]], glyph: GLYPHS[LEFT[foe]] }),
   cuts,
   wordmark: () => wordmark("wordmark").outerHTML,
   /** One picture. compose receives the tools. */

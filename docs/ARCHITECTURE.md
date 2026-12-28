@@ -18,8 +18,10 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `counter.js` | le moment avant chaque attaque, la riposte, la dernière rage |
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
+| | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
+| | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |
-| | `boosts.js` | braises et ferveur, reliques, serments |
+| | `boosts.js` | braises et ferveur, serments |
 | | `build.js`, `levels.js` | progression et difficulté, traduites en nombres pour les règles |
 | Récit | `nights.js` | les sept nuits, leurs lieux, leurs réponses |
 | | `story.js` | prologue, étoiles, voix, fins, faits connus et questions ouvertes |
@@ -27,7 +29,9 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `fate.js` | conditions, conséquences, heures, fins |
 | | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
-| | `spectacle.js` | rites, braises, reliques, âmes |
+| | `spectacle.js` | rites, braises, âmes |
+| | `drowned.js` | l'équipage noyé, les dépouilles et leurs effets |
+| | `glyphs.js` | le dessin de chaque dépouille, pour le combat et pour l'affichage |
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
 | | `faces.js` | humeurs, lèvres, peau, et ce qui distingue chaque personnage |
 | | `people.js` | les sept têtes et leurs douze muscles, lissés une fois par le navigateur |

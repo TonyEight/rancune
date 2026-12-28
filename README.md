@@ -5,7 +5,7 @@
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
-  <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, Antarès en vert, Mira en violet, Capella en or, Algol en bleu pâle. Les tirs ennemis restent rouges.">
+  <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, l'usine des eaux, Mira en violet, le toit de la clinique, Algol en bleu pâle. Des dépouilles rondes tombent des ennemis. Les tirs ennemis restent rouges.">
 </p>
 
 ## L'histoire
@@ -22,7 +22,9 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
 - **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.
 - **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation.
-- **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés qui laissent une relique, serments prêtés avant un combat.
+- **Changer de réponse à chaque ennemi** : une porte de navire à contourner, un banc à relier d'un seul trait, un voleur à rattraper, un passeur à interrompre avant qu'il relève les morts.
+- **Prendre les dépouilles** : chaque sorte d'ennemi laisse la sienne, selon la façon de l'abattre. Elles agissent tout de suite, trois à la fois, et certaines s'annulent.
+- **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés plus durs et plus généreux, serments prêtés avant un combat.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
 - **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs dessinées jusque dans l'encre, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
@@ -41,7 +43,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
   <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
 </p>
 
-Quinze planches sur les lettres, les visages, le vaisseau, les ennemis, les étoiles et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
+Dix-sept planches sur les lettres, les visages, le vaisseau, les ennemis, leurs dépouilles, les étoiles et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
@@ -57,7 +59,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 
 | Document | Pour savoir |
 | --- | --- |
-| [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, la difficulté |
+| [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la difficulté |
 | [Récit et décisions](docs/RECIT.md) | l'histoire entière et ce que change chaque choix (dévoile tout) |
 | [Équilibrage](docs/EQUILIBRAGE.md) | comment la difficulté est réglée et mesurée |
 | [Art book](docs/artbook/README.md) | à quoi ressemble le jeu, planche par planche |

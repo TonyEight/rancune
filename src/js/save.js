@@ -59,7 +59,7 @@ export const newSave = () => ({
     pacts: {},
   },
   oaths: [],
-  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0 },
+  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
     calm: false,

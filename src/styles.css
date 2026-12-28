@@ -1288,7 +1288,7 @@ noscript p {
   }
 }
 
-/* Colours of the rites, of the relics and of what is received */
+/* Colours of the rites, of the spoils and of what is received */
 [data-hue="red"] {
   --hue: var(--ember);
 }
@@ -1308,7 +1308,7 @@ noscript p {
   --hue: var(--jade);
 }
 
-/* Rites, fervour and relics over the fight */
+/* Rites, fervour and spoils over the fight */
 #rites {
   position: absolute;
   /* Above the place where the thumb rests: landing there must strike, not call a rite. */
@@ -1404,20 +1404,39 @@ noscript p {
   gap: 4px;
 }
 #boons span {
-  padding: 1px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px 1px 6px;
   background: var(--ink);
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid var(--hue);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+#boons svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--hue);
+}
+/* The name of a spoil comes with what it does. It stays long enough to be read, far from the shots and the ship. */
+#cry[data-kind="spoil"] {
+  top: 11%;
+  transform: none;
+}
+#cry[data-kind="spoil"].on {
+  animation-duration: 2.1s;
+}
 #cry[data-kind="rite"] strong,
 #cry[data-kind="tier"] strong,
-#cry[data-kind="relic"] strong {
+#cry[data-kind="spoil"] strong {
   color: var(--hue);
 }
-#cry[data-kind="tier"] strong,
-#cry[data-kind="relic"] strong {
+#cry[data-kind="tier"] strong {
   font-size: clamp(2rem, 9vmin, 4rem);
+}
+#cry[data-kind="spoil"] strong {
+  font-size: clamp(1.7rem, 7vmin, 2.8rem);
+  -webkit-text-stroke-width: 7px;
 }
 
 /* Map of the night */

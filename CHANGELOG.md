@@ -2,6 +2,22 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 3.6.0, l'équipage noyé et ses dépouilles
+
+### Évolutions
+
+- **Six nouveaux ennemis**, un par façon de répondre : le Battant derrière sa porte, le banc d'Alevins, la Murène, le Passeur, le Naufrageur et les Amarrés. Chaque nuit, de la première à la cinquième, en présente au moins un, d'abord seul.
+- **Des dépouilles à ramasser** : chaque sorte d'ennemi laisse la sienne quand une constellation l'abat, et elle agit dès que tu la touches. Une riposte la renforce.
+- **Des choix sous le feu** : trois effets à la fois au plus, certains s'annulent, certaines dépouilles restent là-haut ou brûlent vite.
+- Tous les combats à vagues sont recomposés. Les masques et les cornus passent de 60 % à 22 % des ennemis ordinaires.
+- Les ennemis jurés laissent toujours leur dépouille, renforcée. Elle remplace la relique.
+- La percée va aussi chercher une porte à ouvrir quand aucun ennemi ne se ramasse.
+- L'art book gagne deux planches : l'équipage noyé et ce qu'ils laissent.
+
+### Corrections
+
+- Le conseil sur les fils nomme la Fileuse comme le guide du joueur.
+
 ## 28/12/2026 - Version 3.5.0, des combats qui répondent
 
 ### Évolutions

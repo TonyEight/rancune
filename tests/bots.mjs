@@ -29,6 +29,8 @@ for (const robot of Object.keys(LEVELS))
       rites: mean((r) => r.tally.rites),
       braises: mean((r) => r.tally.embers),
       sauvés: mean((r) => r.tally.saved),
+      dépouilles: mean((r) => r.tally.spoils),
+      laissées: mean((r) => r.tally.dropped),
       bête: mean((r) => r.events.seized || 0),
       xp: mean((r) => r.tally.xp),
     };

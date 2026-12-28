@@ -1,7 +1,8 @@
 /** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
 import { FIGHTS } from "../src/js/fights.js";
-import { newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
+import { guarded, newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
 import { chance, newChance } from "../src/js/math.js";
+import { SPOILS } from "../src/js/spoils.js";
 
 /** Three ways to play: clumsy, usual, expert. */
 export const LEVELS = {
@@ -39,9 +40,15 @@ export function brain(w, seed, level = "usual") {
         if (w.charge > 55 && (crowd > 3 || danger > 5) && chance(luck) < skill.aim) input.rite = slot;
       }
       const marked = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away).length;
-      const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away && !f.unmarked).length));
+      const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away && !f.unmarked && !guarded(f)).length));
       if (marked >= many && w.charge > 22 && w.seized <= 0) input.hold = false;
       if (tick % skill.react === 0) {
+        // A spoil that would end a running effect, or that lies under an enemy, is left alone. Some stay up there: the robot climbs for them.
+        const spoil =
+          w.spoils.find(
+            (s) => !(w.boons[SPOILS[s.kind].against] > 1) && !w.foes.some((f) => !f.away && Math.hypot(f.x - s.x, f.y - s.y) < f.r + 1),
+          ) ?? w.embers[0];
+        const top = SPOILS[spoil?.kind]?.fall === 0 ? Math.max(2, spoil.y) : Math.max(2, w.me.y);
         const cost = (x, y) => {
           let c = 0;
           for (const o of w.orbs) {
@@ -55,20 +62,19 @@ export function brain(w, seed, level = "usual") {
           for (const f of w.foes) if (!f.away && f.kind !== "soul") c += Math.max(0, 1.9 - Math.hypot(f.x - x, f.y - y)) * 8;
           const prey =
             w.foes
-              .filter((f) => !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0))
+              .filter((f) => !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0) && !guarded(f))
               .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || w.foes[0];
           // People in the air and embers are worth a detour, not a wound.
           const soul = w.foes.find((f) => f.kind === "soul" && f.y < 3);
           if (soul) c += Math.hypot(soul.x - x, soul.y - y) * 0.9 * skill.see;
-          const relic = w.relics[0] ?? w.embers[0];
-          if (relic) c += Math.hypot(relic.x - x, relic.y - y) * 0.5 * skill.see;
+          if (spoil) c += Math.hypot(spoil.x - x, spoil.y - y) * 0.5 * skill.see;
           if (prey) c += Math.abs(prey.x - x) * 0.8;
           return c + Math.abs(y + 5) * 0.35 + Math.max(0, Math.abs(x) - 3.8) * 2;
         };
         let best = Infinity;
         for (let i = 0; i < 26; i++) {
           const [x, y] = i ? [w.me.x + (chance(luck) - 0.5) * 5, w.me.y + (chance(luck) - 0.5) * 4] : [w.me.x, w.me.y];
-          if (Math.abs(x) > 4.4 || y < -7.8 || y > 2) continue;
+          if (Math.abs(x) > 4.4 || y < -7.8 || y > top) continue;
           const c = cost(x, y);
           if (c < best) [best, goal] = [c, [x, y]];
         }

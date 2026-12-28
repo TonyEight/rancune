@@ -1,9 +1,9 @@
 /**
- * Staging of what the player collects and calls: rites, embers, relics, people in the air.
+ * Staging of what the player collects and calls: rites, embers, people in the air.
  *
  * Works with the tools of the director (sparks, cuts, shocks, impact frames) and never changes a fight.
  */
-import { RELICS, TIER_NAMES } from "./boosts.js";
+import { TIER_NAMES } from "./boosts.js";
 import { clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
 import { FX, HUE, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
@@ -134,11 +134,6 @@ export function createSpectacle(d, stage) {
       d.show?.("tier", TIER_NAMES[e.tier]);
     },
     ember: (e) => bit(FX.glow, e.x, e.y, { w: 0.7, h: 0.7, life: 0.12, hue: HUE.gold, power: 0.9 }),
-    relic(e) {
-      burst(e.x, e.y, 10, 0.5, HUE.gold, 6);
-      shock(e.x, e.y, 0.8);
-      d.show?.("relic", RELICS[e.kind].name);
-    },
     saved(e) {
       for (let i = 0; i < 14; i++)
         bit(FX.spark, e.x + any(0.8, -0.8), e.y + any(0.6, -0.6), {
@@ -314,7 +309,7 @@ export function createSpectacle(d, stage) {
   return {
     shows,
     /**
-     * Draws embers, relics and the rites at work.
+     * Draws embers and the rites at work.
      * @param {object} w
      */
     draw(w) {
@@ -322,16 +317,6 @@ export function createSpectacle(d, stage) {
         const k = smooth(0, 0.15, e.t) * (e.t > 9 && Math.floor(d.time * 9) % 2 ? 0.4 : 1);
         const s = 0.13 + 0.03 * Math.sin(e.t * 9 + e.x * 5);
         stage.signs.add(e.x, e.y, 0.2, s * 0.8 * k, s * 1.5 * k, 0, 0, SIGN.needle, 0, HUE.gold, 1, 0.3);
-      }
-      for (const r of w.relics) {
-        const beat = 1 + 0.08 * Math.sin(r.t * 6);
-        stage.model("shard", place([r.x, r.y, 0.3], [r.t * 1.4, r.t * 2, 0.4], 0.42), {
-          glow: [2.2, 1.3, 0.18],
-          flash: 0.45,
-          seed: r.t < 0 ? 0 : 0.4,
-        });
-        stage.signs.add(r.x, r.y, 0.4, 0.72 * beat, 0.72 * beat, 0, 0, SIGN.ring, 0, HUE.gold, 1, 0.06);
-        stage.signs.add(r.x, r.y, 0.4, 0.95 * beat, 0.95 * beat, r.t * 2, 0, SIGN.arc, 0.6, HUE.gold, 0.8, 0);
       }
       for (const s of w.spells) works[s.id]?.(s, w);
     },

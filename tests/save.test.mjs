@@ -93,7 +93,7 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
   assert.deepEqual([s.hero.owned, s.hero.set], [["tooth"], ["tooth"]]);
   assert.deepEqual([s.hero.rites, s.hero.worn], [{ crown: 1, palm: 1 }, ["crown", "palm"]]);
   assert.deepEqual(s.hero.pacts, { betelgeuse: "devour", antares: "soothe" });
-  assert.deepEqual(s.learned, { strike: 9, pierce: 0, counter: 0, rite: 0, set: 0 }, "the new gestures will be told");
+  assert.deepEqual(s.learned, { strike: 9, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0 }, "the new gestures will be told");
   assert.equal(s.settings.buzz, true);
   assert.deepEqual([s.settings.level, s.settings.calm, s.ashes, s.best.kills], ["tale", true, 120, 300]);
 });

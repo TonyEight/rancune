@@ -80,9 +80,44 @@ Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouv
 ## Devenir plus fort en plein combat
 
 - **Les braises** tombent des ennemis vaincus. En ramasser fait monter la ferveur en trois crans : Ferveur, Fièvre, Transe. Chaque cran augmente tes dégâts. Un tir reçu en fait perdre un.
-- **Les ennemis jurés**, reconnaissables à leur auréole, laissent une relique : l'Os absorbe un tir, le Sang double tes dégâts, le Souffle remplit la réserve, le Silence ralentit les tirs.
+- **Les dépouilles** viennent des ennemis abattus par une constellation. Elles agissent dès que tu les touches : voir [la liste](#les-dépouilles).
+- **Les ennemis jurés**, reconnaissables à leur auréole, laissent toujours leur dépouille, renforcée.
 - **Les âmes** tombent du ciel dans certains lieux. Va les chercher : trois âmes rendent une vie.
 - **Les serments** se prêtent avant un combat, deux au plus. Chacun te retire quelque chose, te rend plus fort et rapporte la moitié des cendres en plus.
+
+## Les dépouilles
+
+La façon d'abattre un ennemi décide de ce qu'il laisse :
+
+| Tu l'abats | Il laisse |
+| --- | --- |
+| aux aiguilles | des braises |
+| avec une constellation | des braises et sa dépouille, deux dépouilles au plus par constellation |
+| pendant qu'une riposte le tient ouvert | des braises et sa dépouille renforcée, cerclée de deux anneaux : elle dure plus longtemps ou agit plus fort |
+
+| Dépouille | Laissée par | Effet | Durée |
+| --- | --- | --- | --- |
+| Os | Battant | absorbe le prochain tir (deux si renforcée) | jusqu'au tir |
+| Écaille | Alevins | les aiguilles cherchent leur proie | 7 s |
+| Faux visage | Masque | les ennemis visent un masque laissé sur place | 6 s |
+| Sang | Cornu | dégâts doublés | 8 s |
+| Souffle | Pèlerin | réserve pleine, qui ne baisse plus | 6 s |
+| Mèche | Lanterne | brûle les tirs qui t'approchent, et s'use à chacun | 8 s |
+| Croc | Murène | toute percée ouvre sa cible | 10 s |
+| Fil | Fileuse | chaque aiguille marque deux ennemis | 9 s |
+| Poudre | Bouée | tout éclate autour de toi (partout si renforcée) | tout de suite |
+| Silence | Cloche | tirs ennemis deux fois plus lents | 7 s |
+| Aile | Veilleur | la percée revient deux fois plus vite | 11 s |
+| Obole | Passeur | l'emprise recule de 25 (et rend une vie si renforcée) | tout de suite |
+| Bourse | Naufrageur | les braises viennent à toi et comptent double | 9 s |
+| Rail | Wagon | les aiguilles traversent tout | 8 s |
+| Noeud | Amarrés | ce que tu blesses blesse les autres ennemis marqués | 8 s |
+
+Trois choses à savoir avant d'aller en chercher une :
+
+- **Trois effets à la fois, pas plus.** Le quatrième prend la place de celui qui allait finir le premier.
+- **Certaines s'annulent** : Sang et Silence, Mèche et Faux visage, Rail et Écaille. Quatre traits autour d'une dépouille préviennent qu'elle mettra fin à un effet en cours.
+- **Certaines se méritent** : la Poudre, le Rail et le Croc restent là-haut, où l'ennemi est tombé, pendant sept secondes. L'Obole brûle en moins de cinq secondes. Un arc montre le temps qui reste.
 
 ## Les ennemis
 
@@ -91,6 +126,8 @@ Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouv
 | Masque | tire en éventail | le marquer en passant |
 | Cornu | vise, puis fonce tout droit | sortir de la ligne rouge, ou le percer pendant qu'il vise |
 | Pèlerin | déroule une spirale de tirs | tourner dans le même sens qu'elle |
+| Battant | avance derrière une porte de navire qui arrête les aiguilles | percer : tu passes par-dessus et il s'ouvre par derrière |
+| Alevins | un banc qui plonge d'un seul bloc | les relier : une constellation les blesse tous. À moins de quatre, ils abandonnent |
 | Lanterne | protège des aiguilles les ennemis proches | frapper pendant ses deux secondes d'ombre |
 | Cloche | envoie des cercles de tirs et presse les autres | passer par l'ouverture du cercle |
 | Fileuse | tend des fils qui coupent | l'abattre, ses fils tombent avec elle |
@@ -100,6 +137,10 @@ D'autres attendent plus loin dans l'histoire :
 
 | Ennemi | Ce qu'il fait | Comment répondre |
 | --- | --- | --- |
+| Murène | surgit du bas ou des côtés, après une bande rouge | s'écarter, puis la frapper quand elle reprend son souffle |
+| Passeur | relève les ennemis que tu abats | le percer pendant qu'il appelle |
+| Naufrageur | ramasse tes braises et s'enfuit avec | l'abattre avant : il rend tout, et davantage |
+| Amarrés | tendent leur corde en travers de ton chemin | les abattre ensemble. Seul, le survivant enrage |
 | Bouée | éclate quand un tir la touche | la couper avec une frappe, ou passer au large |
 | Wagon | avance sans s'arrêter, en ligne | en casser un et passer par le trou |
 | Maîtresse | se retourne et tire sur ce qui bouge | ne plus bouger quand elle regarde |

@@ -41,6 +41,18 @@ export const PIGMENTS = {
   mistress: paint(HUE.violet, [0.36, 0.34, 0.48], [0.62, 0.55, 0.48]),
   quill: paint(HUE.violet, [0.88, 0.85, 0.78], [0.13, 0.14, 0.3]),
   weaver: paint(HUE.jade, [0.54, 0.24, 0.42], [0.78, 0.66, 0.5]),
+  // A ship's plate, its orange primer showing through the grey.
+  bearer: paint(HUE.gold, [0.36, 0.44, 0.5], [0.56, 0.27, 0.1]),
+  // Wet shell, and a net the colour of old brass.
+  thief: paint(HUE.gold, [0.72, 0.42, 0.34], [0.2, 0.26, 0.3]),
+  // Tarred wood and a cloth washed white.
+  ferrier: paint(HUE.jade, [0.6, 0.63, 0.6], [0.16, 0.2, 0.2]),
+  // Bone polished by the current.
+  fry: paint(HUE.jade, [0.86, 0.84, 0.72], [0.3, 0.42, 0.42]),
+  // Oiled skin, yellow under the green.
+  eel: paint(HUE.jade, [0.36, 0.44, 0.24], [0.62, 0.5, 0.2]),
+  // Hemp and drowned skin.
+  moored: paint(HUE.violet, [0.62, 0.54, 0.42], [0.3, 0.34, 0.42]),
   soul: paint(HUE.bone, [0.9, 0.87, 0.8], [0.6, 0.7, 0.8]),
 };
 PIGMENTS.hand = PIGMENTS.palm;

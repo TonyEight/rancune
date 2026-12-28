@@ -1,12 +1,13 @@
 /** Common enemies: what they are worth, how they move, how they attack. Bosses are in bosses.js. */
 import { warm } from "./boosts.js";
 import { actBoss, BOSSES } from "./bosses.js";
+import { CREW } from "./crew.js";
 import { chase, clamp, TAU } from "./math.js";
 import { actStar, STARS } from "./stars.js";
 import { between, orb, say, threat, toward } from "./world.js";
 
 /** Life, radius and experience of each kind. */
-const KINDS = {
+export const KINDS = {
   mask: { life: 38, r: 0.72, xp: 6, size: 0.8, embers: 2 },
   horned: { life: 70, r: 0.75, xp: 10, size: 0.85, embers: 3 },
   pilgrim: { life: 210, r: 0.95, xp: 22, size: 1.05, embers: 6 },
@@ -19,13 +20,19 @@ const KINDS = {
   wagon: { life: 170, r: 0.85, xp: 12, size: 1, embers: 3 },
   mistress: { life: 520, r: 0.95, xp: 40, size: 1.15, embers: 9 },
   quill: { life: 130, r: 0.7, xp: 16, size: 0.95, embers: 4 },
+  bearer: { life: 115, r: 0.95, xp: 18, size: 1, embers: 5, guard: true },
+  thief: { life: 90, r: 0.8, xp: 15, size: 0.92, embers: 3 },
+  ferrier: { life: 140, r: 0.85, xp: 20, size: 1.05, embers: 5 },
+  fry: { life: 20, r: 0.5, xp: 3, size: 0.72, embers: 1 },
+  eel: { life: 150, r: 0.75, xp: 18, size: 1, embers: 5, away: true },
+  moored: { life: 115, r: 0.8, xp: 14, size: 0.95, embers: 4 },
   soul: { life: 1e9, r: 0.6, xp: 0, size: 0.8, embers: 0, unmarked: true, limb: true, touch: false },
 };
 
 /** Distance at which a lantern protects the others. */
 export const LIGHT = 2.9;
 
-/** Sworn enemies: what the oath changes, besides the relic they leave. */
+/** Sworn enemies: what the oath changes, besides the spoil they always leave. */
 export const SWORN = {
   swift: { haste: 1.7 },
   heavy: { life: 2.3, size: 1.22 },
@@ -396,7 +403,8 @@ const ACTS = {
  */
 export function actFoe(w, f, dt) {
   if (f.haste) dt *= f.haste;
-  if (ACTS[f.kind]) ACTS[f.kind](w, f, dt);
+  const act = ACTS[f.kind] ?? CREW[f.kind];
+  if (act) act(w, f, dt);
   else if (STARS[f.kind]) actStar(w, f, dt);
   else actBoss(w, f, dt);
 }

@@ -2,14 +2,14 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les quinze planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les dix-sept planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
 | **Le nom** | [Sept lettres taillées à la lame](#1-le-nom) |
 | **Les gens** | [Ilan](#2-ilan-vesper), [Nova](#3-nova-vesper), [Suri](#4-suri-kanté), [Dorn](#5-capella-dorn), [ceux du quai](#6-ceux-du-quai), [les humeurs](#7-quatorze-humeurs) |
 | **Les machines** | [Le vaisseau](#8-le-vaisseau), [ses détails](#9-lisible-à-60-pixels) |
-| **La rancune** | [Le bestiaire](#10-le-bestiaire), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
+| **La rancune** | [Le bestiaire](#10-le-bestiaire), [l'équipage noyé](#15-léquipage-noyé), [les dépouilles](#16-ce-quils-laissent), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
 | **La ville** | [Les ambiances](#12-douze-ambiances), [Port-Sel](#13-port-sel) |
 | **Le mouvement** | [Le combat](#14-la-planche-en-mouvement) |
 
@@ -117,12 +117,24 @@ Personne n'a éteint. Quelques fenêtres restent allumées et les enseignes clig
 
 Le trait est redessiné douze fois par seconde, comme dans un dessin animé, pendant que la caméra reste fluide. Le temps figé retire la couleur. L'impact la supprime : un ou deux dessins au burin, puis tout repart.
 
+## 15. L'équipage noyé
+
+![Six ennemis du port : le Battant et sa porte, les Alevins en banc, la Murène, le Passeur dans sa barque, le Naufrageur et son filet, les Amarrés tenus par une corde](15-equipage.webp)
+
+Ils ont gardé leur métier. Le docker tient encore sa porte, le passeur sa rame, et les deux derniers la même corde. Chaque silhouette contient sa réponse : ce qui est couvert, ce qui est nu, ce qui brille, ce qui relie.
+
+## 16. Ce qu'ils laissent
+
+![Quinze dépouilles dessinées en grand, chacune sur un disque d'encre cerclé de sa couleur](16-depouilles.webp)
+
+Un ennemi laisse son pouvoir, pas de l'or. Un dessin plein, une couleur, jamais de rouge : à pleine vitesse, ce qui se ramasse ne doit pas ressembler à ce qui blesse.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les quinze planches et trois images du README
+node tools/artbook.mjs            # les dix-sept planches et trois images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

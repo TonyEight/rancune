@@ -191,6 +191,28 @@ export function noiseTexture(gl, random) {
 }
 
 /**
+ * Small drawings side by side in one texture, five per row.
+ * @param {WebGL2RenderingContext} gl
+ * @param {string[]} paths each one on a square of 24 units
+ */
+export function glyphTexture(gl, paths) {
+  const S = 96;
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [S * 5, S * 4];
+  const pen = canvas.getContext("2d");
+  paths.forEach((path, i) => {
+    pen.setTransform((S * 0.84) / 24, 0, 0, (S * 0.84) / 24, S * ((i % 5) + 0.08), S * (Math.floor(i / 5) + 0.08));
+    pen.fill(new Path2D(path), "evenodd");
+  });
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  return texture;
+}
+
+/**
  * Sends the sculpted models to the graphics card. The layout is the one written by tools/sculpt.py.
  * @param {WebGL2RenderingContext} gl
  * @param {ArrayBuffer} data

@@ -49,6 +49,23 @@ Le jeu s'inspire des mangas de combat occulte pour le rythme : la mise en place,
 
 Chaque visage se reconnaît à sa silhouette : mèches en désordre pour Ilan, cheveux rouges aux épaules et mèches devant l'oeil cédé pour Nova, tresses et chignon haut pour Suri, cheveux d'argent tirés et lunettes d'or pour Dorn, foulard noué pour Awa, barbe grise pour Josué, frange et gilet orange pour l'enfant.
 
+## L'équipage noyé
+
+Les six ennemis venus du port portent chacun un reste de l'évacuation, et leur silhouette dit quoi en faire.
+
+- **Le Battant** : un docker derrière la porte étanche d'un navire. La porte est tout ce qu'on voit de face, le dos est nu.
+- **Les Alevins** : des crânes à queue de poisson. Un seul n'est rien, le banc dessine un corps.
+- **La Murène** : une mâchoire trop longue au bout d'une colonne d'os. Elle vient toujours après son ombre.
+- **Le Passeur** : une capuche vide, une barque, une rame et sa lampe. Il ramène ceux qui sont tombés.
+- **Le Naufrageur** : un crabe et son filet. Plus il a volé, plus le filet brille.
+- **Les Amarrés** : deux noyés pris dans leur bitte d'amarrage, une seule corde pour deux.
+
+## Les dépouilles
+
+![Quinze dépouilles, chacune avec son dessin et sa couleur](artbook/16-depouilles.webp)
+
+Un dessin plein, lisible à vingt pixels, sur un disque d'encre cerclé de sa couleur. Jamais de rouge : ce qui se ramasse ne peut pas ressembler à ce qui blesse. Deux anneaux d'os disent "renforcée", un arc dit "vite", quatre traits disent "elle mettra fin à un effet en cours".
+
 ## Le dessin
 
 Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir, la couleur vit dans la lumière. Le contour est à l'encre et la trame reste discrète.

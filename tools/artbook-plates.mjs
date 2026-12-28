@@ -11,6 +11,7 @@ const cut=(seed,n,style="")=>'<svg class="cuts" style="'+style+'" viewBox="0 0 1
 const rgb=(c,k=1)=>'rgb('+c.map(v=>Math.round(255*Math.min(1,Math.pow(Math.min(1,v*k),1/1.9)))).join(' ')+')';
 const chips=(list)=>'<div class="chips">'+list.map(c=>'<i style="background:'+c+'"></i>').join("")+'</div>';
 const folio=(n)=>'<div class="folio">'+n+'</div>';
+const full=(w,foes,spoils)=>w.mode==="fight"&&w.foes.filter(f=>!f.dead&&!f.away&&f.y<6.8&&f.kind!=="soul").length>=foes&&w.spoils.length>=spoils;
 `;
 
 /** One plate. @param {(S: object) => string} draw @param {object} [more] */
@@ -397,7 +398,7 @@ export const PLATES = {
     (S) => {
       const far = (w) => w.mode === "fight";
       const shots = [
-        S.fight(900, 930, "market", 5, (w, d) => d.time > 8 && far(w) && w.foes.length > 3),
+        S.fight(900, 930, "market", 5, (w) => full(w, 3, 1) && w.foes.some((f) => f.kind === "bearer" && f.y < 6)),
         S.fight(900, 780, "quay", 3, (w) => w.mode === "held" && (window.heldFor = (window.heldFor ?? 0) + 1) > 16),
         S.fight(900, 780, "pier", 4, (w, d) => d.time > 14 && far(w) && w.orbs.length > 12),
         S.fight(900, 780, "betelgeuse", 4, (w) => w.mode === "strike"),
@@ -411,6 +412,121 @@ export const PLATES = {
         box(1360, 605, 440, 595, shots[4], "Antarès") +
         '<div class="abs" style="left:0;top:900px;width:900px;height:300px;padding:44px 80px 0;background:#0a090b"><p class="kicker">En jeu</p><h1 style="margin:14px 0 14px;font-size:62px">La planche en mouvement</h1><p class="small" style="width:660px">Images prises pendant de vrais combats, joués par un robot. Le trait est redessiné douze fois par seconde, la caméra reste fluide.</p></div>' +
         folio("14")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "15-equipage": plate(
+    (S) => {
+      const at = (x, y, w, h, air, cap, line, draw) =>
+        box(
+          x,
+          y,
+          w,
+          h,
+          S.shoot(w * 2, h * 2, (t) => (t.air(air, { way: [-0.55, 0.6, 0.55], key: 1.15 }), t.back("city", 0.2), draw(t))),
+          cap + " : " + line,
+        );
+      const fish = [
+        [-0.3, 0.55, 0.5],
+        [0.28, 0.62, -0.4],
+        [0.62, 0.18, -0.9],
+        [-0.62, 0.05, 0.9],
+        [-0.18, 0.06, 0.2],
+        [0.24, -0.26, -0.2],
+        [-0.42, -0.5, 0.5],
+        [0.52, -0.6, -0.4],
+      ];
+      const spine = [
+        [0.17, 0.4, 0.1],
+        [0.27, 0.57, 0.45],
+        [0.2, 0.73, 1.1],
+        [-0.02, 0.8, 1.6],
+        [-0.24, 0.76, 2],
+        [-0.4, 0.62, 2.5],
+      ];
+      return (
+        '<div class="abs" style="left:80px;top:52px;width:1640px"><p class="kicker">Bestiaire</p><h1 style="margin-top:14px">L\'équipage noyé</h1><p class="small" style="position:absolute;right:0;top:8px;width:640px">Six ennemis venus du port. Chacun garde un reste de l\'évacuation, et sa silhouette dit comment lui répondre : ce qui est couvert, ce qui est nu, ce qui brille, ce qui relie.</p></div>' +
+        at(80, 196, 540, 450, "neon", "Battant", "sa porte arrête tout, son dos est nu", (t) =>
+          t.body("bearer", 0, 0.02, 0.62, [0.16, 0.42, 0.02], { seed: 1 }),
+        ) +
+        at(630, 196, 540, 450, "verdigris", "Alevins", "rien tout seuls, une mâchoire ensemble", (t) =>
+          fish.forEach(([x, y, r], i) => t.body("fry", x * 0.82, y * 0.9, 0.27, [0.1, r, r * 0.8], { seed: i })),
+        ) +
+        at(1180, 196, 540, 450, "tide", "Murène", "elle vient toujours après son ombre", (t) => {
+          spine.forEach(([x, y, a], i) => t.body("vertebra", x, y, 0.33 * (1 - i * 0.07), [0, 0, -a], { ...S.pigments.eel, seed: i }));
+          t.body("eel", 0.02, -0.12, 0.56, [0.1, 0.35, -0.3], { seed: 2 });
+        }) +
+        at(80, 656, 540, 450, "mint", "Passeur", "il ramène ceux que tu abats", (t) =>
+          t.body("ferrier", 0, -0.04, 0.5, [0.06, -0.3, 0.05], { seed: 3 }),
+        ) +
+        at(630, 656, 540, 450, "sodium", "Naufrageur", "plus il a volé, plus il brille", (t) =>
+          t.body("thief", 0, 0.04, 0.58, [0.12, 0.28, 0], { seed: 4 }),
+        ) +
+        at(1180, 656, 540, 450, "iris", "Amarrés", "une seule corde pour deux", (t) => {
+          t.body("moored", -0.58, 0, 0.48, [0.1, 0.35, 0.1], { seed: 5 });
+          t.body("moored", 0.58, 0, 0.48, [0.1, -2.8, -0.1], { seed: 6 });
+        }) +
+        '<svg class="abs" style="left:1180px;top:656px" width="540" height="450"><path d="M128 222Q270 372 412 222" fill="none" stroke="#070708" stroke-width="15"/><path d="M128 222Q270 372 412 222" fill="none" stroke="#ece4d5" stroke-width="8" stroke-dasharray="13 3"/></svg>' +
+        folio("15")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "16-depouilles": plate(
+    (S) => {
+      // Those of the last two nights are a surprise: they are not on the plate.
+      const all = [
+        ["mask", "Masque"],
+        ["horned", "Cornu"],
+        ["pilgrim", "Pèlerin"],
+        ["lantern", "Lanterne"],
+        ["bearer", "Battant"],
+        ["fry", "Alevins"],
+        ["bell", "Cloche"],
+        ["weaver", "Fileuse"],
+        ["watcher", "Veilleur"],
+        ["buoy", "Bouée"],
+        ["eel", "Murène"],
+        ["ferrier", "Passeur"],
+        ["thief", "Naufrageur"],
+        ["wagon", "Wagon"],
+        ["moored", "Amarrés"],
+      ];
+      const hues = { pale: "#cce0f0", bone: "#ece4d5", gold: "#e8a93a", violet: "#b592f0", jade: "#56c9a5" };
+      const card = ([foe, who], i) => {
+        const s = S.spoil(foe);
+        const c = hues[s.hue];
+        return (
+          '<div class="abs" style="left:' +
+          (80 + (i % 5) * 330) +
+          "px;top:" +
+          (232 + Math.floor(i / 5) * 300) +
+          'px;width:318px;text-align:center">' +
+          '<svg width="150" height="150" viewBox="-20 -20 40 40"><circle r="19" fill="' +
+          c +
+          '" opacity=".16"/><circle r="16" fill="#070708"/><circle r="14.6" fill="none" stroke="' +
+          c +
+          '" stroke-width="1.7"/><path transform="translate(-9 -9) scale(.75)" fill="' +
+          c +
+          '" fill-rule="evenodd" d="' +
+          s.glyph +
+          '"/></svg>' +
+          '<h2 style="color:' +
+          c +
+          ';margin:2px 0 5px">' +
+          s.name +
+          '</h2><p class="small" style="padding:0 14px">' +
+          s.text +
+          '</p><p class="small" style="opacity:.72">' +
+          who +
+          "</p></div>"
+        );
+      };
+      return (
+        '<div class="abs" style="left:80px;top:52px;width:1640px"><p class="kicker">Bestiaire</p><h1 style="margin-top:14px">Ce qu\'ils laissent</h1><p class="small" style="position:absolute;right:0;top:8px;width:640px">Un ennemi pris dans une constellation laisse son pouvoir, et il agit dès qu\'on le touche. Un dessin plein, une couleur, jamais de rouge : ce qui se ramasse ne ressemble pas à ce qui blesse.</p></div>' +
+        all.map(card).join("") +
+        folio("16")
       );
     },
     { tone: "ink" },
@@ -441,9 +557,9 @@ export const PLATES = {
     (S) =>
       [
         ["betelgeuse", 4, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 6],
-        ["antares", 6, (w, d) => d.time > 16 && w.mode === "fight" && w.orbs.length > 8],
+        ["dam", 4, (w) => full(w, 5, 2)],
         ["mira", 5, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 8],
-        ["capella", 8, (w, d) => d.time > 19 && w.mode === "fight" && w.orbs.length > 8],
+        ["roof", 3, (w) => full(w, 4, 1) && w.orbs.length > 3],
         ["algol", 5, (w, d) => d.time > 14 && w.mode === "fight" && w.orbs.length > 8],
       ]
         .map(([f, seed, until], i) => box(i * 362, 0, 352, 640, S.fight(704, 1280, f, seed, until)))

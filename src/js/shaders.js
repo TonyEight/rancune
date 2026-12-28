@@ -290,7 +290,7 @@ out vec2 vP;flat out vec4 vLook;flat out float vSeed;flat out vec2 vHalf;
 void main(){vP=aCorner.xy;vLook=aLook;vSeed=aSeed;vHalf=aBox.xy;float c=cos(aBox.z),s=sin(aBox.z);vec2 q=aCorner.xy*aBox.xy;
   gl_Position=uView*vec4(aAt+vec3(q.x*c-q.y*s,q.x*s+q.y*c,0.),1.);}`,
   fragment: `${LIGHT}
-in vec2 vP;flat in vec4 vLook;flat in float vSeed;flat in vec2 vHalf;out vec4 color;uniform float uTime,uBeat,uDay;
+in vec2 vP;flat in vec4 vLook;flat in float vSeed;flat in vec2 vHalf;out vec4 color;uniform float uTime,uBeat,uDay;uniform sampler2D uGlyphs;
 const vec3 INK=vec3(.028,.027,.031),BONE=vec3(.95,.92,.85),RED=vec3(.85,.07,.075),PALE=vec3(.82,.91,.97),GOLD=vec3(.93,.66,.18),VIOLET=vec3(.60,.40,.88),JADE=vec3(.27,.70,.55);
 vec3 ofHue(float c){if(uDay>.5&&c>.5&&c<3.5)return c<1.5?vec3(.07,.25,.42):c<2.5?INK:BONE;return c<.5?RED:c<1.5?PALE:c<2.5?BONE:c<3.5?INK:c<4.5?GOLD:c<5.5?VIOLET:JADE;}
 void main(){
@@ -312,6 +312,12 @@ void main(){
   else if(kind==5){float f=fwidth(vP.x);float st=step(.5,fract(vP.x*vHalf.x*1.1-uTime*2.4));a=(.16+.20*st)*smoothstep(1.,.6,abs(vP.y))*t;}
   else if(kind==6){a=smoothstep(1.,.96,r)*t*(.45+.55*step(.5,fract((vP.x*vHalf.x+vP.y*vHalf.y)*2.2)));a+=smoothstep(.05,.03,abs(r-.95));}
   else if(kind==7){float th=.10+vSeed,f=fwidth(r)*1.2;float an=fract(atan(vP.x,vP.y)/TAU+1.);a=smoothstep(th+f,th,abs(r-.86))*step(an,t);}
+  else if(kind==8){
+    /* A spoil: its drawing in its colour, on a disc of ink. */
+    if(uDay>.5)c=vLook.z<1.5?PALE:vLook.z<2.5?BONE:c;
+    vec2 q=clamp(vP*.72,-.5,.5)+.5;vec2 cell=vec2(mod(t+.5,5.)-.5,floor((t+.5)/5.));
+    float g=texture(uGlyphs,(cell+vec2(q.x,1.-q.y))/vec2(5.,4.)).a;
+    a=smoothstep(1.,1.-w,r);c=mix(INK,c,max(smoothstep(.35,.65,g),smoothstep(.09+w,.09,abs(r-.87))));}
   a*=vLook.w;color=vec4(c*a,a);
 }`,
 };

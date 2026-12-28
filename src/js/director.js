@@ -15,6 +15,7 @@ import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, s
 import { HULLS, PIGMENTS } from "./pigments.js";
 import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
+import { createDrowned } from "./drowned.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
 import { constellation, LANDING, prey } from "./world.js";
@@ -304,11 +305,13 @@ export function createDirector(stage, taste) {
   };
   Object.assign(d, { sparks, smoke, cut, lightning, shock, lamp, freeze, tremble, strike, stare, bit });
   const spectacle = createSpectacle(d, stage);
+  const drowned = createDrowned(d, stage, (...a) => aura(...a));
 
   // --- What each event shows --------------------------------------------------------------------
 
   const shows = {
     ...spectacle.shows,
+    ...drowned.shows,
     fire(e) {
       bit(FX.glow, e.x, e.y, { w: 0.5, h: 0.7, life: 0.06, hue: HUE.pale, power: 0.8 });
     },
@@ -1219,6 +1222,7 @@ export function createDirector(stage, taste) {
 
   /** Bodies of the enemies met after the first evening. */
   const NEW = {
+    ...drowned.bodies,
     buoy(w, f, look, hue) {
       const k = 0.4 + 0.6 * (f.charge || 0);
       stage.model("buoy", place([f.x, f.y, 0], [0.12, f.t * 0.6 + f.id, f.turn], f.size), { ...look, glow: look.glow.map((v) => v * k) });
@@ -1339,6 +1343,12 @@ export function createDirector(stage, taste) {
     quill: "quill",
     vertebra: "vertebra",
     sting: "sting",
+    bearer: "bearer",
+    thief: "thief",
+    ferrier: "ferrier",
+    fry: "fry",
+    eel: "eel",
+    moored: "moored",
   };
 
   /** Paint kept by the pieces of a body. */
@@ -1448,6 +1458,7 @@ export function createDirector(stage, taste) {
       for (const [id, m] of d.muscles) if (m.seen < d.time) d.muscles.delete(id);
       aimed(w);
       spectacle.draw(w);
+      drowned.draw(w, me);
       for (const x of w.shots)
         stage.fx.add(x.x + x.vx * lead, x.y + x.vy * lead, 0.2, 0.62, 0.115, Math.atan2(x.vy, x.vx), 0, FX.trail, 0, HUE.pale, 1.25, x.x);
       for (const o of w.orbs) {
@@ -1786,6 +1797,8 @@ export function createDirector(stage, taste) {
             0.9,
             0.3,
           );
+      } else if (z.rope && z.live) {
+        stage.signs.add(cx, cy, 0, l, 0.34, a, 0, SIGN.line, 1, HUE.red, 1, d.time % 1);
       } else if (z.thread && z.live) {
         stage.signs.add(cx, cy, 0, l, 0.075, a, 0, SIGN.line, 1, HUE.red, 1, d.time % 1);
       } else if (z.scale) {

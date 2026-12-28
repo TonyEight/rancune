@@ -5,9 +5,10 @@
  * the settings of the picture (camera, star, ink), the stage draws them and forgets the lists.
  */
 import { airCopy } from "./airs.js";
+import { GLYPHS } from "./glyphs.js";
 import { FACE, FACE_DEPTH } from "./faces.js";
 import { loadPeople } from "./people.js";
-import { batch, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
+import { batch, glyphTexture, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
 import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY } from "./shaders.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
 
@@ -21,7 +22,7 @@ export const FIELD_Y = 8.5;
 export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trail: 6, chip: 7, ink: 8 };
 
 /** Codes of the signs, in the order of the Signs program. */
-export const SIGN = { orb: 0, needle: 1, sigil: 2, line: 3, ring: 4, danger: 5, zone: 6, arc: 7 };
+export const SIGN = { orb: 0, needle: 1, sigil: 2, line: 3, ring: 4, danger: 5, zone: 6, arc: 7, glyph: 8 };
 
 /** Colours of light: enemy, Algol, bone, ink, then the ones of the other stars. Gold is also the one of embers. */
 export const HUE = { red: 0, pale: 1, bone: 2, ink: 3, gold: 4, violet: 5, jade: 6 };
@@ -153,6 +154,7 @@ export function createStage(canvas, modelData, peopleData) {
   const models = loadModels(gl, modelData);
   const people = loadPeople(gl, peopleData);
   people.fasten(models.josue, "josue");
+  const glyphs = { unit: 6, texture: glyphTexture(gl, Object.values(GLYPHS)) };
   const shade = { unit: 5, ...shadowTarget(gl, SHADE * 2, SHADE) };
   const make = (s) => program(gl, s.vertex, s.fragment, s.attributes);
   const [mesh, sky, city, disc, effects, signs, blur, ink, gaze, face] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE, FACE].map(
@@ -566,7 +568,7 @@ export function createStage(canvas, modelData, peopleData) {
 
     gl.enable(gl.BLEND);
     gl.useProgram(signs.p);
-    set(gl, signs.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat, uDay: look.day });
+    set(gl, signs.u, { uNoise: noise, uGlyphs: glyphs, uView: stage.view, uTime: time, uBeat: beat, uDay: look.day });
     stage.signs.draw();
     if (look.gaze) {
       gl.useProgram(gaze.p);

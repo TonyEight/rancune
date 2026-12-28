@@ -6,7 +6,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { FINE, LEVELS } from "../src/js/levels.js";
 import { PAGES, STAR_PAGES } from "../src/js/pages.js";
-import { OATHS, RELICS } from "../src/js/boosts.js";
+import { OATHS } from "../src/js/boosts.js";
+import { SPOILS } from "../src/js/spoils.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { RITES } from "../src/js/rites.js";
 import { SHARDS } from "../src/js/build.js";
@@ -56,7 +57,7 @@ test("house typography: plain dashes, quotes and dots, no ampersand between word
 
 test("every character of the texts exists in the embedded fonts", () => {
   const texts =
-    JSON.stringify([story, PAGES, STAR_PAGES, NIGHTS, RITES, SHARDS, OATHS, RELICS, LEVELS, FINE]) +
+    JSON.stringify([story, PAGES, STAR_PAGES, NIGHTS, RITES, SHARDS, OATHS, SPOILS, LEVELS, FINE]) +
     html.replace(/<script[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>/g, "");
   const strange = [...new Set(texts)].filter((c) => !/[\u0020-\u007e\u00a0\u00b0\u00c0-\u00ff\u0152\u0153\u016b\u00d7\n\r\t]|怨/.test(c));
   assert.deepEqual(strange, []);

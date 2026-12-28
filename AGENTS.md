@@ -39,7 +39,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Every push needs a new title at the head of `CHANGELOG.md`, documentation included: the hook only renumbers a title that is not on `origin/main` yet. Run `npm test` before pushing, it checks the number.
 - The day exchanges ink and paper: a colour written by hand in the style sheet disappears there. Use the variables.
 - A list that can be taller than a small phone is never centred with `justify-content`: its top becomes unreachable.
-- `windup()` in `counter.js` is the only source of the moment before an attack: the drawing and the counter both read it. A new enemy needs its line in `WINDS`, and a danger it announces needs `by: its id`, or the counter leaves the danger behind.
+- `windup()` in `counter.js` is the only source of the moment before an attack: the drawing and the counter both read it. A new enemy needs its line in `WINDS`, and a danger it announces needs `by: its id`, or the counter leaves the danger behind. It also needs its spoil in `LEFT` (`spoils.js`) with a drawing in `glyphs.js`, and its first night: a new enemy comes alone the first time (`alone` in `fights.js`), then among others.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
 - `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
@@ -63,7 +63,8 @@ Reopen one only for a new fact, and name that fact.
 - Difficulty never closes a place, a rite or an ending.
 - One gesture in a fight, 27/12/2026: the thumb put back strikes with three marks, pierces with less. It replaces the dodge by a flick, which the owner found rare in this kind of game and badly placed. Never add a second gesture for it.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act, a ship of black glass. The owner found the former picture monotonous and the bone ship soft.
-- The art book never shows the last two nights: no `ash` nor `noon` air.
+- Spoils, 28/12/2026: they act as soon as they are taken and nothing is stored. The way an enemy falls decides what it leaves: embers for needles, the spoil for a constellation, a stronger one for a riposte. Three effects at most, never red. Masks and horned ones stay under 35 % of the ordinary enemies.
+- The art book never shows the last two nights: no `ash` nor `noon` air, no spoil of an enemy that only lives there.
 - Faces, 27/12/2026: the heads start from MakeHuman (public domain, CC0) and are prepared in Blender, at the request of the owner, who found the ones sculpted by formulas erratic and Nova not feminine. Real proportions first, then one exaggerated feature per person. Only its data, never its code (AGPL). The owner approved the result in 3.4.0, ink of the emotions included: it is the reference for a new face.
 - Everything is drawn and synthesised by the page: no image and no audio file. It is what keeps the picture in one hand and the weight low.
 - No runtime dependency, no measurement of the player, no compulsory account. One other site is allowed since 27/12/2026, at the request of the owner: the Google Drive of the player, only if `site.json` carries an identifier and only when the player asks. Never a server of ours, never a wider right than `drive.appdata`, never a client secret in the repository.
