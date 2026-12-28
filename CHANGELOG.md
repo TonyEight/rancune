@@ -2,6 +2,12 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 4.0.1, la survie remesurée
+
+### Corrections
+
+- Le guide d'équilibrage donne la survie mesurée sur les règles livrées : 600 tentatives, aucune bloquée. Il dit aussi que les étoiles ont été réglées en deux fois. Le jeu ne change pas.
+
 ## 28/12/2026 - Version 4.0.0, l'envie de se battre
 
 ### Évolutions

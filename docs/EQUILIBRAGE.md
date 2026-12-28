@@ -122,7 +122,7 @@ Mue et Absence protègent plus qu'elles ne frappent, et cette mesure compte surt
 | Habituel | -0,2 | -1,2 | +1,6 | +1,6 |
 | Expert | 0 | -1,4 | +0,1 | +1,1 |
 
-La première mesure a montré deux choses. Huit retournements revenaient trop vite, et une étoile sans membres gardait la vitesse que ses pertes lui avaient donnée. Une seule correction a suivi : ces retournements sont espacés, chaque étoile nue a son propre rythme, Antarès a un peu moins de vie et le regard d'Algol laisse un passage. Les sept étoiles et les huit lieux ont été rejoués, le reste non.
+La première mesure a montré deux choses. Huit retournements revenaient trop vite, et une étoile sans membres gardait la vitesse que ses pertes lui avaient donnée. Ces retournements ont été espacés, chaque étoile nue a reçu son propre rythme et Antarès a perdu un peu de vie, puis les sept étoiles et les huit lieux ont été rejoués. Ce passage a révélé un défaut : une étoile pouvait garder l'oeil fermé une fois ses membres perdus. Il a été corrigé, le regard d'Algol laisse un passage de plus, et les sept étoiles ont été rejouées une seconde fois. Les autres combats gardent leur première mesure.
 
 Il reste 41 écarts de plus de 15 points sur 408 : 5 en Veille, 11 en Cruel, 25 en Sans aube.
 
@@ -143,11 +143,11 @@ Il reste 41 écarts de plus de 15 points sur 408 : 5 en Veille, 11 en Cruel, 25 
 
 | Robot | Vague médiane | Durée médiane | Tentatives arrivées à la vague 60 |
 | --- | --- | --- | --- |
-| Malhabile | 16 | 7 min 40 | 1 % |
-| Habituel | 25 | 14 min 55 | 9 % |
-| Expert | 31 | 22 min 16 | 20 % |
+| Malhabile | 16 | 8 min 25 | 1 % |
+| Habituel | 23 | 13 min 22 | 20 % |
+| Expert | 28 | 17 min 38 | 37 % |
 
-Aucune règle ne bloque une vague. Trois tentatives sur 600 sont restées plus de sept minutes sur la même, après la vague 50 : l'ennemi avait trop de vie, jusqu'à 58 000 points. Sa vie monte maintenant moins vite que son danger à partir de là, et ces trois tentatives vont au bout. Les 600 n'ont pas été rejouées après ce réglage.
+Aucune des 600 tentatives ne se bloque, avec les règles livrées. Un premier passage en avait trouvé trois restées plus de sept minutes sur la même vague, après la vague 50 : l'ennemi avait trop de vie, jusqu'à 58 000 points. Sa vie monte maintenant moins vite que son danger à partir de là. En échange, un joueur bien équipé va plus loin : un expert sur trois atteint la vague 60.
 
 ### Les renforts
 
