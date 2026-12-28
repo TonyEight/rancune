@@ -138,18 +138,18 @@ async function beginning(mode) {
   await click(page, "Fermer");
   await click(page, "Signer");
   await screen(page, "dialogue");
-  assert.match(await page.locator(".words .sr").textContent(), /Quand une étoile meurt, elle tombe/);
+  assert.match(await page.locator(".words .sr").textContent(), /Port-Sel était une ville/);
   // One touch shows the whole line, the next one goes on.
   for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
   assert.equal(await reads(page, ".who"), "Ilan Vesper");
-  assert.match(await reads(page, ".before"), /Les Veilleurs/, "the previous line stays in sight");
+  assert.match(await reads(page, ".before"), /La ville est restée vide/, "the previous line stays in sight");
   await click(page, "Réplique précédente");
-  assert.match(await page.locator(".words .sr").textContent(), /Les Veilleurs/);
+  assert.match(await page.locator(".words .sr").textContent(), /La ville est restée vide/);
   await click(page, "Relire");
-  assert.match(await page.locator("dialog .log").innerText(), /Quand une étoile meurt[\s\S]*Ilan Vesper/);
+  assert.match(await page.locator("dialog .log").innerText(), /Port-Sel était une ville[\s\S]*Ilan Vesper/);
   await click(page, "Fermer");
-  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "6", "six lines before flying");
-  for (let i = 0; i < 40 && (await page.locator("#screen.dialogue").count()); i++)
+  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "13", "one short scene before flying");
+  for (let i = 0; i < 80 && (await page.locator("#screen.dialogue").count()); i++)
     await page
       .getByRole("button", { name: "Suite" })
       .click({ timeout: 2000 })
@@ -186,7 +186,7 @@ async function beginning(mode) {
   assert.deepEqual(met, Object.keys(moves));
 
   await screen(page, "dialogue");
-  assert.equal(await page.locator(".count").innerText(), "1 / 3");
+  assert.equal(await page.locator(".count").innerText(), "1 / 4");
   await skipTo(page, "choice");
   await click(page, /^Récit/);
   await screen(page, "chapter");
@@ -219,7 +219,7 @@ const journeys = {
     await click(page, "Réduire les éclats");
     await click(page, "Signer");
     await click(page, "Passer");
-    assert.match(await page.locator(".recap").innerText(), /sa soeur Nova/);
+    assert.match(await page.locator(".recap").innerText(), /Nova, la soeur d'Ilan/);
     await click(page, "Continuer");
     await page.locator("#coach .step").waitFor();
     await page.locator("#coach button").click();

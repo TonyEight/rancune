@@ -226,12 +226,17 @@ const count = (lines) =>
     .split(/\s+/)
     .filter((w) => /[\p{L}\d]/u.test(w)).length;
 
-test("the player flies after six lines and seventy words, and the rest of the beginning comes in small pieces", () => {
+test("the player flies after one short scene, and the rest of the beginning comes in small pieces", () => {
   const [first, ...others] = story.PROLOGUE;
-  assert.ok(first.lines.length <= 6 && count(first.lines) <= 70, `${first.lines.length} lines, ${count(first.lines)} words`);
+  assert.ok(first.lines.length <= 14 && count(first.lines) <= 210, `${first.lines.length} lines, ${count(first.lines)} words`);
   const said = first.lines.map((l) => l[1]).join(" ");
-  // Who he is, what he looks for, what falls from the sky.
-  assert.match(said, /étoile meurt, elle tombe[\s\S]*Ilan Vesper[\s\S]*Je cherche ma soeur, Nova/);
+  // Each thing is explained before it is needed: the place, the man, his reason, the closed door, the pact, the star.
+  assert.match(
+    said,
+    /Port-Sel[\s\S]*Ilan Vesper[\s\S]*secouriste, dans ce port[\s\S]*Nova est restée ici[\s\S]*fermée[\s\S]*Ça se signe[\s\S]*Algol/,
+  );
+  const met = first.lines.findIndex(([who]) => who === "algol");
+  assert.ok(first.lines[met - 1][1].includes("étoile finit par descendre"), "the star is seen coming before it speaks");
   for (const p of [...others, { lines: NIGHTS[0].opening, recap: NIGHTS[0].recap }]) assert.ok(p.lines.length <= 6, p.recap);
   for (const { recap } of [...story.PROLOGUE, NIGHTS[0]]) assert.equal(recap.match(/[.!?](\s|$)/g).length, 2, recap);
 });

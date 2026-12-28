@@ -21,42 +21,60 @@ export const NAMES = {
 export const PROLOGUE = [
   {
     lines: [
-      [null, "Quand une étoile meurt, elle tombe. Là où elle tombe, il ne reste rien : ni maisons, ni gens."],
-      [null, "Les Veilleurs montent l'arrêter. Chacun signe avec une petite étoile : elle prête sa force, il cède un morceau de lui."],
-      ["ilan tired", "Ilan Vesper. J'étais secouriste. Je cherche ma soeur, Nova."],
-      ["algol", "Et moi, Algol. Je serai ton vaisseau et ton arme."],
-      ["ilan doubt", "Et le prix ?"],
-      ["algol", "Un oeil. Pour commencer."],
+      [null, "Port-Sel était une ville au bord de l'eau. Il y a deux ans, une étoile est tombée vers elle, et on l'a vidée en une nuit."],
+      [null, "Là où une étoile touche le sol, il ne reste rien. Celle-là s'est arrêtée juste avant. Personne ne sait pourquoi."],
+      [null, "La ville est restée vide. Ce soir, un homme descend sur le quai, seul."],
+      [
+        "ilan tired",
+        "Je m'appelle Ilan Vesper. J'étais secouriste, dans ce port. Cette nuit-là, je faisais monter les gens dans le dernier bac.",
+      ],
+      ["ilan sad", "Ma soeur Nova est restée ici. Je viens la chercher."],
+      [
+        "dorn hard",
+        "Commandante Dorn. La ville est fermée, Vesper. Seuls les Veilleurs y entrent : ils arrêtent les étoiles en plein ciel.",
+      ],
+      ["ilan hard", "Alors je deviens Veilleur."],
+      ["dorn doubt", "Ça se signe avec une étoile encore en vie. Elle vous prête sa force. Vous lui cédez un morceau de vous."],
+      [
+        null,
+        "Sur le toit de la tour, on éteint les lampes et on attend. Une petite étoile finit par descendre. Au milieu, il y a un oeil.",
+      ],
+      ["algol", "Bonsoir, Ilan. Je m'appelle Algol. De là-haut, je ne fais que regarder. Et c'est toi que je regarde, depuis longtemps."],
+      ["ilan doubt", "Qu'est-ce que tu veux ?"],
+      ["algol", "Un oeil, pour commencer. En échange, je serai ton vaisseau, ton arme, et la voix dans ta tête."],
+      ["ilan", "Prends-le."],
     ],
     recap:
-      "Une étoile qui meurt tombe, et il ne reste rien là où elle tombe. Pour l'arrêter et retrouver sa soeur Nova, Ilan donne un oeil à Algol, qui devient son vaisseau.",
+      "Il y a deux ans, une étoile a fait vider Port-Sel en une nuit, et Nova, la soeur d'Ilan, n'en est jamais partie. Pour entrer dans la ville fermée et la chercher, Ilan cède un oeil à une petite étoile, Algol, qui devient son vaisseau.",
   },
   {
     lines: [
-      ["algol", "Voilà. Ton oeil est à moi. Tu n'as rien senti ?"],
-      ["ilan", "Non."],
-      ["algol", "Tant mieux. Tu me diras, plus tard, s'il te manque autre chose."],
+      ["algol", "Voilà, tu voles. Et ton oeil est à moi. Tu n'as rien senti ?"],
+      ["ilan doubt", "Non. Pourquoi m'avoir choisi, moi ?"],
+      ["algol", "Tu dors mal, depuis deux ans. Je voulais voir ça de près."],
+      ["algol", "Tu me diras, plus tard, s'il te manque autre chose."],
     ],
-    recap: "Algol a pris un oeil à Ilan, qui n'a rien senti. Elle le prévient : il lui manquera peut-être autre chose.",
+    recap:
+      "Algol a choisi Ilan parce qu'il dort mal depuis deux ans. Elle le prévient : en plus de son oeil, il lui manquera peut-être autre chose.",
   },
   {
     lines: [
       [
         "dorn hard",
-        "Vesper, sur votre canal privé. C'est vous qui chargiez le bac, ici, la nuit de l'évacuation. Rappelez-moi les chiffres.",
+        "Dorn, à la radio. Ce quai, vous le connaissez, Vesper. C'est ici que vous chargiez le bac. Rappelez-moi les chiffres.",
       ],
-      ["ilan tired", "Il y a deux ans. Cent une personnes sur le quai, un seul bac, soixante places."],
+      ["ilan tired", "Cent une personnes. Un seul bac. Soixante places."],
       ["dorn hard", "Et aux quarante et une autres, vous avez dit quoi ?"],
       ["ilan tired", "Que le suivant arrivait."],
-      ["dorn hard", "Il n'y avait pas de suivant. Je vous l'avais dit moi-même, à la radio."],
+      ["dorn hard", "Il n'y avait pas de suivant. Je vous l'avais dit moi-même, sur cette fréquence."],
       ["ilan sad", "Je sais."],
     ],
     recap:
-      "Il y a deux ans, Ilan chargeait le bac de Port-Sel : soixante places pour cent une personnes. Aux quarante et une autres, il a dit que le suivant arrivait, alors que Dorn lui avait assuré le contraire.",
+      "La nuit où l'on a vidé la ville, Ilan avait soixante places pour cent une personnes. Aux quarante et une autres, il a dit que le suivant arrivait, alors que Dorn lui avait assuré le contraire.",
   },
   {
     lines: [
-      ["dorn", "On ne les a jamais retrouvés, vos quarante et un. Aucun."],
+      ["dorn", "Vos quarante et un du quai, on ne les a jamais retrouvés. Aucun."],
       ["dorn tired", "Votre soeur avait une place sur ce bac. Elle n'est pas montée."],
       ["dorn hard", "Elle a signé chez nous, la même nuit. Et elle ne répond plus."],
       ["ilan sad", "C'est pour elle que je suis là."],

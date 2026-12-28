@@ -22,7 +22,10 @@ export const NIGHTS = [
     aim: "Retrouver la trace des quarante et une personnes restées sur le quai.",
     hours: 7,
     opening: [
-      ["dorn hard", "Commandante Dorn. Cinq étoiles vont tomber sur Port-Sel, une par nuit. En face, neuf mille personnes dorment."],
+      [
+        "dorn hard",
+        "Vous voilà Veilleur. Cinq étoiles vont tomber sur Port-Sel, une par nuit. En face, de l'autre côté de l'eau, neuf mille personnes dorment.",
+      ],
       [
         "dorn tired",
         "La ville est vide depuis deux ans. Ce qui bouge encore, ce sont des rancunes : ce qui reste de ceux que tout le monde a oubliés.",
@@ -1392,7 +1395,7 @@ export const NIGHTS = [
               [null, "Ça revient d'un seul coup, comme on tombe. Son rire. Ses dents. Sa main qui lâche la tienne."],
               ["ilan shock", "Lou. Ma fille s'appelle Lou."],
               ["ilan tender", "Elle est montée. Avec le soixantième billet. Elle est vivante, de l'autre côté."],
-              ["algol", "Oui. Et depuis deux ans, personne ne se souvient d'elle plus d'une journée. C'est ce que tu as signé."],
+              ["algol", "Oui. On l'oublie d'un jour à l'autre, et j'ai mangé aussi les deux années d'avant. C'est ce que tu as signé."],
             ],
           },
           {

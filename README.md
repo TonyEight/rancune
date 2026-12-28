@@ -18,7 +18,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 
 ## Ce qu'on y fait
 
-- **Apprendre en volant** : six répliques, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
+- **Apprendre en volant** : une courte scène, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
 - **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
 - **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs, dans le sens de ton mouvement. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
 - **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.

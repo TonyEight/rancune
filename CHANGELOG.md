@@ -2,6 +2,18 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 3.8.0, un début qui se raconte
+
+### Évolutions
+
+- **Le début est une vraie scène** : pourquoi la ville est vide, ce qu'Ilan y faisait, pourquoi il revient, ce qu'est un pacte et comment Algol arrive.
+- **Algol a une raison** : elle dit pourquoi elle a choisi Ilan, juste après le premier vol.
+- Le joueur pilote après une minute de récit environ. Les morceaux suivants s'appuient sur ce qui a déjà été dit.
+
+### Corrections
+
+- Le récit explique pourquoi un souvenir perdu ce soir manque aussi dans le passé.
+
 ## 28/12/2026 - Version 3.7.0, le premier vol
 
 ### Évolutions

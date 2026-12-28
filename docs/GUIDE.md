@@ -2,7 +2,7 @@
 
 ## Le premier vol
 
-Une nouvelle partie commence par six répliques, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
+Une nouvelle partie commence par une scène d'une minute environ, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
 
 "Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
 

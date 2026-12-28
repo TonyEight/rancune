@@ -65,7 +65,7 @@ Reopen one only for a new fact, and name that fact.
 - The story is about a lie, not about good and evil: no moral label, no visible morality score, no character who is simply right.
 - Difficulty never closes a place, a rite or an ending.
 - One gesture in a fight, 27/12/2026: the thumb put back strikes with three marks, pierces with less. It replaces the dodge by a flick, which the owner found rare in this kind of game and badly placed. Never add a second gesture for it.
-- Beginning, 28/12/2026: the player flies after six lines and seventy words at most, then learns the five gestures by making them. The rest of the prologue comes in pieces of six lines at most between two moments of play. The owner found twenty-five lines in a row far too long: they make one want to press "Passer".
+- Beginning, 28/12/2026: one scene of about a minute (fourteen lines and 210 words at most), then the five gestures learnt by making them. The rest of the prologue comes in pieces of six lines at most between two moments of play. The owner found twenty-five lines in a row far too long, then six lines too brutal: each thing needs its cause, and a character is seen arriving before speaking.
 - Breakthrough, 28/12/2026: the direction of the movement decides, and the automatic target only serves whoever does not move.
 - Powers, 28/12/2026: one card for all of them, in `cards.js` (effect, how much, when). The notebook never shows what is left to find.
 - Music, 28/12/2026: one theme per star, sixty seconds at least without a repeat, and the next part comes with a wave or a phase. The owner found a loop of fifteen seconds monotonous.
