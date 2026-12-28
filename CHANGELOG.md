@@ -2,6 +2,24 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 4.1.0, quatre pilotes, quatre armes
+
+### Évolutions
+
+- **Quatre pilotes en survie** : les aiguilles d'Ilan, la lame de Nova, le fil de Suri, le rayon d'un Veilleur. Le geste reste le même. Chacun arrive une fois croisé dans l'histoire.
+- **Des armes qui évoluent** : deux fois, avec un choix entre deux formes. Vagues 3 et 10 en survie, première et troisième étoile dans l'histoire. La coque permet d'essayer l'autre forme.
+- **Des renforts qui changent tout** : le troisième exemplaire, ou le deuxième pour la Coquille, déclenche un effet neuf. La carte l'annonce avant de choisir.
+- **Un défi par jour** : dix vagues identiques pour tous, un seul essai qui compte, une image du score à garder ou à montrer.
+- **Des rangs de C à S** : chaque combat gagné dit ce qui a manqué, et se rejoue depuis le carnet pour le rang seulement.
+- **Huit exploits**, huit peintures de coque à porter en survie.
+- **Un ciel qui se lit** : les ennemis gardent leurs distances, un arc doré désigne celui qui va attaquer, et les ennemis marqués portent un fin contour.
+- **Une défaite qui apprend** : l'écran montre l'instant figé, nomme l'attaque et donne sa parade.
+- La survie finit toujours : après la vague 25, plus rien ne soigne et chaque étoile ajoute une attaque au lieu de vie.
+
+### Corrections
+
+- Le guide d'équilibrage disait que la première nuit se joue sans rite. C'est faux : ses lieux en donnent.
+
 ## 28/12/2026 - Version 4.0.1, la survie remesurée
 
 ### Corrections

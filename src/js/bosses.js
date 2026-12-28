@@ -8,7 +8,7 @@ export const BOSSES = {
   hand: { life: 1900, r: 1.15, xp: 120, embers: 14, size: 1.5, boss: true, title: "La Main" },
   finger: { life: 230, r: 0.62, xp: 12, size: 0.9, share: 0.35, limb: true, embers: 3 },
   nova: { life: 1390, r: 0.8, xp: 160, embers: 14, size: 1.1, boss: true, title: "Nova" },
-  shade: { life: 1500, r: 0.8, xp: 220, embers: 14, size: 1, boss: true, title: "Ton ombre" },
+  shade: { life: 1950, r: 0.8, xp: 220, embers: 14, size: 1, boss: true, title: "Ton ombre" },
 };
 
 /** Where the fingers leave the palm: position, resting angle, length. Thumb first. */

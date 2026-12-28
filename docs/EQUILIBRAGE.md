@@ -96,7 +96,7 @@ Robot habituel, niveau Veille, dix parties par combat, moyenne par combat :
 | Dépouilles | 2,9 | 12,8 | 0 | 8,3 |
 | Accords | 0 | 6,2 | 0 | 5,8 |
 
-La première nuit se joue sans rite, sauf devant Bételgeuse : le joueur n'en a pas encore.
+Les robots jouent la première nuit sans rite, sauf devant Bételgeuse. Un vrai joueur en a plus tôt : la halle, la clinique et la jetée en donnent chacune un. Pour lui, cette nuit est donc un peu plus facile que dans ces tableaux.
 
 Sur 400 histoires simulées, le combat occupe **65 %** du temps : 46 minutes en vol, 25 minutes de lecture à 200 mots par minute. Il en occupait 44 %.
 
@@ -139,19 +139,36 @@ Il reste 41 écarts de plus de 15 points sur 408 : 5 en Veille, 11 en Cruel, 25 
 
 ## La survie
 
-200 tentatives par robot au niveau Veille, avec les pouvoirs d'un joueur arrivé à la quatrième nuit, arrêtées à la vague 60 :
+Pouvoirs d'un joueur arrivé à la quatrième nuit, niveau Veille, renforts et formes d'arme au hasard. Cent tentatives du robot habituel par pilote, 48 de l'expert :
 
-| Robot | Vague médiane | Durée médiane | Tentatives arrivées à la vague 60 |
+| Pilote | Habituel : vague médiane | Durée médiane | Expert : vague médiane | Durée médiane |
+| --- | --- | --- | --- | --- |
+| Ilan | 28 | 17 min 54 | 28 | 16 min 36 |
+| Nova | 28 | 17 min 54 | 28 | 17 min 18 |
+| Suri | 20 | 10 min 24 | 23 | 13 min 12 |
+| Un Veilleur | 22,5 | 11 min 06 | 26 | 14 min 36 |
+
+- **Aucun pilote n'écrase les autres** : chaque médiane du robot habituel reste à moins de 20 % de la moyenne des quatre (24,6). Suri est la plus exposée : son arme demande de bouger sans cesse.
+- **Un expert tient environ 16 minutes**, tous pilotes confondus. Suri et le Veilleur restent un peu en dessous de 15.
+- **La survie finit toujours** : aucune des 592 tentatives n'atteint la vague 60, contre 37 % de celles de l'expert en 4.0.1. Après la vague 25, plus rien ne soigne et chaque étoile ajoute une attaque au lieu de vie.
+- **Aucune ne se bloque.** Une première série en avait trouvé deux, avec Nova : le dernier ennemi restait en haut du ciel, hors de portée de sa lame. Les deux derniers ennemis d'une vague descendent maintenant vers le joueur.
+
+### Quatre façons de se battre
+
+Robot habituel, quatre tentatives par pilote, douze premières vagues :
+
+| Pilote | Distance à l'ennemi le plus proche | Ennemis touchés par tir | Ripostes pour cent abattus |
 | --- | --- | --- | --- |
-| Malhabile | 16 | 8 min 25 | 1 % |
-| Habituel | 23 | 13 min 22 | 20 % |
-| Expert | 28 | 17 min 38 | 37 % |
+| Ilan | 7,6 | 1,0 | 9 |
+| Nova | 3,4 | 1,8 | 20 |
+| Suri | 6,7 | 2,2 | 14 |
+| Un Veilleur | 7,3 | 3,8 | 11 |
 
-Aucune des 600 tentatives ne se bloque, avec les règles livrées. Un premier passage en avait trouvé trois restées plus de sept minutes sur la même vague, après la vague 50 : l'ennemi avait trop de vie, jusqu'à 58 000 points. Sa vie monte maintenant moins vite que son danger à partir de là. En échange, un joueur bien équipé va plus loin : un expert sur trois atteint la vague 60.
+Un tir est une aiguille, un coup de lame, un fil tant qu'il tient le même ennemi, ou un rayon. `npm run test:survival -- 4 pilots` refait ces deux mesures.
 
 ### Les renforts
 
-Chaque renfort a été pris à chaque fois qu'il était proposé, sur 40 tentatives du robot habituel :
+Mesure de la version 4.0.1, avant les effets du troisième exemplaire. Chaque renfort a été pris à chaque fois qu'il était proposé, sur 40 tentatives du robot habituel :
 
 | Renfort | Vague moyenne | Renfort | Vague moyenne |
 | --- | --- | --- | --- |

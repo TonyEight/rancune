@@ -1,5 +1,6 @@
 /** Between the fights: map of the night, hull of the ship, what someone asks, what the player receives. */
 import { airOfHour, airOfPlace, STAR_AIR, swatch } from "./airs.js";
+import { FORMS } from "./arms.js";
 import { OATHS } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
 import { answers } from "./cards.js";
@@ -333,6 +334,30 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
                 },
                 { class: "raise", "data-key": "mend", disabled: save.ashes < LIFE_COST },
               ),
+            // The forms already opened can be changed: trying the other one is half of the pleasure.
+            FORMS.needles.map(
+              (two, i) =>
+                hero.forms[i] &&
+                h(
+                  "fieldset.kit",
+                  {},
+                  h("legend", { text: i ? "Aiguilles, deuxième forme" : "Aiguilles, première forme" }),
+                  Object.entries(two).map(([k, f]) =>
+                    h(
+                      "button.chip",
+                      {
+                        type: "button",
+                        "data-key": k,
+                        "data-hue": "pale",
+                        "aria-pressed": String(hero.forms[i] === k),
+                        onclick: () => (audio.cue("seal"), (hero.forms[i] = k), keep(), draw(k)),
+                      },
+                      strong(f.name),
+                      h("small", { text: f.text }),
+                    ),
+                  ),
+                ),
+            ),
             main("Revenir à la carte", back),
           );
         };

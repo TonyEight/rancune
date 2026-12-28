@@ -94,7 +94,7 @@ export const STARS = {
   sol: {
     ...STAR,
     title: "Le soleil peint",
-    life: 6400,
+    life: 7300,
     bound: 6,
     look: "mask",
     xp: 600,
@@ -107,7 +107,7 @@ export const STARS = {
   vesper: {
     ...STAR,
     title: "Vesper",
-    life: 7500,
+    life: 8300,
     r: 1.6,
     size: 2.05,
     bound: 6,

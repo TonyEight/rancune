@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt et une planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -11,7 +11,7 @@
 | **Les machines** | [Le vaisseau](#8-le-vaisseau), [ses détails](#9-lisible-à-60-pixels) |
 | **La rancune** | [Le bestiaire](#10-le-bestiaire), [l'équipage noyé](#15-léquipage-noyé), [les dépouilles](#16-ce-quils-laissent), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
 | **La ville** | [Les ambiances](#12-douze-ambiances), [Port-Sel](#13-port-sel) |
-| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement), [les membres et les greffes](#18-trancher-puis-porter), [les retournements](#19-le-lieu-se-retourne) |
+| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement), [les membres et les greffes](#18-trancher-puis-porter), [les retournements](#19-le-lieu-se-retourne), [les armes](#20-quatre-armes) |
 
 ## Trois règles
 
@@ -147,12 +147,18 @@ Chaque membre porte une attaque. Tranché, il tombe. Traversé, il se greffe à 
 
 Chaque lieu a un moment où il se met de la partie. Le dessin ne dit qu'une chose : où l'on peut encore voler. Un trait clair borne le ciel, une zone se remplit avant de frapper, et la lumière désigne l'abri ou le danger.
 
+## 20. Quatre armes
+
+![Les quatre pilotes en combat, deux formes chacun : aiguilles, lame, fil et rayon](20-armes.webp)
+
+Le geste ne change pas, l'arme décide de la distance. Les aiguilles d'Ilan couvrent le ciel de loin. La lame de Nova demande d'aller au contact. Le fil de Suri tranche ce que son vol balaie. Le rayon d'un Veilleur part à rythme fixe, et il faut être au bon endroit. Chaque arme change deux fois de trajectoire. Aucune ne porte de rouge.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les vingt planches et quatre images du README
+node tools/artbook.mjs            # les vingt et une planches et quatre images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

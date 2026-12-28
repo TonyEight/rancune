@@ -18,6 +18,7 @@ import { MATTER, SKIN } from "./textures.js";
 import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
 import { createAnatomy, DEATH } from "./anatomy.js";
+import { createArmory, FLAME, lightOf } from "./armory.js";
 import { createDrowned } from "./drowned.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
@@ -143,9 +144,6 @@ const SCENES = {
 
 /** Bodies that have no paint of their own: bone, with the light of ashes. */
 const GREY = { hue: HUE.bone, matter: MATTER.bone, tint: [0.8, 0.76, 0.68], stain: [0.42, 0.38, 0.36], ...GLOWS[HUE.bone] };
-
-/** Light of Algol on her own ship. */
-const OURS = { glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] };
 
 /** Size of the ship during a fight. Only its heart can be hit. */
 const HULL = 1.18;
@@ -433,6 +431,7 @@ export function createDirector(stage, taste) {
   };
   Object.assign(d, { sparks, smoke, cut, lightning, shock, lamp, freeze, tremble, strike, stare, bit, blast, splash });
   const spectacle = createSpectacle(d, stage);
+  const armory = createArmory(d, stage);
   const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
@@ -444,11 +443,9 @@ export function createDirector(stage, taste) {
     ...drowned.shows,
     ...turmoil.shows,
     ...anatomy.shows,
-    fire(e) {
-      bit(FX.glow, e.x, e.y, { w: 0.5, h: 0.7, life: 0.06, hue: HUE.pale, power: 0.8 });
-    },
+    ...armory.shows,
     touch(e, w) {
-      sparks(e.x, e.y, 1, 7, { angle: -Math.PI / 2, spread: 2.4, hue: HUE.pale, size: 0.7 });
+      armory.land(e);
       const f = e.shut || any() < 0.4 ? w.foes.find((o) => o.id === e.id) : null;
       if (f) graze(madeOf(f), e.x, e.y);
     },
@@ -1018,6 +1015,19 @@ export function createDirector(stage, taste) {
   };
 
   /**
+   * The sky as it is now, ship included and without any effect of the camera, for the picture of a fall.
+   * @param {object} w
+   * @param {(w: object) => string} take
+   */
+  d.pose = (w, take) => {
+    d.still = true;
+    [d.impact, d.hurt] = [[], 0];
+    d.frame(w, 0);
+    d.still = false;
+    return take(w);
+  };
+
+  /**
    * Shows what the rules have just announced.
    * @param {object} w
    */
@@ -1085,11 +1095,11 @@ export function createDirector(stage, taste) {
   d.exhaust = (...a) => exhaust(...a);
 
   /** Fire behind a ship: one flame for each engine, and the white heart of it. */
-  const exhaust = (who, x, y, size, power, turn = 0, bank = 0) => {
+  const exhaust = (who, x, y, size, power, turn = 0, bank = 0, hue = FIRE[who]) => {
     const [bx, by] = [Math.sin(turn), -Math.cos(turn)];
     engines(who, [x, y], turn, size, bank).forEach(([ex, ey, wide], i) => {
       const [w, h] = [0.34 * wide * (0.8 + 0.3 * power), 1.15 * wide * power];
-      stage.fx.add(ex + bx * h * 0.8, ey + by * h * 0.8, -0.1, w, h, Math.PI + turn, 0, FX.flame, 0, FIRE[who], 1.5, i * 0.31);
+      stage.fx.add(ex + bx * h * 0.8, ey + by * h * 0.8, -0.1, w, h, Math.PI + turn, 0, FX.flame, 0, hue, 1.5, i * 0.31);
       stage.fx.add(
         ex + bx * h * 0.25,
         ey + by * h * 0.25,
@@ -1100,7 +1110,7 @@ export function createDirector(stage, taste) {
         0,
         FX.trail,
         0,
-        FIRE[who],
+        hue,
         1.1 * power,
         i * 0.3,
       );
@@ -1193,6 +1203,12 @@ export function createDirector(stage, taste) {
       const r = guard(f);
       stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, f.open / (f.boss ? OPEN.boss : OPEN.foe), HUE.pale, 1, -0.055);
     }
+    if (m.wound > 0 && !f.star && !w.drill && !d.still) {
+      // Whoever is about to attack stands out: an arc fills around it, and is whole when the blow leaves.
+      const r = 0.62 + 1.02 * (f.size ?? 1);
+      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, clamp(m.wound), HUE.gold, 0.35 + 0.65 * m.wound, 0.02);
+      aura(f.x, f.y + 0.1, 0.7 * (f.size ?? 1), 3, HUE.gold, 0.9 * m.wound, d.time * 3 + f.id);
+    }
     paint(w, seen, m, clamp(1 - f.life / f.full));
   };
 
@@ -1206,7 +1222,7 @@ export function createDirector(stage, taste) {
   const paint = (w, f, m, wear) => {
     const t = f.t;
     const stone = f.stone > 0 ? 1 : 0;
-    const heat = (1 + Math.max(f.charge || 0, m.wound) * 2.4) * (f.raging && !stone ? 1.5 + 0.5 * Math.sin(d.time * 19) : 1);
+    const heat = (1 + Math.max(f.charge || 0, m.wound) * 3.2) * (f.raging && !stone ? 1.5 + 0.5 * Math.sin(d.time * 19) : 1);
     // Each kind has its own paint. On the night of ashes, only the shots keep a colour.
     const coat = d.tint === HUE.bone ? GREY : (PIGMENTS[f.kind === "moon" ? f.look : f.kind] ?? GREY);
     const own = f.kind === "nova" || f.kind === "echo" ? GLOWS[HUE.red] : coat;
@@ -1671,8 +1687,7 @@ export function createDirector(stage, taste) {
       drowned.draw(w, me);
       turmoil.draw(w, me);
       anatomy.draw(w, me, dt * flow);
-      for (const x of w.shots)
-        stage.fx.add(x.x + x.vx * lead, x.y + x.vy * lead, 0.2, 0.62, 0.115, Math.atan2(x.vy, x.vx), 0, FX.trail, 0, HUE.pale, 1.25, x.x);
+      if (me && !(w.mode === "over" && !d.still)) armory.draw(w, me, lead);
       for (const o of w.orbs) {
         const [x, y] = [o.x + o.vx * lead, o.y + o.vy * lead];
         const grow = smooth(0, 0.12, o.t);
@@ -1700,16 +1715,20 @@ export function createDirector(stage, taste) {
           : (me.roll ?? clamp(-(me.vx || 0) * 0.022, -0.4, 0.4));
       const bank = clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.way?.[0] || 1) * (1 - me.dash / 0.28) * TAU : 0);
       const gone = w?.spells.some((q) => q.id === "absence");
-      const look3 = { ...OURS, flash: striking ? 0.18 : 0, ...(me.look || {}) };
+      const pilot = w?.pilot ?? me.pilot ?? "ilan";
+      const look3 = { ...lightOf(pilot, w?.coat ?? me.coat), flash: striking ? 0.18 : 0, ...(me.look || {}) };
       if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], dye: [0.9, 0.6, 1.6] });
       const seen = !w || gone || me.safe <= 0 || striking || Math.floor(d.time * 14) % 2 || w.mode !== "fight";
       const size = me.size ?? HULL;
-      if (seen && !(w && w.mode === "over")) {
+      if (d.still || (seen && !(w && w.mode === "over"))) {
         // The engines shake the hull, more so when it goes fast.
         const purr = (0.004 + Math.hypot(me.vx || 0, me.vy || 0) * 0.0009) * (taste.calm ? 0 : 1);
+        // Its own weapon pushes it back: the drawing only, the place that can be hit does not move.
+        d.recoil = (d.recoil ?? [0, 0]).map((v) => chase(v, 0, 17, dt));
+        const kick = taste.calm ? [0, 0] : d.recoil;
         ship(
-          "ilan",
-          [me.x + any(purr, -purr), me.y + any(purr, -purr), me.z || 0],
+          pilot,
+          [me.x + any(purr, -purr) + kick[0], me.y + any(purr, -purr) + kick[1], me.z || 0],
           [me.pitch ?? clamp((me.vy || 0) * -0.028, -0.5, 0.5), bank, turn],
           size,
           look3,
@@ -1722,9 +1741,11 @@ export function createDirector(stage, taste) {
             graft: w?.graft && { star: w.graft.star, t: w.graft.t, pulse: w.graft.pulse },
           },
         );
+        if (w?.build.surge.has("twins"))
+          ship(pilot, [-me.x, me.y, -0.2], [0, -bank, -turn], size, { ...look3, ghost: 0.62 }, { form: d.form, rush: d.rush });
         const power = 0.8 + clamp((me.vy || 0) * 0.04, -0.35, 0.6) + d.rush * 0.6;
         if (!me.pitch) {
-          exhaust("ilan", me.x, me.y, size, power, turn, bank);
+          exhaust(pilot, me.x, me.y, size, power, turn, bank, FLAME[pilot]);
           look.heat = { x: me.x, y: me.y - 1.2, size: 0.11, power: 0.5 + 0.5 * power };
         }
         if (possessed || (w && w.chain > 1))
@@ -1734,7 +1755,7 @@ export function createDirector(stage, taste) {
         if (w && w.chain > 0 && beat !== d.lastBeat && beat % 3 === 0)
           lightning(me.x + any(0.6, -0.6), me.y + any(0.6, -0.6), 1.5, { life: 0.12, wide: 0.1 });
       }
-      if (me.dash > 0.05 && beat !== d.lastBeat) d.ghosts.push({ x: me.x, y: me.y, turn, bank, t: 0, life: 0.25 });
+      if (me.dash > 0.05 && beat !== d.lastBeat) d.ghosts.push({ who: pilot, x: me.x, y: me.y, turn, bank, t: 0, life: 0.25 });
       // The only point that can be hit, shown while the thumb hides the ship.
       if (w && w.mode === "fight" && !possessed) stage.signs.add(me.x, me.y + 0.1, 0.3, 0.13, 0.13, 0, 0, SIGN.orb, 0, HUE.pale, 1, 0.5);
     }
@@ -1742,7 +1763,7 @@ export function createDirector(stage, taste) {
       g.t += dt;
       if (g.t < g.life)
         ship(
-          "ilan",
+          g.who ?? "ilan",
           [g.x, g.y, -0.3],
           [0, g.bank || 0, g.turn],
           HULL,
@@ -2131,7 +2152,8 @@ export function createDirector(stage, taste) {
     for (const f of w.foes) {
       if (!(f.mark > 0) || f.away) continue;
       const k = clamp((d.time - (d.marks.get(f.id) ?? 0)) / 0.22);
-      const size = 0.52 * mix(2.2, 1, easeOut(k)) * (f.mark < 1.6 && Math.floor(d.time * 9) % 2 ? 0.8 : 1);
+      // The outline follows the body: it never covers what it points at.
+      const size = (0.42 + 0.92 * (f.size ?? 1)) * mix(1.7, 1, easeOut(k)) * (f.mark < 1.6 && Math.floor(d.time * 9) % 2 ? 0.88 : 1);
       stage.signs.add(f.x, f.y, 0.6, size, size, 0, 0, SIGN.sigil, 0, HUE.pale, Math.min(1, k * 2), f.id * 0.17);
     }
     if (!list.length) return;

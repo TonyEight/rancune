@@ -5,6 +5,7 @@
  * fight of its own, drawn from the places, the enemies and the stars that the player has already met. The story and
  * the survival never touch each other: nothing here gives experience, ashes or pages.
  */
+import { EVOLVES, FORMS, PILOTS } from "./arms.js";
 import { FIGHTS, leader, sent, star as sky } from "./fights.js";
 import { horde } from "./horde.js";
 import { LEVELS } from "./levels.js";
@@ -40,56 +41,131 @@ const WAYS = ["rain", "snake", "cross", "bloom", "wall"];
 /** A star comes every so many waves, and a chief two waves before her. */
 export const EVERY = 5;
 
+/** Wave after which nothing heals, no veil holds, and stars add attacks instead of life. */
+export const LATE = 25;
+/** How much faster each wave makes the shots, before and after that one. */
+const QUICKER = { from: 5, step: 0.012, late: 0.05 };
+
 /** How much harder each wave is than the one before. */
 const CLIMB = { first: 0.95, step: 0.26, later: 0.01 };
 
 /**
  * Reinforcements, chosen one in three between two waves. They last until the end of the attempt and pile up. most: how
- * many times one can be taken, when it must stop somewhere. do: what it changes, n being how many are worn.
+ * many times one can be taken, when it must stop somewhere. do: what it changes, n being how many are worn. last: what the
+ * third copy adds, or the last one when there are fewer. Its rule is in surges.js.
  */
 export const PERKS = {
-  point: { name: "Pointe froide", text: "Tous tes coups portent 22 % plus fort.", hue: "pale", do: (b, n) => (b.damage *= 1 + 0.22 * n) },
-  rate: { name: "Cadence", text: "Tes aiguilles partent 14 % plus vite.", hue: "pale", most: 7, do: (b, n) => (b.pace /= 1 + 0.14 * n) },
-  twins: { name: "Aiguilles soeurs", text: "Une aiguille de plus à chaque tir.", hue: "pale", most: 8, do: (b, n) => (b.lanes += n) },
-  life: { name: "Côte de rechange", text: "Une vie de plus, et tu la reçois tout de suite.", hue: "bone", do: (b, n) => (b.lives += n) },
+  point: {
+    name: "Pointe froide",
+    text: "Tous tes coups portent 22 % plus fort.",
+    hue: "pale",
+    last: "Tout ennemi au quart de sa vie se brise, et ses éclats blessent les autres.",
+    do: (b, n) => (b.damage *= 1 + 0.22 * n),
+  },
+  rate: {
+    name: "Cadence",
+    text: "Ton arme va 14 % plus vite.",
+    hue: "pale",
+    most: 7,
+    last: "Quinze abattus d'affilée doublent ta cadence pendant quatre secondes.",
+    do: (b, n) => (b.pace /= 1 + 0.14 * n),
+  },
+  twins: {
+    name: "Arme soeur",
+    text: "Une aiguille de plus. Les autres armes grandissent.",
+    hue: "pale",
+    most: 8,
+    last: "Un reflet de ton vaisseau vole de l'autre côté du ciel et tire avec toi.",
+    do: (b, n) => (b.lanes += n),
+  },
+  life: {
+    name: "Côte de rechange",
+    text: "Une vie de plus, et tu la reçois tout de suite.",
+    hue: "bone",
+    last: "Une fois entre deux étoiles, tu te relèves au lieu de tomber, et le ciel est soufflé.",
+    do: (b, n) => (b.lives += n),
+  },
   scythe: {
     name: "Grande faux",
     text: "Les hordes éclatent en chaîne de plus loin.",
     hue: "bone",
     most: 5,
+    last: "Tous les ennemis éclatent en chaîne, plus seulement les hordes.",
     do: (b, n) => (b.reap += 0.28 * n),
   },
-  tide: { name: "Marée", text: "Ta réserve remonte 45 % plus vite.", hue: "pale", do: (b, n) => (b.regen += 0.45 * n) },
-  voice: { name: "Pleine voix", text: "Tes rites frappent 35 % plus fort.", hue: "violet", do: (b, n) => (b.riteForce += 0.35 * n) },
+  tide: {
+    name: "Marée",
+    text: "Ta réserve remonte 45 % plus vite.",
+    hue: "pale",
+    last: "Réserve pleine : une vague efface tous les tirs du ciel.",
+    do: (b, n) => (b.regen += 0.45 * n),
+  },
+  voice: {
+    name: "Pleine voix",
+    text: "Tes rites frappent 35 % plus fort.",
+    hue: "violet",
+    last: "Chaque rite part une seconde fois, sans rien coûter.",
+    do: (b, n) => (b.riteForce += 0.35 * n),
+  },
   haste: {
     name: "Souffle court",
     text: "Tes rites reviennent 22 % plus tôt.",
     hue: "violet",
     most: 6,
+    last: "Une riposte rend tes rites aussitôt, et le suivant est gratuit.",
     do: (b, n) => (b.riteWait *= 0.78 ** n),
   },
   prow: {
     name: "Proue",
     text: "Ta percée blesse 70 % plus fort et revient plus vite.",
     hue: "jade",
+    last: "Ta percée laisse derrière elle une traînée de feu.",
     do: (b, n) => ((b.pierce += 0.7 * n), (b.dashWait *= 0.88 ** n)),
   },
-  burst: { name: "Onde de choc", text: "Chaque riposte souffle tout autour.", hue: "jade", do: (b, n) => (b.burst += n) },
-  echo: { name: "Écho", text: "Tes constellations tombent une seconde fois.", hue: "violet", do: (b, n) => (b.echo += n) },
+  burst: {
+    name: "Onde de choc",
+    text: "Chaque riposte souffle tout autour.",
+    hue: "jade",
+    last: "Une riposte coupe toutes les attaques qui se préparent à l'écran.",
+    do: (b, n) => (b.burst += n),
+  },
+  echo: {
+    name: "Écho",
+    text: "Tes constellations tombent une seconde fois.",
+    hue: "violet",
+    last: "La figure de ta constellation brûle encore quatre secondes dans le ciel.",
+    do: (b, n) => (b.echo += n),
+  },
   atlas: {
     name: "Grand dessin",
     text: "Deux points de plus dans une constellation, et l'instant juste s'élargit.",
     hue: "pale",
     most: 4,
+    last: "À sept points, la foudre tombe sur tout le monde.",
     do: (b, n) => ((b.links += 2 * n), (b.window *= 1 + 0.12 * n)),
   },
-  lead: { name: "Plomb", text: "Les tirs ennemis ralentissent de 9 %.", hue: "bone", most: 5, do: (b, n) => (b.shots *= 0.91 ** n) },
-  thirst: { name: "Soif", text: "Une vie revient à force d'abattre.", hue: "red", most: 3, do: (b, n) => (b.leech += n) },
+  lead: {
+    name: "Plomb",
+    text: "Les tirs ennemis ralentissent de 9 %.",
+    hue: "bone",
+    most: 5,
+    last: "Un tir qui te frôle devient une braise.",
+    do: (b, n) => (b.shots *= 0.91 ** n),
+  },
+  thirst: {
+    name: "Soif",
+    text: "Une vie revient à force d'abattre.",
+    hue: "red",
+    most: 3,
+    last: "Tous les soixante abattus, un voile se referme sur ta coque.",
+    do: (b, n) => (b.leech += n),
+  },
   pockets: {
     name: "Poches profondes",
     text: "Un effet de dépouille de plus à la fois, et ils durent plus longtemps.",
     hue: "gold",
     most: 4,
+    last: "Chaque dépouille en déclenche une autre, au hasard.",
     do: (b, n) => ((b.effects += n), (b.lasts += 0.3 * n)),
   },
   brazier: {
@@ -97,6 +173,7 @@ export const PERKS = {
     text: "Chaque ennemi lâche moitié plus de braises.",
     hue: "gold",
     most: 4,
+    last: "Chaque braise ramassée repart en étincelle vers un ennemi.",
     do: (b, n) => (b.embers += 0.5 * n),
   },
   leash: {
@@ -104,6 +181,7 @@ export const PERKS = {
     text: "L'emprise d'Algol monte 25 % moins vite.",
     hue: "red",
     most: 4,
+    last: "À cent d'emprise, la bête reste plus longtemps et ne prend plus de vie.",
     do: (b, n) => (b.grip *= 0.75 ** n),
   },
   shell: {
@@ -111,9 +189,64 @@ export const PERKS = {
     text: "Chaque vague commence avec un voile qui prend un coup à ta place.",
     hue: "bone",
     most: 2,
+    last: "Quand le voile casse, il renvoie tous les tirs proches.",
     do: (b, n) => (b.shell += n),
   },
 };
+
+/**
+ * How many copies complete a reinforcement.
+ * @param {string} id
+ */
+export const fullAt = (id) => Math.min(3, PERKS[id].most ?? 3);
+
+/** Fights in which Nova is met. */
+const RIVAL = ["ferry"];
+
+/**
+ * Pilots that the player can choose: Ilan, and those already met in the story.
+ * @param {object} save
+ */
+export function pilotsOf(save) {
+  const { places, kinds } = met(save);
+  const ids = places.map((k) => k.split(".")[1]);
+  const seen = { ilan: true, suri: ids.length > 0, nova: RIVAL.some((k) => ids.includes(k)), watcher: kinds.includes("watcher") };
+  return Object.keys(PILOTS).filter((k) => seen[k]);
+}
+
+/**
+ * Evolution that waits for a choice, 0 or 1, or null.
+ * @param {{ wave: number, forms: (string | null)[] }} run
+ */
+export const evolving = (run) => {
+  const i = EVOLVES.findIndex((wave, i) => run.wave >= wave && !run.forms[i]);
+  return i < 0 ? null : i;
+};
+
+/** Stars that must have fallen for the needles of Ilan to evolve in the story. */
+const RIPENS = [1, 3];
+
+/**
+ * Evolution of the needles that waits for a choice in the story, 0 or 1, or null.
+ * @param {object} save
+ */
+export function ripe(save) {
+  const fallen = met(save).stars.length;
+  const i = RIPENS.findIndex((n, i) => fallen >= n && !save.hero.forms[i]);
+  return i < 0 ? null : i;
+}
+
+/**
+ * Chooses the next form of the weapon.
+ * @param {object} run
+ * @param {string} id
+ */
+export function evolve(run, id) {
+  const i = evolving(run);
+  if (i === null || !Object.hasOwn(FORMS[PILOTS[run.pilot].arm][i], id)) return false;
+  run.forms[i] = id;
+  return true;
+}
 
 /**
  * What the player has already lived, whatever the story in progress: places, enemies and stars.
@@ -132,7 +265,8 @@ export function met(save) {
   if (save.shelf.some((b) => b.night === NIGHTS.length)) stars.push(NIGHTS.at(-1).star);
   return {
     places: fights,
-    kinds: Object.keys(MET).filter((k) => MET[k].some((p) => ids.includes(p))),
+    // The guest of the challenge of the day only knows what nobody can have missed.
+    kinds: save.kinds ?? Object.keys(MET).filter((k) => MET[k].some((p) => ids.includes(p))),
     stars: [...new Set(stars)],
   };
 }
@@ -147,13 +281,18 @@ export const open = (save) => met(save).stars.length > 0;
  * A new attempt.
  * @param {number} seed
  * @param {string} level
- * @param {{ worn: (string | null)[], set: string[] }} kit
+ * @param {{ worn: (string | null)[], set: string[], pilot?: string }} kit
  */
 export const newRun = (seed, level, kit) => ({
   seed,
   level,
   worn: [...kit.worn],
   set: [...kit.set],
+  pilot: kit.pilot ?? "ilan",
+  /** The two evolutions of the weapon, once chosen. */
+  forms: [null, null],
+  /** Star after which the ship has stood up for the last time. */
+  risen: -1,
   wave: 1,
   lives: null,
   grip: 0,
@@ -165,6 +304,11 @@ export const newRun = (seed, level, kit) => ({
   offer: null,
   kills: 0,
   strikes: 0,
+  perfect: 0,
+  counters: 0,
+  hurt: 0,
+  /** Waves won. */
+  held: 0,
   longest: 0,
   time: 0,
   /** Wave whose star has been beaten last, for the end of the attempt. */
@@ -264,10 +408,17 @@ export function worldOf(run, save, from = null) {
     level: run.level,
     fine: save.settings.fine,
     script,
-    hard: hardOf(run.wave, run.level),
+    // After a while a star stops growing: she learns new attacks instead.
+    hard: hardOf(star ? Math.min(LATE, run.wave) : run.wave, run.level),
+    pilot: run.pilot,
+    forms: run.forms,
+    coat: run.day ? null : save.survival.kit?.coat,
     boost: (b) => boost(b, run.perks),
   });
-  w.survival = { wave: run.wave, place, star };
+  w.survival = { wave: run.wave, place, star, daily: !!run.day, late: star ? Math.max(0, (run.wave - LATE) / EVERY) : 0 };
+  w.dry = run.wave > LATE;
+  w.risen = w.dry || run.risen >= run.stars;
+  w.pace *= 1 + QUICKER.step * Math.max(0, run.wave - QUICKER.from) + QUICKER.late * Math.max(0, run.wave - LATE);
   Object.assign(w, { charge: run.charge, fervor: 0, combo: run.combo ?? 0, comboTime: 6 });
   if (run.fervor) [w.fervor, w.tier] = [run.fervor, run.tier ?? 0];
   if (run.graft) w.graft = { star: run.graft, t: 0, wait: 1, pulse: 0, wake: [] };
@@ -283,7 +434,10 @@ export function worldOf(run, save, from = null) {
  * @param {Record<string, number>} perks
  */
 export function boost(build, perks) {
-  for (const [id, n] of Object.entries(perks)) PERKS[id].do(build, n);
+  for (const [id, n] of Object.entries(perks)) {
+    PERKS[id].do(build, n);
+    if (n >= fullAt(id)) build.surge.add(id);
+  }
 }
 
 /**
@@ -293,7 +447,11 @@ export function boost(build, perks) {
 export function offers(run) {
   const luck = luckOf(run, 2);
   const list = Object.keys(PERKS).filter(
-    (k) => (run.perks[k] ?? 0) < (PERKS[k].most ?? 99) && (run.worn.some(Boolean) || !["voice", "haste"].includes(k)),
+    (k) =>
+      (run.perks[k] ?? 0) < (PERKS[k].most ?? 99) &&
+      (run.worn.some(Boolean) || !["voice", "haste"].includes(k)) &&
+      // Once nothing heals nor protects any more, neither a life nor a veil is offered.
+      (run.wave < LATE || !["life", "thirst", "shell"].includes(k)),
   );
   const out = [];
   while (out.length < 3 && list.length) out.push(...list.splice(Math.floor(chance(luck) * list.length), 1));
@@ -307,9 +465,11 @@ export function offers(run) {
  */
 export function pass(run, w) {
   count(run, w);
+  if (w.risen && run.risen < run.stars) run.risen = run.stars;
   if (w.survival.star) run.stars++;
+  run.held = run.wave;
   // Only a star gives a life back.
-  const healed = w.survival.star ? 1 : 0;
+  const healed = w.survival.star && !w.dry ? 1 : 0;
   Object.assign(run, {
     lives: Math.min(w.me.max, w.me.lives + healed),
     grip: Math.round(w.grip),
@@ -351,9 +511,9 @@ export function choose(run, id) {
  * @param {object} run
  * @param {object} w
  */
-function count(run, w) {
+export function count(run, w) {
   run.kills += w.tally.kills;
-  run.strikes += w.tally.strikes;
+  for (const k of ["strikes", "perfect", "counters", "hurt"]) run[k] += w.tally[k];
   run.longest = Math.max(run.longest, w.tally.longest);
   run.time += Math.round(w.t);
 }
@@ -383,16 +543,16 @@ export function finishRun(save, run, w) {
  */
 export function kitOf(save) {
   const { kit } = save.survival;
-  if (kit) return kit;
-  return { worn: [...save.hero.worn], set: [...save.hero.set] };
+  if (kit) return { pilot: "ilan", coat: null, ...kit };
+  return { worn: [...save.hero.worn], set: [...save.hero.set], pilot: "ilan", coat: null };
 }
 
 /**
  * What is kept of an attempt that comes from a file: anything wrong ends it.
  * @param {any} from
- * @param {{ rites: string[], shards: string[] }} owned powers that the player really has
+ * @param {{ rites: string[], shards: string[], pilots?: string[] }} owned powers and pilots that the player really has
  */
-export function mendRun(from, { rites, shards }) {
+export function mendRun(from, { rites, shards, pilots = ["ilan"] }) {
   if (!from || typeof from !== "object" || !Object.hasOwn(LEVELS, from.level ?? "")) return null;
   const n = (k, low, high) => (Number.isFinite(from[k]) ? clamp(from[k], low, high) : low);
   const perks = {};
@@ -402,6 +562,7 @@ export function mendRun(from, { rites, shards }) {
     ...newRun(Math.round(n("seed", 1, 1e9)), from.level, {
       worn: [0, 1].map((i) => (rites.includes(from.worn?.[i]) ? from.worn[i] : null)),
       set: (Array.isArray(from.set) ? from.set : []).filter((k) => shards.includes(k)).slice(0, 3),
+      pilot: pilots.includes(from.pilot) ? from.pilot : "ilan",
     }),
     wave: Math.round(n("wave", 1, 9999)),
     lives: Number.isFinite(from.lives) ? Math.round(clamp(from.lives, 1, 99)) : null,
@@ -413,7 +574,10 @@ export function mendRun(from, { rites, shards }) {
     graft: typeof from.graft === "string" ? from.graft : null,
     perks,
   };
-  for (const k of ["kills", "strikes", "longest", "time", "stars"]) run[k] = Math.round(n(k, 0, 1e8));
+  run.forms = FORMS[PILOTS[run.pilot].arm].map((two, i) => (Object.hasOwn(two, from.forms?.[i] ?? "") ? from.forms[i] : null));
+  run.risen = Math.round(n("risen", -1, 1e6));
+  for (const k of ["kills", "strikes", "perfect", "counters", "hurt", "held", "longest", "time", "stars"])
+    run[k] = Math.round(n(k, 0, 1e8));
   const offer = Array.isArray(from.offer) ? [...new Set(from.offer)].filter((k) => Object.hasOwn(PERKS, k)) : [];
   run.offer = offer.length === 3 ? offer : null;
   return run;

@@ -11,7 +11,7 @@ import { heat } from "./boosts.js";
 import { pry } from "./counter.js";
 import { chase, clamp, TAU } from "./math.js";
 import { LIMB } from "./stars.js";
-import { addGrip, mark, orbless, say, spawn, wound } from "./world.js";
+import { addGrip, mark, orbless, relive, say, spawn, wound } from "./world.js";
 
 /** Attack carried by each limb: low left, low right, top. */
 export const LIMBS = {
@@ -283,11 +283,9 @@ export function lend(w, links, force) {
       pry(w, f);
       wound(w, f, ALLIES.force * force, { how: "slash", angle: 0.8 });
     }
-  else if (me.lives < me.max && a.wait <= 0) {
+  else if (a.wait <= 0 && relive(w)) {
     gift = "life";
     a.wait = ALLIES.rest;
-    me.lives++;
-    say(w, "heal", { x: me.x, y: me.y });
   } else {
     gift = "breath";
     w.charge = Math.min(100, w.charge + ALLIES.gift);

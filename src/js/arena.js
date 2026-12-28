@@ -1,11 +1,16 @@
 /** Screens of the survival: what the ship wears, one reinforcement in three between two waves, the end of an attempt. */
 import { SHARDS } from "./build.js";
-import { BRIEF } from "./cards.js";
+import { FORMS, PILOTS } from "./arms.js";
+import { scoreCard } from "./card.js";
+import { autopsy, BRIEF, featLines, forms } from "./cards.js";
+import { dayOf, LENGTH, readable, today } from "./daily.js";
 import { h } from "./dom.js";
-import { lasted } from "./keeper.js";
+import { hand, lasted } from "./keeper.js";
 import { LEVELS } from "./levels.js";
 import { RITES } from "./rites.js";
-import { EVERY, kitOf, noBest, PERKS } from "./survival.js";
+import { coatsOf } from "./feats.js";
+import { COATS } from "./ships.js";
+import { evolving, EVERY, fullAt, kitOf, LATE, noBest, PERKS, pilotsOf } from "./survival.js";
 
 /** Rites worn at once, as in the story. */
 const WORN = 2;
@@ -22,13 +27,31 @@ const RECORDS = {
 };
 
 /**
+ * Words before what the last copy of a reinforcement adds.
+ * @param {string} id
+ * @param {number} n copies already worn
+ */
+const stage = (id, n) => {
+  const full = fullAt(id);
+  if (n >= full) return "Acquis : ";
+  if (n + 1 === full) return "Maintenant : ";
+  return full === 2 ? "Au 2e : " : `Au ${full}e : `;
+};
+
+/**
  * Creates the screens of the survival.
- * @param {{ save: object, audio: object }} game
+ * @param {{ save: object, audio: object, director: object }} game
  * @param {object} panels
  */
-export function createArena({ save, audio }, panels) {
+export function createArena({ save, audio, director }, panels) {
   const { button, hide, keep, main, redraw, show } = panels;
   const strong = (text) => h("strong", { text });
+
+  /** Shows the ship of a pilot, and its paint, behind the page. */
+  const wear = ({ pilot, coat = null }) => director.puppet && Object.assign(director.puppet, { pilot, coat });
+
+  /** Same thing for an attempt in progress: the challenge of the day flies without paint. */
+  const flown = (run) => wear({ pilot: run.pilot, coat: run.day ? null : save.survival.kit?.coat });
 
   /** Reinforcements worn, the most taken first. */
   const worn = (perks) =>
@@ -37,11 +60,36 @@ export function createArena({ save, audio }, panels) {
       { "aria-label": "Tes renforts" },
       Object.entries(perks)
         .sort(([, a], [, b]) => b - a)
-        .map(([k, n]) => h("li", { "data-hue": PERKS[k].hue }, PERKS[k].name, n > 1 && h("b", { text: ` ×${n}` }))),
+        .map(([k, n]) =>
+          h(
+            "li",
+            { "data-hue": PERKS[k].hue, class: n >= fullAt(k) ? "full" : null },
+            PERKS[k].name,
+            n > 1 && h("b", { text: ` ×${n}` }),
+            n >= fullAt(k) && h("span.sr", { text: ", complet" }),
+          ),
+        ),
     );
 
+  /** The challenge of the day: one line that says where it stands, and the way in. */
+  const challenge = (go) => {
+    const { run, score, held, best } = today(save, dayOf(new Date()));
+    const said =
+      score !== null
+        ? `Fait : ${score} points, ${held} ${held > 1 ? "vagues" : "vague"} sur ${LENGTH}. Le prochain arrive demain.`
+        : run
+          ? `En cours, à la vague ${run.wave} sur ${LENGTH}.`
+          : `${LENGTH} vagues, les mêmes pour tout le monde. Seul le premier essai compte.`;
+    return h(
+      "button.way.daily",
+      { type: "button", "data-key": "daily", onclick: () => (audio.cue("launch"), go("daily")()) },
+      h("strong", { text: "Défi du jour" }),
+      h("small", { text: `${said}${best ? ` Ton meilleur : ${best}.` : ""}` }),
+    );
+  };
+
   return {
-    /** What the ship wears. Resolves with "new", "resume" or "home". */
+    /** What the ship wears. Resolves with "new", "resume", "daily" or "home". */
     arena: () =>
       new Promise((done) => {
         const { hero, survival } = save;
@@ -50,6 +98,8 @@ export function createArena({ save, audio }, panels) {
         // A power can have been lost with a page brought from elsewhere: only what is owned is worn.
         kit.worn = kit.worn.map((k) => (hero.rites[k] ? k : null));
         kit.set = kit.set.filter((k) => hero.owned.includes(k));
+        const [pilots, coats] = [pilotsOf(save), coatsOf(save)];
+        if (!pilots.includes(kit.pilot)) kit.pilot = "ilan";
         survival.kit = kit;
         const go = (what) => () => (keep(), hide(), done(what));
         const body = h("div.panel");
@@ -58,6 +108,27 @@ export function createArena({ save, audio }, panels) {
           // Full: the oldest one leaves, so that one touch is always enough.
           return list.includes(k) ? rest : [...rest, k].slice(-most);
         };
+        /** One choice among several, always made. */
+        const one = (name, all, on, words, pick) =>
+          h(
+            "fieldset.kit",
+            {},
+            h("legend", { text: name }),
+            all.map((k) =>
+              h(
+                "button.chip",
+                {
+                  type: "button",
+                  "data-key": k ?? "bare",
+                  "data-hue": words(k)[2],
+                  "aria-pressed": String(on === k),
+                  onclick: () => (audio.cue("seal"), pick(k), keep(), draw(k ?? "bare")),
+                },
+                strong(words(k)[0]),
+                words(k)[1] && h("small", { text: words(k)[1] }),
+              ),
+            ),
+          );
         const row = (name, most, all, on, words, pick) =>
           all.length > 0 &&
           h(
@@ -82,11 +153,15 @@ export function createArena({ save, audio }, panels) {
         const draw = (focus) => {
           const best = survival.best[survival.level] ?? noBest();
           const { run } = survival;
+          wear(kit);
           redraw(
             body,
             focus,
             h("h1.small", { text: "Survie" }),
-            h("p", { text: `Des vagues sans fin. Une étoile déjà vaincue revient toutes les ${EVERY} vagues.` }),
+            h("p", {
+              text: `Des vagues de plus en plus dures. Une étoile déjà vaincue revient toutes les ${EVERY} vagues. Après la vague ${LATE}, plus rien ne te soigne.`,
+            }),
+            challenge(go),
             run &&
               h(
                 "div.choices.wide",
@@ -115,6 +190,14 @@ export function createArena({ save, audio }, panels) {
                 ? `Record : vague ${best.wave}, ${best.kills} abattus, ${best.longest} à la suite.`
                 : "Aucun record à ce niveau.",
             }),
+            one(
+              "Pilote",
+              pilots,
+              kit.pilot,
+              (k) => [PILOTS[k].name, PILOTS[k].text, PILOTS[k].hue],
+              (k) => (kit.pilot = k),
+            ),
+            pilots.length < Object.keys(PILOTS).length && h("p.note", { text: "D'autres pilotes viendront avec l'histoire." }),
             row(
               "Rites",
               WORN,
@@ -134,6 +217,14 @@ export function createArena({ save, audio }, panels) {
               (k) => [SHARDS[k].name, SHARDS[k].text, SHARDS[k].hue],
               (k) => (kit.set = toggle(kit.set, k, SET)),
             ),
+            coats.length > 0 &&
+              one(
+                "Peinture",
+                [null, ...coats],
+                kit.coat ?? null,
+                (k) => [k ? COATS[k].name : "D'origine", "", "bone"],
+                (k) => (kit.coat = k),
+              ),
             h(
               "div.choices.wide.stay",
               {},
@@ -154,6 +245,7 @@ export function createArena({ save, audio }, panels) {
       new Promise((done) => {
         const go = (k) => () => (hide(), done(k));
         const take = (k) => () => (audio.cue("level"), go(k)());
+        flown(run);
         show(
           "perk",
           h("p.kicker", { text: `Vague ${run.wave} tenue` }),
@@ -164,9 +256,16 @@ export function createArena({ save, audio }, panels) {
             run.offer.map((k, i) =>
               h(
                 "button.answer",
-                { type: "button", "data-first": i === 0, "data-hue": PERKS[k].hue, onclick: take(k) },
+                {
+                  type: "button",
+                  "data-first": i === 0,
+                  "data-hue": PERKS[k].hue,
+                  class: (run.perks[k] ?? 0) + 1 === fullAt(k) ? "answer last" : "answer",
+                  onclick: take(k),
+                },
                 h("strong", {}, PERKS[k].name, run.perks[k] && h("b", { text: ` ×${run.perks[k] + 1}` })),
                 h("small", { text: PERKS[k].text }),
+                h("small.last", {}, h("b", { text: stage(k, run.perks[k] ?? 0) }), PERKS[k].last),
               ),
             ),
           ),
@@ -179,11 +278,31 @@ export function createArena({ save, audio }, panels) {
       }),
 
     /**
+     * The weapon evolves: two forms, one is kept. Resolves once chosen.
+     * @param {object} run
+     */
+    form: (run) =>
+      new Promise((done) => {
+        const { arm, name } = PILOTS[run.pilot];
+        const i = evolving(run);
+        flown(run);
+        show(
+          "perk",
+          h("p.kicker", { text: `Vague ${run.wave}, ${i ? "deuxième" : "première"} évolution` }),
+          h("h1.ask", { text: `L'arme ${name === "Ilan" ? "d'Ilan" : name === "Le Veilleur" ? "du Veilleur" : `de ${name}`} change` }),
+          forms(FORMS[arm][i], (id) => (audio.cue("level"), hide(), done(id))),
+          h("p.note", { text: "Ce choix tient jusqu'à la fin de la tentative." }),
+        );
+      }),
+
+    /**
      * End of an attempt. Resolves with "again", "arena" or "home".
      * @param {object} run
      * @param {string[]} beaten records that have just fallen
+     * @param {object} w the last wave, as it ended
+     * @param {string[]} feats feats that have just been done
      */
-    over: (run, beaten) =>
+    over: (run, beaten, w, feats = []) =>
       new Promise((done) => {
         const go = (what) => () => (hide(), done(what));
         const best = save.survival.best[run.level];
@@ -197,6 +316,8 @@ export function createArena({ save, audio }, panels) {
             h("p.xp-line", {
               text: beaten.includes("wave") ? "Nouveau record" : `Record : vague ${best.wave}`,
             }),
+            autopsy(w),
+            featLines(feats),
             h(
               "dl.tally",
               {},
@@ -215,6 +336,60 @@ export function createArena({ save, audio }, panels) {
               {},
               main("Rejouer", go("again"), { cue: "launch" }),
               button("Changer d'équipement", go("arena")),
+              button("Revenir à l'accueil", go("home")),
+            ),
+          ),
+        );
+      }),
+
+    /**
+     * End of the challenge of the day. Resolves with "arena" or "home".
+     * @param {object} run
+     * @param {{ score: number, counts: boolean, record: boolean }} closed
+     * @param {object} w the last wave, as it ended
+     * @param {string[]} feats
+     */
+    dayOver: (run, { score, counts, record }, w, feats = []) =>
+      new Promise((done) => {
+        const go = (what) => () => (hide(), done(what));
+        const line = (name, value) => h("div", {}, h("dt", { text: name }), h("dd", { text: value }));
+        const send = async () => {
+          const canvas = await scoreCard(run, score, w.fatal?.picture);
+          const blob = await new Promise((give) => canvas.toBlob(give, "image/jpeg", 0.88));
+          if (!blob || !(await hand(`rancune-defi-${run.day}.jpg`, "image/jpeg", blob)))
+            panels.notice("Le navigateur refuse d'enregistrer l'image.");
+        };
+        show(
+          "over",
+          h(
+            "div.panel",
+            {},
+            h("p.kicker", { text: `Défi du ${readable(run.day)}` }),
+            h("h1.small", { text: `${score} points` }),
+            h("p.xp-line", {
+              text: counts
+                ? record
+                  ? "Ton meilleur score"
+                  : `Ton meilleur : ${save.daily.best}`
+                : `Entraînement. Ton score du jour reste ${save.daily.score}.`,
+            }),
+            run.held >= LENGTH ? h("p.said", { text: "Les dix vagues sont tenues." }) : autopsy(w),
+            featLines(feats),
+            h(
+              "dl.tally",
+              {},
+              line("Vagues tenues", `${run.held} sur ${LENGTH}`),
+              line("Abattus", run.kills),
+              line("Frappes justes", `${run.perfect} sur ${run.strikes}`),
+              line("Ripostes", run.counters),
+              line("Blessures", run.hurt),
+            ),
+            h(
+              "div.choices.wide",
+              {},
+              main("Garder l'image du score", send),
+              h("p.note", { text: "Rien n'est envoyé : tu choisis à qui la montrer." }),
+              button("Revenir à la survie", go("arena")),
               button("Revenir à l'accueil", go("home")),
             ),
           ),

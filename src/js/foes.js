@@ -1,12 +1,12 @@
 /** Common enemies: what they are worth, how they move, how they attack. Bosses are in bosses.js. */
 import { warm } from "./boosts.js";
 import { actBoss, BOSSES } from "./bosses.js";
-import { lead } from "./chiefs.js";
+import { lead, pile } from "./chiefs.js";
 import { CREW } from "./crew.js";
 import { drift } from "./horde.js";
 import { chase, clamp, TAU } from "./math.js";
 import { actStar, STARS } from "./stars.js";
-import { between, orb, say, threat, toward } from "./world.js";
+import { between, orb, relive, say, threat, toward } from "./world.js";
 
 /** Life, radius and experience of each kind. */
 export const KINDS = {
@@ -130,10 +130,7 @@ const ACTS = {
       f.left = true;
       w.tally.saved++;
       warm(w, 8);
-      if (w.tally.saved % 3 === 0 && w.me.lives < w.me.max) {
-        w.me.lives++;
-        say(w, "heal", { x: w.me.x, y: w.me.y });
-      }
+      if (w.tally.saved % 3 === 0) relive(w);
       say(w, "saved", { x: f.x, y: f.y, n: w.tally.saved });
     } else if (f.y < -9.4) {
       f.left = true;
@@ -419,6 +416,8 @@ export function actFoe(w, f, dt) {
   const act = ACTS[f.kind] ?? CREW[f.kind];
   if (f.chief) lead(w, f, dt);
   if (act) act(w, f, dt);
-  else if (STARS[f.kind]) actStar(w, f, dt);
-  else actBoss(w, f, dt);
+  else if (STARS[f.kind]) {
+    actStar(w, f, dt);
+    if (f.star && w.survival?.late) pile(w, f, dt);
+  } else actBoss(w, f, dt);
 }

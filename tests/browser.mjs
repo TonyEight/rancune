@@ -27,7 +27,7 @@ export const address = site.url;
 export const problems = [];
 
 /**
- * A save further in the game.
+ * A save further in the game. The forms of the needles are chosen already, or their screen would come first everywhere.
  * @param {(s: ReturnType<typeof newSave>) => void} change
  */
 export function saved(change = () => {}) {
@@ -35,6 +35,7 @@ export function saved(change = () => {}) {
   s.started = true;
   s.told = PROLOGUE.length;
   s.settings.warned = true;
+  s.hero.forms = ["fan", "bounce"];
   change(s);
   return s;
 }

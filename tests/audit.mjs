@@ -5,6 +5,7 @@
  */
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
+import { dayOf, newDaily } from "../src/js/daily.js";
 import { close, open, problems, saved, screen, skipTo } from "./browser.mjs";
 
 const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -135,7 +136,19 @@ for (const [name, how] of Object.entries({
 
   // Survival: the choice after a wave, then the account of a lost attempt.
   const run = {
-    ...{ seed: 5, level: "dawnless", worn: ["swarm", null], set: [], wave: 9, lives: 1, grip: 0, charge: 0, fervor: 0, graft: null },
+    ...{
+      seed: 5,
+      level: "dawnless",
+      worn: ["swarm", null],
+      set: [],
+      forms: ["fan", null],
+      wave: 9,
+      lives: 1,
+      grip: 0,
+      charge: 0,
+      fervor: 0,
+      graft: null,
+    },
     ...{ perks: { point: 2, twins: 1 }, offer: ["echo", "tide", "point"], kills: 200, strikes: 3, longest: 40, time: 300, stars: 1 },
   };
   const attempt = (offer) =>
@@ -165,6 +178,42 @@ for (const [name, how] of Object.entries({
   await lost.locator("#screen.over").waitFor({ timeout: 150000 });
   await check(lost, `${name}, account`);
   await lost.close();
+
+  // The pilots, a paint, an evolution, then the account of the challenge of the day.
+  const day_ = dayOf(new Date());
+  const far = (more) =>
+    open({
+      ...how,
+      save: saved((s) => {
+        Object.assign(s, { night: 5, step: "map", feats: ["rank", "ten"] });
+        s.best.night = 5;
+        for (const k of ["1.quay", "2.tunnel", "3.ferry", "4.camp", "4.patrol"]) s.done[k] = 0;
+        more(s);
+      }),
+    });
+  const crew = await far((s) => (s.survival.run = { ...run, forms: [null, null], pilot: "suri", offer: null }));
+  await crew.getByRole("button", { name: "Survie" }).click();
+  await check(crew, `${name}, pilots and paints`);
+  await crew.getByRole("button", { name: /^Continuer/ }).click();
+  await crew.locator(".forms").waitFor();
+  await check(crew, `${name}, evolution`);
+  await crew.close();
+  const ripe = await far((s) => (s.hero.forms = [null, null]));
+  await ripe.getByRole("button", { name: "Reprendre" }).click();
+  await ripe.locator(".forms").waitFor();
+  await check(ripe, `${name}, needles of the story`);
+  await ripe.close();
+  const daily = await far((s) =>
+    Object.assign(s.daily, { day: day_, run: { ...newDaily(day_), wave: 8, held: 7, lives: 1, forms: ["fan", null] } }),
+  );
+  await daily.getByRole("button", { name: "Survie" }).click();
+  await daily.getByRole("button", { name: /^Défi du jour/ }).click();
+  await daily.locator("#wave", { hasText: "Vague 8" }).waitFor();
+  await daily.mouse.move(150, 330);
+  await daily.mouse.down();
+  await daily.locator("#screen.over").waitFor({ timeout: 150000 });
+  await check(daily, `${name}, account of the challenge`);
+  await daily.close();
 
   for (const night of [1, 7]) {
     const end = await open({ ...how, save: saved((s) => Object.assign(s, { night, hours: 0, step: "verdict" })) });

@@ -210,7 +210,7 @@ export function createHud(controls, save) {
         if (e.type === "counter") save.learned.counter++;
         if (e.type === "spoil") {
           save.learned.spoil++;
-          if (!w.survival && !save.found.includes(e.kind)) save.found.push(e.kind);
+          if (!w.survival && !w.replay && !save.found.includes(e.kind)) save.found.push(e.kind);
         }
         if (e.type === "sever" && !save.learned.graft) [advice, adviceEnd] = ["graft", performance.now() + 6000];
         if (e.type === "graft") {

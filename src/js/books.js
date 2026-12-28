@@ -8,6 +8,9 @@ import { lasted } from "./keeper.js";
 import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
 import { aimOf } from "./map.js";
+import { COATS } from "./ships.js";
+import { FEATS } from "./feats.js";
+import { replays } from "./ranks.js";
 import { open } from "./survival.js";
 import { nightAt } from "./nights.js";
 import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
@@ -31,12 +34,12 @@ export const dressed = ({ text }) => $("html").style.setProperty("--text", text)
 
 /**
  * Creates the dialogs.
- * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void> }} game
+ * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void>, replay: (fight: object) => Promise<void> }} game
  * @param {object} panels
  * @param {object} keeper
  * @param {object} reader
  */
-export function createBooks({ save, audio, taste, lesson, trial }, panels, keeper, reader) {
+export function createBooks({ save, audio, taste, lesson, trial, replay }, panels, keeper, reader) {
   const { button, dialog, keep, redraw } = panels;
   const strong = (text) => h("strong", { text });
 
@@ -51,6 +54,50 @@ export function createBooks({ save, audio, taste, lesson, trial }, panels, keepe
       cue: "launch",
       "aria-label": `Essayer ${RITES[id].name} dix secondes`,
     });
+
+  /** Fights already won, the best rank of each, and the way to play them again. */
+  const fights = () => {
+    const all = replays(save);
+    if (!all.length) return false;
+    const box = h("details.powers", {}, h("summary", { text: `Combats, ${all.length}` }));
+    const list = h("ul.fights");
+    const draw = () =>
+      list.replaceChildren(
+        ...replays(save).map((f) =>
+          h(
+            "li",
+            {},
+            h("span", {}, strong(f.name), h("small", { text: `Nuit ${f.night}` })),
+            h("b", { "data-rank": f.rank ?? "", text: f.rank ?? "-", "aria-label": f.rank ? `Rang ${f.rank}` : "Pas encore de rang" }),
+            !later() && button("Rejouer", async () => (await replay(f), draw()), { cue: "launch", "aria-label": `Rejouer ${f.name}` }),
+          ),
+        ),
+      );
+    draw();
+    box.append(h("p", { text: "Le rang compte les ripostes, les frappes justes et les blessures. Le temps ne compte pas." }), list);
+    return box;
+  };
+
+  /** The eight feats: what to do, and the paint that comes with it. */
+  const feats = () =>
+    h(
+      "details.powers",
+      {},
+      h("summary", { text: `Exploits, ${save.feats.length} sur ${Object.keys(FEATS).length}` }),
+      h("p", { text: "Chacun débloque une peinture de coque pour la survie." }),
+      h(
+        "ul.names",
+        {},
+        Object.entries(FEATS).map(([k, f]) =>
+          h(
+            "li",
+            { class: save.feats.includes(k) ? "done" : null },
+            strong(f.name),
+            h("small", { text: `${f.text} Peinture "${COATS[f.coat].name}"${save.feats.includes(k) ? ", débloquée" : ""}.` }),
+          ),
+        ),
+      ),
+    );
 
   return {
     /** How to play. */
@@ -114,7 +161,7 @@ export function createBooks({ save, audio, taste, lesson, trial }, panels, keepe
         }),
         open(save) &&
           h("p", {
-            text: "La survie, depuis l'accueil, enchaîne des vagues sans fin avec les pouvoirs que tu as trouvés. Entre deux vagues, tu choisis un renfort sur trois. Elle ne change rien à ton histoire.",
+            text: "La survie, depuis l'accueil, enchaîne des vagues de plus en plus dures avec les pouvoirs que tu as trouvés. Tu choisis ton pilote parmi ceux que tu as croisés : chacun a son arme. Entre deux vagues, tu prends un renfort sur trois, et le troisième exemplaire d'un même renfort change ta façon de jouer. Aux vagues 3 et 10, l'arme change de forme. Le défi du jour s'y trouve aussi. Rien de tout cela ne touche à ton histoire.",
           }),
         h("p", {
           text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
@@ -359,6 +406,8 @@ export function createBooks({ save, audio, taste, lesson, trial }, panels, keepe
         family("Greffes", "graft", save.grafts),
         family("Éclats", "shard", hero.owned),
         family("Serments", "oath", Object.keys(OATHS)),
+        fights(),
+        feats(),
         h("h3", { text: "Ce que tu sais" }),
         list(facts),
         !day && questions.length > 0 && [h("h3", { text: "Ce que tu ne sais pas encore" }), list(questions)],

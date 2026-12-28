@@ -15,6 +15,9 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | --- | --- | --- |
 | | `main.js` | relie tout, tient l'horloge, déroule l'histoire dans l'ordre |
 | Règles | `world.js` | vol, tirs, marques, temps figé, frappes, emprise |
+| | `arms.js` | les quatre pilotes, leur arme et ses formes |
+| | `crowd.js` | la place entre les ennemis, pour que chacun se voie |
+| | `causes.js` | le nom et la parade de chaque attaque du jeu |
 | | `counter.js` | le moment avant chaque attaque, la riposte, la dernière rage |
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
@@ -24,6 +27,9 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `chiefs.js`, `bare.js` | l'attaque de plus des chefs, puis les étoiles privées de leurs membres |
 | | `accords.js` | deux pouvoirs de même couleur qui se répondent |
 | | `survival.js` | la survie : vagues, renforts, records, tentative en cours |
+| | `surges.js` | ce que fait un renfort une fois complet |
+| | `groups.js` | les petits groupes d'ennemis que tirent la survie et les assauts |
+| | `ranks.js`, `feats.js`, `daily.js` | rang d'un combat, exploits et peintures, défi du jour |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
 | | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
 | | `practice.js` | le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
@@ -38,7 +44,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
 | | `spectacle.js` | rites, braises, âmes |
 | | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
-| | `ships.js` | les quatre vaisseaux et ce que la coque d'Ilan garde de la partie |
+| | `armory.js` | l'image des quatre armes : tir, impact, recul |
+| | `ships.js` | les quatre vaisseaux, leurs peintures et ce que la coque d'Ilan garde de la partie |
 | | `textures.js` | ouvre les matières et les simulations rangées dans la page |
 | | `turmoil.js` | hordes, retournements, souffles, accords et emballement |
 | | `drowned.js` | l'équipage noyé, les dépouilles et leurs effets |
@@ -57,7 +64,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `cards.js` | la fiche de chaque pouvoir : effet, combien, quand |
 | | `panels.js` | ce dont chaque menu est fait |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
-| | `arena.js` | les écrans de la survie : préparation, renfort, bilan |
+| | `arena.js` | les écrans de la survie et du défi : préparation, évolution, renfort, bilan |
+| | `photo.js`, `card.js` | l'instant de la chute, puis l'image du défi du jour |
 | | `talk.js` | les dialogues : rythme, retour, relecture |
 | | `reader.js` | lire le livre, l'enregistrer, le ranger |
 | | `mark.js`, `lettering.js` | le dessin de l'icône et du titre, puis ses lettres (fichier produit) |
@@ -96,9 +104,10 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 ## Une vague de survie, étape par étape
 
 1. `waveOf()` (`survival.js`) tire un petit combat au hasard, à partir du numéro de la vague et de ce que la partie a déjà montré (`met()`). La même tentative donne toujours les mêmes vagues.
-2. `worldOf()` en fait un vrai combat, avec les renforts ajoutés aux nombres du vaisseau.
+2. `worldOf()` en fait un vrai combat, avec le pilote, les formes de son arme et les renforts ajoutés aux nombres du vaisseau. Un renfort complet entre dans `build.surge`, que lit `surges.js`.
 3. `pass()` range ce qui reste après la vague, `choose()` prend le renfort, `finishRun()` compare aux records.
-4. Rien n'écrit hors de `save.survival` : l'histoire et la survie ne se touchent pas.
+4. Rien n'écrit hors de `save.survival`, sauf les exploits (`save.feats`) : l'histoire et la survie ne se touchent pas.
+5. Le défi du jour suit le même chemin, avec une partie inventée (`GUEST`, `daily.js`) à la place de celle du joueur. C'est ce qui le rend identique pour tous.
 
 ## Un vol sans danger, étape par étape
 
@@ -155,7 +164,11 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **Un ennemi** : ses valeurs et son comportement dans `foes.js`, la montée de son attaque dans `WINDS` (`counter.js`), son dessin dans la fonction `paint` de `director.js`. Un test vérifie que chaque ennemi annonce son attaque et peut être interrompu.
 - **Un retournement** : `TURNS` (`turns.js`), son image dans `turmoil.js`. Un test vérifie qu'il change vraiment le vol, puis remet tout en place.
 - **Un chef** : `CHIEFS` (`chiefs.js`). **Une étoile sans membres** : `BARE` (`bare.js`).
-- **Un renfort de survie** : `PERKS` (`survival.js`), une ligne. Rejouer ensuite la survie avec les robots : `npm run test:survival`.
+- **Une arme ou une forme** : ses nombres dans `EDGE_OF`, ses mots dans `FORMS`, son comportement dans `WAYS` (`arms.js`), son image dans `armory.js`, sa façon d'être jouée dans `HANDS` (`tests/robot.mjs`).
+- **Le nom et la parade d'une attaque** : `ATTACKS` (`causes.js`). Un test joue tous les combats et refuse une attaque sans nom.
+- **Un rang** : ses seuils dans `STEPS` (`ranks.js`). **Un exploit** : `FEATS` (`feats.js`). **Le score du défi** : `WORTH` (`daily.js`).
+- **La place entre les ennemis** : `ROOM` (`crowd.js`), puis `npm run test:crowd`.
+- **Un renfort de survie** : `PERKS` (`survival.js`), son dernier exemplaire dans `surges.js`. Rejouer ensuite la survie avec les robots : `npm run test:survival`.
 - **La percée, la riposte, la rage** : `PIERCE` (`world.js`), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.
 - **La fiche d'un pouvoir** : `cards.js`. Les tests refusent un rite, une dépouille, un éclat ou un serment sans fiche complète, ou sans chiffre.
@@ -186,6 +199,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 | Apprendre dans un vrai combat sans danger | ce qui est appris est exactement ce qui servira | chaque règle qui blesse ou qui donne doit connaître `drill` |
 | Des chefs et des retournements en données | un lieu nouveau s'écrit en vingt lignes, sans modèle 3D | tout retournement passe par les mêmes nombres |
 | Une survie faite des mêmes règles | rien à réapprendre, et les robots la mesurent aussi | un réglage de combat change aussi la survie |
+| Une arme qui part seule pour chaque pilote | le geste reste le même, et chaque renfort sert aux quatre | chaque arme demande son robot pour être équilibrée |
+| Un défi du jour sans serveur | aucun compte, aucune donnée envoyée | la date et les scores ne sont pas vérifiés |
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |

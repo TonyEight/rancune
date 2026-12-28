@@ -5,10 +5,13 @@
  * what happened in world.events. The same seed and the same gestures always give the same fight: that
  * is what lets tests replay it and robots set the difficulty.
  */
+import { armed, armOf, shoot } from "./arms.js";
 import { cool, gather, heat, scatter, TIERS } from "./boosts.js";
 import { buildOf } from "./build.js";
+import { actorOf } from "./causes.js";
 import { counter, pry, RAGE, ready } from "./counter.js";
 import { bury, SHOAL } from "./crew.js";
+import { spread } from "./crowd.js";
 import { advance, FIGHTS } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
 import { LEVELS } from "./levels.js";
@@ -18,6 +21,7 @@ import { chance, clamp, mix, newChance, TAU } from "./math.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
 import { collect, strip } from "./spoils.js";
+import { cutting, fell, grazed, landed, rises, shattered, snaps, swell, trailed } from "./surges.js";
 import { FIELD, turning } from "./turns.js";
 
 /**
@@ -61,8 +65,9 @@ export const SEIZED = 7;
  * A world ready for a fight.
  * @param {{ seed: number, fight: string, night: number, hero: object, lives?: number, grip?: number, level?: string,
  *   fine?: object, oaths?: string[], cycle?: number, ally?: "suri" | "nova" | null, act?: number, lost?: string[],
- *   script?: object, boost?: (build: object) => void, hard?: number }} from act: where to start again. lost: limbs that a star
+ *   script?: object, boost?: (build: object) => void, hard?: number, pilot?: string, forms?: (string | null)[], coat?: string | null }} from act: where to start again. lost: limbs that a star
  *   no longer has. script: a fight that is not in the story. boost: what changes the build. hard: hardness asked for.
+ *   pilot: who flies, forms: evolutions of the weapon already chosen.
  */
 export function newWorld({
   seed,
@@ -81,6 +86,9 @@ export function newWorld({
   script = FIGHTS[fight],
   boost,
   hard,
+  pilot: who = "ilan",
+  coat = null,
+  forms = [],
 }) {
   const build = buildOf(hero, level, fine);
   boost?.(build);
@@ -141,6 +149,20 @@ export function newWorld({
       veil: 0,
     },
     foes: [],
+    /** Who flies, and the weapon: see arms.js. */
+    pilot: who,
+    /** Paint of the hull, drawn and nothing else. */
+    coat,
+    arm: armOf(who, forms),
+    /** Lines that burn the enemies who cross them. */
+    burns: [],
+    /** What complete reinforcements keep going, see surges.js: seconds of a faster weapon, rites that leave again, a free rite. */
+    rush: 0,
+    again: [],
+    free: false,
+    risen: false,
+    /** Late in the survival, nothing heals and no veil holds. */
+    dry: false,
     shots: [],
     orbs: [],
     zones: [],
@@ -205,6 +227,7 @@ export function newWorld({
       reaped: 0,
       accords: 0,
       chiefs: 0,
+      cuts: 0,
     },
     beat: { i: act ? Math.max(-1, script.beats.findIndex((b) => b.act === act) - 1) : -1, t: 0, wait: act ? 0.7 : undefined },
     next: 1,
@@ -275,7 +298,8 @@ export function orb(w, x, y, angle, speed, more = {}) {
   if (w.thin < 1) return;
   w.thin -= 1;
   const s = speed * (0.88 + 0.12 * Math.min(w.hard, 5)) * w.pace;
-  w.orbs.push({ x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s, r: 0.17, t: 0, grazed: false, shape: 0, ...more });
+  const from = actorOf(w, w.actor);
+  w.orbs.push({ x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s, r: 0.17, t: 0, grazed: false, shape: 0, from, ...more });
 }
 
 /**
@@ -295,7 +319,9 @@ export function toward(w, x, y) {
  * @param {(o: object) => boolean} which
  */
 export function orbless(w, which) {
+  const before = w.orbs.length;
   w.orbs = w.orbs.filter((o) => !which(o) || (say(w, "ash", { x: o.x, y: o.y }), false));
+  return before - w.orbs.length;
 }
 
 /**
@@ -339,17 +365,17 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   if (f.dead || f.away || f.kind === "soul") return false;
   // A closed eyelid, or the light of a lantern: needles slide off, blows and rites still bite a little.
   if (f.shut || f.lit > 0) {
-    if (how === "shot") say(w, "clang", { x: f.x, y: f.y, id: f.id });
-    amount *= how === "shot" ? 0 : f.shut ? 0.35 : 0.6;
+    if (armed(how)) say(w, "clang", { x: f.x, y: f.y, id: f.id });
+    amount *= armed(how) ? 0 : f.shut ? 0.35 : 0.6;
   }
   // The door of a bearer: nothing comes through from the front, and a blow that falls from above is halved.
   if (guarded(f)) {
-    if (how === "shot") say(w, "clang", { x: f.x, y: f.y - 0.6, id: f.id });
-    amount *= how === "shot" ? 0 : 0.5;
+    if (armed(how)) say(w, "clang", { x: f.x, y: f.y - 0.6, id: f.id });
+    amount *= armed(how) ? 0 : 0.5;
   }
   // Clad in bone: blows slide until a riposte has broken it open.
   if (f.elite === "clad" && !f.bare) {
-    if (how === "shot") say(w, "clang", { x: f.x, y: f.y, id: f.id });
+    if (armed(how)) say(w, "clang", { x: f.x, y: f.y, id: f.id });
     amount *= 0.3;
   }
   if (how !== "stitch" && how !== "echo") {
@@ -364,7 +390,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   if (f.school && (how === "slash" || how === "blow") && w.mode === "strike")
     for (const o of w.foes) if (o !== f && o.school === f.school && !o.dead) wound(w, o, amount * SHOAL.share, { how: "medusa" });
   if (f.of && !f.of.dead) wound(w, f.of, amount * (f.share ?? 0.4), { how: "echo" });
-  if (f.life > 0) return false;
+  if (f.life > 0 && !(f.snapped = snaps(w, f))) return false;
   if (f.flees) {
     // It only showed itself: it leaves, whole.
     f.left = f.away = true;
@@ -396,9 +422,12 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   if (f.kind === "limb") sever(w, f);
   bury(w, f);
   reap(w, f, how);
+  fell(w, f, how);
   // A mine that needles have opened throws out what it held.
-  if (f.kind === "buoy" && how === "shot") for (let i = 0; i < 10; i++) orb(w, f.x, f.y, (i / 10) * TAU + f.turn, 2.4, { push: 0.3 });
-  if (f.elite === "spite" && w.mode !== "strike") for (let i = 0; i < 12; i++) orb(w, f.x, f.y, (i / 12) * TAU, 2.6, { push: 0.25 });
+  if (f.kind === "buoy" && how === "shot")
+    for (let i = 0; i < 10; i++) orb(w, f.x, f.y, (i / 10) * TAU + f.turn, 2.4, { push: 0.3, from: "buoy" });
+  if (f.elite === "spite" && w.mode !== "strike")
+    for (let i = 0; i < 12; i++) orb(w, f.x, f.y, (i / 12) * TAU, 2.6, { push: 0.25, from: "spite" });
   say(w, "kill", {
     id: f.id,
     kind: f.kind,
@@ -430,9 +459,10 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
  * @param {object} w
  */
 export function relive(w) {
-  if (w.me.lives >= w.me.max) return;
+  if (w.me.lives >= w.me.max || w.dry) return false;
   w.me.lives++;
   say(w, "heal", { x: w.me.x, y: w.me.y });
+  return true;
 }
 
 /**
@@ -440,8 +470,9 @@ export function relive(w) {
  * @param {object} w
  * @param {number} x
  * @param {number} y
+ * @param {object} [cause] what did it: see causes.js
  */
-export function hurt(w, x, y) {
+export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
   const { me } = w;
   if (me.safe > 0 || w.seized > 0 || w.domain > 0 || w.mode !== "fight") return;
   if (me.dash > 0) return;
@@ -450,7 +481,11 @@ export function hurt(w, x, y) {
     me.safe = 0.9;
     return say(w, "hurt", { x, y, lives: me.lives });
   }
-  w.orbs = w.orbs.filter((o) => Math.hypot(o.x - me.x, o.y - me.y) > 3.4 || (say(w, "ash", { x: o.x, y: o.y }), false));
+  // The last blow leaves everything in the air: the player is shown what it was.
+  const fatal = me.lives <= 1 && !me.veil;
+  // A complete shell sends back what a wound would only have put out.
+  if (me.veil) shattered(w);
+  if (!fatal) orbless(w, (o) => Math.hypot(o.x - me.x, o.y - me.y) <= 3.4);
   if (me.veil) {
     me.veil--;
     me.safe = 1;
@@ -472,8 +507,9 @@ export function hurt(w, x, y) {
   }
   say(w, "hurt", { x, y, lives: me.lives });
   if (w.build.has("thorn")) for (const f of w.foes) if (Math.hypot(f.x - me.x, f.y - me.y) < 4.5) wound(w, f, 60, { how: "wave" });
-  if (me.lives <= 0) {
+  if (me.lives <= 0 && !rises(w)) {
     w.mode = "over";
+    w.fatal = { ...cause, x, y };
     say(w, "over", { x: me.x, y: me.y });
   }
 }
@@ -487,7 +523,7 @@ export function addGrip(w, amount) {
   if (w.seized > 0 || w.drill) return;
   w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, 100);
   if (w.grip >= 100) {
-    w.seized = SEIZED;
+    w.seized = SEIZED * (w.build.surge.has("leash") ? 1.7 : 1);
     say(w, "seized", { x: w.me.x, y: w.me.y });
   }
 }
@@ -524,11 +560,7 @@ function release(w, perfect, forced = false) {
     w.chain++;
     w.tally.perfect++;
     w.tally.best = Math.max(w.tally.best, w.chain);
-    if ((w.oaths.has("short") || (w.build.has("ash") && !w.healed)) && me.lives < me.max) {
-      w.healed = true;
-      me.lives++;
-      say(w, "heal", { x: me.x, y: me.y });
-    }
+    if ((w.oaths.has("short") || (w.build.has("ash") && !w.healed)) && relive(w)) w.healed = true;
   } else w.chain = 0;
   say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count, forced });
 }
@@ -578,6 +610,7 @@ function strike(w, dt) {
     s.wait = LANDING[s.blow];
     say(w, "blow", { blow: s.blow, perfect: s.perfect, points: pointsOf(w, s), chain: w.chain });
     land(w, s, force);
+    landed(w, pointsOf(w, s), s.links.length + (w.ally ? 1 : 0));
     if (w.build.echo) s.echo = w.build.echo;
     if (s.rite) {
       const n = s.links.length;
@@ -809,6 +842,7 @@ function leap(w, dx, dy, dt) {
   // The ink burns the shots all along the way.
   if (w.boons.ink > 0) orbless(w, (o) => away(...l.from, ...at, o.x, o.y) < 0.9);
   if (back < 1) return;
+  trailed(w, l.from, l.to);
   me.leap = null;
   me.vx = me.vy = 0;
   me.safe = Math.max(me.safe, PIERCE.grace);
@@ -840,77 +874,6 @@ export function mark(w, f) {
   if (!first) return;
   const n = w.foes.filter((o) => o.mark > 0 && !o.dead && !o.away).length;
   say(w, "mark", { x: f.x, y: f.y, id: f.id, n });
-}
-
-/**
- * Shots of the ship: they leave, bend a little toward the enemy, hit.
- * @param {object} w
- * @param {boolean} firing
- * @param {number} dt
- */
-function shoot(w, firing, dt) {
-  const { me, build } = w;
-  const mad = w.domain > 0 || w.seized > 0;
-  me.fire -= dt;
-  if (firing && me.fire <= 0 && !w.mute) {
-    me.fire = build.pace * (mad ? 0.6 : 1);
-    const lanes = build.has("tooth") ? [-0.26, 0, 0.26] : [-0.2, 0.2];
-    for (let i = 1; i <= build.lanes; i++) lanes.push((i % 2 ? 1 : -1) * (0.36 + 0.13 * i));
-    // Each step of fervour opens the fire a little more.
-    if (w.tier > 0) lanes.push(-0.5, 0.5);
-    if (w.tier > 2) lanes.push(-0.95, 0.95);
-    if (mad) lanes.push(-0.75, 0.75);
-    for (const x of lanes)
-      w.shots.push({ x: me.x + x, y: me.y + 1.1 - Math.abs(x), vx: x * (mad ? 5 : 0.6), vy: 25, t: 0, seek: w.boons.scale > 0 });
-    say(w, "fire", { x: me.x, y: me.y + 1.2 });
-  }
-  const live = w.foes.filter((f) => !f.dead && !f.away && f.kind !== "soul");
-  const strong = 2.7 * build.damage * heat(w) * (mad ? 2.1 : 1) * (w.oaths.has("still") ? 1.33 : 1);
-  for (const s of w.shots) {
-    s.t += dt;
-    const seek = w.domain > 0 || s.seek;
-    const pull = seek ? 90 : w.tier > 1 ? 24 : 14;
-    let [best, near] = [null, seek ? 30 : 3.4];
-    for (const f of live) {
-      const d = Math.abs(f.x - s.x) + (f.y < s.y ? 9 : 0) * (seek ? 0 : 1);
-      if (d < near && f.y < 8.6 && s.last !== f.id) [best, near] = [f, d];
-    }
-    if (best) {
-      const a = Math.atan2(best.y - s.y, best.x - s.x);
-      s.vx += Math.cos(a) * pull * dt;
-      s.vy += Math.sin(a) * pull * dt;
-      const v = Math.hypot(s.vx, s.vy);
-      [s.vx, s.vy] = [(s.vx / v) * 25, (s.vy / v) * 25];
-    }
-    s.x += s.vx * dt;
-    s.y += s.vy * dt;
-    if (Math.abs(s.x) > 7 || s.y > 9.4 || s.y < -10 || s.t > 1.6) s.gone = true;
-    for (const f of live) {
-      if (s.gone || f.dead || s.last === f.id || s.met?.includes(f.id) || Math.hypot(f.x - s.x, (f.y - s.y) * 0.85) > f.r + 0.22) continue;
-      // In a trance, needles go through a first body.
-      if (w.boons.rail > 0) (s.met ??= []).push(f.id);
-      else if (w.tier > 2 && s.last === undefined) s.last = f.id;
-      else s.gone = true;
-      const force = s.force ?? strong;
-      // What comes back from behind does not meet the door.
-      const back = f.guard && s.vy < 0;
-      const shut = !!f.shut || f.lit > 0 || (guarded(f) && !back);
-      say(w, "touch", { x: s.x, y: s.y, id: f.id, shut });
-      wound(w, f, force, { how: back ? "back" : "shot" });
-      if (!f.dead && !f.shut && !f.unmarked && !guarded(f)) {
-        mark(w, f);
-        if (w.boons.thread > 0) {
-          const far = (o) => Math.hypot(o.x - f.x, o.y - f.y);
-          const next = live.filter((o) => !o.dead && !o.mark && !o.shut && !o.unmarked && !guarded(o) && far(o) < 5);
-          if (next.length) mark(w, next.sort((a, b) => far(a) - far(b) || a.id - b.id)[0]);
-        }
-      }
-      const tied = (build.has("string") ? 0.3 : 0) + (w.boons.knot > 0 ? 0.35 : 0);
-      if (tied && f.mark > 0) for (const o of live) if (o !== f && o.mark > 0) wound(w, o, force * tied, { how: "echo" });
-      if (w.seized <= 0) w.charge = Math.min(100, w.charge + 0.12);
-    }
-  }
-  w.shots = w.shots.filter((s) => !s.gone);
 }
 
 /**
@@ -951,14 +914,16 @@ function threaten(w, dt) {
     }
     if (d < o.r + 0.13) {
       if (me.dash <= 0 && me.safe <= 0 && w.seized <= 0) {
-        o.gone = true;
-        hurt(w, o.x, o.y);
+        hurt(w, o.x, o.y, { key: o.from, how: "shot" });
+        // The one that brings the ship down stays on the picture.
+        o.gone = w.mode !== "over";
       }
     } else if (d < 0.85 && !o.grazed && me.safe <= 0) {
       o.grazed = true;
       w.charge = Math.min(100, w.charge + 4.5);
       w.tally.grazes++;
       say(w, "graze", { x: o.x, y: o.y });
+      if (grazed(w, o)) o.gone = true;
     }
   }
   w.orbs = w.orbs.filter((o) => !o.gone);
@@ -973,7 +938,7 @@ function threaten(w, dt) {
     const was = z.live;
     z.live = z.t >= z.warn && z.t < z.warn + z.last;
     if (z.live && !was) say(w, "zone", { zone: z });
-    if (z.live && inZone(z, me.x, me.y, 0.1)) hurt(w, me.x, me.y);
+    if (z.live && inZone(z, me.x, me.y, 0.1)) hurt(w, me.x, me.y, { key: z.from, how: "zone" });
   }
   w.zones = w.zones.filter((z) => z.t < z.warn + z.last + (z.after ?? 0));
 }
@@ -984,7 +949,7 @@ function threaten(w, dt) {
  * @param {object} zone shape, position, r, warn (delay), last (duration)
  */
 export function threat(w, zone) {
-  w.zones.push({ t: 0, live: false, warn: 0.8, last: 0.18, ...zone });
+  w.zones.push({ t: 0, live: false, warn: 0.8, last: 0.18, from: `${actorOf(w, zone.turn ? null : w.actor)}:${zone.shape}`, ...zone });
 }
 
 /**
@@ -1063,6 +1028,7 @@ function live(w, input, dt) {
   shoot(w, input.hold || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5));
   const flow = dt * w.flow;
   turning(w, flow);
+  swell(w, flow);
   if (w.seized > 0) {
     w.seized -= dt;
     for (const f of w.foes)
@@ -1075,7 +1041,7 @@ function live(w, input, dt) {
       w.seized = 0;
       w.grip = Math.max(30, w.build.gripStart);
       w.me.safe = 1.6;
-      if (w.me.lives > 1) w.me.lives--;
+      if (w.me.lives > 1 && !w.build.surge.has("leash")) w.me.lives--;
       say(w, "freed", { lives: w.me.lives });
     }
   }
@@ -1124,10 +1090,16 @@ function live(w, input, dt) {
     const own = held ? 0 : theirs * (f.slow > 0 ? 0.35 : 1) * (f.raging ? haste : 1);
     f.slow = Math.max(0, (f.slow || 0) - flow);
     f.t += own;
+    w.actor = f;
     actFoe(w, f, own);
-    if (!f.dead && !f.away && f.touch !== false && Math.hypot(f.x - w.me.x, f.y - w.me.y) < f.r * 0.7 + 0.15) hurt(w, f.x, f.y);
+    w.actor = null;
+    if (!f.dead && !f.away && f.touch !== false && Math.hypot(f.x - w.me.x, f.y - w.me.y) < f.r * 0.7 + 0.15)
+      // A blade lives against the bodies: only a charge or a star goes through it.
+      if (w.arm.kind !== "blade" || f.rush || f.star)
+        hurt(w, f.x, f.y, { key: f.kind, how: "shock", kind: f.kind, rush: !!f.rush, star: !!f.star });
   }
   w.foes = w.foes.filter((f) => !f.dead && !f.left);
+  if (!(w.still > 0)) spread(w, theirs);
   threaten(w, theirs);
   if (w.mode === "fight" && !w.drill) advance(w, flow);
 }

@@ -138,6 +138,19 @@ Le texte se lit sur une feuille pleine, sous l'image et jamais dessus. Le nom po
 
 Chacun se reconnaît à sa silhouette avant de tirer : le Masque est un ovale, le Cornu une fourche, le Pèlerin une colonne, la Lanterne un halo, la Cloche une masse qui balance, la Fileuse des pattes, le Veilleur un vaisseau, la Bouée une cloche hérissée, le Wagon un cercueil sur rails, la Maîtresse une robe et un dos, la Plume un bec qui écrit. Un ennemi juré porte une auréole d'os : trois pointes s'il est rapide, six s'il est lourd, neuf s'il se venge en mourant.
 
+## Les armes
+
+Chaque arme a sa couleur, son impact et son recul. Aucune ne porte de rouge, réservé aux tirs ennemis, et toutes se dessinent sous l'encre et sous ces tirs.
+
+| Pilote | Ce qu'on voit | Couleur |
+| --- | --- | --- |
+| Ilan | des traits fins, longs, serrés | bleu pâle |
+| Nova | un croissant large et court, qui laisse une balafre | violet |
+| Suri | un fil tendu, qui vibre et claque | bleu pâle |
+| Un Veilleur | une colonne épaisse, annoncée par trois battements | vert-de-gris |
+
+Le vaisseau du Veilleur passé de ton côté porte du vert-de-gris, pour ne jamais être pris pour un ennemi.
+
 ## Le son
 
 Tambours, basse saturée, cordes rapides, choeur sans paroles, métal. Tout est en ré, sur une gamme à deux pas étroits. Chaque marque monte d'une note : l'oreille compte pour le joueur. Le temps figé coupe la musique et laisse un battement de coeur. L'impact revient après un souffle.

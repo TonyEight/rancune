@@ -1,21 +1,25 @@
 /** The save: written at each place in the browser, and carried to another device by a file, a text or a Drive. */
+import { FORMS } from "./arms.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
+import { mendDaily, newRecord } from "./daily.js";
 import { SHELF } from "./fate.js";
+import { coatsOf, FEATS } from "./feats.js";
 import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
+import { RANKS } from "./ranks.js";
 import { RANK_MAX, RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
 import { GRAFTS, LIMBS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
-import { mendRun, noBest, open as openSurvival } from "./survival.js";
+import { mendRun, noBest, open as openSurvival, pilotsOf } from "./survival.js";
 
 /** Place of the save in the browser. */
 const KEY = "rancune";
 
 /** Shape of the save. It goes up when an older save must be converted. */
-const SHAPE = 4;
+const SHAPE = 5;
 
 /** Wounds that the hull can show. */
 const SCARS = 99;
@@ -67,6 +71,8 @@ export const newSave = () => ({
     rites: {},
     worn: [null, null],
     pacts: {},
+    /** The two evolutions of the needles, once chosen. */
+    forms: [null, null],
   },
   oaths: [],
   /** Spoils already taken once: the notebook only shows those. */
@@ -93,6 +99,11 @@ export const newSave = () => ({
   again: null,
   /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished. */
   survival: { best: {}, run: null, kit: null, runs: 0, level: null },
+  /** Best rank of each fight, whatever the story: { "1.quay": "B" }. */
+  ranks: {},
+  /** Feats done, and the challenge of the day. */
+  feats: [],
+  daily: newRecord(),
   /** Version whose novelties have been read. */
   seen: "",
 });
@@ -190,7 +201,8 @@ export function repair(from) {
   if (!from || typeof from !== "object") return s;
   if (from.shape === 1) from = convert(from);
   if (from.shape === 2) from = lengthen(from);
-  // Shape 3 only lacked what the survival and the acts keep: their defaults are right.
+  // Shape 3 only lacked what the survival and the acts keep, shape 4 the ranks, the feats, the challenge of the day and
+  // the forms of the weapon: their defaults are right, and what is due is offered at the next map.
   // A field can be missing, null or of another kind: only objects are read.
   const [hero, learned, best, settings, trust, time] = ["hero", "learned", "best", "settings", "trust", "time"].map((k) =>
     from[k] && typeof from[k] === "object" ? from[k] : {},
@@ -251,6 +263,7 @@ export function repair(from) {
   s.hero.worn = [0, 1].map((i) => (worn.includes(hero.worn?.[i]) ? hero.worn[i] : null));
   if (s.hero.worn[0] && s.hero.worn[0] === s.hero.worn[1]) s.hero.worn[1] = null;
   s.hero.pacts = sealed(hero.pacts);
+  s.hero.forms = FORMS.needles.map((two, i) => (Object.hasOwn(two, hero.forms?.[i] ?? "") ? hero.forms[i] : null));
   for (const k of Object.keys(s.learned)) s.learned[k] = whole(learned?.[k], 0, 99, 0);
   for (const k of Object.keys(s.best)) s.best[k] = whole(best?.[k], 0, 1e7, s.best[k]);
   for (const k of ["calm", "warned"]) s.settings[k] = settings[k] === true;
@@ -266,6 +279,14 @@ export function repair(from) {
   for (const [k, f] of Object.entries(FINE))
     if (Number.isFinite(settings.fine?.[k])) s.settings.fine[k] = clamp(settings.fine[k], f.low, f.high);
   s.again = mendAgain(from.again, s.night);
+  s.ranks = Object.fromEntries(
+    Object.entries(from.ranks && typeof from.ranks === "object" ? from.ranks : {}).filter(([k, v]) => {
+      const [n, id] = k.split(".");
+      return NIGHTS[n - 1] && (Object.hasOwn(NIGHTS[n - 1].places, id) || NIGHTS[n - 1].star === id) && RANKS.includes(v);
+    }),
+  );
+  s.feats = known(from.feats, FEATS);
+  s.daily = mendDaily(from.daily);
   mendSurvival(s, from.survival);
   if (/^\d+\.\d+\.\d+$/.test(from.seen)) s.seen = from.seen;
   return s;
@@ -290,7 +311,7 @@ function mendAgain(from, night) {
  */
 function mendSurvival(s, from) {
   if (!from || typeof from !== "object") return;
-  const owned = { rites: Object.keys(s.hero.rites), shards: s.hero.owned };
+  const owned = { rites: Object.keys(s.hero.rites), shards: s.hero.owned, pilots: pilotsOf(s) };
   for (const level of Object.keys(LEVELS)) {
     const b = from.best?.[level];
     if (b && typeof b === "object")
@@ -306,6 +327,8 @@ function mendSurvival(s, from) {
       set: known(from.kit.set, SHARDS)
         .filter((k) => owned.shards.includes(k))
         .slice(0, 3),
+      pilot: owned.pilots.includes(from.kit.pilot) ? from.kit.pilot : "ilan",
+      coat: coatsOf(s).includes(from.kit.coat) ? from.kit.coat : null,
     };
   s.survival.run = openSurvival(s) ? mendRun(from.run, owned) : null;
 }

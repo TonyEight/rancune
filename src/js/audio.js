@@ -174,8 +174,39 @@ export function createAudio(levels) {
 
   /** What each event sounds like. */
   const heard = {
-    fire: (e) => play("shot", { gain: 0.1, pan: side(e) * 0.5, wet: 0, rate: 0.96 + Math.random() * 0.08 }),
-    touch: (e) => play(e.shut ? "tick" : "hat", { gain: 0.16, pan: side(e), wet: 0, every: 0.05 }),
+    // Each weapon has its voice: dry for the needles, a breath of steel, a string that is plucked, a light that climbs.
+    fire: (e) =>
+      e.arm === "thread"
+        ? play("wire", { gain: 0.1, note: 12, pan: side(e) * 0.5, wet: 0.1, every: 0.25 })
+        : (play("shot", { gain: 0.12, pan: side(e) * 0.5, wet: 0, rate: 0.96 + Math.random() * 0.08 }),
+          play("tick", { gain: 0.06, pan: side(e) * 0.5, wet: 0, rate: 0.55, every: 0.09 })),
+    swing: (e) => (
+      play("slash", { gain: 0.34, rate: 1.25 + 0.16 * (e.count % 3), pan: side(e) * 0.6, wet: 0.15 }),
+      play("breath", { gain: 0.16, rate: 2, pan: side(e) * 0.6, wet: 0 })
+    ),
+    hook: (e) => (
+      play("wire", { gain: 0.42, note: note(2), pan: side(e), wet: 0.4, every: 0.1 }),
+      play("lock", { gain: 0.16, rate: 1.5, pan: side(e), wet: 0.1, every: 0.1 })
+    ),
+    // Three notes that climb, then the blow: the player can place the ship without looking at it.
+    climb: (e) => play("bell", { gain: 0.16 + 0.05 * e.i, note: note(e.i) - 5, pan: side(e) * 0.5, wet: 0.3 }),
+    beam: (e) => (
+      play("beam", { gain: 0.62, rate: 0.72, pan: side(e) * 0.5, wet: 0.35 }),
+      play("impact", { gain: 0.42, rate: 1.1, pan: side(e) * 0.5, wet: 0.3 }),
+      play("choir", { gain: 0.22, note: note(3) - 12, wet: 0.7 })
+    ),
+    // What a complete reinforcement adds: a clear note, larger when the whole sky feels it.
+    surge: (e) => {
+      const big = ["atlas", "tide", "life", "shell"].includes(e.id);
+      play("bell", { gain: big ? 0.55 : 0.2, note: note(4), pan: side(e), wet: 0.8, every: 0.12 });
+      if (big) (play("impact", { gain: 0.8, rate: 0.75, wet: 0.7 }), play("choir", { gain: 0.5, wet: 1 }));
+    },
+    touch: (e) =>
+      e.arm === "blade"
+        ? play(e.shut ? "metal" : "slash", { gain: 0.3, rate: 0.8, pan: side(e), wet: 0.1, every: 0.05 })
+        : e.arm === "beam"
+          ? play("break", { gain: 0.12, rate: 1.6, pan: side(e), wet: 0.1, every: 0.09 })
+          : play(e.shut ? "tick" : "hat", { gain: 0.16, pan: side(e), wet: 0, every: e.arm === "thread" ? 0.1 : 0.05 }),
     // Each new mark climbs the scale: the ear counts for the player.
     mark: (e) => play("mark", { gain: 0.34, note: note(e.n - 1), pan: side(e), wet: 0.5 }),
     graze: (e) => play("tick", { gain: 0.3, pan: side(e), rate: 1.4, every: 0.04 }),

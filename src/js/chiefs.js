@@ -78,6 +78,41 @@ function line(w, f, x, y, a, { one, ...more }) {
   threat(w, { by: f.id, shape: "line", x: one ? x : x - c, y: one ? y : y - s, x2: x + c, y2: y + s, ...more });
 }
 
+/** Attacks that the late stars of the survival add to their own, one more each time. */
+const PILED = ["rake", "steps", "cage", "scissors", "tolls"];
+
+/**
+ * One step of what a late star adds: the further the attempt goes, the more she knows, and the closer the blows.
+ * @param {object} w
+ * @param {object} f
+ * @param {number} dt
+ */
+export function pile(w, f, dt) {
+  const n = w.survival.late;
+  toll(w, f, dt);
+  if (f.shut || f.away || f.state === "call" || f.y > 8 || (f.wave = (f.wave ?? 3) - dt) > 0) return;
+  f.wave = Math.max(1.5, 4.6 - 0.55 * n);
+  f.piled = (f.piled ?? -1) + 1;
+  w.leading = PILED[f.piled % Math.min(n, PILED.length)];
+  MORE[w.leading](w, f);
+  w.leading = null;
+}
+
+/**
+ * Three crowns, one after the other.
+ * @param {object} w
+ * @param {object} f
+ * @param {number} dt
+ */
+function toll(w, f, dt) {
+  if (!f.volley || (f.beatOf = (f.beatOf || 0) - dt) > 0) return;
+  f.beatOf = 0.42;
+  f.volley--;
+  w.leading = "tolls";
+  crown(w, f, 24, 3.7, 0, { gap: clamp(Math.atan2(w.me.y - f.y, w.me.x - f.x), -2.6, -0.5) + (f.volley - 1) * 0.5, wide: 0.36 });
+  w.leading = null;
+}
+
 /** The chiefs: title, words above the name, and the attack they add. */
 export const CHIEFS = {
   bearer: { title: "Le Grand Battant", over: "Celui qui ferme", more: "steps", life: 0.8 },
@@ -121,14 +156,12 @@ export const chiefOf = (kind, base, scale) => ({
  * @param {number} dt
  */
 export function lead(w, f, dt) {
-  if (f.volley && (f.beatOf = (f.beatOf || 0) - dt) <= 0 && f.next < CHIEF.every - 1.1) {
-    f.beatOf = 0.42;
-    f.volley--;
-    crown(w, f, 24, 3.7, 0, { gap: clamp(Math.atan2(w.me.y - f.y, w.me.x - f.x), -2.6, -0.5) + (f.volley - 1) * 0.5, wide: 0.36 });
-  }
+  if (f.next < CHIEF.every - 1.1) toll(w, f, dt);
   if (f.away || (f.next -= dt * Math.min(1.5, Math.sqrt(w.hard))) > 0) return;
   f.next = CHIEF.every;
-  MORE[CHIEFS[f.kind].more](w, f);
+  w.leading = CHIEFS[f.kind].more;
+  MORE[w.leading](w, f);
+  w.leading = null;
   // It never fights alone: what it calls is also what a constellation needs.
   f.calls_ = (f.calls_ ?? 0) + 1;
   if (f.calls_ % 2) return;

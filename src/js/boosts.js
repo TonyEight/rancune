@@ -5,6 +5,7 @@
  * strength in exchange for something the player gives up.
  */
 import { chase, clamp, TAU } from "./math.js";
+import { sparkle } from "./surges.js";
 import { between, say } from "./world.js";
 
 /** Embers needed to reach each step of fervour. */
@@ -17,7 +18,7 @@ export const TIER_NAMES = ["", "Ferveur", "Fièvre", "Transe"];
 export const OATHS = {
   one: { name: "Une seule vie", text: "Tu pars avec une vie. Tes dégâts augmentent de moitié." },
   bare: { name: "Mains nues", text: "Aucun rite. Tes constellations frappent deux fois plus fort." },
-  still: { name: "Sans recul", text: "Aucune percée. Tes aiguilles font un tiers de dégâts en plus." },
+  still: { name: "Sans recul", text: "Aucune percée. Ton arme fait un tiers de dégâts en plus." },
   short: { name: "Souffle court", text: "Le temps figé s'épuise deux fois plus vite. Une syzygie rend une vie." },
   fast: { name: "Jeûne", text: "Aucune braise. Tu commences en Transe et tu la perds au premier coup reçu." },
   host: { name: "Cortège", text: "Deux fois plus d'ennemis jurés, donc deux fois plus de dépouilles." },
@@ -102,6 +103,7 @@ export function gather(w, dt) {
   if (taken) {
     warm(w, taken * (rich ? 2 : 1));
     say(w, "ember", { x: me.x, y: me.y, n: taken });
+    sparkle(w, taken);
   }
 }
 

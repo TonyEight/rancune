@@ -7,7 +7,8 @@ import { easier, LEVELS } from "./levels.js";
 import { createMap, nightName } from "./map.js";
 import { nightAt } from "./nights.js";
 import { createPanels } from "./panels.js";
-import { answers } from "./cards.js";
+import { FORMS } from "./arms.js";
+import { answers, autopsy, featLines, forms } from "./cards.js";
 import { home, installable, putHome } from "./home.js";
 import { slashes } from "./cuts.js";
 import { linked } from "./drive.js";
@@ -26,8 +27,21 @@ const ACTS = ["premier", "deuxième", "troisième"];
 export const logo = () => h("h1.logo", {}, h("span.sr", { text: "Rancune" }), wordmark("wordmark"));
 
 /**
+ * Rank of a fight, and what was missing.
+ * @param {{ rank: string, lack: string }} ranked
+ */
+const rankLine = ({ rank, lack }) =>
+  h(
+    "p.rank",
+    { "data-rank": rank },
+    h("span.sr", { text: "Rang " }),
+    h("strong", { text: rank }),
+    h("span", { text: lack || "Rien à redire." }),
+  );
+
+/**
  * Creates the menus.
- * @param {{ save: object, audio: object, taste: object, director: object, pose: (place: string) => void, lesson: () => Promise<void>, trial: (id: string) => Promise<void> }} game
+ * @param {{ save: object, audio: object, taste: object, director: object, pose: (place: string) => void, lesson: () => Promise<void>, trial: (id: string) => Promise<void>, replay: (fight: object) => Promise<void> }} game
  */
 export function createScreens(game) {
   const { save, audio, taste } = game;
@@ -180,8 +194,8 @@ export function createScreens(game) {
                   : run
                     ? `Continuer à la vague ${run.wave}.${record ? ` Record : ${record}.` : ""}`
                     : record
-                      ? `Vagues sans fin. Record : vague ${record}.`
-                      : "Vagues sans fin, avec tes pouvoirs. Aucun récit.",
+                      ? `Un défi par jour. Record : vague ${record}.`
+                      : "Des vagues, tes pouvoirs, un défi par jour. Aucun récit.",
                 { disabled: !free },
               ),
             ),
@@ -198,8 +212,10 @@ export function createScreens(game) {
      * @param {object} w
      * @param {{ levels: number, ashes: number }} gained
      * @param {string[]} choices
+     * @param {{ rank: string, lack: string } | null} [ranked] never given in front of a star: the notebook keeps it
+     * @param {string[]} [feats]
      */
-    result: (w, { levels, ashes }, choices) =>
+    result: (w, { levels, ashes }, choices, ranked = null, feats = []) =>
       new Promise((done) => {
         const { tally } = w;
         const go = () => (hide(), done());
@@ -219,6 +235,8 @@ export function createScreens(game) {
             "div.panel",
             {},
             h("h1.small", { text: tally.hurt ? (w.me.lives === 1 ? "Sur le fil" : "Debout") : "Intact" }),
+            ranked && rankLine(ranked),
+            featLines(feats),
             h(
               "dl.tally",
               {},
@@ -254,6 +272,51 @@ export function createScreens(game) {
       }),
 
     /**
+     * End of a fight played again for its rank. Resolves with true to play it once more.
+     * @param {object} w
+     * @param {{ rank: string, lack: string } | null} ranked null after a defeat
+     * @param {boolean} better whether the rank written has gone up
+     * @param {string[]} feats
+     */
+    replayed: (w, ranked, better, feats) =>
+      new Promise((done) => {
+        const go = (again) => () => (hide(), done(again));
+        const line = (name, value) => h("div", {}, h("dt", { text: name }), h("dd", { text: value }));
+        show(
+          "result",
+          h(
+            "div.panel",
+            {},
+            h("h1.small", { text: ranked ? "Rejoué" : "Tu es tombé" }),
+            ranked ? rankLine(ranked) : autopsy(w),
+            better && h("p.xp-line", { text: "Meilleur rang" }),
+            featLines(feats),
+            h(
+              "dl.tally",
+              {},
+              line("Blessures", w.tally.hurt),
+              line("Frappes justes", `${w.tally.perfect} sur ${w.tally.strikes}`),
+              line("Ripostes", w.tally.counters),
+            ),
+            h("p.note", { text: "Rejouer ne change que le rang : ni l'histoire, ni ton niveau." }),
+            h("div.choices", {}, main("Rejouer", go(true), { cue: "launch" }), button("Revenir au carnet", go(false))),
+          ),
+        );
+      }),
+
+    /** The needles evolve, after the first star and after the third one. Resolves with the form chosen. */
+    ripened: (i) =>
+      new Promise((done) =>
+        show(
+          "perk",
+          h("p.kicker", { text: i ? "Trois étoiles tombées" : "Une étoile tombée" }),
+          h("h1.ask", { text: "Tes aiguilles changent" }),
+          forms(FORMS.needles[i], (id) => (audio.cue("level"), hide(), done(id))),
+          h("p.note", { text: "Tu pourras revenir sur ce choix depuis la coque." }),
+        ),
+      ),
+
+    /**
      * After a defeat. Resolves with true to try again, false to go back to the map.
      * @param {object} w
      * @param {number} levels
@@ -271,7 +334,8 @@ export function createScreens(game) {
             "div.panel",
             {},
             h("h1.small", { text: "Tu es tombé" }),
-            h("p", { text: words }),
+            autopsy(w),
+            h("p.said", { text: words }),
             h(
               "p.xp-line",
               {},
@@ -353,7 +417,7 @@ export function createScreens(game) {
 
     /**
      * Pause. Resolves with "play" or "leave".
-     * @param {"fight" | "drill" | "survival"} [kind] what is waiting: a drill is a flight without danger
+     * @param {"fight" | "drill" | "survival" | "replay"} [kind] what is waiting: a drill is a flight without danger
      */
     paused: (kind = "fight") =>
       new Promise((done) => {
@@ -368,7 +432,10 @@ export function createScreens(game) {
             button("Comment jouer", books.rules),
             button("Carnet", books.notebook),
             button("Réglages", books.settings),
-            button({ drill: "Passer", fight: "Quitter le combat", survival: "Garder pour plus tard" }[kind], go("leave")),
+            button(
+              { drill: "Passer", fight: "Quitter le combat", survival: "Garder pour plus tard", replay: "Revenir au carnet" }[kind],
+              go("leave"),
+            ),
           ),
           kind === "fight" && h("p.note", { text: "Quitter le combat ramène à la carte, sans rien gagner ni perdre." }),
           kind === "survival" && h("p.note", { text: "La tentative t'attend au début de cette vague, avec les vies qu'il te reste." }),

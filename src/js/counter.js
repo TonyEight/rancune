@@ -7,6 +7,7 @@
 import { loosen } from "./crew.js";
 import { clamp } from "./math.js";
 import { STARS } from "./stars.js";
+import { cutting } from "./surges.js";
 import { say, wound } from "./world.js";
 
 /** From this share of the movement on, the attack can be cut. */
@@ -113,6 +114,7 @@ export function counter(w, f) {
   w.me.dashWait = 0;
   w.charge = Math.min(100, w.charge + 10);
   say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss });
+  cutting(w, f, counter);
   if (w.build.burst)
     for (const o of w.foes)
       if (o !== f && !o.dead && !o.away && Math.hypot(o.x - f.x, o.y - f.y) < 3.2)

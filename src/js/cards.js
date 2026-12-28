@@ -10,7 +10,10 @@ import { h } from "./dom.js";
 import { GLYPHS } from "./glyphs.js";
 import { GRAFTS, SEVERED } from "./limbs.js";
 import { RITES } from "./rites.js";
+import { FEATS } from "./feats.js";
+import { COATS } from "./ships.js";
 import { SPOILS } from "./spoils.js";
+import { nameOf } from "./causes.js";
 
 /** What each family of powers is called, and where it is described. */
 const FAMILIES = {
@@ -74,12 +77,12 @@ const CARDS = {
     ink: [null, "Perce à travers les tirs : ils brûlent sur ton passage."],
     purse: [null, "Évite les coups : ta ferveur monte vite."],
     obol: ["25 d'emprise en moins, une seule fois.", "Va la chercher quand l'emprise est haute."],
-    scale: [null, "Occupe-toi d'esquiver, les aiguilles visent seules."],
+    scale: [null, "Occupe-toi d'esquiver, ton arme vise seule."],
     fang: [null, "Perce le plus solide en premier."],
     knot: [null, "Marque tout le monde, puis vise le plus proche."],
   },
   shard: {
-    tooth: ["3 aiguilles au lieu de 2.", "Tout le temps. Encore mieux avec de la Cadence."],
+    tooth: ["3 aiguilles au lieu de 2. Les autres armes frappent plus large.", "Tout le temps. Encore mieux avec de la Cadence."],
     string: ["30 % du coup, sur chacun des marqués.", "Contre beaucoup d'ennemis à la fois."],
     ash: ["1 vie par combat.", "Si tu sais frapper au bon moment."],
     lid: ["80 % de temps en plus pour viser juste.", "Si tes frappes tombent souvent à côté."],
@@ -97,7 +100,7 @@ const CARDS = {
   oath: {
     one: ["50 % de dégâts en plus, 1 seule vie.", "Sur un combat que tu connais bien."],
     bare: ["Constellations 2 fois plus fortes, aucun rite.", "Si tu joues surtout avec le temps figé."],
-    still: ["33 % de dégâts en plus pour les aiguilles.", "Si tu te passes de la percée."],
+    still: ["33 % de dégâts en plus pour ton arme.", "Si tu te passes de la percée."],
     short: ["2 fois moins de temps figé, 1 vie par syzygie.", "Si tu frappes presque toujours juste."],
     fast: ["42 % de dégâts en plus, jusqu'au premier coup reçu.", "Si tu te fais rarement toucher."],
     host: ["2 fois plus d'ennemis jurés.", "Si tu veux des dépouilles et que tu es déjà solide."],
@@ -167,6 +170,54 @@ export const answers = (kind, id) => {
     ASKED.map(([key, word]) => h("span", {}, h("b", { text: `${word} : ` }), card[key])),
   );
 };
+
+/**
+ * What brought the ship down: the picture of the moment, the name of the attack, and the answer to it.
+ * @param {{ fatal?: object }} w
+ */
+export function autopsy({ fatal }) {
+  if (!fatal) return null;
+  const [name, answer] = nameOf(fatal);
+  return h(
+    "figure.autopsy",
+    {},
+    fatal.picture && h("img", { src: fatal.picture, alt: `L'instant de la chute : ${name}`, width: 480, height: 360 }),
+    h("figcaption", {}, h("strong", { text: name }), h("span", { text: answer })),
+  );
+}
+
+/**
+ * The two forms that a weapon can take, side by side. The choice stays.
+ * @param {Record<string, { name: string, text: string }>} two
+ * @param {(id: string) => void} pick
+ */
+export const forms = (two, pick) =>
+  h(
+    "div.answers.forms",
+    {},
+    Object.entries(two).map(([id, { name, text }], i) =>
+      h(
+        "button.answer",
+        { type: "button", "data-first": i === 0, "data-hue": "gold", onclick: () => pick(id) },
+        h("strong", { text: name }),
+        h("small", { text }),
+      ),
+    ),
+  );
+
+/**
+ * Feats that have just been done, and the paint each one opens.
+ * @param {string[]} ids
+ */
+export const featLines = (ids) =>
+  ids.map((id) =>
+    h(
+      "p.feat",
+      { role: "status" },
+      h("strong", { text: `Exploit : ${FEATS[id].name}` }),
+      ` Peinture "${COATS[FEATS[id].coat].name}" débloquée pour la survie.`,
+    ),
+  );
 
 /**
  * Drawing of a spoil, as it lies on the field.

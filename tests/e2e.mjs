@@ -1,4 +1,6 @@
 /** Whole journeys in a real browser: from the first launch to an ending. PHOTOS=folder keeps pictures. */
+import { dayOf, newDaily } from "../src/js/daily.js";
+import { newRun } from "../src/js/survival.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { NIGHTS } from "../src/js/nights.js";
@@ -324,7 +326,7 @@ const journeys = {
       }),
       size: [300, 520],
     });
-    const story = ({ survival, at, time, told, learned, settings, seen, ...s }) => s;
+    const story = ({ survival, daily, feats, at, time, told, learned, settings, seen, ...s }) => s;
     const before = story(await kept(page));
     await click(page, "Survie");
     await clean(page);
@@ -360,7 +362,19 @@ const journeys = {
         Object.assign(s, { night: 2, hours: 5, done: { "1.quay": 0 } });
         s.best.night = 2;
         s.survival.run = {
-          ...{ seed: 5, level: "dawnless", worn: ["swarm", null], set: [], wave: 9, lives: 1, grip: 0, charge: 0, fervor: 0, graft: null },
+          ...{
+            seed: 5,
+            level: "dawnless",
+            worn: ["swarm", null],
+            set: [],
+            forms: ["fan", null],
+            wave: 9,
+            lives: 1,
+            grip: 0,
+            charge: 0,
+            fervor: 0,
+            graft: null,
+          },
           ...{ perks: { point: 1 }, offer: null, kills: 200, strikes: 3, longest: 40, time: 300, stars: 1 },
         };
       }),
@@ -379,6 +393,124 @@ const journeys = {
     assert.deepEqual(story(s), left, "the story did not move");
     await click(last, "Rejouer");
     await last.locator("#wave", { hasText: "Vague 1" }).waitFor();
+  },
+
+  async "pilots: chosen and painted, kept, and the weapon evolves before the wave"() {
+    const far = (run) =>
+      strong((s) => {
+        Object.assign(s, { night: 5, step: "map", feats: ["rank"], ranks: { "1.quay": "S" } });
+        s.best.night = 5;
+        for (const k of ["1.quay", "2.tunnel", "3.ferry", "4.camp", "4.patrol"]) s.done[k] = 0;
+        s.survival.run = run;
+      });
+    const page = await open({ save: far(null), size: [300, 520] });
+    await click(page, "Survie");
+    await page.locator('.chip[data-key="nova"]').click();
+    await page.locator('.chip[data-key="gilt"]').click();
+    await clean(page);
+    await page.reload();
+    await click(page, "Survie");
+    for (const k of ["nova", "gilt"]) assert.equal(await page.locator(`.chip[data-key="${k}"]`).getAttribute("aria-pressed"), "true");
+    await click(page, "Se lancer");
+    await page.locator("#wave", { hasText: "Vague 1" }).waitFor();
+    const { survival, hero } = await kept(page);
+    assert.deepEqual([survival.run.pilot, survival.kit.coat], ["nova", "gilt"]);
+    assert.deepEqual(hero.forms, ["fan", "bounce"], "the story keeps its own weapon");
+    await page.close();
+    const run = { ...newRun(5, "fair", { worn: ["swarm", null], set: [], pilot: "nova" }), wave: 3, lives: 4 };
+    const next = await open({ save: far(run), size: [300, 520] });
+    await click(next, "Survie");
+    await click(next, /^Continuer/);
+    await next.locator(".forms").waitFor();
+    await clean(next);
+    await click(next, /^Estoc/);
+    await next.locator("#wave", { hasText: "Vague 3" }).waitFor();
+    assert.deepEqual((await kept(next)).survival.run.forms, ["lunge", null]);
+  },
+
+  async "the needles evolve after the first star, and the choice can be changed from the hull"() {
+    const page = await open({
+      save: strong((s) => {
+        Object.assign(s, { night: 2, step: "map", done: { "1.quay": 0 } });
+        s.hero.forms = [null, null];
+        s.best.night = 2;
+      }),
+      size: [300, 520],
+    });
+    await click(page, "Reprendre");
+    await page.locator(".forms").waitFor();
+    await clean(page);
+    await click(page, /^Vrille/);
+    await screen(page, "night");
+    assert.deepEqual((await kept(page)).hero.forms, ["twist", null]);
+    await click(page, /Coque/);
+    await page.locator('.chip[data-key="fan"]').click();
+    await clean(page);
+    assert.deepEqual((await kept(page)).hero.forms, ["fan", null]);
+  },
+
+  async "the challenge of the day: one attempt that counts, a picture to keep, and the story untouched"() {
+    const day = dayOf(new Date());
+    const far = (run) =>
+      strong((s) => {
+        Object.assign(s, { night: 2, step: "map", done: { "1.quay": 0 } });
+        s.best.night = 2;
+        if (run) Object.assign(s.daily, { day, run });
+      });
+    const story = ({ survival, daily, at, time, told, learned, settings, seen, ...s }) => s;
+    const page = await open({ save: far(null), size: [300, 520] });
+    const before = story(await kept(page));
+    await click(page, "Survie");
+    await click(page, /^Défi du jour/);
+    await page.locator("#wave", { hasText: "Vague 1" }).waitFor();
+    assert.equal((await kept(page)).daily.run.wave, 1, "the attempt is written from its first second");
+    await page.close();
+    const last = await open({
+      save: far({ ...newDaily(day), wave: 6, held: 5, kills: 80, lives: 1, forms: ["fan", null] }),
+      size: [300, 520],
+    });
+    await click(last, "Survie");
+    await last.getByRole("button", { name: /En cours, à la vague 6/ }).click();
+    await last.locator("#wave", { hasText: "Vague 6" }).waitFor();
+    await last.mouse.move(150, 330);
+    await last.locator("#screen.over").waitFor({ timeout: 150000 });
+    await clean(last);
+    const s = await kept(last);
+    assert.ok(s.daily.score > 0 && s.daily.run === null && s.daily.days === 1);
+    const { feats, ...rest } = story(s);
+    const { feats: none, ...was } = before;
+    assert.deepEqual(rest, was, "the story did not move");
+    const [file] = await Promise.all([last.waitForEvent("download"), click(last, "Garder l'image du score")]);
+    assert.match(file.suggestedFilename(), /^rancune-defi-\d{4}-\d\d-\d\d\.jpg$/);
+    await click(last, "Revenir à la survie");
+    await last.getByRole("button", { name: /^Défi du jour Fait : \d+ points/ }).waitFor();
+  },
+
+  async "a fight played again only changes its rank"() {
+    const page = await open({
+      save: strong((s) => {
+        Object.assign(s, { night: 2, step: "map", done: { "1.quay": 0 } });
+        s.best.night = 2;
+        s.settings.level = "tale";
+      }),
+      size: [300, 520],
+    });
+    await click(page, "Reprendre");
+    await screen(page, "night");
+    const story = ({ ranks, feats, at, time, seen, learned, ...s }) => s;
+    const before = story(await kept(page));
+    await click(page, "Carnet");
+    await page.locator("dialog summary", { hasText: "Combats" }).click();
+    await clean(page);
+    await page.getByRole("button", { name: "Rejouer L'embarcadère" }).click();
+    await pilot(page, "#screen.result");
+    await page.locator(".rank").waitFor();
+    await clean(page);
+    const s = await kept(page);
+    assert.match(s.ranks["1.quay"], /^[SABC]$/);
+    assert.deepEqual(story(s), before, "only the rank moved");
+    await click(page, "Revenir au carnet");
+    await page.locator("dialog .fights").waitFor();
   },
 
   async "falling twice offers a gentler level, and costs no hour"() {
@@ -739,7 +871,7 @@ const journeys = {
     await click(page, "Reprendre");
     await skipTo(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [4, 2, 6, { crown: 1 }]);
+    assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [5, 2, 6, { crown: 1 }]);
   },
 
   async "a newer version is announced, then taken when the player asks"() {

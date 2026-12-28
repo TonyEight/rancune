@@ -3,6 +3,7 @@
  * Usage: npm run test:bots -- 20 [fight] [level]
  */
 import { FIGHTS } from "../src/js/fights.js";
+import { RANKS, rankOf } from "../src/js/ranks.js";
 import { heroOf, LEVELS, nightOf, play } from "./robot.mjs";
 
 const [, , games = 8, only, level = "fair"] = process.argv;
@@ -33,6 +34,7 @@ for (const robot of Object.keys(LEVELS))
       laissées: mean((r) => r.tally.dropped),
       bête: mean((r) => r.events.seized || 0),
       xp: mean((r) => r.tally.xp),
+      rangs: RANKS.map((k) => all.filter((r) => r.mode === "won" && rankOf(r.tally, fight).rank === k).length).join("/"),
     };
     console.log(robot.padEnd(7), fight.padEnd(11), ...Object.entries(columns).map(([k, v]) => `${k} ${v.padStart(5)}`));
   }

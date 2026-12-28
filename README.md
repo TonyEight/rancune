@@ -2,7 +2,7 @@
   <img src="docs/images/banniere.webp" width="100%" alt="R4NCūN3. Les étoiles meurent. Leur haine arrive avant la nuit. Ilan et Nova, un oeil bleu et un oeil rouge, de part et d'autre d'un vaisseau de verre noir, sous une étoile dont l'oeil est ouvert.">
 </p>
 
-**R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie sans fin pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
+**R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie à quatre pilotes pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
   <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, l'usine des eaux, Mira en violet, le toit de la clinique, Algol en bleu pâle. Des dépouilles rondes tombent des ennemis. Les tirs ennemis restent rouges.">
@@ -32,7 +32,10 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Changer de réponse à chaque ennemi** : une porte de navire à contourner, un banc à relier d'un seul trait, un voleur à rattraper, un passeur à interrompre avant qu'il relève les morts.
 - **Prendre les dépouilles** : chaque sorte d'ennemi laisse la sienne, selon la façon de l'abattre. Elles agissent tout de suite, trois à la fois, et certaines s'annulent.
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés plus durs et plus généreux, serments prêtés avant un combat.
-- **Survivre** : depuis l'accueil, des vagues sans fin avec les pouvoirs déjà trouvés, une étoile toutes les cinq vagues, un renfort sur trois à chaque pause et des records par niveau.
+- **Voir venir** : les ennemis gardent leurs distances et celui qui va attaquer se repère d'abord. Une défaite nomme l'attaque et donne sa parade.
+- **Survivre** : depuis l'accueil, des vagues de plus en plus dures, une étoile toutes les cinq vagues, un renfort sur trois à chaque pause et des records par niveau. Le troisième exemplaire d'un renfort change ta façon de jouer.
+- **Changer d'arme** : les aiguilles d'Ilan, la lame de Nova, le fil de Suri, le rayon d'un Veilleur. Même geste, quatre façons de se battre, et chaque arme évolue deux fois.
+- **Revenir** : un rang de C à S pour chaque combat, à améliorer depuis le carnet, un défi par jour, le même pour tous, et huit exploits qui débloquent des peintures.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
 - **Écouter la nuit** : chaque étoile a son thème, et chaque combat change de musique à mesure qu'il avance.
@@ -52,7 +55,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
   <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
 </p>
 
-Vingt planches sur les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
+Vingt et une planches sur les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
@@ -70,7 +73,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
   <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : l'accueil et ses deux entrées, le choix des pouvoirs, la vague 1, le choix d'un renfort, la vague 22 et le bilan.">
 </p>
 
-Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace.
+Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
 
 ## Documentation
 

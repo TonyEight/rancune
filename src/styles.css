@@ -1194,6 +1194,31 @@ dialog .file {
   margin: auto;
   justify-items: center;
 }
+/* What brought the ship down: the picture of the moment, its name, the answer. */
+.autopsy {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+.autopsy img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38vh;
+  object-fit: cover;
+  border: 2px solid var(--line);
+}
+.autopsy figcaption {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+.autopsy strong {
+  font:
+    800 1.35rem/1.2 Shippori,
+    serif;
+}
 .pair {
   display: grid;
   gap: 14px;
@@ -2130,6 +2155,90 @@ output {
 }
 .tally .beaten small {
   color: inherit;
+}
+
+/* Rank of a fight: one letter, then what was missing. */
+.rank {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.rank strong {
+  min-width: 64px;
+  text-align: center;
+  font:
+    800 4rem/1 Shippori,
+    serif;
+}
+.rank[data-rank="S"] strong,
+.fights [data-rank="S"] {
+  color: var(--gold);
+}
+.rank[data-rank="A"] strong,
+.fights [data-rank="A"] {
+  color: var(--pale);
+}
+.fights {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+.fights li {
+  display: grid;
+  grid-template-columns: 1fr 40px auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fights small {
+  display: block;
+}
+.fights b {
+  text-align: center;
+  font:
+    800 1.6rem/1 Shippori,
+    serif;
+}
+.fights button {
+  min-height: 44px;
+  padding: 0 14px;
+}
+.feat {
+  padding: 8px 12px;
+  text-align: left;
+  border-left: 4px solid var(--gold);
+  background: rgb(var(--night) / 80%);
+}
+.names .done strong {
+  color: var(--gold);
+}
+
+/* What the last copy of a reinforcement adds. When it is this one, the card says it louder. */
+.perk .answer small.last {
+  margin-top: 4px;
+  color: var(--ash);
+}
+.perk .answer.last {
+  outline: 2px solid var(--gold);
+}
+.perk .answer.last small.last,
+.perk .answer:hover small.last {
+  color: inherit;
+}
+.perk .answer.last small.last b {
+  color: var(--gold);
+}
+.perk .answer:hover small.last b {
+  color: inherit;
+}
+.perks .full {
+  background: var(--hue);
+  color: #0b0b0d;
 }
 
 /* Three marks for the three acts, a number for a wave. */

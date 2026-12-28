@@ -6,6 +6,7 @@
  */
 import { accord } from "./accords.js";
 import { clamp, TAU } from "./math.js";
+import { SURGE } from "./surges.js";
 import { away, mark, orbless, say, wound } from "./world.js";
 
 /** Highest rank of a rite. */
@@ -306,6 +307,8 @@ export function unleash(w, rite, at, force = 1) {
   w.tally.rites++;
   say(w, "rite", { id: rite.id, x: at.x, y: at.y, set: force > 1 });
   CASTS[rite.id](w, { x: at.x, y: at.y }, k);
+  // A full voice says everything twice.
+  if (w.build.surge.has("voice") && !rite.said) w.again.push({ t: SURGE.again, rite: { ...rite, said: true }, at, force });
 }
 
 /**
@@ -315,6 +318,7 @@ export function unleash(w, rite, at, force = 1) {
  * @param {number} share
  */
 export function pay(w, rite, share = 1) {
+  if (w.free) return void (w.free = false);
   const cost = RITES[rite.id].cost * share * (1 - 0.1 * (rite.rank - 1));
   const lack = Math.max(0, cost - w.charge);
   if (w.boons.breath <= 0) w.charge = Math.max(0, w.charge - cost);
@@ -350,6 +354,9 @@ export function castSlot(w, slot) {
  */
 export function endure(w, dt) {
   for (const r of w.rites) r.wait = Math.max(0, r.wait - dt);
+  for (const a of w.again)
+    if ((a.t -= dt) <= 0) (unleash(w, a.rite, a.at, a.force), say(w, "surge", { id: "voice", x: a.at.x, y: a.at.y }));
+  w.again = w.again.filter((a) => a.t > 0);
   for (const s of w.spells) {
     s.t += dt;
     LASTS[s.id](w, s, dt);

@@ -75,6 +75,8 @@ C'est le même geste que pour frapper : lever, reposer. Avec moins de trois marq
 
 ## Lire un ennemi
 
+Les ennemis gardent leurs distances entre eux et devant une étoile. Celui qui va attaquer se repère d'abord : un arc doré se remplit autour de lui. Un fin contour clair entoure ceux que tu as marqués.
+
 Aucune barre de vie sur les ennemis ordinaires : regarde leur corps. Il recule sous les coups, se fend, puis perd des morceaux. Presque vaincu, il s'enflamme et accélère. Achève-le, ou prends tes distances.
 
 ## Les rites
@@ -218,38 +220,89 @@ La colonne à droite monte à chaque frappe, moins vite si la frappe est juste. 
 - **Les vies et l'emprise** ne reviennent pas d'elles-mêmes pendant la nuit. Arriver devant l'étoile avec trois vies est un choix.
 - **Le carnet** garde les noms retrouvés, les fins déjà vues et la fiche de chaque pouvoir que tu as trouvé : ce qu'il fait, combien ou combien de temps, et quand t'en servir. Il s'ouvre depuis la carte et depuis la pause.
 
-Une défaite fait reprendre le combat au dernier temps atteint, sans perdre la nuit.
+Une défaite fait reprendre le combat au dernier temps atteint, sans perdre la nuit. L'écran montre l'instant figé, nomme l'attaque qui t'a touché et donne sa parade en une ligne.
+
+## Les aiguilles d'Ilan
+
+Elles partent seules quand tu voles. Elles changent deux fois dans l'histoire, après ta première étoile vaincue puis après la troisième. Chaque fois, tu choisis entre deux formes : éventail ou vrille, puis ricochet ou retour. Le choix se change à tout moment depuis la coque.
 
 ## La survie
 
 Elle s'ouvre à l'accueil dès ta première étoile vaincue, et ne change rien à l'histoire.
 
-1. **Choisis** un niveau, deux rites et trois éclats parmi ceux que tu as trouvés, puis lance-toi. Tes derniers choix sont gardés : deux touches suffisent.
-2. **Tiens** des vagues sans fin, dans les lieux que tu as déjà vus, contre les ennemis que tu connais. Un chef mène une vague sur cinq, et une étoile déjà vaincue revient toutes les cinq vagues.
+1. **Choisis** un niveau, un pilote, deux rites et trois éclats parmi ceux que tu as trouvés, puis lance-toi. Tes derniers choix sont gardés : deux touches suffisent.
+2. **Tiens** des vagues de plus en plus dures, dans les lieux que tu as déjà vus, contre les ennemis que tu connais. Un chef mène une vague sur cinq, et une étoile déjà vaincue revient toutes les cinq vagues.
 3. **Prends un renfort** sur trois après chaque vague. Il dure jusqu'à la fin de la tentative et se cumule.
+4. **Fais évoluer ton arme** aux vagues 3 et 10 : deux formes, tu en gardes une.
 
-| Renfort | Effet |
-| --- | --- |
-| Pointe froide | tous tes coups portent 22 % plus fort |
-| Cadence | tes aiguilles partent 14 % plus vite |
-| Aiguilles soeurs | une aiguille de plus à chaque tir |
-| Côte de rechange | une vie de plus, reçue tout de suite |
-| Grande faux | les hordes éclatent en chaîne de plus loin |
-| Marée | ta réserve remonte 45 % plus vite |
-| Pleine voix | tes rites frappent 35 % plus fort |
-| Souffle court | tes rites reviennent 22 % plus tôt |
-| Proue | ta percée blesse 70 % plus fort et revient plus vite |
-| Onde de choc | chaque riposte souffle tout autour |
-| Écho | tes constellations tombent une seconde fois |
-| Grand dessin | deux points de plus dans une constellation, un instant juste plus large |
-| Plomb | les tirs ennemis ralentissent de 9 % |
-| Soif | une vie revient à force d'abattre, trois exemplaires au plus |
-| Poches profondes | un effet de dépouille de plus à la fois, et ils durent plus longtemps |
-| Brasier | chaque ennemi lâche moitié plus de braises |
-| Laisse courte | l'emprise d'Algol monte 25 % moins vite |
-| Coquille | chaque vague commence avec un voile, deux exemplaires au plus |
+Après la vague 25, plus rien ne te soigne et aucun voile ne tient. Les étoiles n'ont plus davantage de vie : elles ajoutent une attaque à chaque retour.
 
-Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder pour plus tard" et la pause mettent la tentative de côté, avec ses blessures. À la fin, un bilan compare la vague, les abattus et l'enchaînement à ton record du même niveau, et "Rejouer" relance aussitôt.
+### Les quatre pilotes
+
+Ilan est là dès le début. Les autres viennent une fois croisés dans l'histoire. Le geste reste le même pour tous.
+
+| Pilote | Son arme | Vague 3 | Vague 10 |
+| --- | --- | --- | --- |
+| **Ilan** | Des aiguilles, de loin. Il vise tout seul, toi tu esquives. | Éventail (les aiguilles s'ouvrent sur tout le ciel, et il en part deux de plus) ou Vrille (elles s'enroulent l'une autour de l'autre et traversent un premier corps) | Ricochet (chaque aiguille qui touche repart vers un autre ennemi) ou Retour (celles qui ratent font demi-tour en haut du ciel et frappent dans le dos) |
+| **Nova** | Une lame courte qui coupe aussi les tirs. Va au contact : ses ripostes la soignent. | Faux (la lame fait le tour complet du vaisseau) ou Estoc (elle s'allonge et transperce tout sur sa ligne) | Croissant (un coup sur trois s'envole et fauche le ciel devant toi) ou Renvoi (les tirs coupés repartent vers l'ennemi) |
+| **Suri** | Un fil accroché à l'ennemi. Tourne autour de lui, le fil tranche ce qu'il balaie. | Toile (le fil s'accroche à deux ennemis à la fois, et se tend aussi entre eux) ou Fouet (le fil dépasse l'ennemi accroché et fouette ce qui est derrière) | Noeud coulant (le fil tire vers toi l'ennemi accroché, et le garde ouvert) ou Navette (une navette court le long du fil, blesse et efface les tirs) |
+| **Le Veilleur** | Un rayon énorme qui brûle aussi les tirs, à rythme fixe. Écoute-le monter, et place-toi. | Fourche (le rayon part en trois branches) ou Balayage (il balaie le ciel d'un bord à l'autre) | Prisme (il se brise sur les ennemis et repart sur les côtés) ou Traîne (le ciel continue de brûler là où il est passé) |
+
+### Les renforts
+
+Le troisième exemplaire d'un renfort change ta façon de jouer, le deuxième pour la Coquille. La carte l'annonce avant que tu choisisses, et un cadre doré signale celui qui le déclenche.
+
+| Renfort | Chaque exemplaire | Une fois complet |
+| --- | --- | --- |
+| Pointe froide | tous tes coups portent 22 % plus fort | tout ennemi au quart de sa vie se brise, et ses éclats blessent les autres |
+| Cadence | ton arme va 14 % plus vite | quinze abattus d'affilée doublent ta cadence pendant quatre secondes |
+| Arme soeur | une aiguille de plus. Les autres armes grandissent | un reflet de ton vaisseau vole de l'autre côté du ciel et tire avec toi |
+| Côte de rechange | une vie de plus, et tu la reçois tout de suite | une fois entre deux étoiles, tu te relèves au lieu de tomber, et le ciel est soufflé |
+| Grande faux | les hordes éclatent en chaîne de plus loin | tous les ennemis éclatent en chaîne, plus seulement les hordes |
+| Marée | ta réserve remonte 45 % plus vite | réserve pleine : une vague efface tous les tirs du ciel |
+| Pleine voix | tes rites frappent 35 % plus fort | chaque rite part une seconde fois, sans rien coûter |
+| Souffle court | tes rites reviennent 22 % plus tôt | une riposte rend tes rites aussitôt, et le suivant est gratuit |
+| Proue | ta percée blesse 70 % plus fort et revient plus vite | ta percée laisse derrière elle une traînée de feu |
+| Onde de choc | chaque riposte souffle tout autour | une riposte coupe toutes les attaques qui se préparent à l'écran |
+| Écho | tes constellations tombent une seconde fois | la figure de ta constellation brûle encore quatre secondes dans le ciel |
+| Grand dessin | deux points de plus dans une constellation, et l'instant juste s'élargit | à sept points, la foudre tombe sur tout le monde |
+| Plomb | les tirs ennemis ralentissent de 9 % | un tir qui te frôle devient une braise |
+| Soif | une vie revient à force d'abattre | tous les soixante abattus, un voile se referme sur ta coque |
+| Poches profondes | un effet de dépouille de plus à la fois, et ils durent plus longtemps | chaque dépouille en déclenche une autre, au hasard |
+| Brasier | chaque ennemi lâche moitié plus de braises | chaque braise ramassée repart en étincelle vers un ennemi |
+| Laisse courte | l'emprise d'Algol monte 25 % moins vite | à cent d'emprise, la bête reste plus longtemps et ne prend plus de vie |
+| Coquille | chaque vague commence avec un voile qui prend un coup à ta place | quand le voile casse, il renvoie tous les tirs proches |
+
+Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder pour plus tard" et la pause mettent la tentative de côté, avec ses blessures. À la fin, un bilan nomme l'attaque qui t'a fait tomber, donne sa parade et compare la vague, les abattus et l'enchaînement à ton record du même niveau. "Rejouer" relance aussitôt.
+
+## Le défi du jour
+
+Dix vagues, les mêmes pour tout le monde : même vaisseau, mêmes rites, mêmes renforts proposés. Il se lance depuis la survie.
+
+- **Seul le premier essai du jour compte.** Quitter en pleine vague le garde pour plus tard dans la journée. Les essais suivants servent à t'entraîner.
+- **Le score** : 400 points par vague tenue, 10 par ennemi abattu, 80 par frappe juste, 50 par riposte, 60 de moins par blessure. Le temps ne compte pas.
+- **L'image du score** s'enregistre ou se partage depuis le bilan. Le jeu n'envoie rien : tu choisis à qui la montrer.
+
+La date vient de ton appareil. Rien ne vérifie les scores : c'est un jeu entre amis, pas un classement.
+
+## Les rangs et les exploits
+
+Un combat gagné reçoit un rang de C à S. Il lit trois choses : tes ripostes, la part de tes frappes justes et tes blessures. Le temps ne compte pas. L'écran de fin dit ce qu'il manquait pour le rang suivant. Devant une étoile, le rang t'attend dans le carnet, pour laisser la place à l'histoire.
+
+Le carnet, partie "Combats", permet de rejouer tout combat déjà gagné. Seul le rang peut changer : ni l'histoire, ni ton niveau.
+
+Huit exploits débloquent chacun une peinture de coque, à porter en survie. Dans l'histoire, ta coque ne montre que tes décisions.
+
+| Exploit | Comment | Peinture |
+| --- | --- | --- |
+| Intact | gagne un combat de l'histoire sans une blessure | Craie |
+| Rang S | obtiens un rang S dans un lieu | Or brossé |
+| Cinq fois juste | réussis cinq syzygies à la file | Vert-de-gris |
+| Contretemps | riposte quinze fois dans un même combat | Prune |
+| Dixième vague | atteins la vague 10 en survie | Cendre |
+| Là où rien ne soigne | atteins la vague 26 en survie | Nuit d'encre |
+| Déraisonnable | porte trois renforts complets dans une même tentative | Cuivre |
+| Dix sur dix | tiens les dix vagues d'un défi du jour, au premier essai | Os gravé |
 
 ## Tes réponses
 

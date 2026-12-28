@@ -5,6 +5,7 @@
  * them breaks its neighbours too, and so on through the whole horde.
  */
 import { SWEARS, swear } from "./foes.js";
+import { GROUPS } from "./groups.js";
 import { clamp, TAU } from "./math.js";
 import { between, say, spawn, wound } from "./world.js";
 
@@ -100,9 +101,6 @@ export const horde =
     }
     say(w, "horde", { path, n });
   };
-
-/** Kinds that never come alone. Filled by fights.js, which knows how each group is made. */
-export const GROUPS = {};
 
 /** Seconds between two arrivals of a siege. */
 const ARRIVAL = 0.5;

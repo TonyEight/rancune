@@ -362,10 +362,9 @@ void main(){
     vec2 q=vP;float s=pow(max(1.-abs(q.x),0.),.7),y=abs(q.y)/max(s,.001),f=fwidth(y)*1.2;a=smoothstep(1.,1.-f,y)*step(.001,s);
     c=mix(INK,c,smoothstep(.66,.66-f,y));c=mix(c,BONE,smoothstep(.36,.36-f,y));}
   else if(kind==2){
-    float an=atan(vP.y,vP.x),f=fwidth(r)*1.3;float cut=step(.22,abs(fract(an/TAU*3.+vSeed+uTime*.12)-.5)*1.);
-    float ring=smoothstep(.07+f,.07,abs(r-.82))*cut+smoothstep(.035+f,.035,abs(r-.58));
-    float q=max(abs(vP.x),abs(vP.y));vec2 d=abs(vP);float eye=smoothstep(f*1.5,0.,d.y-.30*max(1.-d.x*d.x*5.5,0.))*step(d.x,.43);
-    a=max(ring,eye);c=mix(c,INK,eye*smoothstep(.13+f,.13,r));}
+    /* A mark: a thin outline cut in three, with an ink edge. The enemy stays whole inside. */
+    float an=atan(vP.y,vP.x),f=fwidth(r)*1.2,th=.055/vHalf.x;float cut=step(.10,abs(fract(an/TAU*3.+vSeed+uTime*.12)-.5));
+    float e=abs(r-.9);a=max(smoothstep(th+f,th,e)*cut,smoothstep(th*2.+f,th*2.,e)*cut*.75);c=mix(INK,c,smoothstep(th+f,th,e));}
   else if(kind==3){float n=N(vec2(vP.x*vHalf.x*.09+vSeed,uBeat*.17)).b;float y=abs(vP.y)*(1.15-.5*n),f=fwidth(vP.y)*1.3;a=smoothstep(.55+f,.55,y);c=mix(c,vec3(1.),smoothstep(.22+f,.22,y));a*=step(vP.x*.5+.5,t);}
   else if(kind==4){float th=.014+vSeed,f=fwidth(r)*1.2;a=smoothstep(th+f,th,abs(r-.94));}
   else if(kind==5){float f=fwidth(vP.x);float st=step(.5,fract(vP.x*vHalf.x*1.1-uTime*2.4));a=(.16+.20*st)*smoothstep(1.,.6,abs(vP.y))*t;}

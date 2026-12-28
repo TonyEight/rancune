@@ -1,4 +1,5 @@
 /** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
+import { FORMS } from "../src/js/arms.js";
 import { FIGHTS } from "../src/js/fights.js";
 import { guarded, newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
 import { allyOf } from "../src/js/limbs.js";
@@ -10,6 +11,14 @@ export const LEVELS = {
   clumsy: { see: 0.35, react: 14, aim: 0.25, marks: 3, speed: 9 },
   usual: { see: 0.6, react: 8, aim: 0.55, marks: 5, speed: 12 },
   expert: { see: 0.95, react: 3, aim: 0.9, marks: 6, speed: 16 },
+};
+
+/** How each weapon is played. near: distance kept under the prey, brave: share of the shots still feared. */
+const HANDS = {
+  needles: { brave: 1 },
+  blade: { near: 1.5, brave: 0.45 },
+  thread: { sway: 2.6, brave: 1 },
+  beam: { line: 1.5, brave: 1 },
 };
 
 /** The enemy that a hand at rest would go for: a player sees it wherever the ship is going. */
@@ -24,6 +33,7 @@ const nearest = (w) => target({ ...w, me: { ...w.me, push: [0, 0] } });
 export function brain(w, seed, level = "usual") {
   const skill = LEVELS[level];
   const luck = newChance(seed + 99);
+  const hand = HANDS[w.arm?.kind ?? "needles"];
   let [goal, tick, will] = [[0, -5], 0, 0];
   /** Steps left before the breakthrough, and where it goes: the hand leans that way first. */
   let [lean, at] = [0, null];
@@ -59,17 +69,26 @@ export function brain(w, seed, level = "usual") {
           w.embers[0];
         const top =
           spoil === w.gift && spoil ? Math.max(2, spoil.y) : SPOILS[spoil?.kind]?.fall === 0 ? Math.max(2, spoil.y) : Math.max(2, w.me.y);
+        /** At close quarters, the prey is the one that is the easiest to reach. */
+        const close =
+          hand.near &&
+          w.foes
+            .filter((f) => !f.away && f.kind !== "soul" && !(f.lit > 0) && f.y < 7.6 && f.y > -6)
+            .sort((a, b) => Math.hypot(a.x - w.me.x, a.y - w.me.y) - Math.hypot(b.x - w.me.x, b.y - w.me.y))[0];
+        const held = hand.sway && w.arm.held[0]?.f;
         const cost = (x, y) => {
           let c = 0;
           for (const o of w.orbs) {
             if (Math.hypot(o.x - w.me.x, o.y - w.me.y) > 5) continue;
             for (const t of [0.05, 0.18, 0.35, 0.55]) {
               const d = Math.hypot(o.x + o.vx * t - x, o.y + o.vy * t - y);
-              if (d < 1.1) c += ((1.1 - d) * 6 * skill.see) / (t + 0.2);
+              if (d < 1.1) c += ((1.1 - d) * 6 * skill.see * hand.brave) / (t + 0.2);
             }
           }
           for (const z of w.zones) if (z.t < z.warn + z.last && inZone(z, x, y, 0.45)) c += 20 * skill.see;
-          for (const f of w.foes) if (!f.away && f.kind !== "soul") c += Math.max(0, 1.9 - Math.hypot(f.x - x, f.y - y)) * 8;
+          for (const f of w.foes)
+            if (!f.away && f.kind !== "soul" && (!hand.near || f.rush || f.star))
+              c += Math.max(0, (hand.near ? f.r + 0.5 : 1.9) - Math.hypot(f.x - x, f.y - y)) * 8;
           const prey =
             w.foes
               .filter((f) => !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0) && !guarded(f))
@@ -78,13 +97,20 @@ export function brain(w, seed, level = "usual") {
           const soul = w.foes.find((f) => f.kind === "soul" && f.y < 3);
           if (soul) c += Math.hypot(soul.x - x, soul.y - y) * 0.9 * skill.see;
           if (spoil) c += Math.hypot(spoil.x - x, spoil.y - y) * 0.5 * skill.see;
-          if (prey) c += Math.abs(prey.x - x) * 0.8;
+          if (close) {
+            // Just under it, or behind the door of a bearer.
+            const at = close.guard ? close.y + hand.near : close.y - hand.near - (close.star ? close.r * 0.7 : 0);
+            return c + Math.hypot(close.x - x, at - y) * 2 + Math.max(0, Math.abs(x) - 4.2) * 2;
+          }
+          // The thread cuts when the hand sweeps: from one side of the enemy to the other.
+          if (held) c += Math.abs(held.x + Math.sin(w.t * 3.4) * hand.sway - x) * 0.9;
+          else if (prey) c += Math.abs(prey.x - x) * 0.8 * (hand.line ?? 1);
           return c + Math.abs(y + 5) * 0.35 + Math.max(0, Math.abs(x) - 3.8) * 2;
         };
         let best = Infinity;
         for (let i = 0; i < 26; i++) {
           const [x, y] = i ? [w.me.x + (chance(luck) - 0.5) * 5, w.me.y + (chance(luck) - 0.5) * 4] : [w.me.x, w.me.y];
-          if (x < w.edge.left || x > w.edge.right || y < w.edge.low || y > Math.min(top, w.edge.top)) continue;
+          if (x < w.edge.left || x > w.edge.right || y < w.edge.low || y > Math.min(close ? 7 : top, w.edge.top)) continue;
           const c = cost(x, y);
           if (c < best) [best, goal] = [c, [x, y]];
         }
@@ -112,7 +138,15 @@ export function brain(w, seed, level = "usual") {
  * @param {{ seed: number, fight: string, night?: number, hero?: object, lives?: number, robot?: string, limit?: number }} from
  */
 export function play({ seed, fight, night = 1, robot = "usual", limit = 420, ...more }) {
-  const w = newWorld({ seed, fight, night, hero: {}, ally: allyOf({ night: nightOf(fight) || night }, fight), ...more });
+  const w = newWorld({
+    seed,
+    fight,
+    night,
+    hero: {},
+    forms: formsOf(nightOf(fight), seed),
+    ally: allyOf({ night: nightOf(fight) || night }, fight),
+    ...more,
+  });
   const act = brain(w, seed, robot);
   const events = {};
   while (w.t < limit && w.mode !== "over" && w.mode !== "won") {
@@ -141,6 +175,13 @@ const NIGHTS = Object.keys(FIGHTS).reduce(
  * @param {string} fight
  */
 export const nightOf = (fight) => NIGHTS.findIndex((n) => n.includes(fight)) + 1;
+
+/**
+ * Forms of the needles that a player has on a night. Both are played, one game out of two.
+ * @param {number} night
+ * @param {number} seed
+ */
+export const formsOf = (night, seed) => FORMS.needles.map((two, i) => (night > [1, 3][i] ? Object.keys(two)[(seed >> i) % 2] : null));
 
 /**
  * Hero of an ordinary player on a night: points spread evenly, two rites found on the way.

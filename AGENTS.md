@@ -8,7 +8,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Quick check, 10 seconds: `npm test`. One test: `node --test --test-name-pattern="part of its name" tests/rules.test.mjs`.
 - Whole journeys in a browser, two minutes each: `npm run test:e2e`, `npm run test:a11y` (every menu). One journey: `node tests/e2e.mjs "part of its name"`. After a failure, run that one again, not the whole suite: the owner asked for it. Run them one after the other: both need the processor.
 - Difficulty: `npm run test:bots -- 24 [fight or all] [tale, fair, cruel or dawnless]` plays with three robots and prints how they end.
-- Survival: `npm run test:survival -- 50` plays it with the three robots, and `npm run test:survival -- 40 perks` weighs each reinforcement.
+- Survival: `npm run test:survival -- 50` plays it with the three robots, and `npm run test:survival -- 40 perks` weighs each reinforcement, and `npm run test:survival -- 20 pilots` tells how each weapon plays.
+- Sky: `npm run test:crowd` counts the enemies hidden behind another one in every fight.
 - Play: `npm start`, then the address shown.
 - Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
 - Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
@@ -43,6 +44,10 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Every push needs a new title at the head of `CHANGELOG.md`, documentation included: the hook only renumbers a title that is not on `origin/main` yet. Run `npm test` before pushing, it checks the number.
 - The day exchanges ink and paper: a colour written by hand in the style sheet disappears there. Use the variables.
 - A list that can be taller than a small phone is never centred with `justify-content`: its top becomes unreachable.
+- A new attack needs its name and its answer in `causes.js`, and its danger or shot must carry `from`: the screen of the defeat reads them.
+- A rule about needles must hold for the four weapons (`arms.js`). `w.shots` is empty for three pilots out of four: ask `wound()` or the marks, never the needles.
+- Whoever stays out of reach of a short blade locks the survival of Nova. After any change of the places of the enemies, play `npm run test:survival -- 20 pilots nova`.
+- The challenge of the day reads `GUEST` in `daily.js`, never the save: one value of the player in it, and two players no longer have the same sky.
 - `windup()` in `counter.js` is the only source of the moment before an attack: the drawing and the counter both read it. A new enemy needs its line in `WINDS`, and a danger it announces needs `by: its id`, or the counter leaves the danger behind. It also needs its spoil in `LEFT` (`spoils.js`) with a drawing in `glyphs.js`, and its first night: a new enemy comes alone the first time (`alone` in `fights.js`), then among others.
 - An enemy sent again and again by a turn of the place needs `stray: true`, or the beat waits for ever for an empty sky.
 - Each place has three acts (`place` in `fights.js`): a turn in the second one, a breath between them, and a new enemy alone the first time. `tests/battle.test.mjs` plays all of them.
@@ -80,6 +85,9 @@ Reopen one only for a new fact, and name that fact.
 - Spoils, 28/12/2026: they act as soon as they are taken and nothing is stored. The way an enemy falls decides what it leaves: embers for needles, the spoil for a constellation, a stronger one for a riposte. Three effects at most, never red. Masks and horned ones stay under 35 % of the ordinary enemies.
 - Fights, 28/12/2026: two thirds of a game, 1 min 45 for a place and 2 min 15 for a star. The length comes from what happens, never from the life of ordinary enemies. The owner wants fights that make you want another one.
 - Survival, 28/12/2026: no dialogue, two touches to start, only what the game has already shown, and nothing that goes to the story or comes from it except the powers. No measurement leaves the device: records stay in the save.
+- Pilots, 28/12/2026: four weapons that fire by themselves, one gesture for all. Nova, Suri and the Watcher only fly in survival, once met in the story. In the story the hull of Ilan carries his decisions and never a paint.
+- Ranks, 28/12/2026: ripostes, true strikes and wounds, never the time. In front of a star the rank waits in the notebook, because the story speaks first. A fight played again changes its rank and nothing else.
+- Challenge of the day, 28/12/2026: no server and no ranking. The date of the device chooses the sky, and the picture leaves only if the player shares it.
 - The art book never shows the last two nights: no `ash` nor `noon` air, no spoil of an enemy that only lives there.
 - Faces, 27/12/2026: the heads start from MakeHuman (public domain, CC0) and are prepared in Blender, at the request of the owner, who found the ones sculpted by formulas erratic and Nova not feminine. Real proportions first, then one exaggerated feature per person. Only its data, never its code (AGPL). The owner approved the result in 3.4.0, ink of the emotions included: it is the reference for a new face.
 - Everything is drawn and synthesised by the page. No audio file, and the only pictures are matters and simulations made here with Blender (`textures.bin`), since 28/12/2026, at the request of the owner.

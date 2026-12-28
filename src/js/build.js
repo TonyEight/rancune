@@ -14,7 +14,7 @@ export const QUALITY_MAX = 10;
 
 /** Shards to set on the hull, three at a time. They only change what the ship already does. hue: the powers they deepen. */
 export const SHARDS = {
-  tooth: { name: "Dent creuse", hue: "bone", text: "Une troisième aiguille part à chaque tir." },
+  tooth: { name: "Dent creuse", hue: "bone", text: "Une aiguille de plus à chaque tir. Les autres armes, elles, grandissent." },
   string: { name: "Corde de Véga", hue: "pale", text: "Un tir qui touche un ennemi marqué blesse aussi tous les autres marqués." },
   ash: { name: "Cendre tiède", hue: "gold", text: "Une syzygie rend une vie, une fois par combat." },
   lid: { name: "Paupière d'os", hue: "bone", text: "L'instant juste d'une frappe dure presque deux fois plus longtemps." },
@@ -83,5 +83,7 @@ export function buildOf(hero = {}, level = "fair", fine = {}) {
     burst: 0,
     shell: 0,
     embers: 1,
+    /** Reinforcements whose last copy has changed the way to play: see surges.js. */
+    surge: new Set(),
   };
 }

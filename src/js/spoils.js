@@ -5,8 +5,9 @@
  * cut leaves a stronger one. Three effects at most work together, and some of them cancel each other.
  */
 import { clamp } from "./math.js";
-import { orbless, say, wound } from "./world.js";
+import { orbless, relive, say, wound } from "./world.js";
 import { TOGETHER } from "./crew.js";
+import { doubled } from "./surges.js";
 
 /** Most effects at work at once. */
 export const EFFECTS_MAX = 3;
@@ -28,15 +29,15 @@ export const SPOILS = {
   hush: { name: "Silence", text: "Tirs ennemis deux fois plus lents", hue: "jade", last: 7, against: "blood" },
   face: { name: "Faux visage", text: "Les ennemis visent ton masque", hue: "violet", last: 6, against: "wick" },
   wick: { name: "Mèche", text: "Brûle les tirs qui t'approchent", hue: "gold", last: 8, against: "face" },
-  thread: { name: "Fil", text: "Chaque aiguille marque deux ennemis", hue: "violet", last: 9 },
+  thread: { name: "Fil", text: "Ton arme marque deux ennemis à la fois", hue: "violet", last: 9 },
   wing: { name: "Aile", text: "La percée revient deux fois plus vite", hue: "bone", last: 11, pierce: true },
   powder: { name: "Poudre", text: "Tout éclate autour de toi", strong: "Tout éclate, partout", hue: "gold", last: 0, fall: 0, life: 7 },
-  rail: { name: "Rail", text: "Les aiguilles traversent tout", hue: "pale", last: 8, fall: 0, life: 7, against: "scale" },
+  rail: { name: "Rail", text: "Ton arme traverse tout", hue: "pale", last: 8, fall: 0, life: 7, against: "scale" },
   gaze: { name: "Regard", text: "Plus rien ne bouge", hue: "violet", last: 0, life: 4.5 },
   ink: { name: "Encre", text: "Ta percée coupe deux fois plus fort", hue: "pale", last: 10, pierce: true },
   purse: { name: "Bourse", text: "Les braises viennent à toi et comptent double", hue: "gold", last: 9, embers: true },
   obol: { name: "Obole", text: "L'emprise recule", strong: "L'emprise recule et rend une vie", hue: "jade", last: 0, life: 4.5 },
-  scale: { name: "Écaille", text: "Les aiguilles cherchent leur proie", hue: "jade", last: 7, against: "rail" },
+  scale: { name: "Écaille", text: "Ton arme cherche sa proie toute seule", hue: "jade", last: 7, against: "rail" },
   fang: { name: "Croc", text: "Toute percée ouvre sa cible", hue: "jade", last: 10, fall: 0, life: 7, pierce: true },
   knot: { name: "Noeud", text: "Ce que tu blesses blesse les autres marqués", hue: "violet", last: 8 },
 };
@@ -129,9 +130,7 @@ const ACTS = {
   gaze: (w, strong) => (w.still = Math.max(w.still, strong ? 2.6 : 1.6)),
   obol(w, strong) {
     w.grip = Math.max(w.build.gripStart, w.grip - 25);
-    if (!strong || w.me.lives >= w.me.max) return;
-    w.me.lives++;
-    say(w, "heal", { x: w.me.x, y: w.me.y });
+    if (strong) relive(w);
   },
   powder(w, strong) {
     const near = (o) => strong || Math.hypot(o.x - w.me.x, o.y - w.me.y) < 4.8;
@@ -158,6 +157,7 @@ export function take(w, { kind, strong = false, x, y }) {
   }
   w.tally.spoils++;
   say(w, "spoil", { kind, strong, x, y, ended });
+  doubled(w, kind);
 }
 
 /**

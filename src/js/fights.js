@@ -8,7 +8,8 @@
  */
 import { CHIEFS, chiefOf } from "./chiefs.js";
 import { foeOf, SWEARS, swear } from "./foes.js";
-import { besiege, GROUPS, horde } from "./horde.js";
+import { GROUPS } from "./groups.js";
+import { besiege, horde } from "./horde.js";
 import { TAU } from "./math.js";
 import { STARS } from "./stars.js";
 import { settleDown, turnOver } from "./turns.js";
@@ -269,7 +270,12 @@ const chief = (kind) => ({ calm: 1.6, go: leader(kind), still: true });
  * @param {number} n
  * @param {...Function} others
  */
-const flood = (path, n, ...others) => ({ go: both(horde(path, n), ...others), left: Math.min(6, n >> 2), horde: true, hint: "horde" });
+const flood = (path, n, ...others) => ({
+  go: (w) => both(horde(path, n), ...others)(w),
+  left: Math.min(6, n >> 2),
+  horde: true,
+  hint: "horde",
+});
 
 /**
  * Beat that holds for a while: whoever falls is replaced at once, so the pressure stays the same however strong the

@@ -16,8 +16,12 @@ import { nightAt, NIGHTS } from "./nights.js";
 import { newLesson, newTrial } from "./practice.js";
 import { allyOf } from "./limbs.js";
 import { fall, latest, load, win } from "./save.js";
-import { choose, finishRun, kitOf, newRun, pass, suspend, worldOf } from "./survival.js";
+import { closeDaily, dayOf, GUEST, LENGTH, newDaily, today } from "./daily.js";
+import { earn, FEATS } from "./feats.js";
+import { keepRank, rankOf } from "./ranks.js";
+import { count as tallyUp, choose, evolve, evolving, finishRun, kitOf, newRun, pass, ripe, suspend, worldOf } from "./survival.js";
 import { RITES } from "./rites.js";
+import { photo } from "./photo.js";
 import { createScreens } from "./screens.js";
 import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
@@ -73,6 +77,7 @@ async function start() {
     pose: (place) => pose(place),
     lesson: () => aside(lesson),
     trial: (id) => aside(() => trial(id)),
+    replay: (what) => aside(() => replay(what)),
   });
   director.show = hud.cry;
   director.sound = audio.cue;
@@ -82,6 +87,9 @@ async function start() {
 
   /** Instant of the last gesture. */
   let touched = 0;
+
+  /** The attempt in progress in the survival, or the one of the challenge of the day. */
+  let attempted = null;
 
   /** The fight in progress, or null in the menus, and the instant when it started. */
   let world = null;
@@ -127,6 +135,7 @@ async function start() {
           break;
         }
         step(world, controls.read(world));
+        if (world.fatal && !world.fatal.picture) world.fatal.picture = director.pose(world, (w) => photo(canvas, stage, w));
         director.watch(world);
         audio.watch(world);
         buzz.watch(world);
@@ -152,8 +161,8 @@ async function start() {
     controls.live = false;
     audio.sleep();
     hud.close();
-    if (world.survival) (suspend(save.survival.run, world), screens.keep());
-    const what = await screens.paused(world.drill ? "drill" : world.survival ? "survival" : "fight");
+    if (world.survival) (suspend(attempted, world), screens.keep());
+    const what = await screens.paused(world.drill ? "drill" : world.survival ? "survival" : world.replay ? "replay" : "fight");
     audio.wake();
     paused = false;
     if (what === "leave") return end?.("leave");
@@ -283,8 +292,41 @@ async function start() {
       oaths: save.oaths,
       cycle: save.cycle,
       ally: allyOf(save, name),
+      forms: save.hero.forms,
     });
     return fly(w, { star: nightAt(night).star, place: name, over: nightName(night), title, score, heat });
+  };
+
+  /**
+   * A fight of the past, for its rank only: nothing else is written.
+   * @param {{ where: string, night: number, id: string, fight: string, star: boolean, name: string }} what
+   */
+  const replay = async ({ where, night: n, id, fight: name, star, name: title }) => {
+    const held = document.documentElement.className;
+    for (let again = true, tries = 0; again; tries++) {
+      const w = newWorld({
+        seed: n * 1000 + 500 + tries,
+        fight: name,
+        night: n,
+        hero: save.hero,
+        level: save.settings.level,
+        fine: save.settings.fine,
+        ally: allyOf({ ...save, night: n }, name),
+        forms: save.hero.forms,
+      });
+      w.replay = true;
+      dress(n);
+      const { score, heat } = FIGHTS[name];
+      const [how, ended] = await fly(w, { star: nightAt(n).star, place: star ? name : id, over: nightName(n), title, score, heat });
+      if (how === "leave") break;
+      pose("hull");
+      const ranked = how === "won" ? rankOf(ended.tally, name) : null;
+      const better = !!ranked && keepRank(save, where, ranked.rank);
+      const feats = earn(save, { w: ended, rank: ranked?.rank });
+      screens.keep();
+      again = await screens.replayed(ended, ranked, better, feats);
+    }
+    document.documentElement.className = held;
   };
 
   /**
@@ -334,7 +376,7 @@ async function start() {
       for (const type of ["pointerdown", "keydown"]) addEventListener(type, skip);
       while (director.dying) await pause(0.1);
       for (const type of ["pointerdown", "keydown"]) removeEventListener(type, skip);
-      if (!w.drill && !w.survival) audio.score("camp", 0.5);
+      if (!w.drill && !w.survival && !w.replay) audio.score("camp", 0.5);
       await pause(w.drill ? 0.4 : w.survival ? 0.6 : 0.9);
     }
     running = false;
@@ -436,7 +478,11 @@ async function start() {
         if (await screens.defeat(w, levels, DEFEAT[save.best.falls % DEFEAT.length], falls)) continue;
         return false;
       }
+      const where = `${save.night}.${place ?? name}`;
+      const ranked = rankOf(w.tally, name);
+      keepRank(save, where, ranked.rank);
       const gained = win(save, w, place);
+      const feats = earn(save, { w, rank: ranked.rank });
       save.oaths = [];
       screens.keep();
       if (place === "quay") await recount(3, airOfPlace(nightAt(save.night).star, place, name));
@@ -444,7 +490,8 @@ async function start() {
       // A place that already gives a rite or a shard leaves nothing else.
       const { gives } = place ? nightAt(save.night).places[place] : {};
       const choices = gives?.rite || gives?.shard ? [] : offer(save, save.night * 11 + Object.keys(save.done).length);
-      await screens.result(w, gained, choices);
+      // In front of a star, the story comes first: her rank only waits in the notebook.
+      await screens.result(w, gained, choices, place ? ranked : null, feats);
       return true;
     }
   };
@@ -535,12 +582,16 @@ async function start() {
     screens.whisper();
   };
 
-  /** Waves until the last life, or until the player keeps the rest for later. Resolves with "again", "arena" or "home". */
-  const attempt = async () => {
-    const { survival } = save;
+  /**
+   * Waves until the last life, or until the player keeps the rest for later. Resolves with "again", "arena" or "home".
+   * @param {object} run attempt of the survival, or of the challenge of the day
+   */
+  const attempt = async (run) => {
     let from = null;
+    attempted = run;
+    /** The challenge does not read the game of the player: it is the same for everybody. */
+    const guest = run.day ? GUEST : save;
     for (;;) {
-      const { run } = survival;
       if (run.offer) {
         director.hideShip = false;
         const id = await screens.perk(run);
@@ -548,7 +599,11 @@ async function start() {
         choose(run, id);
         screens.keep();
       }
-      const w = worldOf(run, save, from);
+      while (evolving(run) !== null) {
+        evolve(run, await screens.form(run));
+        screens.keep();
+      }
+      const w = worldOf(run, guest, from);
       const { place, star } = w.survival;
       const [n, id] = place.split(".");
       const night = nightAt(Number(n));
@@ -556,7 +611,7 @@ async function start() {
       const [how, ended] = await fly(w, {
         star: star ?? night.star,
         place: star ?? night.places[id].fight,
-        over: `Vague ${run.wave}`,
+        over: run.day ? `Défi du jour, vague ${run.wave} sur ${LENGTH}` : `Vague ${run.wave}`,
         title: star ? NIGHTS.find((x) => x.star === star).name : night.places[id].name,
         score: w.script.score,
         heat: Math.min(0.75, 0.35 + run.wave * 0.02),
@@ -566,13 +621,26 @@ async function start() {
       if (how === "won") {
         pass(run, ended);
         from = ended.me;
+        const last = run.day && run.wave >= LENGTH;
+        if (!last) {
+          for (const id of earn(save, { w: ended, run })) screens.notice(`Exploit : ${FEATS[id].name}. Une peinture t'attend en survie.`);
+          screens.keep();
+          continue;
+        }
+      }
+      if (run.day) {
+        if (how !== "won") tallyUp(run, ended);
+        const closed = closeDaily(save, run);
+        const feats = earn(save, { w: ended, run });
         screens.keep();
-        continue;
+        pose("talk");
+        return screens.dayOver(run, closed, ended, feats);
       }
       const beaten = finishRun(save, run, ended);
+      const feats = earn(save, { w: ended, run });
       screens.keep();
       pose("talk");
-      return screens.over(run, beaten);
+      return screens.over(run, beaten, ended, feats);
     }
   };
 
@@ -587,11 +655,21 @@ async function start() {
         what = await screens.arena();
         if (what === "home") break;
       }
+      if (what === "daily") {
+        const day = dayOf(new Date());
+        const daily = today(save, day);
+        // The first attempt of the day is written from its first second. The next ones are only for training.
+        const run = daily.run ?? newDaily(day);
+        if (daily.score === null) daily.run = run;
+        screens.keep();
+        what = await attempt(run);
+        continue;
+      }
       if (what !== "resume") {
         save.survival.run = newRun((Date.now() % 1e8) + 1, save.survival.level, kitOf(save));
         screens.keep();
       }
-      what = await attempt();
+      what = await attempt(save.survival.run);
     }
     screens.whisper();
   };
@@ -649,6 +727,11 @@ async function start() {
     }
     night();
     audio.score("camp", 0.5);
+    for (let i = ripe(save); i !== null; i = ripe(save)) {
+      pose("hull");
+      save.hero.forms[i] = await screens.ripened(i);
+      screens.keep();
+    }
     if (save.step === "opening" || recall) {
       pose("map");
       await screens.chapter();

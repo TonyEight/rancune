@@ -16,7 +16,7 @@ export const HINTS = {
   wagon: "Le train ne s'arrête pas. Casse un wagon et passe par le trou.",
   mistress: "Quand elle se retourne, ne bouge plus. Elle tire sur ce qui bouge.",
   quill: "La plume dessine des traits qui coupent. Abats-la : ils s'effacent.",
-  bearer: "Sa porte arrête tes aiguilles. Perce : tu passes par-dessus, et il s'ouvre par derrière.",
+  bearer: "Sa porte arrête tes tirs. Perce : tu passes par-dessus, et il s'ouvre par derrière.",
   fry: "Un banc d'alevins : relie-les. Une seule constellation les atteint tous.",
   eel: "Une ombre rouge, puis la murène. Écarte-toi, et frappe-la quand elle reprend son souffle.",
   ferrier: "Le passeur relève ceux que tu abats. Perce-le pendant qu'il appelle.",

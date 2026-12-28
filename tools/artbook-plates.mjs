@@ -696,6 +696,55 @@ export const PLATES = {
         .join(""),
     { tone: "ink", size: [1800, 560], file: "../images/personnages.webp" },
   ),
+  "20-armes": plate(
+    (S) => {
+      const all = [
+        ["ilan", "Ilan, les aiguilles", ["fan", "bounce"], ["twist", "return"], "Éventail ou vrille, puis ricochet ou retour."],
+        ["nova", "Nova, la lame", ["scythe", "crescent"], ["lunge", "send"], "Faux ou estoc, puis croissant ou renvoi."],
+        ["suri", "Suri, le fil", ["web", "noose"], ["lash", "shuttle"], "Toile ou fouet, puis noeud coulant ou navette."],
+        ["watcher", "Un Veilleur, le rayon", ["fork", "prism"], ["sweep", "wake"], "Fourche ou balayage, puis prisme ou traîne."],
+      ];
+      /** The instant when the weapon can be seen at its best. */
+      const lit = {
+        ilan: (w) => w.shots.length > 6,
+        nova: (w) => w.arm.swing && w.arm.swing.t > 0.05 && w.arm.swing.t < 0.12,
+        suri: (w) => w.arm.held.length > (w.arm.forms.has("web") ? 1 : 0) && Math.abs(w.me.vx) > 1 && w.arm.rays.length > 0,
+        watcher: (w) => w.t > 20 && w.arm.lit > 0.2 && w.arm.lit < 0.45,
+      };
+      const one = (pilot, forms) =>
+        S.fight(
+          816,
+          952,
+          "market",
+          4,
+          (w, d) =>
+            w.mode === "fight" &&
+            w.t > 9 &&
+            w.foes.length > 2 &&
+            w.me.safe <= 0 &&
+            !w.spells.length &&
+            !d.impact.length &&
+            d.stop <= 0 &&
+            lit[pilot](w),
+          { pilot, forms, lives: 9 },
+        );
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Les armes</p><h1 style="margin-top:10px">Le même geste, quatre façons de se battre</h1></div>' +
+        all
+          .map(([pilot, name, a, b, text], i) => {
+            const x = 60 + i * 424;
+            return (
+              box(x, 170, 408, 430, one(pilot, a), "") +
+              box(x, 610, 408, 430, one(pilot, b), name) +
+              `<p class="small abs" style="left:${x}px;top:1056px;width:396px">${text}</p>`
+            );
+          })
+          .join("") +
+        folio("20")
+      );
+    },
+    { tone: "ink" },
+  ),
   "combat-large": plate(
     (S) =>
       box(
