@@ -36,10 +36,35 @@ const MEANS = {
   plate: "il a demandé pour qui est la septième assiette",
   ate: "il a mangé",
   count: "il a recompté",
+  seat: "le siège d'enfant a été vu",
+  hand: "la petite main a été vue dans l'eau",
+  asked: "il a demandé à Algol ce qu'il lui a donné",
+  child: "l'enfant a laissé un mot",
+  drawing: "le dessin a été gardé",
+  priced: "il a demandé au revendeur ce qu'il a de plus cher",
+  called: "il a appelé Algol",
+  freed: "Suri a rendu ses ailes",
   heir: "la clé de la tour a été acceptée",
   offered: "il a proposé son nom",
   dornName: "le nom de Dorn a été demandé",
   seen: "les phares ont été allumés",
+};
+/** The moods, as an actor would be told. */
+const PLAYED = {
+  calm: "calme",
+  sad: "triste",
+  grief: "bouleversé",
+  angry: "en colère",
+  hard: "dur",
+  fear: "inquiet",
+  shock: "stupéfait",
+  smile: "souriant",
+  tender: "doux",
+  wry: "ironique",
+  doubt: "dubitatif",
+  tired: "fatigué",
+  ask: "curieux",
+  away: "regard ailleurs",
 };
 const TRUST = {
   suri: "confiance de Suri",
@@ -73,7 +98,7 @@ export const means = (when) =>
 
 const said = ([who, text, when]) => {
   const [name, mood] = (who || "").split(" ");
-  const head = name ? `**${NAMES[name]}**${mood ? ` (${mood})` : ""} : ` : "*Récit* : ";
+  const head = name ? `**${NAMES[name]}**${mood ? ` (${PLAYED[mood]})` : ""} : ` : "*Récit* : ";
   return `- ${head}${text}${when ? ` *[si ${means(when)}]*` : ""}`;
 };
 const talk = (lines = []) => lines.map(said).join("\n");

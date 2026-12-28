@@ -79,16 +79,19 @@ export const HEARS = {
   tired: "sad",
 };
 
-/** Things that the narration names, and the model that shows them. */
+/**
+ * Things that the narration names, and the model that shows them. The palm is the grudge named "la Main", with its
+ * capital letter: the hand of a person never shows it.
+ */
 const THINGS = [
   [/cloche/i, "bell"],
-  [/lanterne|bougie|allum/i, "lantern"],
+  [/lanterne|bougie|allum|lampe/i, "lantern"],
   [/bouée|balise/i, "buoy"],
   [/registre|livre|\bpages?\b|\bencre|écri|\bliste|plume|carnet|journal/i, "quill"],
   [/voiture|wagon|convoi|route|rail/i, "wagon"],
   [/masque/i, "mask"],
-  [/\bfils?\b|couture|aiguille|robe|manteau/i, "weaver"],
-  [/\bmains?\b|poing|doigt/i, "palm"],
+  [/\bfils\b|aiguille/i, "weaver"],
+  [/\bMains?\b/, "palm"],
   [/vaisseau|bac\b|coque|ailes/i, "hull"],
   [/lumière|âme|souffle|voix/i, "soul"],
 ];

@@ -82,3 +82,10 @@ test("lips move while a line is said, close at the end, and stay closed for whoe
   assert.ok(face.pose().uMuscle[MUSCLES.indexOf("frown")] > 0.35, "the corners of a sad mouth fall");
   assert.equal(MODEL.child, "lou");
 });
+
+test("a hand or a coat of a person never shows a monster", () => {
+  const thing = (text) => board([[null, text]], "dusk")[0].thing;
+  assert.equal(thing("La Main s'ouvre."), "palm");
+  assert.notEqual(thing("Une petite main lâche la tienne."), "palm");
+  assert.notEqual(thing("Une dame en manteau bleu, une boîte à couture sous le bras."), "weaver");
+});

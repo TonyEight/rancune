@@ -16,6 +16,7 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 
 - Aucune réplique ne suppose plus un fait que le joueur n'a pas appris.
 - Suri n'oublie plus qu'Ilan lui a déjà dit la vérité, quelle que soit la façon dont elle l'a apprise.
+- Une main ou un manteau cité par le récit n'affiche plus un monstre à la place de la personne.
 
 ## 28/12/2026 - Version 3.7.0, le premier vol
 

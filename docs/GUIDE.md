@@ -32,7 +32,7 @@ Quand tu appelles l'étoile, les lieux qui restent sont perdus pour cette partie
 
 ## Les dialogues
 
-Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. Au début de l'histoire, il montre à la place un résumé de deux phrases. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
+Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. Au début de l'histoire et devant chaque étoile, il montre à la place un court résumé : le fil ne se perd pas. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
 
 ## Le temps figé
 

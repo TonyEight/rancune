@@ -138,15 +138,15 @@ async function beginning(mode) {
   await click(page, "Fermer");
   await click(page, "Signer");
   await screen(page, "dialogue");
-  assert.match(await page.locator(".words .sr").textContent(), /Port-Sel était une ville/);
+  assert.match(await page.locator(".words .sr").textContent(), /La ville est vide depuis deux ans/);
   // One touch shows the whole line, the next one goes on.
   for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
-  assert.equal(await reads(page, ".who"), "Ilan Vesper");
-  assert.match(await reads(page, ".before"), /La ville est restée vide/, "the previous line stays in sight");
+  assert.equal(await reads(page, ".who"), "Capella Dorn");
+  assert.match(await reads(page, ".before"), /une femme en uniforme/, "the previous line stays in sight");
   await click(page, "Réplique précédente");
-  assert.match(await page.locator(".words .sr").textContent(), /La ville est restée vide/);
+  assert.match(await page.locator(".words .sr").textContent(), /une femme en uniforme/);
   await click(page, "Relire");
-  assert.match(await page.locator("dialog .log").innerText(), /Port-Sel était une ville[\s\S]*Ilan Vesper/);
+  assert.match(await page.locator("dialog .log").innerText(), /La ville est vide depuis deux ans[\s\S]*Capella Dorn/);
   await click(page, "Fermer");
   assert.equal((await reads(page, ".count")).split("/").pop().trim(), "14", "one short scene before flying");
   for (let i = 0; i < 80 && (await page.locator("#screen.dialogue").count()); i++)
@@ -186,14 +186,14 @@ async function beginning(mode) {
   assert.deepEqual(met, Object.keys(moves));
 
   await screen(page, "dialogue");
-  assert.equal(await page.locator(".count").innerText(), "1 / 4");
+  assert.equal(await page.locator(".count").innerText(), "1 / 5");
   await skipTo(page, "choice");
   await click(page, /^Récit/);
   await screen(page, "chapter");
   assert.match(await page.locator("#screen").innerText(), /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*Où est Nova/);
   await skipTo(page, "night");
   assert.match(await reads(page, "h1"), /Première nuit/);
-  assert.match(await reads(page, ".aim"), /Ce soir : retrouver la trace/);
+  assert.match(await reads(page, ".aim"), /Ce soir : retrouver ta soeur/);
   assert.equal(await reads(page, ".about h2"), "L'embarcadère");
   assert.equal(await page.locator(".spot:not([aria-disabled])").count(), 1, "the first place comes first");
   await clean(page);
@@ -219,7 +219,7 @@ const journeys = {
     await click(page, "Réduire les éclats");
     await click(page, "Signer");
     await click(page, "Passer");
-    assert.match(await page.locator(".recap").innerText(), /Nova, la soeur d'Ilan/);
+    assert.match(await page.locator(".recap").innerText(), /sa soeur Nova/);
     await click(page, "Continuer");
     await page.locator("#coach .step").waitFor();
     await page.locator("#coach button").click();
@@ -323,6 +323,9 @@ const journeys = {
     await skipTo(page, "night");
     await click(page, "Appeler l'étoile");
     await click(page, "Passer");
+    // Whoever skips the talk in front of a star is still told the answer of the night.
+    assert.match(await page.locator(".recap").innerText(), /quarante et un du quai/);
+    await click(page, "Continuer");
     // The ship stays under the star and does nothing.
     await page.mouse.move(150, 250);
     await page.locator("#screen.defeat").waitFor({ timeout: 150000 });
