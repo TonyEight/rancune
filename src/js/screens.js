@@ -1,5 +1,6 @@
 /** Menus of the whole game. Each screen is a promise kept by the player. */
 import { buildOf, SHARDS } from "./build.js";
+import { createArena } from "./arena.js";
 import { createBooks } from "./books.js";
 import { h } from "./dom.js";
 import { easier, LEVELS } from "./levels.js";
@@ -14,8 +15,12 @@ import { createKeeper, lasted } from "./keeper.js";
 import { wordmark } from "./mark.js";
 import { createReader } from "./reader.js";
 import { ENDINGS, FALSE_END } from "./story.js";
+import { open as survives } from "./survival.js";
 import { createTalk } from "./talk.js";
 import { NEWS, NUMBER, state, update } from "./updates.js";
+
+/** The part of a fight reached before a defeat, in words. */
+const ACTS = ["premier", "deuxième", "troisième"];
 
 /** The name of the game, drawn, whose fifth letter is its mark. Read aloud as the word it hides. */
 export const logo = () => h("h1.logo", {}, h("span.sr", { text: "Rancune" }), wordmark("wordmark"));
@@ -37,6 +42,7 @@ export function createScreens(game) {
     ...books,
     ...createMap(game, panels, books),
     ...createTalk(game, panels),
+    ...createArena(game, panels),
     whisper: keeper.whisper,
     sync: keeper.sync,
 
@@ -95,7 +101,7 @@ export function createScreens(game) {
       ),
 
     /**
-     * Title. Resolves when the player goes in.
+     * Title: two ways in, the story and the survival. Resolves with "story" or "survival".
      * @param {string} said what the title says under the name, when it lies
      */
     title: (said = "Les étoiles meurent. Leur haine arrive avant la nuit.") =>
@@ -134,12 +140,23 @@ export function createScreens(game) {
         home.change = offer;
         offer();
         state.change = tell;
-        const go = () => {
+        const go = (what) => () => {
           state.change = home.change = () => 0;
           save.seen = NUMBER;
           hide();
-          done();
+          done(what);
         };
+        /** One of the two ways in: its name, then what waits there. */
+        const way = (what, name, text, more = {}) =>
+          h(
+            "button.way",
+            { type: "button", class: `way ${what}`, onclick: () => (audio.cue("seal"), go(what)()), ...more },
+            h("strong", { text: name }),
+            h("small", { text }),
+          );
+        const { run, best } = save.survival;
+        const record = Math.max(0, ...Object.values(best).map((b) => b.wave));
+        const free = survives(save);
         tell();
         show(
           "title",
@@ -149,8 +166,25 @@ export function createScreens(game) {
             "div.choices",
             {},
             news,
-            main(save.started ? "Reprendre" : "Signer", go, { cue: "seal" }),
-            save.started && h("p.where", { text: `${where}. Niveau ${save.hero.level}.` }),
+            h(
+              "div.ways",
+              {},
+              way("story", "Histoire", save.started ? `Reprendre. ${where}. Niveau ${save.hero.level}.` : "Signer et commencer.", {
+                "data-first": true,
+              }),
+              way(
+                "survival",
+                "Survie",
+                !free
+                  ? "S'ouvre quand ta première étoile sera tombée."
+                  : run
+                    ? `Continuer à la vague ${run.wave}.${record ? ` Record : ${record}.` : ""}`
+                    : record
+                      ? `Vagues sans fin. Record : vague ${record}.`
+                      : "Vagues sans fin, avec tes pouvoirs. Aucun récit.",
+                { disabled: !free },
+              ),
+            ),
             !save.started && button("J'ai déjà une partie", keeper.resume),
             linked() && button("Synchroniser avec Drive", () => keeper.sync()),
             h("div.row", {}, button("Comment jouer", books.rules), button("Réglages", books.settings)),
@@ -191,6 +225,7 @@ export function createScreens(game) {
               line("Abattus", tally.kills),
               line("Frappes justes", `${tally.perfect} sur ${tally.strikes}`),
               line("Ripostes", tally.counters),
+              tally.accords ? line("Accords", tally.accords) : "",
               line("Meilleure suite", tally.longest),
               people ? line("Âmes attrapées", `${tally.saved} sur ${people}`) : line("Tirs frôlés", tally.grazes),
             ),
@@ -243,11 +278,13 @@ export function createScreens(game) {
               `+${Math.round(w.tally.xp / 2)} d'expérience gardée`,
               levels ? h("strong", { text: ` Niveau ${save.hero.level}` }) : "",
             ),
-            h("p.note", { text: `Aucune heure perdue. Tu repars avec ${lives} vies.` }),
+            h("p.note", {
+              text: `Aucune heure perdue. Tu repars ${save.again ? `du ${ACTS[save.again.act]} temps, ` : ""}avec ${lives} vies.`,
+            }),
             h(
               "div.choices",
               {},
-              main("Repartir", go(true), { cue: "launch" }),
+              main(save.again ? `Reprendre au ${ACTS[save.again.act]} temps` : "Repartir", go(true), { cue: "launch" }),
               lower &&
                 button(`Passer en ${LEVELS[lower].name} et repartir`, () => {
                   save.settings.level = lower;
@@ -316,9 +353,9 @@ export function createScreens(game) {
 
     /**
      * Pause. Resolves with "play" or "leave".
-     * @param {boolean} [drill] true in a flight without danger
+     * @param {"fight" | "drill" | "survival"} [kind] what is waiting: a drill is a flight without danger
      */
-    paused: (drill = false) =>
+    paused: (kind = "fight") =>
       new Promise((done) => {
         const go = (what) => () => (hide(), done(what));
         show(
@@ -331,9 +368,10 @@ export function createScreens(game) {
             button("Comment jouer", books.rules),
             button("Carnet", books.notebook),
             button("Réglages", books.settings),
-            button(drill ? "Passer" : "Quitter le combat", go("leave")),
+            button({ drill: "Passer", fight: "Quitter le combat", survival: "Garder pour plus tard" }[kind], go("leave")),
           ),
-          !drill && h("p.note", { text: "Quitter le combat ramène à la carte, sans rien gagner ni perdre." }),
+          kind === "fight" && h("p.note", { text: "Quitter le combat ramène à la carte, sans rien gagner ni perdre." }),
+          kind === "survival" && h("p.note", { text: "La tentative t'attend au début de cette vague, avec les vies qu'il te reste." }),
         );
       }),
   };

@@ -31,7 +31,9 @@ const get = (w, kind, strong = false) => take(w, { kind, strong, x: 0, y: 0 });
 const linked = (w, f) => ((w.mode = "strike"), wound(w, f, 1e7, { how: "slash" }), (w.mode = "fight"));
 
 test("every ordinary enemy leaves its own spoil, with its own drawing, and none is red", () => {
-  const common = Object.keys(KINDS).filter((k) => !["echo", "soul", "finger", "moon", "vertebra", "sting"].includes(k) && !KINDS[k].boss);
+  const common = Object.keys(KINDS).filter(
+    (k) => !["echo", "soul", "finger", "moon", "vertebra", "sting", "husk"].includes(k) && !KINDS[k].boss,
+  );
   assert.deepEqual(Object.keys(LEFT).sort(), common.sort());
   assert.equal(new Set(Object.values(LEFT)).size, common.length);
   assert.deepEqual(Object.keys(SPOILS).sort(), Object.values(LEFT).sort());

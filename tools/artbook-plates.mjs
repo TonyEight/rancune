@@ -600,6 +600,41 @@ export const PLATES = {
     },
     { tone: "ink" },
   ),
+  "19-retournements": plate(
+    (S) => {
+      const all = [
+        ["cranes", "Une grue tombe", 6, 2.6],
+        ["clinic", "La lumière se coupe", 5, 4],
+        ["dam", "L'eau monte", 4, 6],
+        ["tunnel", "Le tunnel se resserre", 4, 4],
+        ["chapel", "Les cierges s'éteignent", 5, 4],
+        ["guard", "Les projecteurs s'allument", 5, 4],
+        ["school", "La marelle", 4, 4.4],
+        ["market", "Le toit de la halle lâche", 5, 5],
+        ["islet", "Le tourbillon", 4, 4],
+        ["roof", "L'orage éclate", 4, 5],
+      ];
+      return (
+        '<div class="abs" style="left:60px;top:36px;width:1680px"><p class="kicker">À mi-combat</p><h1 style="margin-top:10px">Le lieu se retourne</h1></div>' +
+        all
+          .map(([fight, name, seed, at], i) =>
+            box(
+              60 + (i % 5) * 339,
+              166 + (i > 4 ? 508 : 0),
+              325,
+              494,
+              S.fight(650, 988, fight, seed, (w) => w.turn && w.turn.t > at && w.stop !== 1 && w.foes.some((f) => !f.away && !f.dead), {
+                act: 1,
+              }),
+              name,
+            ),
+          )
+          .join("") +
+        folio("19")
+      );
+    },
+    { tone: "ink" },
+  ),
   // Pictures of the README.
   banniere: plate(
     (S) => {

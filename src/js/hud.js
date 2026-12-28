@@ -23,6 +23,8 @@ const CRIES = {
   phase2: "La couronne se fend",
   phase3: "Le coeur est à nu",
   tranche: "Membre tranché",
+  souffle: "Souffle",
+  tais: "Tes aiguilles se taisent",
 };
 
 /** Titles written above the name of a boss. */
@@ -51,13 +53,19 @@ export function createHud(controls, save) {
       "rites",
       "fervor",
       "boons",
+      "turn",
+      "acts",
+      "wave",
     ].map((id) => [id, $(`#${id}`)]),
   );
   const coach = createCoach(controls);
   const shown = {};
   let slots = [];
   let advice = null;
+  /** Advice already given since the page was opened: once is enough for what the picture explains. */
+  const told = new Set();
   let [quiet, whisperEnd, adviceEnd] = [0, 0, 0];
+  let wordless = false;
 
   /** Writes a value only when it changes: the page is not laid out again for nothing. */
   const put = (key, value, act) => {
@@ -97,7 +105,12 @@ export function createHud(controls, save) {
       for (const k of Object.keys(shown)) delete shown[k];
       el.hud.hidden = false;
       el.boss.hidden = true;
-      for (const k of ["cry", "whisper", "combo", "card"]) el[k].className = "";
+      // The survival has no words, Algol's included.
+      wordless = !!w.survival;
+      const acts = w.survival || w.drill ? 0 : w.script.acts;
+      el.acts.replaceChildren(...Array.from({ length: acts }, (_, i) => h(i <= w.act ? "i.on" : "i")));
+      el.wave.textContent = w.survival ? `Vague ${w.survival.wave}` : "";
+      for (const k of ["cry", "whisper", "combo", "card", "turn"]) el[k].className = "";
       advice = null;
       el.advice.textContent = "";
     },
@@ -108,13 +121,29 @@ export function createHud(controls, save) {
      * @param {string} what
      * @param {any} more
      * @param {any} title
+     * @param {string} [over] what a chief is, above its name
      */
-    cry(what, more, title) {
+    cry(what, more, title, over) {
       if (what === "execution") return replay(el.seal, "on");
       if (what === "boss") {
-        el.card.replaceChildren(h("span", { text: TITLES[more] ?? "L'étoile" }), h("strong", { text: title }));
+        el.card.replaceChildren(h("span", { text: over ?? TITLES[more] ?? "L'étoile" }), h("strong", { text: title }));
         el.status.textContent = title;
         return replay(el.card, "on");
+      }
+      if (what === "turn") {
+        // The place turns over: what happens, then how to live with it.
+        el.turn.replaceChildren(h("strong", { text: more }), h("span", { text: title }));
+        el.status.textContent = `${more}. ${title}`;
+        return replay(el.turn, "on");
+      }
+      if (what === "temps") {
+        for (const [i, step] of [...el.acts.children].entries()) step.className = i <= more ? "on" : "";
+        return;
+      }
+      if (what === "accord") {
+        el.cry.replaceChildren(h("strong", { text: more }), h("span", { text: title.text }));
+        Object.assign(el.cry.dataset, { kind: "accord", hue: title.hue });
+        return replay(el.cry, "on");
       }
       if (what === "greffe") {
         // A graft says what it is, then what it does.
@@ -156,7 +185,7 @@ export function createHud(controls, save) {
      */
     whisper(about, odds = 1) {
       const now = performance.now();
-      if (now < quiet || Math.random() > odds) return;
+      if (wordless || now < quiet || Math.random() > odds) return;
       quiet = now + 6000;
       whisperEnd = now + 2600;
       const list = WHISPERS[about];
@@ -181,14 +210,16 @@ export function createHud(controls, save) {
         if (e.type === "counter") save.learned.counter++;
         if (e.type === "spoil") {
           save.learned.spoil++;
-          if (!save.found.includes(e.kind)) save.found.push(e.kind);
+          if (!w.survival && !save.found.includes(e.kind)) save.found.push(e.kind);
         }
         if (e.type === "sever" && !save.learned.graft) [advice, adviceEnd] = ["graft", performance.now() + 6000];
         if (e.type === "graft") {
           save.learned.graft++;
-          if (!save.grafts.includes(e.star)) save.grafts.push(e.star);
+          if (!w.survival && !save.grafts.includes(e.star)) save.grafts.push(e.star);
         }
         if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
+        if (e.type === "accord") save.learned.accord++;
+        if (e.type === "breath" && !save.learned.breath++) [advice, adviceEnd] = ["breath", performance.now() + 4500];
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
         if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
         if (e.type === "beat") {
@@ -202,12 +233,23 @@ export function createHud(controls, save) {
                 : w.fight !== "quay" && !learned.pierce && "pierce"
               : e.i === 2 && w.fight !== "quay" && !learned.counter
                 ? "counter"
-                : e.i > 2 && learned.spoil < 2 && "spoil";
+                : e.i > 4 && w.rites.length > 1 && !learned.accord
+                  ? "accord"
+                  : e.i > 2 && learned.spoil < 2 && "spoil";
           const hint = e.hint ?? (missing || null);
           const known =
-            { pierce: learned.pierce > 2, counter: learned.counter > 2, mark: true, seven: true, spoil: learned.spoil > 1 }[hint] ??
-            save.cycle > 1;
+            {
+              pierce: learned.pierce > 2,
+              horde: told.has("horde"),
+              siege: told.has("siege"),
+              clad: told.has("clad"),
+              counter: learned.counter > 2,
+              mark: true,
+              seven: true,
+              spoil: learned.spoil > 1,
+            }[hint] ?? save.cycle > 1;
           if (!hint && e.i === 1 && w.ally && !learned.ally++) [advice, adviceEnd] = ["ally", now + 6500];
+          if (hint) told.add(hint);
           if (hint && !known) [advice, adviceEnd] = [hint, now + 5500];
         }
         if (e.type === "phase" && e.phase) el.boss.dataset.phase = e.phase;
@@ -242,6 +284,7 @@ export function createHud(controls, save) {
         if (boss) el.boss.firstElementChild.textContent = boss.title;
       });
       if (boss) put("life", Math.ceil((boss.life / boss.full) * 200), (v) => el.boss.style.setProperty("--v", v / 200));
+      put("spree", w.spree, (v) => (el.combo.dataset.spree = v));
       put("combo", w.combo > 2 ? w.combo : 0, (v) => {
         el.combo.replaceChildren(v ? h("strong", { text: v }) : "", v ? h("span", { text: "à la suite" }) : "");
         if (v) replay(el.combo, "on");

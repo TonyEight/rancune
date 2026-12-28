@@ -35,7 +35,7 @@ export const BRIEF = {
   sting: "Un trait qui traverse tout",
   slough: "Un leurre, puis une explosion",
   trail: "Brûle au-dessus de toi",
-  absence: "Intouchable pendant trois secondes",
+  absence: "Intouchable, puis un retour explosif",
   suns: "Quatre astres te protègent",
   scales: "L'emprise frappe, puis tombe de moitié",
 };
@@ -55,7 +55,7 @@ const CARDS = {
     sting: ["Une demi-seconde, 9 fois la vie d'un masque.", "Contre un boss, bien aligné."],
     slough: ["Un leurre de 4,5 secondes, puis une explosion.", "Quand tout le monde te vise."],
     trail: ["5 secondes de feu, à garder sur l'ennemi.", "Contre ce qui reste longtemps au-dessus de toi."],
-    absence: ["3 secondes sans pouvoir être touché.", "Quand il n'y a plus de place où passer."],
+    absence: ["3 secondes sans pouvoir être touché, puis une explosion.", "Quand il n'y a plus de place où passer."],
     suns: ["7 secondes, plus fort au contact.", "Quand tu peux te coller aux ennemis."],
     scales: ["L'emprise divisée par 2. Plus elle était haute, plus le coup est fort.", "Quand l'emprise dépasse la moitié."],
   },

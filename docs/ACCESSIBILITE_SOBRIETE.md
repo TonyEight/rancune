@@ -15,7 +15,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Trois façons de jouer : pouce, souris, clavier, avec une sensibilité réglable pour chacune.
 - Les gestes s'apprennent sans limite de temps et sans rien perdre. Les consignes suivent la façon de jouer, deviennent plus précises après deux essais manqués, et le premier vol se refait à volonté.
 - La difficulté se règle à tout moment : quatre niveaux, puis la vitesse des tirs, leur nombre et des vies en plus. Aucun réglage ne ferme une partie du jeu.
-- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle une trentaine d'écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
+- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle 35 écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
 - Aucune information n'est donnée par la couleur seule : les tirs ennemis ont une forme et un contour, les dangers des hachures, les marques un dessin d'oeil, les ennemis jurés une auréole. La couleur d'une nuit ne change jamais celle du danger.
 - Les dialogues avancent au rythme du joueur, sur un fond uni. On peut revenir d'une réplique, tout relire, passer, changer la taille du texte (de 85 à 160 %) et sa vitesse, jusqu'à l'affichage immédiat.
 - Chaque pouvoir a une fiche courte de même forme, toujours dans le même ordre, à relire dans le carnet.
@@ -32,7 +32,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 5 Mo, contrôle fait à chaque assemblage. Le propriétaire a relevé cette limite deux fois : de 310 Ko (Heure de perm) à 4 Mo pour un jeu en 3D, puis à 5 Mo pour les matières et les effets fabriqués dans Blender. La version livrée pèse environ 4,6 Mo, soit 3,3 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
+La page ne peut pas dépasser 6 Mo, contrôle fait à chaque assemblage. Le propriétaire a relevé cette limite trois fois : de 310 Ko (Heure de perm) à 4 Mo pour un jeu en 3D, à 5 Mo pour les matières et les effets fabriqués dans Blender, puis à 6 Mo pour la version 4. La version livrée pèse environ 4,7 Mo, soit 3,3 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
 
 | Contenu | Poids approximatif |
 | --- | --- |

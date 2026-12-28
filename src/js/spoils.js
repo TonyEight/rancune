@@ -152,9 +152,9 @@ export function take(w, { kind, strong = false, x, y }) {
   if (last) {
     if (w.boons[against] > 0) ended.push(against);
     const running = Object.keys(w.boons).filter((k) => w.boons[k] > 0 && k !== kind && k !== against);
-    if (running.length >= EFFECTS_MAX) ended.push(running.sort((a, b) => w.boons[a] - w.boons[b])[0]);
+    if (running.length >= EFFECTS_MAX + w.build.effects) ended.push(running.sort((a, b) => w.boons[a] - w.boons[b])[0]);
     for (const k of ended) w.boons[k] = 0;
-    w.boons[kind] = Math.max(w.boons[kind] ?? 0, last * (strong ? STRONGER : 1));
+    w.boons[kind] = Math.max(w.boons[kind] ?? 0, last * (strong ? STRONGER : 1) * w.build.lasts);
   }
   w.tally.spoils++;
   say(w, "spoil", { kind, strong, x, y, ended });
@@ -178,6 +178,7 @@ export function collect(w, dt) {
     take(w, s);
   }
   w.spoils = w.spoils.filter((s) => !s.gone);
-  for (const k of Object.keys(w.boons)) w.boons[k] = Math.max(0, w.boons[k] - dt);
+  // Time stops eating them between two acts.
+  if (!w.breath) for (const k of Object.keys(w.boons)) w.boons[k] = Math.max(0, w.boons[k] - dt);
   if (!(w.boons.face > 0)) w.lure = null;
 }

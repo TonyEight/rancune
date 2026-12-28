@@ -157,7 +157,13 @@ export function createAudio(levels) {
     watch(w) {
       if (!audio.ready) return;
       // A new wave, or a boss that breaks: the music goes on to its next part.
-      if (w.events.some((e) => (e.type === "beat" && e.i > 0) || e.type === "phase" || (e.type === "rage" && e.boss))) music.turn();
+      if (
+        w.events.some(
+          (e) =>
+            ["act", "breath"].includes(e.type) || (e.type === "spree" && e.step > 1) || e.type === "phase" || (e.type === "rage" && e.boss),
+        )
+      )
+        music.turn();
       for (const e of w.events) heard[e.type]?.(e, w);
     },
   };
@@ -231,6 +237,10 @@ export function createAudio(levels) {
       if (z.beam) play("beam", { gain: 0.8, wet: 0.4, every: 0.06 });
       else if (z.slash) (play("slash", { gain: 0.9, rate: 0.75, wet: 0.4 }), play("metal", { gain: 0.3, note: -7 }));
       else if (z.claw) (play("impact", { gain: 0.6, rate: 1.4 }), play("break", { gain: 0.3 }));
+      else if (z.mast) (play("impact", { gain: 1, rate: 0.55, wet: 0.8 }), play("metal", { gain: 0.6, note: -15, wet: 0.7 }));
+      else if (z.water) play("breath", { gain: 0.6, rate: 0.8, wet: 0.4, every: 0.1 });
+      else if (z.tile) play("lock", { gain: 0.3, note: -5, wet: 0.4, every: 0.06 });
+      else if (z.blot) return;
       else if (z.points) (play("slash", { gain: 0.8, wet: 0.4 }), play("impact", { gain: 0.45, rate: 1.4 }));
     },
     boss: (e) => (
@@ -297,6 +307,34 @@ export function createAudio(levels) {
     stolen: () => play("breath", { gain: 0.5, rate: 1.5, wet: 0.5 }),
     call: (e) => play("bell", { gain: 0.5, note: -8, pan: side(e), wet: 1 }),
     raised: (e) => (play("choir", { gain: 0.5, note: -10, pan: side(e), wet: 1 }), play("breath", { gain: 0.5, rate: 0.7, wet: 0.7 })),
+    // The hordes are dry and light: hundreds of them must not cover the needles.
+    reap: (e) => play("break", { gain: 0.1, pan: side(e), rate: 1.5 + Math.random() * 0.7, wet: 0.1, every: 0.03 }),
+    horde: () => (play("breath", { gain: 0.6, rate: 0.7, wet: 0.7 }), play("taiko", { gain: 0.7, rate: 1.2, wait: 0.1, wet: 0.5 })),
+    rally: (e) => play("roar", { gain: 0.6, rate: 0.9, pan: side(e), wet: 0.7 }),
+    turn: () => (
+      play("impact", { gain: 1, rate: 0.6, wet: 0.9 }),
+      play("choir", { gain: 0.6, note: -14, wait: 0.05, wet: 1 }),
+      [0, 0.16, 0.3].forEach((wait) => play("taiko", { gain: 0.8, rate: 0.8, wait: 0.25 + wait, wet: 0.5 }))
+    ),
+    breath: () => (play("breath", { gain: 0.8, rate: 0.5, wet: 0.9 }), play("bell", { gain: 0.3, note: 0, wait: 0.2, wet: 1 })),
+    act: (e) => play("taiko", { gain: 0.9, rate: 0.9 + 0.1 * e.act, wet: 0.5 }),
+    gift: () => [0, 2, 4, 5].forEach((n, i) => play("bell", { gain: 0.35, note: note(n) + 5, wait: i * 0.06, wet: 0.9 })),
+    // Two powers that answer each other: a chord, one more note when it is perfect.
+    accord: (e) => (
+      [0, 2, 4, 7].slice(0, e.perfect ? 4 : 3).forEach((n) => play("bell", { gain: 0.38, note: note(n), pan: side(e), wet: 0.9 })),
+      play("choir", { gain: e.perfect ? 0.8 : 0.45, note: -3, wet: 1 }),
+      play("impact", { gain: e.perfect ? 1 : 0.6, rate: 0.9, wet: 0.5 })
+    ),
+    spree: (e) => (
+      [0, 1, 2, 3].slice(0, e.step + 1).forEach((n) => play("taiko", { gain: 0.9, rate: 1 + 0.12 * n, wait: n * 0.07, wet: 0.4 })),
+      play("roar", { gain: 0.35 + 0.15 * e.step, rate: 1.3, wet: 0.6 })
+    ),
+    echo: () => (play("slash", { gain: 0.6, rate: 0.7, wet: 0.9 }), play("wire", { gain: 0.4, note: 7, wet: 0.9 })),
+    bared: (e) => (play("break", { gain: 0.9, rate: 0.9, pan: side(e), wet: 0.5 }), play("metal", { gain: 0.6, note: -3, wet: 0.7 })),
+    naked: () => (play("roar", { gain: 1, rate: 0.45, wet: 0.9 }), play("break", { gain: 0.8, wait: 0.1, wet: 0.6 })),
+    mute: (e) => play("breath", { gain: 0.6, rate: e.on ? 0.4 : 1.2, wet: 0.9 }),
+    stutter: (e) => play("breath", { gain: 0.7, rate: e.slow ? 0.45 : 1.6, wet: 0.8 }),
+    crane: () => play("metal", { gain: 0.7, note: -19, wet: 0.9 }),
     lurk: (e) => play("roar", { gain: 0.35, rate: 0.55, pan: side(e), wet: 0.8 }),
     ash: (e) => play("tick", { gain: 0.2, rate: 0.5, pan: side(e), wet: 0.3, every: 0.05 }),
     light: (e) => play("bell", { gain: 0.3, note: 7, pan: side(e), wet: 0.7 }),

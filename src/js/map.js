@@ -102,7 +102,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
         );
       }),
 
-    /** Map of the night. Resolves with the name of a place, or null for the star. */
+    /** Map of the night. Resolves with the name of a place, null for the star, or "home" for the title. */
     map: () =>
       new Promise((done) => {
         const night = nightAt(save.night);
@@ -218,6 +218,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
                 ["rites", "Rites", () => books.rites()],
                 ["book", "Carnet", () => books.notebook()],
                 ["settings", "Réglages", () => books.settings()],
+                ["home", "Accueil", leave("home")],
               ].map(([key, name, act, badge]) =>
                 h(
                   "button",

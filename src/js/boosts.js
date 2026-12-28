@@ -36,7 +36,7 @@ export function scatter(w, f, how) {
   if (w.oaths.has("fast")) return;
   // A thief gives back everything it took, and half as much again.
   const n =
-    Math.min(14, Math.round((f.embers ?? 2) * (["slash", "blow", "medusa", "eclipse"].includes(how) ? 2 : 1))) +
+    Math.min(14, Math.round((f.embers ?? 2) * w.build.embers * (["slash", "blow", "medusa", "eclipse"].includes(how) ? 2 : 1))) +
     Math.round((f.sack || 0) * 1.5);
   for (let i = 0; i < n; i++) {
     const a = between(w, 0, TAU);

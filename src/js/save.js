@@ -7,14 +7,15 @@ import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
 import { RANK_MAX, RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
-import { GRAFTS } from "./limbs.js";
+import { GRAFTS, LIMBS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
+import { mendRun, noBest, open as openSurvival } from "./survival.js";
 
 /** Place of the save in the browser. */
 const KEY = "rancune";
 
 /** Shape of the save. It goes up when an older save must be converted. */
-const SHAPE = 3;
+const SHAPE = 4;
 
 /** Wounds that the hull can show. */
 const SCARS = 99;
@@ -71,7 +72,7 @@ export const newSave = () => ({
   /** Spoils already taken once: the notebook only shows those. */
   found: [],
   grafts: [],
-  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0 },
+  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0, accord: 0, breath: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
     calm: false,
@@ -88,6 +89,10 @@ export const newSave = () => ({
     level: "fair",
     fine: plainFine(),
   },
+  /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
+  again: null,
+  /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished. */
+  survival: { best: {}, run: null, kit: null, runs: 0, level: null },
   /** Version whose novelties have been read. */
   seen: "",
 });
@@ -185,6 +190,7 @@ export function repair(from) {
   if (!from || typeof from !== "object") return s;
   if (from.shape === 1) from = convert(from);
   if (from.shape === 2) from = lengthen(from);
+  // Shape 3 only lacked what the survival and the acts keep: their defaults are right.
   // A field can be missing, null or of another kind: only objects are read.
   const [hero, learned, best, settings, trust, time] = ["hero", "learned", "best", "settings", "trust", "time"].map((k) =>
     from[k] && typeof from[k] === "object" ? from[k] : {},
@@ -259,8 +265,49 @@ export function repair(from) {
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
   for (const [k, f] of Object.entries(FINE))
     if (Number.isFinite(settings.fine?.[k])) s.settings.fine[k] = clamp(settings.fine[k], f.low, f.high);
+  s.again = mendAgain(from.again, s.night);
+  mendSurvival(s, from.survival);
   if (/^\d+\.\d+\.\d+$/.test(from.seen)) s.seen = from.seen;
   return s;
+}
+
+/**
+ * The act to start again from, when it belongs to the night in progress.
+ * @param {any} from
+ * @param {number} night
+ */
+function mendAgain(from, night) {
+  const [n, id] = typeof from?.where === "string" ? from.where.split(".") : [];
+  const { places, star } = nightAt(night);
+  if (Number(n) !== night || !(Object.hasOwn(places, id) || id === star) || ![1, 2].includes(from.act)) return null;
+  return { where: from.where, act: from.act, lost: known(from.lost, Object.fromEntries((LIMBS[id] ?? []).map((k) => [k, true]))) };
+}
+
+/**
+ * What the survival keeps, checked field by field.
+ * @param {object} s
+ * @param {any} from
+ */
+function mendSurvival(s, from) {
+  if (!from || typeof from !== "object") return;
+  const owned = { rites: Object.keys(s.hero.rites), shards: s.hero.owned };
+  for (const level of Object.keys(LEVELS)) {
+    const b = from.best?.[level];
+    if (b && typeof b === "object")
+      s.survival.best[level] = Object.fromEntries(Object.keys(noBest()).map((k) => [k, whole(b[k], 0, 1e8, 0)]));
+  }
+  s.survival.runs = whole(from.runs, 0, 1e6, 0);
+  if (Object.hasOwn(LEVELS, from.level ?? "")) s.survival.level = from.level;
+  if (from.kit && typeof from.kit === "object")
+    s.survival.kit = {
+      worn: [0, 1].map((i) =>
+        owned.rites.includes(from.kit.worn?.[i]) && from.kit.worn.indexOf(from.kit.worn[i]) === i ? from.kit.worn[i] : null,
+      ),
+      set: known(from.kit.set, SHARDS)
+        .filter((k) => owned.shards.includes(k))
+        .slice(0, 3),
+    };
+  s.survival.run = openSurvival(s) ? mendRun(from.run, owned) : null;
 }
 
 /** Reads the save. Private browsing or a closed frame can refuse access: the game then starts anew. */
@@ -383,6 +430,7 @@ function record(save, w) {
  * @param {string | null} place null for the star
  */
 export function win(save, w, place) {
+  save.again = null;
   save.scars = Math.min(SCARS, save.scars + w.tally.hurt);
   const levels = gain(save.hero, w.tally.xp);
   const ashes = harvest(w);
@@ -408,6 +456,9 @@ export function fall(save, w) {
   save.scars = Math.min(SCARS, save.scars + w.tally.hurt);
   const where = `${save.night}.${w.fight}`;
   save.trips[where] = (save.trips[where] ?? 0) + 1;
+  // The next try starts from the act that was reached.
+  const lost = w.foes?.find((f) => f.star)?.lost ?? [];
+  save.again = w.act ? { where, act: w.act, lost: [...lost] } : null;
   const levels = gain(save.hero, w.tally.xp / 2);
   record(save, w);
   save.best.falls++;

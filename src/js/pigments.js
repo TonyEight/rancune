@@ -8,7 +8,7 @@ import { HUE } from "./render.js";
 import { MATTER } from "./textures.js";
 
 /** Light of the cracks and of the edges for each colour. */
-const FIRES = {
+export const FIRES = {
   [HUE.red]: { glow: [2.4, 0.42, 0.16], rim: [0.55, 0.1, 0.05] },
   [HUE.gold]: { glow: [2.3, 1.25, 0.22], rim: [0.6, 0.34, 0.08] },
   [HUE.violet]: { glow: [1.35, 0.4, 2.5], rim: [0.36, 0.12, 0.66] },
@@ -23,6 +23,8 @@ const paint = (hue, tint, stain, matter) => ({ hue, tint, stain, matter, ...FIRE
 export const PIGMENTS = {
   // Porcelain and its violet lacquer.
   mask: paint(HUE.violet, [0.86, 0.8, 0.76], [0.3, 0.2, 0.42], MATTER.porcelain),
+  // What is left of a mask once nobody wears it: pale, and it breaks at once.
+  husk: paint(HUE.bone, [0.42, 0.42, 0.45], [0.2, 0.26, 0.34], MATTER.porcelain),
   moon: paint(HUE.violet, [0.7, 0.68, 0.82], [0.26, 0.2, 0.44], MATTER.porcelain),
   // Old ivory, mossy joints.
   vertebra: paint(HUE.jade, [0.82, 0.76, 0.58], [0.24, 0.38, 0.27], MATTER.bone),

@@ -19,6 +19,7 @@ import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
 import { createAnatomy, DEATH } from "./anatomy.js";
 import { createDrowned } from "./drowned.js";
+import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
 import { constellation, LANDING, prey } from "./world.js";
@@ -434,12 +435,14 @@ export function createDirector(stage, taste) {
   const spectacle = createSpectacle(d, stage);
   const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
+  const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
 
   // --- What each event shows --------------------------------------------------------------------
 
   const shows = {
     ...spectacle.shows,
     ...drowned.shows,
+    ...turmoil.shows,
     ...anatomy.shows,
     fire(e) {
       bit(FX.glow, e.x, e.y, { w: 0.5, h: 0.7, life: 0.06, hue: HUE.pale, power: 0.8 });
@@ -654,6 +657,7 @@ export function createDirector(stage, taste) {
       d.marks.delete(e.id);
       // A severed limb is still whole: it falls, and can be taken.
       if (e.kind === "limb") return;
+      if (e.kind === "husk") return turmoil.shows.crumble(e);
       if (e.boss) return fall(e, w);
       const sharp = ["slash", "blow", "eclipse"].includes(e.how);
       if (e.stone || e.how === "medusa") {
@@ -763,6 +767,7 @@ export function createDirector(stage, taste) {
     },
     boss(e) {
       const { star } = e;
+      if (e.chief) return lead(e);
       const [at, wait] = star ? [[0, 4.9], 0.35] : e.kind === "hand" ? [[0, 4.6], 1.5] : [[0, 5], 1.1];
       if (star) d.lid = 0;
       d.later(wait, () => {
@@ -808,6 +813,7 @@ export function createDirector(stage, taste) {
     },
     zone(e) {
       const z = e.zone;
+      if (z.turn && turmoil.bites(z)) return;
       if (z.slash) {
         cut((z.x + z.x2) / 2, (z.y + z.y2) / 2, Math.atan2(z.y2 - z.y, z.x2 - z.x), 10, 0.7, { hue: HUE.red, power: 2.2, life: 0.45 });
         tremble(0.45);
@@ -884,6 +890,19 @@ export function createDirector(stage, taste) {
       d.cityFlash = 1;
     },
   };
+
+  /** A chief comes in: its name, a look, and the fight goes on. */
+  const lead = (e) =>
+    d.later(1.3, () => {
+      freeze(1.25);
+      d.scripted = true;
+      d.barsWanted = 0.08;
+      Object.assign(d.aim, { x: 0, y: 5, zoom: 1.6, roll: 0.07, yaw: -0.16, pitch: -0.1, speed: 8 });
+      tremble(0.8);
+      shock(0, 5, 1.5, 1.4);
+      d.show?.("boss", e.kind, e.title, e.over);
+      d.later(1.2, () => Object.assign(d, { scripted: false, barsWanted: 0 }));
+    });
 
   /** Death of a boss: a held picture, the last gaze, then the body gives way. */
   const fall = (e, w) => {
@@ -1205,7 +1224,7 @@ export function createDirector(stage, taste) {
       wear,
     };
     if (f.raging && !stone && !f.away && !f.star) aura(f.x, f.y + 0.2, 0.75 * (f.size ?? 1), 4, hue, 1.1, d.time * 2 + f.id);
-    if (f.elite) sworn(f);
+    if (f.elite && f.elite !== "clad") sworn(f);
     if (f.lit > 0) stage.signs.add(f.x, f.y, 0.5, 0.95, 0.95, 0, 0, SIGN.ring, 0, HUE.bone, 0.6, 0.012);
     if (NEW[f.kind]) return NEW[f.kind](w, f, look, hue);
     const shape = f.kind === "moon" ? f.look : f.kind;
@@ -1357,6 +1376,7 @@ export function createDirector(stage, taste) {
   /** Bodies of the enemies met after the first evening. */
   const NEW = {
     ...drowned.bodies,
+    ...turmoil.bodies,
     buoy(w, f, look, hue) {
       const k = 0.4 + 0.6 * (f.charge || 0);
       stage.model("buoy", place([f.x, f.y, 0], [0.12, f.t * 0.6 + f.id, f.turn], f.size), { ...look, glow: look.glow.map((v) => v * k) });
@@ -1649,6 +1669,7 @@ export function createDirector(stage, taste) {
       aimed(w);
       spectacle.draw(w);
       drowned.draw(w, me);
+      turmoil.draw(w, me);
       anatomy.draw(w, me, dt * flow);
       for (const x of w.shots)
         stage.fx.add(x.x + x.vx * lead, x.y + x.vy * lead, 0.2, 0.62, 0.115, Math.atan2(x.vy, x.vx), 0, FX.trail, 0, HUE.pale, 1.25, x.x);
@@ -1665,6 +1686,7 @@ export function createDirector(stage, taste) {
     }
 
     look.heat = null;
+    look.field = turmoil.field(w, me);
     // The ship -------------------------------------------------------------------------------------
     if (me && !d.hideShip) {
       const possessed = w && w.seized > 0;
@@ -1884,7 +1906,13 @@ export function createDirector(stage, taste) {
     d.hurt = chase(d.hurt, w && w.me.lives === 1 && w.mode === "fight" ? 0.34 + 0.08 * Math.sin(d.time * 6) : 0, 2.4, dt);
     d.speed = chase(
       d.speed,
-      w && (w.seized > 0 || (w.mode === "strike" && w.strike.i < w.strike.links.length)) ? 0.62 : d.sucking > 0 ? 0.7 : 0,
+      w && (w.seized > 0 || (w.mode === "strike" && w.strike.i < w.strike.links.length))
+        ? 0.62
+        : d.sucking > 0
+          ? 0.7
+          : w
+            ? 0.1 * w.spree
+            : 0,
       7,
       dt,
     );
@@ -1986,6 +2014,7 @@ export function createDirector(stage, taste) {
   /** Dangerous places: hatched while they threaten, blinding when they strike. */
   const zone = (z) => {
     const k = clamp(z.t / z.warn);
+    if (z.turn && turmoil.zone(z)) return;
     if (z.shape === "gaze") {
       // Everything will burn, except the shadows of the sister.
       const live = z.t >= z.warn;

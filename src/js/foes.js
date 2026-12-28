@@ -1,7 +1,9 @@
 /** Common enemies: what they are worth, how they move, how they attack. Bosses are in bosses.js. */
 import { warm } from "./boosts.js";
 import { actBoss, BOSSES } from "./bosses.js";
+import { lead } from "./chiefs.js";
 import { CREW } from "./crew.js";
+import { drift } from "./horde.js";
 import { chase, clamp, TAU } from "./math.js";
 import { actStar, STARS } from "./stars.js";
 import { between, orb, say, threat, toward } from "./world.js";
@@ -26,17 +28,22 @@ export const KINDS = {
   fry: { life: 20, r: 0.5, xp: 3, size: 0.72, embers: 1 },
   eel: { life: 150, r: 0.75, xp: 18, size: 1, embers: 5, away: true },
   moored: { life: 115, r: 0.8, xp: 14, size: 0.95, embers: 4 },
+  husk: { life: 5, r: 0.5, xp: 1, size: 0.62, embers: 0.5 },
   soul: { life: 1e9, r: 0.6, xp: 0, size: 0.8, embers: 0, unmarked: true, limb: true, touch: false },
 };
 
 /** Distance at which a lantern protects the others. */
 export const LIGHT = 2.9;
 
-/** Sworn enemies: what the oath changes, besides the spoil they always leave. */
+/** Oaths that an enemy can take by itself. */
+export const SWEARS = ["swift", "heavy", "spite"];
+
+/** Sworn enemies: what the oath changes, besides the spoil they always leave. A clad one waits for a riposte: see world.js. */
 export const SWORN = {
   swift: { haste: 1.7 },
   heavy: { life: 2.3, size: 1.22 },
   spite: { life: 1.3 },
+  clad: { life: 1.2 },
 };
 
 /**
@@ -55,6 +62,9 @@ export function swear(f, oath) {
   f.xp = Math.round(f.xp * 1.6);
 }
 
+/** Hardness, reached only far into the survival, where the life of the enemies grows slower: the danger must kill, not the wait. */
+const DEEP = 12;
+
 /**
  * Starting values of an enemy.
  * @param {string} kind
@@ -62,7 +72,8 @@ export function swear(f, oath) {
  */
 export function foeOf(kind, hard) {
   const base = KINDS[kind] || BOSSES[kind] || STARS[kind];
-  return { ...base, life: base.life * (base.boss ? 1.45 : 1.6) * (0.6 + 0.4 * hard ** 1.5) };
+  const grown = Math.min(hard, DEEP) ** 1.5 + 1.5 * Math.max(0, hard - DEEP);
+  return { ...base, life: base.life * (base.boss ? 1.45 : 1.6) * (0.6 + 0.4 * grown) };
 }
 
 /**
@@ -305,6 +316,8 @@ const ACTS = {
     say(w, "thread", { x: f.x, y: f.y });
   },
 
+  husk: drift,
+
   mask(w, f, dt) {
     if (f.orbit) {
       // A ring of masks turning around one point.
@@ -404,6 +417,7 @@ const ACTS = {
 export function actFoe(w, f, dt) {
   if (f.haste) dt *= f.haste;
   const act = ACTS[f.kind] ?? CREW[f.kind];
+  if (f.chief) lead(w, f, dt);
   if (act) act(w, f, dt);
   else if (STARS[f.kind]) actStar(w, f, dt);
   else actBoss(w, f, dt);

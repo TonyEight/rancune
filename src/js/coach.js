@@ -26,6 +26,11 @@ export const HINTS = {
   graft: "Le membre tranché tombe. Traverse-le : il se greffe à ta coque et se bat pour toi.",
   ally: "Tu n'es plus seul. Dès trois marques, ta constellation passe aussi par l'autre vaisseau.",
   spoil: "Une constellation fait tomber la dépouille de l'ennemi. Va la chercher : elle agit tout de suite.",
+  horde: "Une horde : ils éclatent en chaîne. Marques-en trois et lance ta constellation dans le tas.",
+  siege: "Ils arrivent sans arrêt. Tiens la place et enchaîne : ta suite recharge tout.",
+  clad: "Des plaques tournent autour de lui. Riposte pour les briser.",
+  breath: "Un souffle. Va chercher la lumière avant la suite.",
+  accord: "Lance deux rites de même couleur à la suite : ils se répondent, et le second frappe plus fort.",
   rite: "Un rite t'attend en bas de l'écran. Touché pendant le temps figé, il frappe deux fois plus fort.",
 };
 

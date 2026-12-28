@@ -1,6 +1,7 @@
 {
   "name": "rancune",
-  "version": "3.9.0",
+  "version": "4.0.0",
+  "major": 4,
   "description": "R4NCūN3 : jeu de tir vertical et de rôle sauvegardé, dans un manga gravé où les étoiles meurent et tombent",
   "private": true,
   "license": "GPL-3.0-only",
@@ -16,6 +17,7 @@
     "test:e2e": "node tests/e2e.mjs",
     "test:a11y": "node tests/audit.mjs",
     "test:bots": "node tests/bots.mjs",
+    "test:survival": "node tests/endless.mjs",
     "start": "node tests/serve.mjs"
   },
   "devDependencies": {

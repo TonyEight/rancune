@@ -7,7 +7,7 @@
 import { loosen } from "./crew.js";
 import { clamp } from "./math.js";
 import { STARS } from "./stars.js";
-import { say } from "./world.js";
+import { say, wound } from "./world.js";
 
 /** From this share of the movement on, the attack can be cut. */
 export const READY = 0.12;
@@ -18,7 +18,7 @@ export const OPEN = { foe: 1.5, boss: 0.9, firm: 7 };
 /** Share of life under which an enemy hurries, and how much faster it goes. */
 export const RAGE = { foe: [0.35, 1.4], boss: [0.25, 1.25] };
 
-/** How far the attack of each common enemy has come, from 0 to 1. A mine and a falling soul never attack. */
+/** How far the attack of each common enemy has come, from 0 to 1. A mine, a husk and a falling soul never attack. */
 const WINDS = {
   mask: (f) => (f.t > 0.7 ? f.charge : 0),
   horned: (f) => (f.state === "aim" ? f.charge : 0),
@@ -62,7 +62,7 @@ const GATHERS = {
  */
 export function windup(w, f) {
   if (f.dead || f.away || f.shut || f.stone > 0 || f.open > 0) return 0;
-  let k = clamp((WINDS[f.kind] ?? GATHERS[STARS[f.kind] && f.state])?.(f) || 0);
+  let k = f.bare && f.star ? f.charge : clamp((WINDS[f.kind] ?? GATHERS[STARS[f.kind] && f.state])?.(f) || 0);
   for (const z of w.zones) if (z.by === f.id && z.t < z.warn) k = Math.max(k, z.t / z.warn, READY);
   return k;
 }
@@ -103,12 +103,20 @@ export function counter(w, f) {
   loosen(w, f);
   f.open = f.boss ? OPEN.boss : OPEN.foe;
   f.cut = true;
+  if (f.elite === "clad" && !f.bare) {
+    f.bare = true;
+    say(w, "bared", { x: f.x, y: f.y, id: f.id });
+  }
   f.firm = f.boss ? OPEN.firm : 0;
   w.tally.counters++;
   // The breakthrough comes back at once: one riposte calls the next.
   w.me.dashWait = 0;
   w.charge = Math.min(100, w.charge + 10);
   say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss });
+  if (w.build.burst)
+    for (const o of w.foes)
+      if (o !== f && !o.dead && !o.away && Math.hypot(o.x - f.x, o.y - f.y) < 3.2)
+        wound(w, o, 40 * w.build.burst * w.build.damage, { how: "wave" });
   return true;
 }
 

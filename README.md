@@ -2,7 +2,7 @@
   <img src="docs/images/banniere.webp" width="100%" alt="R4NCūN3. Les étoiles meurent. Leur haine arrive avant la nuit. Ilan et Nova, un oeil bleu et un oeil rouge, de part et d'autre d'un vaisseau de verre noir, sous une étoile dont l'oeil est ouvert.">
 </p>
 
-**R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
+**R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie sans fin pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
   <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, l'usine des eaux, Mira en violet, le toit de la clinique, Algol en bleu pâle. Des dépouilles rondes tombent des ennemis. Les tirs ennemis restent rouges.">
@@ -24,11 +24,15 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se greffe à ton vaisseau et se bat pour toi.
 - **Voler avec ses décisions** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
 - **Voler à deux** : quand l'histoire met Suri ou Nova à tes côtés, elle devient un point de ta constellation.
+- **Tenir trois temps** : chaque lieu se prépare, se retourne, puis finit sur un chef ou un assaut. Une grue tombe, la lumière se coupe, l'eau monte : 27 retournements, un par lieu.
+- **Faucher les hordes** : une constellation ou un rite les fait éclater en chaîne. Plus tu enchaînes, plus l'image et la musique s'emballent.
+- **Accorder ses pouvoirs** : un rite et une dépouille de la même couleur se renforcent, et cela s'entend.
 - **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.
 - **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation. Chacun s'essaie dix secondes, sans danger, dès qu'on le trouve.
 - **Changer de réponse à chaque ennemi** : une porte de navire à contourner, un banc à relier d'un seul trait, un voleur à rattraper, un passeur à interrompre avant qu'il relève les morts.
 - **Prendre les dépouilles** : chaque sorte d'ennemi laisse la sienne, selon la façon de l'abattre. Elles agissent tout de suite, trois à la fois, et certaines s'annulent.
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés plus durs et plus généreux, serments prêtés avant un combat.
+- **Survivre** : depuis l'accueil, des vagues sans fin avec les pouvoirs déjà trouvés, une étoile toutes les cinq vagues, un renfort sur trois à chaque pause et des records par niveau.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
 - **Écouter la nuit** : chaque étoile a son thème, et chaque combat change de musique à mesure qu'il avance.
@@ -48,11 +52,11 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
   <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
 </p>
 
-Dix-neuf planches sur les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
+Vingt planches sur les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
-Télécharge [`index.html`](index.html), puis ouvre-le dans un navigateur récent (Chrome 111, Firefox 115, Safari 16.4 ou plus). Une partie dure environ une heure et quart, et il en faut plusieurs pour voir les dix fins.
+Télécharge [`index.html`](index.html), puis ouvre-le dans un navigateur récent (Chrome 111, Firefox 115, Safari 16.4 ou plus). Une histoire dure environ une heure et quart, dont les deux tiers en combat, et il en faut plusieurs pour voir les dix fins.
 
 Servi par un site en https, le jeu s'installe sur un téléphone ou un ordinateur, marche sans réseau et annonce ses nouvelles versions : voir [Mise en ligne](docs/MISE_EN_LIGNE.md).
 
@@ -60,11 +64,19 @@ La partie s'enregistre toute seule. Elle passe d'un appareil à l'autre par un f
 
 Le jeu contient des éclats lumineux et des secousses : un premier écran propose de les réduire. Il parle de deuil et s'adresse à des adultes.
 
+## La survie
+
+<p align="center">
+  <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : l'accueil et ses deux entrées, le choix des pouvoirs, la vague 1, le choix d'un renfort, la vague 22 et le bilan.">
+</p>
+
+Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace.
+
 ## Documentation
 
 | Document | Pour savoir |
 | --- | --- |
-| [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la difficulté |
+| [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la survie, la difficulté |
 | [Scénario](docs/SCENARIO.md) | l'histoire entière, les personnages, le plan de chaque scène et ce que change chaque choix (dévoile tout) |
 | [Script](docs/SCRIPT.md) | tous les dialogues dans l'ordre du jeu, à lire et à annoter (dévoile tout) |
 | [Équilibrage](docs/EQUILIBRAGE.md) | comment la difficulté est réglée et mesurée |

@@ -73,7 +73,7 @@ test("a star without limbs still attacks", () => {
     const [w, s] = facing(star);
     for (const m of s.limbs) wound(w, m, 1e5, { how: "slash" });
     let shots = 0;
-    run(w, 20, () => (shots = Math.max(shots, w.orbs.length)));
+    run(w, 20, () => (shots = Math.max(shots, w.orbs.length, 3 * w.zones.length)));
     assert.ok(shots > 8, star);
   }
 });

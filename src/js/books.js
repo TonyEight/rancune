@@ -8,6 +8,7 @@ import { lasted } from "./keeper.js";
 import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
 import { aimOf } from "./map.js";
+import { open } from "./survival.js";
 import { nightAt } from "./nights.js";
 import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
 import { ask, NEWS, state, update, VERSION } from "./updates.js";
@@ -87,6 +88,18 @@ export function createBooks({ save, audio, taste, lesson, trial }, panels, keepe
             " Touche l'un des deux rites en bas de l'écran. Seul, il coûte de la réserve. Touché pendant que le temps est figé, il se mêle à ta frappe et tombe deux fois plus fort.",
           ),
           h("li", {}, strong("Ramasse."), " Les braises dorées font monter ta ferveur : plus de dégâts, jusqu'à ce qu'un tir te touche."),
+          h(
+            "li",
+            {},
+            strong("Fauche."),
+            " Les hordes sont fragiles : une constellation ou un rite les fait éclater en chaîne, et chacun qui éclate te rend de la réserve.",
+          ),
+          h(
+            "li",
+            {},
+            strong("Accorde."),
+            " Un rite et une dépouille de la même couleur se répondent : le rite tombe plus fort et l'effet dure plus longtemps.",
+          ),
         ),
         h(
           "dl.blows",
@@ -96,6 +109,13 @@ export function createBooks({ save, audio, taste, lesson, trial }, panels, keepe
         h("p", {
           text: "Chaque frappe nourrit l'emprise d'Algol. À cent, la bête prend les commandes pendant sept secondes. Elle est invincible, et elle te coûte une vie. Les frappes justes la nourrissent moins. Un rite sans réserve la nourrit beaucoup.",
         }),
+        h("p", {
+          text: "Un lieu se joue en trois temps. Au deuxième, il change ta façon de voler. Entre deux temps, une vie tombe du ciel : va la chercher. Si tu perds, tu reprends au dernier temps atteint.",
+        }),
+        open(save) &&
+          h("p", {
+            text: "La survie, depuis l'accueil, enchaîne des vagues sans fin avec les pouvoirs que tu as trouvés. Entre deux vagues, tu choisis un renfort sur trois. Elle ne change rien à ton histoire.",
+          }),
         h("p", {
           text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
         }),

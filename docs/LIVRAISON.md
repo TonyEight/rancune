@@ -5,8 +5,8 @@
 | Commande | Ce qu'elle contrôle | Durée |
 | --- | --- | --- |
 | `npm test` | règles du combat, premier vol, fiches des pouvoirs, musique, récit, livre, sauvegarde, copies entre appareils, numéro de version, page livrée, documentation du code | 10 secondes |
-| `npm run test:e2e` | 22 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive. Le début est joué trois fois : au pouce, à la souris, au clavier | 4 minutes |
-| `npm run test:a11y` | une trentaine d'écrans en trois tailles, de nuit et de jour : contrastes, noms, taille des boutons, débordements | 1 minute |
+| `npm run test:e2e` | 23 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive. Le début est joué trois fois : au pouce, à la souris, au clavier | 4 minutes |
+| `npm run test:a11y` | 35 écrans en trois tailles, de nuit et de jour : contrastes, noms, taille des boutons, débordements | 1 minute |
 | `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 5 minutes |
 
 Les deux suites du navigateur se lancent l'une après l'autre : elles demandent toutes les deux le processeur. Les parcours se jouent quatre par quatre. Après un échec, rejouer seulement celui qui est concerné : `node tests/e2e.mjs "une partie de son nom"`. Sur une machine sans carte graphique, elles reçoivent les ordres de dessin sans les exécuter. `PHOTOS=dossier npm run test:e2e` les exécute et garde les images.
@@ -21,6 +21,7 @@ Les deux suites du navigateur se lancent l'une après l'autre : elles demandent 
 | de 0,1 % à 10 % | nouvelle fonction | 2.4.1 devient 2.5.0 |
 | moins de 0,1 %, ou documentation seule | correction | 2.4.1 devient 2.4.2 |
 
+- **Déclarer une refonte** : une grande évolution peut peser moins de 10 % du code. Écrire alors le premier numéro voulu dans `package.json`, au champ `major`. Le calcul ne descend jamais dessous, et ce champ n'a plus d'effet une fois ce numéro atteint. C'est ainsi que la 4.0.0 a été choisie.
 - Le numéro avance une seule fois par envoi sur `main`, quel que soit le nombre de commits.
 - Les commentaires et la mise en page du code ne comptent pas.
 - Le crochet corrige aussi le titre de l'entrée en cours du journal, puis réassemble la page. Un commit fait sur le site de GitHub ne passe pas par lui.

@@ -2,6 +2,21 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 4.0.0, l'envie de se battre
+
+### Évolutions
+
+- **Un mode Survie** : des vagues sans fin avec les pouvoirs trouvés dans l'histoire, un renfort sur trois après chaque vague, une étoile toutes les cinq vagues et des records par niveau. Il s'ouvre dès la première étoile vaincue.
+- **Des combats en trois temps** : chaque lieu se retourne à mi-chemin. Une grue tombe, la lumière se coupe, l'eau monte : 27 retournements, et des chefs au bout.
+- **Des hordes à faucher** : une constellation ou un rite les fait éclater en chaîne. Plus tu enchaînes, plus l'image et la musique s'emballent.
+- Un accueil à deux entrées : Histoire et Survie. La carte permet d'y revenir.
+- Entre deux temps, le ciel se vide et une vie tombe. Après une défaite, tu reprends au dernier temps atteint.
+- Une étoile privée de ses trois membres change de façon de se battre.
+- Les cuirassés portent des plaques qu'une riposte fait tomber. Les assauts remplacent aussitôt qui tombe.
+- Un rite et une dépouille de la même couleur s'accordent : le rite tombe plus fort, l'effet dure plus longtemps.
+- L'Absence brûle ce qu'elle traverse et finit par une explosion.
+- Un combat de lieu dure 1 min 45 en moyenne au lieu de 37 secondes. Le combat occupe les deux tiers d'une histoire.
+
 ## 28/12/2026 - Version 3.9.0, des vaisseaux qui se souviennent
 
 ### Évolutions

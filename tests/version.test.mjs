@@ -12,6 +12,13 @@ test("the share of changed code chooses between correction, novelty and overhaul
   assert.equal(next("2.3.4", 0.1), "3.0.0");
 });
 
+test("the owner can declare an overhaul, once", () => {
+  assert.equal(next("3.9.0", 0.07, 4), "4.0.0");
+  assert.equal(next("4.0.0", 0.07, 4), "4.1.0");
+  assert.equal(next("4.0.0", 0.1, 4), "5.0.0");
+  assert.equal(next("3.9.0", 0, 4), "3.9.1", "documentation alone is never an overhaul");
+});
+
 test("only code counts, not its comments nor its layout", () => {
   const code = "const a = 1;\nconst b = 2;";
   assert.equal(share(code, `/** Why. */\n// How.\n  const a = 1;\n\n    const b = 2;`), 0);

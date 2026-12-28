@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les dix-neuf planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -11,7 +11,7 @@
 | **Les machines** | [Le vaisseau](#8-le-vaisseau), [ses détails](#9-lisible-à-60-pixels) |
 | **La rancune** | [Le bestiaire](#10-le-bestiaire), [l'équipage noyé](#15-léquipage-noyé), [les dépouilles](#16-ce-quils-laissent), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
 | **La ville** | [Les ambiances](#12-douze-ambiances), [Port-Sel](#13-port-sel) |
-| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement) |
+| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement), [les membres et les greffes](#18-trancher-puis-porter), [les retournements](#19-le-lieu-se-retourne) |
 
 ## Trois règles
 
@@ -141,12 +141,18 @@ Chaque vaisseau est bâti sur ce que son pilote a perdu. Ilan vole dans la coque
 
 Chaque membre porte une attaque. Tranché, il tombe. Traversé, il se greffe à la coque et se bat pour celui qui l'a coupé, jusqu'à la prochaine blessure.
 
+## 19. Le lieu se retourne
+
+![Dix lieux à mi-combat : une grue en feu, la nuit autour du vaisseau, l'eau qui monte, des parois de béton, deux cierges, des projecteurs, une marelle, des poutres, un tourbillon, la foudre](19-retournements.webp)
+
+Chaque lieu a un moment où il se met de la partie. Le dessin ne dit qu'une chose : où l'on peut encore voler. Un trait clair borne le ciel, une zone se remplit avant de frapper, et la lumière désigne l'abri ou le danger.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les dix-sept planches et trois images du README
+node tools/artbook.mjs            # les vingt planches et quatre images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

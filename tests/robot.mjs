@@ -51,12 +51,14 @@ export function brain(w, seed, level = "usual") {
       if (tick % skill.react === 0) {
         // A spoil that would end a running effect, or that lies under an enemy, is left alone. Some stay up there: the robot climbs for them.
         const spoil =
+          w.gift ??
           w.spoils.find(
             (s) => !(w.boons[SPOILS[s.kind].against] > 1) && !w.foes.some((f) => !f.away && Math.hypot(f.x - s.x, f.y - s.y) < f.r + 1),
           ) ??
           w.severed[0] ??
           w.embers[0];
-        const top = SPOILS[spoil?.kind]?.fall === 0 ? Math.max(2, spoil.y) : Math.max(2, w.me.y);
+        const top =
+          spoil === w.gift && spoil ? Math.max(2, spoil.y) : SPOILS[spoil?.kind]?.fall === 0 ? Math.max(2, spoil.y) : Math.max(2, w.me.y);
         const cost = (x, y) => {
           let c = 0;
           for (const o of w.orbs) {
@@ -82,7 +84,7 @@ export function brain(w, seed, level = "usual") {
         let best = Infinity;
         for (let i = 0; i < 26; i++) {
           const [x, y] = i ? [w.me.x + (chance(luck) - 0.5) * 5, w.me.y + (chance(luck) - 0.5) * 4] : [w.me.x, w.me.y];
-          if (Math.abs(x) > 4.4 || y < -7.8 || y > top) continue;
+          if (x < w.edge.left || x > w.edge.right || y < w.edge.low || y > Math.min(top, w.edge.top)) continue;
           const c = cost(x, y);
           if (c < best) [best, goal] = [c, [x, y]];
         }

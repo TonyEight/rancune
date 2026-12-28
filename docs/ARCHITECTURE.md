@@ -19,6 +19,11 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
 | | `limbs.js` | les membres des étoiles, les greffes, Suri et Nova en vol |
+| | `turns.js` | ce que chaque lieu fait à mi-combat : 27 retournements, un seul moteur |
+| | `horde.js` | les hordes, l'éclatement en chaîne et les assauts |
+| | `chiefs.js`, `bare.js` | l'attaque de plus des chefs, puis les étoiles privées de leurs membres |
+| | `accords.js` | deux pouvoirs de même couleur qui se répondent |
+| | `survival.js` | la survie : vagues, renforts, records, tentative en cours |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
 | | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
 | | `practice.js` | le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
@@ -35,6 +40,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
 | | `ships.js` | les quatre vaisseaux et ce que la coque d'Ilan garde de la partie |
 | | `textures.js` | ouvre les matières et les simulations rangées dans la page |
+| | `turmoil.js` | hordes, retournements, souffles, accords et emballement |
 | | `drowned.js` | l'équipage noyé, les dépouilles et leurs effets |
 | | `glyphs.js` | le dessin de chaque dépouille, pour le combat et pour l'affichage |
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
@@ -51,6 +57,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `cards.js` | la fiche de chaque pouvoir : effet, combien, quand |
 | | `panels.js` | ce dont chaque menu est fait |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
+| | `arena.js` | les écrans de la survie : préparation, renfort, bilan |
 | | `talk.js` | les dialogues : rythme, retour, relecture |
 | | `reader.js` | lire le livre, l'enregistrer, le ranger |
 | | `mark.js`, `lettering.js` | le dessin de l'icône et du titre, puis ses lettres (fichier produit) |
@@ -78,6 +85,20 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 2. La mise en scène plie le corps avec ce nombre : ramassé, puis détendu. Les règles s'en servent pour autoriser la riposte. Ce que le joueur voit est donc exactement ce qu'il peut interrompre.
 3. `counter()` annule l'attaque, efface les zones que cet ennemi avait annoncées et l'ouvre un instant.
 4. Les corps reculent et se fendent dans la carte graphique, à partir des mêmes modèles : `uCoil` pour la posture, `uWear` pour l'usure.
+
+## Un combat en trois temps, étape par étape
+
+1. `place()` (`fights.js`) décrit un lieu par ses trois temps. Chaque ligne est une arrivée, une horde (`flood`), un assaut (`siege`), un chef (`chief`) ou un boss (`last`).
+2. `advance()` passe à la ligne suivante quand le ciel se vide. Entre deux temps, `rest()` éteint tout et laisse tomber une vie.
+3. `turnOver()` (`turns.js`) lance le retournement du lieu. Il ne touche qu'à quelques nombres du combat : bords, vent, lumière, vitesse du temps, zones. `settleDown()` les remet en place.
+4. Une défaite note le temps atteint et les membres tranchés dans `save.again`. Le combat suivant repart de là.
+
+## Une vague de survie, étape par étape
+
+1. `waveOf()` (`survival.js`) tire un petit combat au hasard, à partir du numéro de la vague et de ce que la partie a déjà montré (`met()`). La même tentative donne toujours les mêmes vagues.
+2. `worldOf()` en fait un vrai combat, avec les renforts ajoutés aux nombres du vaisseau.
+3. `pass()` range ce qui reste après la vague, `choose()` prend le renfort, `finishRun()` compare aux records.
+4. Rien n'écrit hors de `save.survival` : l'histoire et la survie ne se touchent pas.
 
 ## Un vol sans danger, étape par étape
 
@@ -132,6 +153,9 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 
 - **Un combat** : `fights.js`, une ligne par arrivée. Lancer ensuite les robots.
 - **Un ennemi** : ses valeurs et son comportement dans `foes.js`, la montée de son attaque dans `WINDS` (`counter.js`), son dessin dans la fonction `paint` de `director.js`. Un test vérifie que chaque ennemi annonce son attaque et peut être interrompu.
+- **Un retournement** : `TURNS` (`turns.js`), son image dans `turmoil.js`. Un test vérifie qu'il change vraiment le vol, puis remet tout en place.
+- **Un chef** : `CHIEFS` (`chiefs.js`). **Une étoile sans membres** : `BARE` (`bare.js`).
+- **Un renfort de survie** : `PERKS` (`survival.js`), une ligne. Rejouer ensuite la survie avec les robots : `npm run test:survival`.
 - **La percée, la riposte, la rage** : `PIERCE` (`world.js`), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.
 - **La fiche d'un pouvoir** : `cards.js`. Les tests refusent un rite, une dépouille, un éclat ou un serment sans fiche complète, ou sans chiffre.
@@ -160,6 +184,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 | Des règles sans écran | des robots mesurent la difficulté au lieu de la deviner | tout effet visible doit être annoncé par un événement |
 | Un seul geste pour percer et pour frapper | le pouce ne quitte jamais son rôle, et rien n'est à chercher à l'écran | avec trois marques, le joueur ne peut pas percer |
 | Apprendre dans un vrai combat sans danger | ce qui est appris est exactement ce qui servira | chaque règle qui blesse ou qui donne doit connaître `drill` |
+| Des chefs et des retournements en données | un lieu nouveau s'écrit en vingt lignes, sans modèle 3D | tout retournement passe par les mêmes nombres |
+| Une survie faite des mêmes règles | rien à réapprendre, et les robots la mesurent aussi | un réglage de combat change aussi la survie |
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |

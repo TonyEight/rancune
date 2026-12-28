@@ -72,6 +72,8 @@ export const restingLook = () => ({
   boil: 12,
   impact: 0,
   hold: 0,
+  /** What the turn of the place does to the picture: see turmoil.js. */
+  field: null,
   void: 0,
   /** 1 in full daylight: no more stars nor lit windows. */
   day: 0,
@@ -646,6 +648,20 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
       uShatter: look.shatter,
     });
     gl.uniform4fv(ink.u.uShock, shocks);
+    const { field } = look;
+    set(gl, ink.u, { uWalls: field?.walls ?? 0, uFlood: field?.flood ?? 0, uDark: field?.dark ?? 0 });
+    if (field) {
+      // The field is flat: three of its points are enough to know which one is under each pixel.
+      const [[ox, oy], [ax, ay], [bx, by]] = [stage.seen(0, 0), stage.seen(1, 0), stage.seen(0, 1)];
+      const [a, b, c, e] = [ax - ox, ay - oy, bx - ox, by - oy];
+      const det = a * e - b * c || 1;
+      gl.uniform4f(ink.u.uField, e / det, -b / det, -c / det, a / det);
+      gl.uniform2f(ink.u.uFieldAt, ox, oy);
+      gl.uniform4f(ink.u.uEdge, ...field.edge);
+      const lights = new Float32Array(12);
+      field.lights.slice(0, 3).forEach((l, i) => lights.set(l, i * 4));
+      gl.uniform4fv(ink.u.uLight, lights);
+    }
     const heat = look.heat && !lite ? look.heat : null;
     gl.uniform4f(ink.u.uHeat, ...(heat ? [...stage.seen(heat.x, heat.y), heat.size, heat.power] : [0, 0, 1, 0]));
     whole();

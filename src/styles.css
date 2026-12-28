@@ -1456,7 +1456,7 @@ noscript p {
 #rites span {
   position: relative;
   max-width: 60px;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 #rites kbd {
   position: absolute;
@@ -1698,7 +1698,7 @@ noscript p {
 }
 .night nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--line);
 }
 .night nav button {
@@ -1958,5 +1958,273 @@ output {
     right: calc(100% + 16px);
     width: min(290px, 45vw - 30vh);
     flex-direction: column;
+  }
+}
+
+/* The two ways in: the story, then the survival. */
+.ways {
+  display: grid;
+  gap: 10px;
+}
+.way {
+  min-height: 76px;
+  padding: 12px 24px !important;
+  text-align: left;
+  background: var(--bone);
+  color: var(--ink);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  transition: background-color 0.12s;
+}
+.way strong {
+  display: block;
+  font:
+    800 1.6rem/1.1 Shippori,
+    serif;
+}
+.way small {
+  font-size: 0.9375rem;
+  color: inherit;
+}
+.way.survival {
+  background: #a50f12;
+  color: #f4ecdd;
+}
+.way:hover {
+  background: var(--pale);
+}
+.way.survival:hover {
+  background: #7e0b0e;
+}
+.way:focus-visible {
+  outline-offset: -7px;
+  outline-color: var(--blood);
+}
+.way.survival:focus-visible {
+  outline-color: #f4ecdd;
+}
+.way:disabled,
+.way:disabled:hover {
+  background: rgb(var(--night) / 82%);
+  color: var(--ash);
+  opacity: 1;
+}
+.choices .way {
+  text-decoration: none !important;
+}
+
+/* What the ship wears in the survival, and what it finds there. */
+.arena .panel {
+  margin: auto;
+  width: min(100%, 640px);
+}
+.arena,
+.over {
+  background: linear-gradient(rgb(var(--night) / 60%), rgb(var(--night) / 90%) 45%);
+}
+.over .panel {
+  margin: auto;
+}
+.wide {
+  width: 100%;
+}
+.steps,
+.kit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.steps {
+  grid-template-columns: repeat(4, 1fr);
+}
+.kit {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.kit legend {
+  margin-bottom: 6px;
+  font:
+    800 1.25rem/1.3 Shippori,
+    serif;
+}
+.chip {
+  min-height: 48px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--hue, var(--line));
+  background: rgb(var(--night) / 80%);
+}
+.steps .chip {
+  text-align: center;
+  border-left-width: 1px;
+  padding-inline: 4px;
+}
+.chip strong {
+  display: block;
+  font:
+    600 1rem/1.2 Barlow,
+    sans-serif;
+}
+.chip small {
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.chip[aria-pressed="true"] {
+  background: var(--bone);
+  color: var(--ink);
+}
+.chip[aria-pressed="true"] small {
+  color: var(--ink);
+}
+.record {
+  font-weight: 600;
+}
+.stay {
+  position: sticky;
+  bottom: -24px;
+  z-index: 1;
+  margin-bottom: -24px;
+  padding: 14px 0 24px;
+  background: linear-gradient(transparent, rgb(var(--night)) 14px);
+}
+.perk {
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  background: rgb(var(--night) / 66%);
+}
+.perk > :first-child {
+  margin-top: auto;
+}
+.perk > :last-child {
+  margin-bottom: auto;
+}
+.perk > button {
+  min-height: 48px;
+  padding: 0 14px;
+}
+.perk .answer {
+  border-left: 5px solid var(--hue);
+}
+.perk .answer strong {
+  color: var(--hue);
+}
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.perks li {
+  padding: 2px 9px;
+  border: 1px solid var(--hue);
+  background: rgb(var(--night) / 80%);
+  font-size: 0.9375rem;
+}
+.tally .beaten {
+  color: var(--gold);
+}
+.tally .beaten small {
+  color: inherit;
+}
+
+/* Three marks for the three acts, a number for a wave. */
+#acts {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 50px);
+  right: 16px;
+  display: flex;
+  gap: 5px;
+}
+#acts i {
+  width: 14px;
+  height: 5px;
+  background: rgb(var(--night) / 60%);
+  box-shadow: 0 0 0 1px var(--ash);
+  transform: skewX(-18deg);
+}
+#acts i.on {
+  background: var(--bone);
+}
+#wave {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 48px);
+  right: 16px;
+  font-weight: 600;
+  text-shadow:
+    0 0 6px var(--ink),
+    0 0 2px var(--ink);
+}
+/* The place turns over: high enough to leave the ship in sight. */
+#turn {
+  position: absolute;
+  inset: 24% 12px auto;
+  text-align: center;
+  opacity: 0;
+}
+#turn strong {
+  display: block;
+  font-size: clamp(1.9rem, 9vmin, 3.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+}
+#turn span {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 12px;
+  background: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+#turn.on {
+  animation: turn 3.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes turn {
+  0% {
+    opacity: 0;
+    transform: skewX(-14deg) translateX(-30%);
+  }
+  7%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The more it goes on, the bigger the count burns. */
+#combo[data-spree="1"] strong {
+  font-size: 3.2rem;
+  color: var(--pale);
+}
+#combo[data-spree="2"] strong {
+  font-size: 3.9rem;
+  color: var(--gold);
+}
+#combo[data-spree="3"] strong {
+  font-size: 4.7rem;
+  color: var(--ember);
+}
+#cry[data-kind="accord"] strong {
+  font-size: clamp(2.2rem, 11vmin, 4.5rem);
+  color: var(--hue);
+}
+#cry[data-kind="emballe"] strong {
+  color: var(--gold);
+}
+#cry:is([data-kind="souffle"], [data-kind="don"], [data-kind="tais"]) strong {
+  font-size: clamp(2rem, 10vmin, 4rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  #turn.on {
+    animation: turn 3.4s steps(2) both;
   }
 }

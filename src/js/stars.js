@@ -5,11 +5,16 @@
  * weighs: one side of the field or the other. Algol looks, and only her sister's shadow protects from it. The painted sun
  * strikes noon. Vesper knows the player: she closes figures, and calls their own rites by their name.
  */
+import { bareStar } from "./bare.js";
 import { crown, fan } from "./foes.js";
-import { hold, left, LIMB } from "./limbs.js";
+import { besiege, horde } from "./horde.js";
+import { hold, left } from "./limbs.js";
 import { chase, clamp, TAU } from "./math.js";
 import { RITES } from "./rites.js";
 import { between, orb, say, spawn, threat, toward } from "./world.js";
+
+/** A limb: its life, the part of each blow that the star feels, and how much faster she acts for each one she has lost. */
+export const LIMB = { life: 300, r: 0.62, size: 1, share: 0.25, xp: 20, embers: 2, haste: 0.14 };
 
 /** What the stars have in common. */
 const STAR = { r: 1.95, size: 2.4, boss: true, star: true, xp: 400, embers: 14 };
@@ -127,6 +132,34 @@ export const STARS = {
  */
 const go = (s, state) => Object.assign(s, { state, clock: 0, step: 0 });
 
+/** What a star calls between two phases: a horde, her eyelid down, while the player gets the upper hand back. */
+const CALLS = {
+  betelgeuse: ["rain", "bloom"],
+  antares: ["snake", "cross"],
+  mira: ["bloom", "rain"],
+  capella: ["cross", "wall"],
+  algol: ["bloom", "snake"],
+  sol: ["wall", "rain"],
+  vesper: ["snake", "bloom"],
+};
+
+/** Those who stand before each star while she rests. */
+const GUARDS = {
+  betelgeuse: ["lantern", "pilgrim", "bearer"],
+  antares: ["horned", "eel", "weaver"],
+  mira: ["bell", "ferrier", "watcher"],
+  capella: ["watcher", "thief", "bearer"],
+  algol: ["bell", "pilgrim", "eel"],
+  sol: ["quill", "bearer", "bell"],
+  vesper: ["quill", "watcher", "ferrier"],
+};
+
+/** Seconds that a star may stay behind her horde. */
+const BEHIND = 17;
+
+/** Who comes with the hordes of the stars, and for how long. */
+const GUARD = { last: 15, at: 4 };
+
 /** Gestures. Each one ends by a moment of rest, except those that chain by themselves. */
 const ACTS = {
   wake(w, s) {
@@ -134,6 +167,19 @@ const ACTS = {
   },
   rest(w, s) {
     if (s.clock > 1.5) s.next();
+  },
+  // Between two phases, she draws back and sends a horde. The third act of the fight starts when it has fallen.
+  call(w, s, dt) {
+    if (s.step === 0) {
+      s.step = 1;
+      s.called = { t: 0 };
+      const path = CALLS[s.kind][s.phase - 2];
+      horde(path, path === "wall" ? 36 : 26 + 2 * Math.min(w.night, 6))(w);
+    }
+    s.called.t += dt;
+    besiege(w, s.called, { ...GUARD, kinds: GUARDS[s.kind] }, dt);
+    if (s.clock > GUARD.last && (s.clock > BEHIND || !w.foes.some((f) => !f.dead && !f.boss && !f.limb && f.kind !== "soul")))
+      go(s, "rest");
   },
   rings(w, s) {
     if (s.clock < (s.phase > 1 ? 0.72 : 0.9)) return;
@@ -535,11 +581,18 @@ export function actStar(w, s, dt) {
     w.orbs = [];
     w.zones = [];
     say(w, "phase", { x: s.x, y: s.y, phase });
-    go(s, "rest");
+    // A phase is an act: a life falls, and a defeat starts again from here.
+    if (!w.script.brief) {
+      w.act = phase - 1;
+      w.gift = { x: between(w, -2.6, 2.6), y: 4.5, t: 0 };
+    }
+    go(s, w.script.brief ? "rest" : "call");
   }
+  const naked = s.lost?.length === 3 && s.state !== "call";
+  if (naked) s.free = true;
   if (!s.free) s.x = chase(s.x, Math.sin(s.t * 0.35) * (phase === 3 ? 1.3 : 0.7), 1.5, dt);
   s.free = false;
-  s.y = chase(s.y, 4.9 + Math.sin(s.t * 0.6) * 0.25, 1.5, dt);
+  if (!naked) s.y = chase(s.y, (s.state === "call" ? 6.2 : 4.9) + Math.sin(s.t * 0.6) * 0.25, 1.5, dt);
   s.look_ = [clamp((w.me.x - s.x) / 5, -1, 1), clamp((w.me.y - s.y) / 9, -1, 1)];
 
   // The bodies around open the way to the great constellations. They come back a while after the last one falls.
@@ -569,9 +622,10 @@ export function actStar(w, s, dt) {
 
   hold(w, s, dt);
 
-  s.shut = s.state === "closed" || s.state === "wake";
+  s.shut = s.state === "closed" || s.state === "wake" || s.state === "call";
   s.lid = chase(s.lid, s.shut ? 0 : 1, 6, dt);
   s.charge = 0;
   if (s.state !== "collapse") w.pull = 0;
+  if (naked) return bareStar(w, s, dt);
   ACTS[s.state](w, s, dt);
 }

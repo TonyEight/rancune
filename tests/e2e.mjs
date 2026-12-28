@@ -298,7 +298,7 @@ const journeys = {
     assert.ok(s.learned.rite + s.learned.set > 0, "the rites went off");
     await page.reload();
     await screen(page, "title");
-    assert.match(await reads(page, ".where"), /Première nuit, 6 h avant Bételgeuse\. Niveau 3\d/);
+    assert.match(await reads(page, ".way.story"), /Première nuit, 6 h avant Bételgeuse\. Niveau 3\d/);
   },
 
   async "a page closed after a won fight comes back to its question"() {
@@ -313,6 +313,72 @@ const journeys = {
     await screen(page, "night");
     const s = await kept(page);
     assert.deepEqual([s.ashes, s.done["1.market"], s.hours], [40, 1, 6]);
+  },
+
+  async "survival: opened by a star, two touches to start, kept for later, a record, then again"() {
+    const page = await open({
+      save: strong((s) => {
+        Object.assign(s, { night: 2, hours: 5, done: { "1.quay": 0, "1.market": 1 } });
+        s.best.night = 2;
+        s.settings.level = "tale";
+      }),
+      size: [300, 520],
+    });
+    const story = ({ survival, at, time, told, learned, settings, seen, ...s }) => s;
+    const before = story(await kept(page));
+    await click(page, "Survie");
+    await clean(page);
+    await click(page, "Se lancer");
+    await page.locator("#wave", { hasText: "Vague 1" }).waitFor();
+    assert.equal(await page.locator("#screen.dialogue").count(), 0, "no words before the fight");
+    await pilot(page, "#screen.perk");
+    await clean(page);
+    const offer = (await kept(page)).survival.run.offer;
+    await click(page, "Garder pour plus tard");
+    await screen(page, "title");
+    await page.reload();
+    await click(page, "Survie");
+    await click(page, /^Continuer/);
+    await screen(page, "perk");
+    assert.deepEqual((await kept(page)).survival.run.offer, offer, "the same three were waiting");
+    await page.locator(".answer").first().click();
+    await page.locator("#wave", { hasText: "Vague 2" }).waitFor();
+    // A pause puts the attempt aside too.
+    for (let i = 0; i < 20 && !(await page.locator("#screen.paused").count()); i++) {
+      // While the ship arrives, there is nothing to pause yet.
+      await page.waitForTimeout(700);
+      await page.keyboard.press("Escape");
+    }
+    await screen(page, "paused");
+    await clean(page);
+    await page.close();
+    assert.deepEqual(story(before), before);
+
+    // The end of an attempt: one life left, and a ship that does not move.
+    const last = await open({
+      save: strong((s) => {
+        Object.assign(s, { night: 2, hours: 5, done: { "1.quay": 0 } });
+        s.best.night = 2;
+        s.survival.run = {
+          ...{ seed: 5, level: "dawnless", worn: ["swarm", null], set: [], wave: 9, lives: 1, grip: 0, charge: 0, fervor: 0, graft: null },
+          ...{ perks: { point: 1 }, offer: null, kills: 200, strikes: 3, longest: 40, time: 300, stars: 1 },
+        };
+      }),
+      size: [300, 520],
+    });
+    const left = story(await kept(last));
+    await click(last, "Survie");
+    await click(last, /^Continuer/);
+    await last.locator("#wave", { hasText: "Vague 9" }).waitFor();
+    await last.mouse.move(150, 330);
+    await last.locator("#screen.over").waitFor({ timeout: 150000 });
+    await clean(last);
+    assert.equal(await last.locator("#whisper").textContent(), "", "even Algol keeps silent");
+    const s = await kept(last);
+    assert.deepEqual([s.survival.best.dawnless.wave, s.survival.run, s.survival.runs], [9, null, 1]);
+    assert.deepEqual(story(s), left, "the story did not move");
+    await click(last, "Rejouer");
+    await last.locator("#wave", { hasText: "Vague 1" }).waitFor();
   },
 
   async "falling twice offers a gentler level, and costs no hour"() {
@@ -517,7 +583,7 @@ const journeys = {
     await to.locator("dialog [role=status]", { hasText: "incomplète" }).waitFor();
     await to.locator("#game-file").setInputFiles({ name: "partie.txt", mimeType: "text/plain", buffer: Buffer.from(code) });
     await click(to, /Prendre l'autre/);
-    await to.locator(".where", { hasText: "Troisième nuit, 2 h avant Mira" }).waitFor();
+    await to.locator(".way.story", { hasText: "Troisième nuit, 2 h avant Mira" }).waitFor();
     await click(to, "Réglages");
     await to.locator("summary", { hasText: "Sauvegarde" }).click();
     await to.locator("dialog", { hasText: "Parties remplacées" }).waitFor();
@@ -528,7 +594,7 @@ const journeys = {
     await click(fresh, "J'ai déjà une partie");
     await fresh.getByLabel("Texte de la partie").fill(code);
     await click(fresh, "Reprendre cette partie");
-    await fresh.locator(".where", { hasText: "Troisième nuit" }).waitFor();
+    await fresh.locator(".way.story", { hasText: "Troisième nuit" }).waitFor();
   },
 
   async "a browser that empties its first memory finds the game in the second"() {
@@ -555,7 +621,7 @@ const journeys = {
     await page.goto(`${address}icone.svg`);
     await page.evaluate(() => localStorage.removeItem("rancune"));
     await page.goto(address);
-    await page.locator(".where", { hasText: "Première nuit, 6 h avant" }).waitFor();
+    await page.locator(".way.story", { hasText: "Première nuit, 6 h avant" }).waitFor();
   },
 
   async "two tabs never write over each other"() {
@@ -571,7 +637,7 @@ const journeys = {
     });
     await page.locator("dialog", { hasText: "La partie continue ailleurs" }).waitFor();
     await click(page, "Fermer");
-    await page.locator(".where", { hasText: "2 h avant" }).waitFor();
+    await page.locator(".way.story", { hasText: "2 h avant" }).waitFor();
   },
 
   async "the Drive of the player keeps the game, and asks when both sides moved"() {
@@ -625,7 +691,7 @@ const journeys = {
     await link(two);
     await two.locator("dialog", { hasText: "Deux parties différentes" }).waitFor();
     await click(two, /Prendre l'autre/);
-    await two.locator(".where", { hasText: "Troisième nuit" }).waitFor();
+    await two.locator(".way.story", { hasText: "Troisième nuit" }).waitFor();
     await click(two, "Synchroniser avec Drive");
     await two.locator("#notice.on", { hasText: /à jour|envoyée/ }).waitFor();
     assert.ok(drive.calls.includes("PATCH") && drive.calls.filter((m) => m === "POST").length === 1, "one file, replaced");
@@ -673,7 +739,7 @@ const journeys = {
     await click(page, "Reprendre");
     await skipTo(page, "night");
     const s = await kept(page);
-    assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [3, 2, 6, { crown: 1 }]);
+    assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [4, 2, 6, { crown: 1 }]);
   },
 
   async "a newer version is announced, then taken when the player asks"() {

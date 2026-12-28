@@ -231,13 +231,16 @@ test("masks and horned ones are one ordinary enemy in three, and each night brin
     const night = nightOf(fight);
     const beats = parade(fight);
     beats.forEach((kinds, i) => {
-      for (const k of kinds) count[k] = (count[k] ?? 0) + 1;
+      // A horde is not an ordinary enemy: it is counted apart.
+      for (const k of kinds) if (k !== "husk") count[k] = (count[k] ?? 0) + 1;
       for (const k of new Set(kinds)) {
         if (!news[k]) continue;
         assert.ok(night >= news[k], `${k} in ${fight}`);
         starts[k] ??= night;
         // On its first night the player chooses the road: wherever they go, it comes alone the first time.
-        if (night === news[k] && !met.has(`${fight} ${k}`)) assert.deepEqual([...new Set(kinds)], [k], `${fight}, beat ${i}`);
+        // The quay comes before everything: who was met there alone is known.
+        if (night === news[k] && !met.has(`quay ${k}`) && !met.has(`${fight} ${k}`))
+          assert.deepEqual([...new Set(kinds)], [k], `${fight}, beat ${i}`);
         met.add(`${fight} ${k}`);
       }
     });

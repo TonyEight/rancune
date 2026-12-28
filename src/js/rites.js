@@ -4,6 +4,7 @@
  * Two of them are worn at a time. Cast alone, a rite costs reserve. Cast while time is frozen, it is set
  * in the constellation and falls with it, twice as strong. Without enough reserve, Algol lends the rest.
  */
+import { accord } from "./accords.js";
 import { clamp, TAU } from "./math.js";
 import { away, mark, orbless, say, wound } from "./world.js";
 
@@ -105,7 +106,7 @@ export const RITES = {
     name: "Absence",
     cost: 40,
     hue: "violet",
-    text: "Tu n'es plus là pendant trois secondes. Les tirs que tu traverses deviennent des braises.",
+    text: "Tu n'es plus là pendant trois secondes. Tu brûles ce que tu traverses, puis ton retour souffle tout autour.",
     from: "Mira, apaisée",
     star: true,
   },
@@ -257,10 +258,19 @@ const LASTS = {
     for (const f of near(w, s.x, 5))
       if (f.y > w.me.y && Math.abs(f.x - s.x) < 1.05 + f.r * 0.5) wound(w, f, 105 * s.k * dt, { how: "burn" });
   },
-  absence(w) {
+  absence(w, s, dt) {
     w.me.safe = Math.max(w.me.safe, 0.1);
+    for (const f of near(w, w.me.x, w.me.y))
+      if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 1 + f.r) wound(w, f, 260 * s.k * dt, { how: "burn" });
+    // Whoever comes back does it with a crash.
+    if (s.t >= s.last - 0.05 && !s.back) {
+      s.back = true;
+      for (const f of near(w, w.me.x, w.me.y)) if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 6) wound(w, f, 70 * s.k, { how: "wave" });
+      orbless(w, (o) => Math.hypot(o.x - w.me.x, o.y - w.me.y) < 4);
+      say(w, "riteHit", { id: "absence", x: w.me.x, y: w.me.y });
+    }
     for (const o of w.orbs)
-      if (Math.hypot(o.x - w.me.x, o.y - w.me.y) < 0.8) {
+      if (Math.hypot(o.x - w.me.x, o.y - w.me.y) < 1.1) {
         o.gone = true;
         w.embers.push({ x: o.x, y: o.y, vx: 0, vy: 1, t: 0.2 });
       }
@@ -292,7 +302,7 @@ const LASTS = {
  * @param {number} force
  */
 export function unleash(w, rite, at, force = 1) {
-  const k = force * (1 + 0.35 * (rite.rank - 1)) * Math.sqrt(w.build.damage);
+  const k = force * (1 + 0.35 * (rite.rank - 1)) * Math.sqrt(w.build.damage) * w.build.riteForce * accord(w, rite, at);
   w.tally.rites++;
   say(w, "rite", { id: rite.id, x: at.x, y: at.y, set: force > 1 });
   CASTS[rite.id](w, { x: at.x, y: at.y }, k);
@@ -328,7 +338,7 @@ export function castSlot(w, slot) {
     return;
   }
   if (w.mode !== "fight" || rite.wait > 0) return;
-  rite.wait = 2.5;
+  rite.wait = 1.8 * w.build.riteWait;
   pay(w, rite);
   unleash(w, rite, w.me);
 }

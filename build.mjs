@@ -11,7 +11,7 @@ import { deflateRawSync, gzipSync } from "node:zlib";
 import { columns } from "./src/js/squeeze.js";
 
 /** Heaviest page allowed, in bytes. Decided for this game on 27/12/2026: see docs/ACCESSIBILITE_SOBRIETE.md. */
-const BUDGET = 5_000_000;
+const BUDGET = 6_000_000;
 
 /** Oldest browsers served. */
 const target = ["chrome111", "firefox115", "safari16.4"];

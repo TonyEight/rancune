@@ -34,6 +34,25 @@ Quand tu appelles l'étoile, les lieux qui restent sont perdus pour cette partie
 
 Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. Au début de l'histoire et devant chaque étoile, il montre à la place un court résumé : le fil ne se perd pas. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
 
+## Les trois temps d'un combat
+
+Chaque lieu se joue en trois temps, comptés en haut de l'écran.
+
+1. **La mise en place** : les ennemis du lieu arrivent, seuls puis ensemble.
+2. **Le retournement** : le lieu change ta façon de voler. Une grue tombe à travers le ciel, la lumière se coupe à la clinique, l'eau monte à l'usine. Une phrase dit quoi faire.
+3. **Le final** : tout se resserre. Les lieux importants finissent sur un chef, un ennemi connu, plus coriace, avec une attaque de plus et des hordes en renfort.
+
+- **Entre deux temps, un souffle** : le ciel se vide et une vie descend lentement. Va la chercher. Si tu n'as rien perdu, elle devient un voile qui prend un coup à ta place, et ta réserve est pleine.
+- **Après une défaite**, tu reprends au dernier temps atteint. Face à une étoile, les membres tranchés le restent.
+
+## Les hordes et l'enchaînement
+
+- **Une horde** compte 16 à 45 ennemis fragiles qui traversent le ciel. Une constellation, un rite ou une percée les fait éclater, et chacun emporte ses voisins. Chaque éclat rend de la réserve.
+- **Un assaut** remplace pendant quelques secondes chaque ennemi abattu. Le bon moment pour un rite.
+- **Un cuirassé** porte des plaques qui arrêtent les deux tiers des dégâts. Une riposte les fait tomber.
+- **L'enchaînement** : à 15, 40 et 80 ennemis de suite, l'image et la musique s'emballent. Une blessure te ramène en arrière.
+- **L'accord** : un rite lancé pendant qu'une dépouille ou un éclat de la même couleur agit tombe plus fort, et la dépouille dure plus longtemps.
+
 ## Le temps figé
 
 Chaque ennemi touché porte une marque pendant huit secondes. Dès trois marques, lever le pouce arrête le temps. Un cercle rouge se referme sur un cercle clair : reposer le pouce quand ils se touchent déclenche la syzygie, des dégâts multipliés par deux et demi.
@@ -84,7 +103,7 @@ Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouv
 | Dard | Un seul trait, droit devant, qui traverse tout. |
 | Mue | Tu laisses ta peau derrière toi. Les ennemis la visent, puis elle éclate. |
 | Traîne | Une traîne de comète brûle au-dessus de toi pendant cinq secondes. |
-| Absence | Tu n'es plus là pendant trois secondes. Les tirs traversés deviennent des braises. |
+| Absence | Tu n'es plus là pendant trois secondes. Tu brûles ce que tu traverses, puis ton retour souffle tout autour. |
 | Quatre soleils | Quatre astres tournent autour de toi, arrêtent les tirs et brûlent ce qu'ils touchent. |
 | Balance | L'emprise devient un coup porté à tous, puis tombe de moitié. |
 
@@ -175,6 +194,8 @@ Chaque étoile porte trois membres, et chaque membre porte une attaque. Celui qu
 | Soleils de Capella | deux soleils tournent autour de toi et brûlent tout |
 | Paupière d'Algol | ce qui est devant toi devient pierre |
 
+**Sans ses trois membres**, l'étoile change de façon de se battre : elle n'a plus rien à perdre. Chacune a sa dernière manière, annoncée par son nom.
+
 La mort d'une étoile dure trois secondes. Une touche la passe.
 
 ## Voler à deux
@@ -197,7 +218,38 @@ La colonne à droite monte à chaque frappe, moins vite si la frappe est juste. 
 - **Les vies et l'emprise** ne reviennent pas d'elles-mêmes pendant la nuit. Arriver devant l'étoile avec trois vies est un choix.
 - **Le carnet** garde les noms retrouvés, les fins déjà vues et la fiche de chaque pouvoir que tu as trouvé : ce qu'il fait, combien ou combien de temps, et quand t'en servir. Il s'ouvre depuis la carte et depuis la pause.
 
-Une défaite fait recommencer le combat, sans perdre la nuit.
+Une défaite fait reprendre le combat au dernier temps atteint, sans perdre la nuit.
+
+## La survie
+
+Elle s'ouvre à l'accueil dès ta première étoile vaincue, et ne change rien à l'histoire.
+
+1. **Choisis** un niveau, deux rites et trois éclats parmi ceux que tu as trouvés, puis lance-toi. Tes derniers choix sont gardés : deux touches suffisent.
+2. **Tiens** des vagues sans fin, dans les lieux que tu as déjà vus, contre les ennemis que tu connais. Un chef mène une vague sur cinq, et une étoile déjà vaincue revient toutes les cinq vagues.
+3. **Prends un renfort** sur trois après chaque vague. Il dure jusqu'à la fin de la tentative et se cumule.
+
+| Renfort | Effet |
+| --- | --- |
+| Pointe froide | tous tes coups portent 22 % plus fort |
+| Cadence | tes aiguilles partent 14 % plus vite |
+| Aiguilles soeurs | une aiguille de plus à chaque tir |
+| Côte de rechange | une vie de plus, reçue tout de suite |
+| Grande faux | les hordes éclatent en chaîne de plus loin |
+| Marée | ta réserve remonte 45 % plus vite |
+| Pleine voix | tes rites frappent 35 % plus fort |
+| Souffle court | tes rites reviennent 22 % plus tôt |
+| Proue | ta percée blesse 70 % plus fort et revient plus vite |
+| Onde de choc | chaque riposte souffle tout autour |
+| Écho | tes constellations tombent une seconde fois |
+| Grand dessin | deux points de plus dans une constellation, un instant juste plus large |
+| Plomb | les tirs ennemis ralentissent de 9 % |
+| Soif | une vie revient à force d'abattre, trois exemplaires au plus |
+| Poches profondes | un effet de dépouille de plus à la fois, et ils durent plus longtemps |
+| Brasier | chaque ennemi lâche moitié plus de braises |
+| Laisse courte | l'emprise d'Algol monte 25 % moins vite |
+| Coquille | chaque vague commence avec un voile, deux exemplaires au plus |
+
+Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder pour plus tard" et la pause mettent la tentative de côté, avec ses blessures. À la fin, un bilan compare la vague, les abattus et l'enchaînement à ton record du même niveau, et "Rejouer" relance aussitôt.
 
 ## Tes réponses
 

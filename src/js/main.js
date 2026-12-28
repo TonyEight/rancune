@@ -12,10 +12,11 @@ import { createStage } from "./render.js";
 import { apply, asks, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest } from "./fate.js";
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
-import { nightAt } from "./nights.js";
+import { nightAt, NIGHTS } from "./nights.js";
 import { newLesson, newTrial } from "./practice.js";
 import { allyOf } from "./limbs.js";
 import { fall, latest, load, win } from "./save.js";
+import { choose, finishRun, kitOf, newRun, pass, suspend, worldOf } from "./survival.js";
 import { RITES } from "./rites.js";
 import { createScreens } from "./screens.js";
 import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
@@ -114,7 +115,8 @@ async function start() {
     if (paused || document.hidden) return;
     const dt = Math.min(LONGEST, Math.max(0.001, real));
     if (real < 0.2) adapt(real, now);
-    if (save.started && real < 1 && now - touched < IDLE) for (const k of ["story", "all"]) save.time[k] += real;
+    if (save.started && real < 1 && now - touched < IDLE)
+      for (const k of world?.survival ? ["all"] : ["story", "all"]) save.time[k] += real;
     if (world && running) {
       const waiting = director.flight || !controls.ready;
       if (!waiting) spare += dt;
@@ -150,7 +152,8 @@ async function start() {
     controls.live = false;
     audio.sleep();
     hud.close();
-    const what = await screens.paused(Boolean(world.drill));
+    if (world.survival) (suspend(save.survival.run, world), screens.keep());
+    const what = await screens.paused(world.drill ? "drill" : world.survival ? "survival" : "fight");
     audio.wake();
     paused = false;
     if (what === "leave") return end?.("leave");
@@ -264,7 +267,11 @@ async function start() {
   const fight = (name, title) => {
     const { night } = save;
     const { score, heat } = FIGHTS[name];
+    // After a defeat, the fight starts from the act that was reached.
+    const again = save.again?.where === `${night}.${name}` ? save.again : null;
     const w = newWorld({
+      act: again?.act,
+      lost: again?.lost,
       seed: night * 1000 + Object.keys(FIGHTS).indexOf(name) * 10 + save.best.falls + save.cycle * 7919,
       fight: name,
       night,
@@ -283,9 +290,9 @@ async function start() {
   /**
    * Flies through a fight that is ready, dangerous or not.
    * @param {object} w
-   * @param {{ star: string, place: string, over: string, title: string, score: string, heat?: number }} how
+   * @param {{ star: string, place: string, over: string, title: string, score: string, heat?: number, quick?: boolean }} how quick: the ship is already in the air
    */
-  const fly = async (w, { star, place, over, title, score, heat = 0.35 }) => {
+  const fly = async (w, { star, place, over, title, score, heat = 0.35, quick = false }) => {
     world = w;
     since = performance.now();
     director.open(star, place);
@@ -298,14 +305,19 @@ async function start() {
     hud.announce(over, title);
     audio.score(score, heat);
     audio.cue("launch");
-    director.launch({ grip: world.grip });
+    if (!quick) director.launch({ grip: world.grip });
     canvas.focus();
     // The music grows with the fight, with the wounds of the boss and with the fervour.
     const warm = setInterval(() => {
       if (!world) return;
       const boss = world.foes.find((f) => f.boss);
       const { i } = world.beat;
-      audio.score(score, (boss ? 1 - 0.35 * (boss.life / boss.full) : heat + 0.1 * Math.max(0, i)) + 0.05 * world.tier);
+      audio.score(
+        score,
+        (boss?.star ? 1 - 0.35 * (boss.life / boss.full) : heat + 0.16 * world.act + 0.02 * Math.max(0, i)) +
+          0.05 * world.tier +
+          0.12 * world.spree,
+      );
     }, 1000);
     const how = await new Promise((done) => (end = done));
     end = null;
@@ -322,13 +334,13 @@ async function start() {
       for (const type of ["pointerdown", "keydown"]) addEventListener(type, skip);
       while (director.dying) await pause(0.1);
       for (const type of ["pointerdown", "keydown"]) removeEventListener(type, skip);
-      if (!w.drill) audio.score("camp", 0.5);
-      await pause(w.drill ? 0.4 : 0.9);
+      if (!w.drill && !w.survival) audio.score("camp", 0.5);
+      await pause(w.drill ? 0.4 : w.survival ? 0.6 : 0.9);
     }
     running = false;
     world = null;
     hud.close();
-    open(star);
+    if (!w.survival) open(star);
     return [how, ended];
   };
 
@@ -504,12 +516,11 @@ async function start() {
       decide(save, null);
       screens.keep();
       if (!day) return;
-      dress();
+      night();
       audio.score(null);
-      open(nightAt(save.night).star);
       pose("title");
       await screens.falseEnd();
-      await screens.title(FALSE_END.title);
+      await welcome(FALSE_END.title);
       return;
     }
     const choice = await screens.verdict();
@@ -524,10 +535,85 @@ async function start() {
     screens.whisper();
   };
 
+  /** Waves until the last life, or until the player keeps the rest for later. Resolves with "again", "arena" or "home". */
+  const attempt = async () => {
+    const { survival } = save;
+    let from = null;
+    for (;;) {
+      const { run } = survival;
+      if (run.offer) {
+        director.hideShip = false;
+        const id = await screens.perk(run);
+        if (id === null) return "home";
+        choose(run, id);
+        screens.keep();
+      }
+      const w = worldOf(run, save, from);
+      const { place, star } = w.survival;
+      const [n, id] = place.split(".");
+      const night = nightAt(Number(n));
+      dress(Number(n));
+      const [how, ended] = await fly(w, {
+        star: star ?? night.star,
+        place: star ?? night.places[id].fight,
+        over: `Vague ${run.wave}`,
+        title: star ? NIGHTS.find((x) => x.star === star).name : night.places[id].name,
+        score: w.script.score,
+        heat: Math.min(0.75, 0.35 + run.wave * 0.02),
+        quick: from !== null,
+      });
+      if (how === "leave") return "home";
+      if (how === "won") {
+        pass(run, ended);
+        from = ended.me;
+        screens.keep();
+        continue;
+      }
+      const beaten = finishRun(save, run, ended);
+      screens.keep();
+      pose("talk");
+      return screens.over(run, beaten);
+    }
+  };
+
+  /** The survival, from its door to its door. The story waits where it was. */
+  const survive = async () => {
+    let what = "arena";
+    while (what !== "home") {
+      if (what === "arena") {
+        night();
+        audio.score("title", 0.6);
+        pose("hull");
+        what = await screens.arena();
+        if (what === "home") break;
+      }
+      if (what !== "resume") {
+        save.survival.run = newRun((Date.now() % 1e8) + 1, save.survival.level, kitOf(save));
+        screens.keep();
+      }
+      what = await attempt();
+    }
+    screens.whisper();
+  };
+
+  /**
+   * The title, until the player goes into the story.
+   * @param {string} [said]
+   */
+  const welcome = async (said) => {
+    for (;;) {
+      night();
+      pose("title");
+      audio.score("title", 0.5);
+      if ((await screens.title(said)) === "story") return;
+      await survive();
+    }
+  };
+
   install();
   requestAnimationFrame(frame);
   /** The sixth night is a day: the ink and the paper change places, in the menus as in the picture. */
-  const dress = () => $("html").classList.toggle("day", Boolean(nightAt(save.night).day));
+  const dress = (n = save.night) => $("html").classList.toggle("day", Boolean(nightAt(n).day));
   const night = () => (dress(), open(nightAt(save.night).star));
   night();
   pose("title");
@@ -536,7 +622,8 @@ async function start() {
   audio.score("title", 0.5);
   if (back === "ok") screens.sync();
   if (back === "refused") screens.notice("Google n'a pas donné l'accès. Ta partie reste enregistrée sur cet appareil.");
-  await screens.title(nightAt(save.night).day ? FALSE_END.title : undefined);
+  const falling = () => (nightAt(save.night).day ? FALSE_END.title : undefined);
+  await welcome(falling());
   let recall = away && save.step === "map";
 
   if (!save.started) {
@@ -581,6 +668,10 @@ async function start() {
     }
     pose("map");
     const id = await screens.map();
+    if (id === "home") {
+      await welcome(falling());
+      continue;
+    }
     if (save.told === 3) await recount(4);
     if (id === null) {
       await faceStar();

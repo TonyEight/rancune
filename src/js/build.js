@@ -12,25 +12,26 @@ export const QUALITIES = {
 /** Highest value of a quality. */
 export const QUALITY_MAX = 10;
 
-/** Shards to set on the hull, three at a time. They only change what the ship already does. */
+/** Shards to set on the hull, three at a time. They only change what the ship already does. hue: the powers they deepen. */
 export const SHARDS = {
-  tooth: { name: "Dent creuse", text: "Une troisième aiguille part à chaque tir." },
-  string: { name: "Corde de Véga", text: "Un tir qui touche un ennemi marqué blesse aussi tous les autres marqués." },
-  ash: { name: "Cendre tiède", text: "Une syzygie rend une vie, une fois par combat." },
-  lid: { name: "Paupière d'os", text: "L'instant juste d'une frappe dure presque deux fois plus longtemps." },
-  marrow: { name: "Moelle vive", text: "La percée revient deux fois plus vite." },
+  tooth: { name: "Dent creuse", hue: "bone", text: "Une troisième aiguille part à chaque tir." },
+  string: { name: "Corde de Véga", hue: "pale", text: "Un tir qui touche un ennemi marqué blesse aussi tous les autres marqués." },
+  ash: { name: "Cendre tiède", hue: "gold", text: "Une syzygie rend une vie, une fois par combat." },
+  lid: { name: "Paupière d'os", hue: "bone", text: "L'instant juste d'une frappe dure presque deux fois plus longtemps." },
+  marrow: { name: "Moelle vive", hue: "red", text: "La percée revient deux fois plus vite." },
   mirror: {
     name: "Miroir noir",
+    hue: "violet",
     text: "Percer au dernier moment, ou vers un ennemi qui se ramasse, marque les trois ennemis les plus proches.",
   },
-  nail: { name: "Clou froid", text: "Les marques tiennent deux fois plus longtemps." },
-  breath: { name: "Souffle long", text: "Le temps figé s'épuise plus lentement." },
-  hunger: { name: "Faim calme", text: "Chaque ennemi abattu fait baisser l'emprise." },
-  thorn: { name: "Épine", text: "Être touché libère une onde qui blesse tout ce qui t'entoure." },
-  kindling: { name: "Petit bois", text: "Chaque combat commence avec un cran de ferveur." },
-  moth: { name: "Phalène", text: "Les braises viennent à toi de deux fois plus loin." },
-  scab: { name: "Croûte", text: "Être touché ne fait plus perdre de ferveur, une fois sur deux." },
-  setting: { name: "Griffe de sertissage", text: "Un rite serti dans une constellation coûte moitié moins de réserve." },
+  nail: { name: "Clou froid", hue: "pale", text: "Les marques tiennent deux fois plus longtemps." },
+  breath: { name: "Souffle long", hue: "pale", text: "Le temps figé s'épuise plus lentement." },
+  hunger: { name: "Faim calme", hue: "red", text: "Chaque ennemi abattu fait baisser l'emprise." },
+  thorn: { name: "Épine", hue: "jade", text: "Être touché libère une onde qui blesse tout ce qui t'entoure." },
+  kindling: { name: "Petit bois", hue: "gold", text: "Chaque combat commence avec un cran de ferveur." },
+  moth: { name: "Phalène", hue: "gold", text: "Les braises viennent à toi de deux fois plus loin." },
+  scab: { name: "Croûte", hue: "jade", text: "Être touché ne fait plus perdre de ferveur, une fois sur deux." },
+  setting: { name: "Griffe de sertissage", hue: "violet", text: "Un rite serti dans une constellation coûte moitié moins de réserve." },
 };
 
 /**
@@ -53,6 +54,7 @@ export function buildOf(hero = {}, level = "fair", fine = {}) {
   const debt = Object.values(hero.pacts || {}).reduce((s, p) => s + (p === "devour" ? 10 : -5), 0);
   return {
     has: (shard) => set.has(shard),
+    shards: [...set],
     damage: 1 + 0.1 * q.power,
     pace: 0.098 / (1 + 0.065 * q.rate),
     /** Half width of the right moment, in seconds. */
@@ -65,5 +67,21 @@ export function buildOf(hero = {}, level = "fair", fine = {}) {
     lives: Math.max(1, 5 + Math.floor(q.will / 3) + l.lives + (fine.lives ?? 0)),
     dashWait: set.has("marrow") ? 0.5 : 1,
     markTime: set.has("nail") ? 16 : 8,
+    /** What only the reinforcements of the survival change: see survival.js. */
+    lanes: 0,
+    links: 9,
+    regen: 1,
+    reap: 1,
+    riteForce: 1,
+    riteWait: 1,
+    pierce: 1,
+    effects: 0,
+    lasts: 1,
+    shots: 1,
+    echo: 0,
+    leech: 0,
+    burst: 0,
+    shell: 0,
+    embers: 1,
   };
 }

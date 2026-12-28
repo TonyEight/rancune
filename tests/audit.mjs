@@ -40,6 +40,7 @@ async function check(page, where) {
 const rich = () =>
   saved((s) => {
     Object.assign(s, { step: "map", hours: 3, ashes: 60, lives: 3, voices: ["serac"], endings: ["pay"], done: { "1.quay": 0 } });
+    s.best.night = 2;
     Object.assign(s.hero, {
       level: 5,
       points: 2,
@@ -78,6 +79,11 @@ for (const [name, how] of Object.entries({
     await check(page, `${name}, ${label}`);
     await page.keyboard.press("Escape");
   }
+  await page.getByRole("button", { name: "Survie" }).click();
+  await screen(page, "arena");
+  await check(page, `${name}, survival`);
+  await page.getByRole("button", { name: "Revenir à l'accueil" }).click();
+  await screen(page, "title");
   await page.getByRole("button", { name: "Reprendre" }).click();
   await screen(page, "night");
   await check(page, `${name}, map`);
@@ -126,6 +132,39 @@ for (const [name, how] of Object.entries({
   await screen(asks, "choice");
   await check(asks, `${name}, question`);
   await asks.close();
+
+  // Survival: the choice after a wave, then the account of a lost attempt.
+  const run = {
+    ...{ seed: 5, level: "dawnless", worn: ["swarm", null], set: [], wave: 9, lives: 1, grip: 0, charge: 0, fervor: 0, graft: null },
+    ...{ perks: { point: 2, twins: 1 }, offer: ["echo", "tide", "point"], kills: 200, strikes: 3, longest: 40, time: 300, stars: 1 },
+  };
+  const attempt = (offer) =>
+    open({
+      ...how,
+      save: saved((s) => {
+        Object.assign(s, { night: 2, step: "map", done: { "1.quay": 0 } });
+        s.best.night = 2;
+        s.survival.run = { ...run, offer };
+      }),
+    });
+  const arena = await attempt(run.offer);
+  await arena.getByRole("button", { name: "Survie" }).click();
+  await screen(arena, "arena");
+  await check(arena, `${name}, attempt that waits`);
+  await arena.getByRole("button", { name: /^Continuer/ }).click();
+  await screen(arena, "perk");
+  await check(arena, `${name}, reinforcement`);
+  await arena.close();
+  const lost = await attempt(null);
+  await lost.getByRole("button", { name: "Survie" }).click();
+  await lost.getByRole("button", { name: /^Continuer/ }).click();
+  await lost.locator("#wave", { hasText: "Vague 9" }).waitFor();
+  // A ship that does not move, once the hand is there.
+  await lost.mouse.move(150, 330);
+  await lost.mouse.down();
+  await lost.locator("#screen.over").waitFor({ timeout: 150000 });
+  await check(lost, `${name}, account`);
+  await lost.close();
 
   for (const night of [1, 7]) {
     const end = await open({ ...how, save: saved((s) => Object.assign(s, { night, hours: 0, step: "verdict" })) });

@@ -407,7 +407,7 @@ export const INK = {
   fragment: `${LIGHT}${HATCH}
 in vec2 vUv;out vec4 color;
 uniform sampler2D uScene,uNear,uWide,uForm;uniform vec2 uSize;uniform vec4 uShock[3];uniform vec3 uSpeed,uShatter;
-uniform vec4 uHeat;uniform float uTime,uBoil,uPitch,uGain,uImpact,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade,uFocus,uRear;
+uniform vec4 uHeat,uField,uEdge,uLight[3];uniform vec2 uFieldAt;uniform float uWalls,uFlood,uDark,uTime,uBoil,uPitch,uGain,uImpact,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade,uFocus,uRear;
 vec2 cell(vec2 p,out float edge){vec2 g=floor(p),best=vec2(0.);float d1=9.,d2=9.;
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=g+vec2(x,y);vec2 o=N(c*.0371+.21).rg;float d=distance(p,c+.5+(o-.5)*.95);if(d<d1){d2=d1;d1=d;best=c;}else if(d<d2)d2=d;}
   edge=d2-d1;return best;}
@@ -451,6 +451,13 @@ void main(){
   float pen_=(1.-v)*mix(.34,.50*smoothstep(.42,.10,k),body)*(1.-.75*uFocus*(1.-body));pen_*=mix(1.,.62*smoothstep(.62,.22,k),flesh);
   pen_=max(pen_,fold*mix(.62,1.,flesh)*(1.-.35*smoothstep(.8,1.,L)));pen_=max(pen_,halo*.94);
   vec3 o=mix(paint,INK,pen_);
+  /* The place turns over: walls that close, water that rises, light that goes out. */
+  if(uWalls+uFlood+uDark>0.){vec2 q=mat2(uField.xy,uField.zw)*(vUv-uFieldAt);float n=N(q*.045+uTime*.004).g-.5;
+    if(uWalls>0.){float e=max(max(uEdge.x-q.x,q.x-uEdge.y),max(uEdge.z-q.y,q.y-uEdge.w))+n*.35;vec3 wall=mix(INK,vec3(.15,.15,.17),(1.-hatch(px,.45,uPitch,.7,uBoil))*smoothstep(2.4,0.,e));
+      o=mix(o,wall,smoothstep(-.02,.04,e)*.96);o=mix(o,BONE,smoothstep(.09,.03,abs(e))*.9);}
+    if(uFlood>0.){float e=uEdge.z-q.y+.16*sin(q.x*1.7+uTime*2.2)+.10*sin(q.x*3.9-uTime*3.1);float in_=smoothstep(0.,.08,e)*uFlood;
+      o=mix(o,o*vec3(.22,.55,.52)+vec3(.0,.055,.06)+.10*smoothstep(.72,.80,N(q*.10+vec2(0.,uTime*.03)).b),in_*.92);o=mix(o,PALE,smoothstep(.10,.02,abs(e))*uFlood*.95);}
+    if(uDark>0.){float l=0.;for(int i=0;i<3;i++)l=max(l,uLight[i].w*smoothstep(uLight[i].z*1.25,uLight[i].z*.55,length(q-uLight[i].xy)+n*.5));o*=mix(1.,.035+.55*smoothstep(.55,.95,M),uDark*(1.-l));}}
   if(uVoid>0.){float g=dot(o,vec3(.333));vec3 z=mix(PALE,INK,smoothstep(.25,.6,g));vec3 y=mix(INK,PALE,smoothstep(.3,.6,g));o=mix(o,uVoid>1.?z:y,min(uVoid,1.)*step(o.r-o.b,.35));}
   if(uHurt>0.){float e=length((vUv-.5)*vec2(1.7,1.55));float n=N(vUv*vec2(uAspect,1.)*.9+uBoil*.17).g;float s=smoothstep(.03,0.,1.25-uHurt*.62-e+n*.42);o=mix(o,RED*(.35+.65*hatch(px,.55,uPitch,.9,uBoil)),s);}
   if(uImpact>.5){float s=step(uImpact>2.5?.30:.36,L);

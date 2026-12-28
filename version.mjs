@@ -48,12 +48,15 @@ export function share(before, after) {
 }
 
 /**
- * Next number: a correction under 0.1 %, a novelty under 10 %, an overhaul beyond.
+ * Next number: a correction under 0.1 %, a novelty under 10 %, an overhaul beyond. The owner can also declare an overhaul
+ * that weighs less: "major" in package.json is the lowest first number allowed. It has no effect once it is reached.
  * @param {string} version
  * @param {number} part
+ * @param {number} [declared]
  */
-export function next(version, part) {
+export function next(version, part, declared = 0) {
   const [major, minor, patch] = version.split(".").map(Number);
+  if (part && declared > major) return `${declared}.0.0`;
   if (part >= 0.1) return `${major + 1}.0.0`;
   if (part >= 0.001) return `${major}.${minor + 1}.0`;
   return `${major}.${minor}.${patch + 1}`;
@@ -68,7 +71,7 @@ function apply() {
   if (!git("branch", "--remotes", "--list", ONLINE).trim()) return console.log("version: first push, number kept");
   const online = git("show", `${ONLINE}:package.json`).match(FIELD)[1];
   const same = !git("diff", "--name-only", ONLINE, "--", ".", ...PRODUCED.map((file) => `:(exclude)${file}`));
-  const version = same ? online : next(online, share(code(ONLINE), code()));
+  const version = same ? online : next(online, share(code(ONLINE), code()), JSON.parse(readFileSync("package.json", "utf8")).major);
 
   for (const file of ["package.json", "package-lock.json"]) {
     // The lock file repeats the number twice, before those of the tools.

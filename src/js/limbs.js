@@ -10,6 +10,7 @@
 import { heat } from "./boosts.js";
 import { pry } from "./counter.js";
 import { chase, clamp, TAU } from "./math.js";
+import { LIMB } from "./stars.js";
 import { addGrip, mark, orbless, say, spawn, wound } from "./world.js";
 
 /** Attack carried by each limb: low left, low right, top. */
@@ -26,11 +27,11 @@ export const LIMBS = {
 /** Where the three limbs leave the star. The way straight down stays free: the star itself can be aimed at. */
 export const ROOTS = [-2.5, -0.64, Math.PI / 2];
 
-/** A limb: its life, the part of each blow that the star feels, and how much faster she acts for each one she has lost. */
-export const LIMB = { life: 300, r: 0.62, size: 1, share: 0.25, xp: 20, embers: 2, haste: 0.14 };
-
 /** Life given to a star for the three attacks she can lose. Algol hits hard enough with one: she neither gains life nor hurries. */
-export const TOUGH = { betelgeuse: 1.2, antares: 1.3, mira: 1.7, capella: 1.28, algol: 1, sol: 1.12, vesper: 1.4 };
+export const TOUGH = { betelgeuse: 2.6, antares: 2.7, mira: 2.1, capella: 2.35, algol: 1.65, sol: 2.5, vesper: 2.4 };
+
+/** Share of her life that a star brings to the survival. */
+const BRIEF = 0.62;
 
 /** A severed limb: seconds before it is lost, and hold taken by Algol when it grafts itself. */
 export const SEVERED = { life: 9, reach: 1.05, grip: 12 };
@@ -72,8 +73,14 @@ export function left(s, acts) {
 export function hold(w, s, dt) {
   s.lost ??= [];
   if (!s.limbs) {
-    s.limbs = LIMBS[s.kind].map((act, i) => spawn(w, "limb", s.x, s.y, { of: s, star_: s.kind, act, i }));
-    for (const k of ["life", "full"]) s[k] *= TOUGH[s.kind];
+    // Those she had already lost before a defeat stay lost.
+    s.lost = [...w.lost];
+    if (s.lost.length && s.kind !== "algol") s.fury = 1 + LIMB.haste * s.lost.length;
+    s.limbs = LIMBS[s.kind].flatMap((act, i) =>
+      s.lost.includes(act) ? [] : [spawn(w, "limb", s.x, s.y, { of: s, star_: s.kind, act, i })],
+    );
+    // In the survival, a star is one wave among others.
+    for (const k of ["life", "full"]) s[k] *= w.script.brief ? BRIEF : TOUGH[s.kind];
   }
   for (const m of s.limbs) {
     if (m.dead) continue;
