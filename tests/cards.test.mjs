@@ -7,15 +7,16 @@ import { BRIEF, cardOf } from "../src/js/cards.js";
 import { newTrial, TRIAL } from "../src/js/practice.js";
 import { RITES } from "../src/js/rites.js";
 import { repair } from "../src/js/save.js";
+import { GRAFTS } from "../src/js/limbs.js";
 import { SPOILS } from "../src/js/spoils.js";
 import { step, STEP } from "../src/js/world.js";
 
-const ALL = Object.entries({ rite: RITES, spoil: SPOILS, shard: SHARDS, oath: OATHS }).flatMap(([kind, list]) =>
+const ALL = Object.entries({ rite: RITES, spoil: SPOILS, shard: SHARDS, oath: OATHS, graft: GRAFTS }).flatMap(([kind, list]) =>
   Object.keys(list).map((id) => [kind, id, cardOf(kind, id)]),
 );
 
-test("every rite, spoil, shard and oath says what it does, how much and when", () => {
-  assert.equal(ALL.length, 15 + 17 + 14 + 6);
+test("every rite, spoil, shard, oath and graft says what it does, how much and when", () => {
+  assert.equal(ALL.length, 15 + 17 + 14 + 6 + 7);
   for (const [kind, id, card] of ALL)
     for (const key of ["name", "does", "much", "when"]) {
       assert.ok(card[key]?.length > 1, `${kind} ${id}: ${key}`);

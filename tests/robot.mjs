@@ -1,6 +1,7 @@
 /** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
 import { FIGHTS } from "../src/js/fights.js";
 import { guarded, newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
+import { allyOf } from "../src/js/limbs.js";
 import { chance, newChance } from "../src/js/math.js";
 import { SPOILS } from "../src/js/spoils.js";
 
@@ -52,7 +53,9 @@ export function brain(w, seed, level = "usual") {
         const spoil =
           w.spoils.find(
             (s) => !(w.boons[SPOILS[s.kind].against] > 1) && !w.foes.some((f) => !f.away && Math.hypot(f.x - s.x, f.y - s.y) < f.r + 1),
-          ) ?? w.embers[0];
+          ) ??
+          w.severed[0] ??
+          w.embers[0];
         const top = SPOILS[spoil?.kind]?.fall === 0 ? Math.max(2, spoil.y) : Math.max(2, w.me.y);
         const cost = (x, y) => {
           let c = 0;
@@ -107,7 +110,7 @@ export function brain(w, seed, level = "usual") {
  * @param {{ seed: number, fight: string, night?: number, hero?: object, lives?: number, robot?: string, limit?: number }} from
  */
 export function play({ seed, fight, night = 1, robot = "usual", limit = 420, ...more }) {
-  const w = newWorld({ seed, fight, night, hero: {}, ...more });
+  const w = newWorld({ seed, fight, night, hero: {}, ally: allyOf({ night: nightOf(fight) || night }, fight), ...more });
   const act = brain(w, seed, robot);
   const events = {};
   while (w.t < limit && w.mode !== "over" && w.mode !== "won") {

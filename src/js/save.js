@@ -7,6 +7,7 @@ import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
 import { RANK_MAX, RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
+import { GRAFTS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
 
 /** Place of the save in the browser. */
@@ -14,6 +15,9 @@ const KEY = "rancune";
 
 /** Shape of the save. It goes up when an older save must be converted. */
 const SHAPE = 3;
+
+/** Wounds that the hull can show. */
+const SCARS = 99;
 
 /** Steps of a night: words of the evening, map, choice in front of the star. */
 const STEPS = ["opening", "map", "verdict"];
@@ -33,6 +37,8 @@ export const newSave = () => ({
   place: null,
   lives: null,
   grip: 0,
+  /** Wounds of this night: the hull keeps them until morning. */
+  scars: 0,
   ashes: 0,
   /** Places seen in this story, with the answer given: { "1.quay": 0 }. */
   done: {},
@@ -64,7 +70,8 @@ export const newSave = () => ({
   oaths: [],
   /** Spoils already taken once: the notebook only shows those. */
   found: [],
-  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0 },
+  grafts: [],
+  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
     calm: false,
@@ -186,6 +193,7 @@ export function repair(from) {
   // Before the pieces existed, whoever had started had heard everything.
   s.told = whole(from.told, 0, PROLOGUE.length, s.started ? PROLOGUE.length : 0);
   s.found = known(from.found, SPOILS);
+  s.grafts = known(from.grafts, GRAFTS);
   s.cycle = whole(from.cycle, 1, 99, 1);
   s.night = whole(from.night, 1, NIGHTS.length, 1);
   const night = nightAt(s.night);
@@ -194,6 +202,7 @@ export function repair(from) {
   s.place = typeof from.place === "string" && Object.hasOwn(night.places, from.place) ? from.place : null;
   s.lives = from.lives === null || from.lives === undefined ? null : whole(from.lives, 1, 20, null);
   s.grip = Number.isFinite(from.grip) ? clamp(from.grip, 0, 95) : 0;
+  s.scars = whole(from.scars, 0, SCARS, 0);
   s.ashes = whole(from.ashes, 0, 99999, 0);
   s.done = placed(from.done, -1, 9);
   s.trips = placed(from.trips, 0, 99, true);
@@ -374,6 +383,7 @@ function record(save, w) {
  * @param {string | null} place null for the star
  */
 export function win(save, w, place) {
+  save.scars = Math.min(SCARS, save.scars + w.tally.hurt);
   const levels = gain(save.hero, w.tally.xp);
   const ashes = harvest(w);
   record(save, w);
@@ -395,6 +405,7 @@ export function win(save, w, place) {
  * @param {object} w
  */
 export function fall(save, w) {
+  save.scars = Math.min(SCARS, save.scars + w.tally.hurt);
   const where = `${save.night}.${w.fight}`;
   save.trips[where] = (save.trips[where] ?? 0) + 1;
   const levels = gain(save.hero, w.tally.xp / 2);

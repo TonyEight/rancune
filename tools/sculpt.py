@@ -5,8 +5,8 @@ triangles, simplified, then stored with its normals, the light it hides from its
 that glow. The faces, their hair and their coats come from tools/people.py and tools/wardrobe.py.
 
     python3 tools/sculpt.py            every model
-    python3 tools/sculpt.py mask horn  only these ones, the others are kept
-    python3 tools/sculpt.py hull --draft   four times faster and coarser, to look for a shape
+    python3 tools/sculpt.py mask bell  only these ones, the others are kept
+    python3 tools/sculpt.py bell --draft   four times faster and coarser, to look for a shape
 """
 import json, struct, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -88,105 +88,6 @@ def taper(a, b=None, start=0.12, power=1.0):
 
 
 # --- Models. Each one returns (field, glow) for the points of the grid.
-
-
-def outline(p, *points):
-    """Signed distance to a polygon seen from the front, the same all along the depth."""
-    xy = p[:, :, 0, :2]
-    pts = np.array(points, float)
-    near, inside = np.full(xy.shape[:2], 1e9), np.zeros(xy.shape[:2], bool)
-    for a, b in zip(pts, np.roll(pts, -1, 0)):
-        t = np.clip(((xy - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
-        near = np.minimum(near, np.linalg.norm(xy - a - t[..., None] * (b - a), axis=-1))
-        up = (a[1] > xy[..., 1]) != (b[1] > xy[..., 1])
-        inside ^= up & (xy[..., 0] < (b[0] - a[0]) * (xy[..., 1] - a[1]) / (b[1] - a[1] + 1e-12) + a[0])
-    return np.where(inside, -near, near)[:, :, None]
-
-
-def plate(p, d, at, slope, deep, lift=0.0):
-    """A plate cut like a blade: thin at its outline, rising at a constant slope up to a flat top."""
-    rise = 0.008 + lift + slope * np.minimum(np.maximum(-d, 0), deep)
-    return np.maximum(d, (np.abs(p[..., 2] - at) - rise) * 0.8)
-
-
-def seam(p, *points):
-    """Distance to a broken line seen from the front."""
-    xy, near = p[:, :, 0, :2], 1e9
-    for a, b in zip(np.array(points[:-1], float), np.array(points[1:], float)):
-        t = np.clip(((xy - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
-        near = np.minimum(near, np.linalg.norm(xy - a - t[..., None] * (b - a), axis=-1))
-    return near[:, :, None]
-
-
-#: Matters of a hard body, as (glow, kind): black glass, bare steel, painted band, light.
-GLASS, STEEL, PAINT, LIGHT = (0, 1), (0.16, 0), (0, -1), (1, 0)
-
-
-def armour(p, plates, lights=(), marks=()):
-    """Plates of black glass, a wire of steel around each, lights and bands laid on them. Each matter is its own body:
-    two of them never share a vertex, so their border stays as sharp as a cut."""
-    glass, steel, light, paint = (np.full(p.shape[:3], 9.0, np.float32) for _ in range(4))
-    for d, at, slope, deep in plates:
-        glass = np.minimum(glass, plate(p, d, at, slope, deep))
-        steel = np.minimum(steel, np.maximum(np.abs(d + 0.012) - 0.026, np.abs(p[..., 2] - at) - 0.046))
-        for line, wide in lights:
-            light = np.minimum(light, np.maximum(plate(p, d + 0.03, at, slope, deep, 0.030), line - wide))
-        for band in marks:
-            paint = np.minimum(paint, np.maximum(plate(p, d + 0.02, at, slope, deep, 0.018), band))
-    return [b for b in ((glass, GLASS), (steel, STEEL), (light, LIGHT), (paint, PAINT)) if b[0].min() < 0]
-
-
-def hull(p, shape):
-    """A fighter of black glass: a sabre split in two along its light, wings like inverted crescents, one open eye."""
-    q = mirror(p)
-    # The two halves of the prow. The left one is broken: the ship has already been used.
-    right = outline(p, (0.040, 2.32), (0.135, 1.35), (0.300, 0.42), (0.200, 0.20), (0.040, 0.30))
-    left = outline(p, (-0.040, 1.62), (-0.150, 1.80), (-0.165, 1.20), (-0.300, 0.42), (-0.200, 0.20), (-0.040, 0.30))
-    body = outline(q, (-0.30, 0.62), (0.0, 0.62), (0.215, 0.46), (0.375, 0.10), (0.270, -0.46), (0.110, -1.12), (0.0, -1.30), (-0.30, -1.30))
-    # A wing: the front point announces, the back one cuts.
-    wing = outline(q, (0.30, 0.26), (0.86, 0.17), (1.10, 0.36), (1.26, 1.34), (1.33, 0.20), (1.55, -1.42), (1.10, -0.52), (0.72, -0.24), (0.30, -0.20))
-    fin = outline(q, (0.17, -0.86), (0.36, -0.52), (0.44, -1.02), (0.30, -2.05), (0.27, -1.36))
-    plates = [
-        (right, 0.02, 0.85, 0.11),
-        (left, 0.02, 0.85, 0.11),
-        (wing, -0.02, 0.62, 0.16),
-        (fin, -0.06, 0.70, 0.09),
-        (body, 0.03, 0.62, 0.26),
-    ]
-    lights = [
-        (seam(q, (0.40, 0.03), (0.90, -0.06), (1.17, 0.16), (1.235, 0.86)), 0.019),
-        (seam(q, (1.20, -0.10), (1.42, -0.98)), 0.017),
-        (seam(q, (0.285, -0.80), (0.325, -1.62)), 0.015),
-    ]
-    marks = [outline(q, (1.02, -0.30), (1.50, -0.12), (1.50, -0.23), (1.02, -0.41)), outline(q, (1.02, -0.50), (1.50, -0.32), (1.50, -0.38), (1.02, -0.56))]
-    bodies = dict((matter, f) for f, matter in armour(p, plates, lights, marks))
-    # Between the two halves, the light that holds them.
-    core = np.maximum(np.maximum(np.abs(p[..., 0]) - 0.030 * np.clip((1.95 - p[..., 1]) * 1.2, 0, 1), np.abs(p[..., 2] - 0.02) - 0.05), np.maximum(0.35 - p[..., 1], p[..., 1] - 1.95))
-    # The eye: a long lozenge in its socket, an iris that burns, and a slit that stays black.
-    lozenge = lambda w, h: (q[..., 0] / w + np.abs(p[..., 1] - 0.04) / h - 1) * min(w, h) * 0.9
-    bodies[GLASS] = np.maximum(bodies[GLASS], -np.maximum(lozenge(0.185, 0.42), 0.115 - p[..., 2]))
-    bodies[STEEL] = np.minimum(bodies[STEEL], np.maximum(np.abs(lozenge(0.195, 0.44)) - 0.013, np.abs(p[..., 2] - 0.15) - 0.05))
-    iris = np.maximum(np.maximum(lozenge(0.140, 0.335), np.abs(p[..., 2] - 0.10) - 0.045), -lozenge(0.045, 0.26))
-    bodies[LIGHT] = np.minimum(bodies[LIGHT], np.minimum(core, iris))
-    bodies[GLASS] = np.minimum(bodies[GLASS], np.maximum(lozenge(0.055, 0.28), np.abs(p[..., 2] - 0.10) - 0.03))
-    return [(f, matter) for matter, f in bodies.items()]
-
-
-def splinter(p, shape):
-    """A blade that broke away from the ship and follows it without touching it."""
-    d = outline(p, (0.02, 1.02), (0.17, 0.30), (0.12, -0.18), (-0.06, -1.08), (-0.13, 0.05))
-    return armour(p, [(d, 0, 0.75, 0.10)], [(seam(p, (0.035, 0.52), (0.015, -0.48)), 0.019)])
-
-
-def scythe(p, shape):
-    """What opens when the star tightens its hold: a second wing, broken into two points."""
-    d = outline(p, (0.0, 0.14), (0.62, 0.66), (1.52, 0.72), (2.02, 1.42), (1.96, 0.30), (1.72, -1.98), (1.46, -0.16), (1.10, 0.10), (0.98, -0.92), (0.76, 0.14), (0.0, -0.14))
-    return armour(p, [(d, 0, 0.60, 0.16)], [(seam(p, (0.20, 0.10), (0.74, 0.42), (1.62, 0.44), (1.72, -0.88)), 0.022)])
-
-
-def horn(p, shape):
-    d = outline(p, (0.0, -0.12), (0.0, 0.10), (0.34, 0.46), (0.22, 1.94), (0.70, 0.62), (0.52, 0.02))
-    return armour(p, [(d, 0, 0.70, 0.12)], [(seam(p, (0.22, 0.08), (0.48, 0.52), (0.36, 1.20)), 0.019)])
 
 
 def mask(p, shape):
@@ -627,18 +528,8 @@ def moored(p, shape):
 # --- Faces. The same skull for all, then what a life made of it.
 
 
-#: Share of the triangles given to each matter of a hard body.
-SHARES = {GLASS: 0.42, STEEL: 0.34, LIGHT: 0.17, PAINT: 0.07}
-
-#: How much the simplifier may flatten each matter: glass is made of large planes, a thin line would vanish.
-FORCE = {GLASS: 6, STEEL: 5, LIGHT: 3.5, PAINT: 4}
-
 #: name: (function, half size of the box, step of the grid, triangles kept)
 MODELS = {
-    "hull": (hull, (1.62, 2.40, 0.26), 0.0100, 13000),
-    "splinter": (splinter, (0.24, 1.12, 0.14), 0.0090, 900),
-    "scythe": (scythe, (2.12, 2.08, 0.18), 0.0110, 4000),
-    "horn": (horn, (0.78, 2.02, 0.16), 0.0110, 1800),
     "mask": (mask, (1.0, 1.3, 0.80), 0.0140, 13000),
     "horned": (horned, (1.75, 1.95, 0.65), 0.0195, 9000),
     "pilgrim": (pilgrim, (1.55, 2.05, 0.95), 0.021, 10500),
@@ -680,53 +571,16 @@ def hollow(v, n, at, f):
     return np.clip(ao, 0, 1)
 
 
-def hard(v, tri, crease=0.90):
-    """Splits the vertices where the surface turns: each facet keeps its own light."""
-    face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
-    unit = face / (np.linalg.norm(face, axis=1, keepdims=True) + 1e-12)
-    around = [[] for _ in v]
-    for i, t in enumerate(tri):
-        for k in t:
-            around[k].append(i)
-    seen, vs, ns, out = {}, [], [], np.zeros_like(tri)
-    for i, t in enumerate(tri):
-        for c, k in enumerate(t):
-            near = [j for j in around[k] if unit[j] @ unit[i] > crease]
-            m = face[near].sum(0) if near else unit[i]
-            m = m / (np.linalg.norm(m) + 1e-12)
-            key = (k, *np.round(m * 12).astype(int))
-            if key not in seen:
-                seen[key] = len(vs)
-                vs.append(v[k])
-                ns.append(m)
-            out[i, c] = seen[key]
-    return np.array(vs), np.array(ns), out
-
-
 def make(name):
     """Turns a field into triangles: vertices, normals, occlusion, glow, indices, and matter.
 
-    A field returned with its glow and its matter gives a soft body. A list of (field, matter) gives a hard one."""
+    The ships and the limbs of the stars are hard bodies: they are built in Blender, see tools/forge."""
     field, half, step, keep = MODELS[name]
     axes = [np.arange(-h, h + step, step, dtype=np.float32) for h in half]
     shape = tuple(len(a) for a in axes)
     p = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
     at = lambda q, a: nd.map_coordinates(a, ((q + np.array(half)) / step).T, order=1, mode="nearest")
     made = field(p, shape)
-    if isinstance(made, list):
-        whole = np.minimum.reduce([f for f, _ in made]).astype(np.float32)
-        parts, first = [], 0
-        for f, matter in made:
-            v, tri = surface(f.astype(np.float32), half, step, int(keep * SHARES[matter]), FORCE[matter])
-            v, n, tri = hard(v, tri)
-            # Marching cubes may turn its triangles inwards: the field says which side is out.
-            if np.mean(at(v + n * step, f.astype(np.float32)) - at(v - n * step, f.astype(np.float32))) < 0:
-                n, tri = -n, tri[:, ::-1]
-            glow, kind = (np.full(len(v), float(m)) for m in matter)
-            parts.append((v, n, hollow(v, n, at, whole), glow, tri + first, kind))
-            first += len(v)
-        v, n, ao, glow, tri, kind = (np.concatenate(x) for x in zip(*parts))
-        return name, v, n, ao, glow, tri, kind
     f, glow, *more = made
     f = f.astype(np.float32)
     v, tri = surface(f, half, step, keep)

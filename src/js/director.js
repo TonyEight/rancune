@@ -12,9 +12,12 @@ import { OPEN, windup } from "./counter.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
 import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, smooth, TAU } from "./math.js";
-import { HULLS, PIGMENTS } from "./pigments.js";
+import { PIGMENTS } from "./pigments.js";
+import { drawShip, engines, FIRE } from "./ships.js";
+import { MATTER, SKIN } from "./textures.js";
 import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
+import { createAnatomy, DEATH } from "./anatomy.js";
 import { createDrowned } from "./drowned.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
@@ -45,6 +48,63 @@ const GLOWS = {
 
 /** Scenery in front of a star. height and pitch: where the camera flies. */
 const FACING = { size: 0.36, y: 0.52, haze: 0.24, pace: 16, hot: 0.85, pitch: 0.24, height: 58 };
+
+/** What the crust of each star is made of, and its colour once cold. */
+export const CRUSTS = {
+  betelgeuse: { uCrust: MATTER.rust, uSkinTone: [0.42, 0.2, 0.13] },
+  antares: { uCrust: MATTER.copper, uSkinTone: [0.24, 0.34, 0.26] },
+  mira: { uCrust: MATTER.porcelain, uSkinTone: [0.4, 0.36, 0.52] },
+  capella: { uCrust: MATTER.metal, uSkinTone: [0.62, 0.42, 0.16] },
+  algol: { uCrust: MATTER.glass, uSkinTone: [0.16, 0.24, 0.36] },
+  sol: { uCrust: MATTER.cloth, uSkinTone: [0.72, 0.5, 0.2] },
+  vesper: { uCrust: MATTER.bone, uSkinTone: [0.4, 0.38, 0.42] },
+};
+
+/**
+ * How each body comes in, from 1 to 0: what it adds to its height, to its side, to its turn and to its size.
+ * A shape says more than a halo about what one is going to face.
+ */
+const ENTRANCES = {
+  mask: (k, f) => [k * 1.6, Math.sin(k * 5 + f.id) * k, k * k * 7, -0.35 * k],
+  horned: (k) => [k * 3.2, 0, Math.sin(k * 14) * 0.3 * k, 0.25 * k],
+  pilgrim: (k) => [k * 0.9, 0, 0, -0.75 * k],
+  bell: (k) => [k * 2.6, 0, Math.sin(k * 9) * 1.1 * k, 0],
+  lantern: (k) => [k * 2.2, Math.sin(k * 6) * 0.8 * k, k * 0.8, 0],
+  weaver: (k) => [k * 4, 0, k * 3.1, 0],
+  buoy: (k) => [-k * 1.4, 0, Math.sin(k * 10) * 0.6 * k, -0.2 * k],
+  mistress: (k) => [k * 1.2, 0, 0, -0.6 * k * k],
+  quill: (k, f) => [k * 3, k * (f.id % 2 ? 2 : -2), k * 2.4, 0],
+  watcher: (k, f) => [k * 2.4, k * (f.id % 2 ? 3 : -3), k * (f.id % 2 ? -1.4 : 1.4), 0],
+  bearer: (k) => [k * 2, 0, 0, 0.35 * k],
+  thief: (k, f) => [k * 0.8, k * k * (f.id % 2 ? 3 : -3), k * 1.5, -0.3 * k],
+  ferrier: (k) => [-k * 1.2, 0, Math.sin(k * 6) * 0.35 * k, 0],
+  moored: (k) => [k * 1.8, 0, Math.sin(k * 8) * 0.8 * k, 0],
+};
+
+/** How each body falls: turns per second, weight, drift, seconds. The heavy ones sink, the light ones flutter. */
+const FALLS = {
+  mask: [5, 5, 1.2, 0.9],
+  horned: [1.6, 11, 0.3, 1],
+  pilgrim: [0.5, 2.2, 0.8, 1.2],
+  bell: [2.4, 14, 0.2, 1],
+  lantern: [6, 9, 0.6, 0.9],
+  weaver: [3.4, 7, 0.4, 0.9],
+  buoy: [1.2, 8, 0.2, 1],
+  wagon: [0.7, 13, 2.4, 1.1],
+  mistress: [0.4, 3, 0.2, 1.2],
+  quill: [8, 4, 1.6, 0.9],
+  bearer: [0.6, 13, 0.2, 1.1],
+  thief: [4, 6, 1.4, 0.9],
+  ferrier: [0.3, 3.5, 0.3, 1.2],
+  fry: [7, 5, 1, 0.7],
+  eel: [2, 6, 0.6, 1],
+  moored: [1.4, 9, 0.4, 1],
+  echo: [2.6, 9, 2, 1],
+  watcher: [3.2, 10, 1.6, 1.1],
+};
+
+/** Those that the sea takes back. */
+const WET = new Set(["buoy", "thief", "ferrier", "fry", "eel", "moored", "pilgrim", "bell"]);
 
 /** On the way to a star. */
 const ROAD = { size: 0.16, y: 0.64, haze: 0.22, pace: 26, hot: 0.88, pitch: 0.19, height: 58 };
@@ -81,16 +141,16 @@ const SCENES = {
 };
 
 /** Bodies that have no paint of their own: bone, with the light of ashes. */
-const GREY = { hue: HUE.bone, tint: [0.8, 0.76, 0.68], stain: [0.42, 0.38, 0.36], ...GLOWS[HUE.bone] };
+const GREY = { hue: HUE.bone, matter: MATTER.bone, tint: [0.8, 0.76, 0.68], stain: [0.42, 0.38, 0.36], ...GLOWS[HUE.bone] };
 
 /** Light of Algol on her own ship. */
-const OURS = { ...HULLS.ours, glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] };
+const OURS = { glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] };
 
 /** Size of the ship during a fight. Only its heart can be hit. */
-const HULL = 0.94;
+const HULL = 1.18;
 
-/** Nova: burnt bone, red fire. */
-const HERS = { ...HULLS.hers, glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] };
+/** Light of what holds Nova. */
+const HERS = { glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] };
 
 /** Faces, as the shader of the close-up draws them. The right eye of Ilan and Nova is no longer theirs. */
 const PEOPLE = {
@@ -243,6 +303,73 @@ export function createDirector(stage, taste) {
     }
   };
 
+  /** An explosion simulated in Blender, and what it does to the city under it. */
+  const blast = (x, y, size, more = {}) => {
+    // First a throw of black ink, gone in an eighth of a second, then the fire opens inside it.
+    bit(FX.ink, x, y, {
+      w: size * 1.5,
+      h: size * 1.5,
+      a: any(3, -3),
+      life: 0.2,
+      grow: 0.3,
+      hue: HUE.red,
+      power: 1,
+      z: 0.28,
+      wait: more.wait,
+    });
+    bit(FX.burst, x, y, {
+      w: size * 1.75,
+      h: size * 1.75,
+      a: any(0.5, -0.5),
+      life: 0.95,
+      grow: 0.25,
+      hue: HUE.red,
+      power: 1,
+      z: 0.3,
+      ...more,
+    });
+    if (!more.wait) stage.smashes.push([x, y, Math.min(3, size)]);
+  };
+
+  /** A column of water that rises and falls back. */
+  const splash = (x, y, size, more = {}) =>
+    bit(FX.water, x, y + size * 0.55, { w: size * 0.8, h: size, life: 1.1, hue: HUE.pale, power: 0.95, z: -0.6, ...more });
+
+  /** What a blow draws out of each matter. */
+  const graze = (made, x, y, k = 1) => {
+    if (made === MATTER.metal || made === MATTER.rust || made === MATTER.copper)
+      sparks(x, y, 3 * k, 13, { angle: -Math.PI / 2, spread: 3, hue: HUE.gold, size: 0.9, power: 2 });
+    else if (made === MATTER.cloth)
+      bit(FX.smoke, x, y, { w: 0.35 * k, h: 0.35 * k, a: any(TAU), life: 0.45, grow: 1, vy: -1, hue: HUE.bone, power: 0.5 });
+    else if (made === MATTER.glass || made === MATTER.porcelain)
+      for (let i = 0; i < 2 * k; i++)
+        bit(FX.chip, x, y, {
+          w: 0.1,
+          h: 0.07,
+          a: any(TAU),
+          va: any(14, -14),
+          vx: any(6, -6),
+          vy: any(2, -7),
+          fall: 14,
+          life: 0.45,
+          hue: HUE.bone,
+          power: 1.3,
+        });
+    else
+      bit(FX.chip, x, y, {
+        w: 0.09,
+        h: 0.09,
+        a: any(TAU),
+        va: any(9, -9),
+        vx: any(4, -4),
+        vy: any(1, -5),
+        fall: 12,
+        life: 0.4,
+        hue: HUE.bone,
+        power: 0.8,
+      });
+  };
+
   /** A tear of light across the picture. */
   const cut = (x, y, angle, long, wide, more = {}) =>
     bit(FX.cut, x, y, {
@@ -303,8 +430,9 @@ export function createDirector(stage, taste) {
   const stare = (who, life = 0.62, more = {}) => {
     d.gaze = { t: 0, life, set: { ...PEOPLE[who], ...more } };
   };
-  Object.assign(d, { sparks, smoke, cut, lightning, shock, lamp, freeze, tremble, strike, stare, bit });
+  Object.assign(d, { sparks, smoke, cut, lightning, shock, lamp, freeze, tremble, strike, stare, bit, blast, splash });
   const spectacle = createSpectacle(d, stage);
+  const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
 
   // --- What each event shows --------------------------------------------------------------------
@@ -312,11 +440,14 @@ export function createDirector(stage, taste) {
   const shows = {
     ...spectacle.shows,
     ...drowned.shows,
+    ...anatomy.shows,
     fire(e) {
       bit(FX.glow, e.x, e.y, { w: 0.5, h: 0.7, life: 0.06, hue: HUE.pale, power: 0.8 });
     },
-    touch(e) {
-      sparks(e.x, e.y, e.shut ? 2 : 1, 7, { angle: -Math.PI / 2, spread: 2.4, hue: HUE.pale, size: 0.7 });
+    touch(e, w) {
+      sparks(e.x, e.y, 1, 7, { angle: -Math.PI / 2, spread: 2.4, hue: HUE.pale, size: 0.7 });
+      const f = e.shut || any() < 0.4 ? w.foes.find((o) => o.id === e.id) : null;
+      if (f) graze(madeOf(f), e.x, e.y);
     },
     clang(e) {
       if (any() < 0.3) bit(FX.wave, e.x + any(1, -1), e.y - any(1.8), { w: 0.4, h: 0.4, life: 0.2, hue: HUE.bone, grow: 2 });
@@ -341,6 +472,21 @@ export function createDirector(stage, taste) {
       bit(FX.trail, mx, my, { w: l / 2 + 0.6, h: 0.42, a, life: 0.3, hue: HUE.pale, power: 1.5 });
       cut(mx, my, a, l / 2 + 1.4, 0.34, { life: 0.3, power: 1.6 });
       sparks(e.x, e.y, 9, 11, { angle: a + Math.PI, hue: HUE.pale });
+      // The air closes behind it: a wake of ink on both sides.
+      for (const k of [-1, 1])
+        bit(FX.smoke, e.x + e.way[0] * l * 0.35, e.y + e.way[1] * l * 0.35, {
+          vx: -e.way[1] * 3.4 * k,
+          vy: e.way[0] * 3.4 * k,
+          w: 0.9,
+          h: 0.9,
+          a: any(TAU),
+          life: 0.55,
+          drag: 4,
+          grow: 0.8,
+          hue: HUE.pale,
+          power: 0.45,
+          z: -0.4,
+        });
       tremble(0.14, e.way[0] * 0.3, e.way[1] * 0.3);
       if (e.close) {
         shock(e.x, e.y, 0.8);
@@ -354,6 +500,7 @@ export function createDirector(stage, taste) {
       for (let i = 0; i < 6; i++) cut(e.x, e.y, (i / 6) * TAU + any(0.4), any(3.4, 1.6), 0.22, { hue: HUE.pale, life: 0.3, power: 1.7 });
       bit(FX.wave, e.x, e.y, { w: 1.2, h: 1.2, life: 0.4, hue: HUE.pale, grow: 3, power: 1.6, z: 1 });
       chips(e.x, e.y, e.boss ? 9 : 4, e.boss ? 0.7 : 0.4);
+      bit(FX.smoke, e.x, e.y, { w: 1.5, h: 1.5, a: any(TAU), life: 0.6, grow: 0.9, hue: HUE.pale, power: 0.6, z: -0.3 });
       lamp(e.x, e.y, 1.6, [0.9, 1.3, 1.7], 0.3);
       shock(e.x, e.y, e.boss ? 1.5 : 0.8, 2.2);
       tremble(e.boss ? 0.6 : 0.3);
@@ -414,10 +561,12 @@ export function createDirector(stage, taste) {
       cut(e.x, e.y, e.angle + Math.PI / 2 + any(0.5, -0.5), 2.8, 0.3, { hue: hot, life: 0.3, wait: 0.03 });
       sparks(e.x, e.y, 16, 15, { angle: e.angle, spread: 1.3, hue: HUE.bone, size: 1.3 });
       for (let i = 0; i < 4; i++)
-        bit(FX.ink, e.x + any(1, -1), e.y + any(1, -1), {
-          w: any(0.9, 0.3),
-          h: any(0.9, 0.3),
+        bit(FX.chip, e.x + any(1, -1), e.y + any(1, -1), {
+          w: any(0.16, 0.06),
+          h: any(0.12, 0.05),
           a: any(TAU),
+          va: any(12, -12),
+          hue: HUE.bone,
           life: 0.5,
           vx: Math.cos(e.angle) * any(6),
           vy: Math.sin(e.angle) * any(6),
@@ -448,7 +597,7 @@ export function createDirector(stage, taste) {
         shock(cx, cy, 1.6, 2.2);
         lamp(cx, cy, 2, [1, 1.2, 1.4], 0.35);
         sparks(cx, cy, 40, 20, { hue: HUE.bone, size: 1.6 });
-        smoke(cx, cy, 3, 0.9, { hue: HUE.pale, speed: 6, power: 0.5 });
+        blast(cx, cy, 2.4, { hue: HUE.pale });
         tremble(0.8);
         d.speed = 1;
         d.speedAt = [cx, cy];
@@ -503,6 +652,8 @@ export function createDirector(stage, taste) {
     },
     kill(e, w) {
       d.marks.delete(e.id);
+      // A severed limb is still whole: it falls, and can be taken.
+      if (e.kind === "limb") return;
       if (e.boss) return fall(e, w);
       const sharp = ["slash", "blow", "eclipse"].includes(e.how);
       if (e.stone || e.how === "medusa") {
@@ -510,21 +661,27 @@ export function createDirector(stage, taste) {
         smoke(e.x, e.y, 3, 1.2 * e.size, { hue: HUE.bone, power: 0.5 });
       } else {
         const a = sharp ? e.angle + any(0.25, -0.25) : 0;
+        const kind = e.kind === "moon" ? e.look : e.kind;
+        const [spin, drop, drift, life] = FALLS[kind] ?? [1.6, 6, 0.5, 0.9];
         d.halves.push({
-          kind: e.kind === "moon" ? e.look : e.kind,
+          kind,
           x: e.x,
           y: e.y,
           turn: e.turn,
           size: e.size,
           a,
           t: 0,
-          life: sharp ? 0.85 : 0.55,
+          life: sharp ? 0.85 : life,
           sharp,
           v: sharp ? any(2.6, 1.6) : 0,
-          spin: any(1.6, -1.6),
+          spin: sharp ? any(1.6, -1.6) : any() < 0.5 ? spin : -spin,
+          drop,
+          drift: any(drift, -drift),
         });
-        smoke(e.x, e.y, sharp ? 5 : 3, 1.3 * e.size, { speed: 3, hue: enemy() });
-        bit(FX.ink, e.x, e.y, { w: 1.5 * e.size, h: 1.5 * e.size, a: any(TAU), life: 0.45, grow: 0.8, z: -0.4 });
+        const size = 1.55 * (e.size ?? 1);
+        blast(e.x, e.y, sharp ? size * 0.85 : size, { z: sharp ? -0.4 : 0.3 });
+        chips(e.x, e.y, sharp ? 5 : 3, 0.55 * e.size, painted(kind));
+        if (WET.has(e.kind)) splash(e.x, e.y - 1.2, 1.9 * e.size);
       }
       sparks(e.x, e.y, 14, 12, { size: 1.2, hue: enemy() });
       for (let i = 0; i < 6; i++)
@@ -548,7 +705,8 @@ export function createDirector(stage, taste) {
       shock(w.me.x, w.me.y, 1.5, 2);
       sparks(w.me.x, w.me.y, 30, 14, { hue: HUE.bone, size: 1.4 });
       for (let i = 0; i < 7; i++)
-        bit(FX.ink, w.me.x + any(0.8, -0.8), w.me.y + any(0.8, -0.8), { w: any(1, 0.4), h: any(1, 0.4), a: any(TAU), life: 0.6 });
+        chips(w.me.x, w.me.y, 1, 0.35, { matter: MATTER.glass, tint: [0.1, 0.12, 0.16], stain: [0.3, 0.35, 0.4] });
+      blast(w.me.x, w.me.y, 1.3, { hue: HUE.pale });
       d.zoomOut = 0.25;
     },
     veil(e) {
@@ -641,7 +799,9 @@ export function createDirector(stage, taste) {
       tremble(1.1, 0, -0.5);
       shock(e.x, e.y, 1.8, 1.8);
       strike(3);
-      smoke(e.x, e.y, 16, 2.1, { speed: 9, up: 1.5 });
+      smoke(e.x, e.y, 5, 2.1, { speed: 9, up: 1.5 });
+      blast(e.x, e.y, 3);
+      for (const k of [-2, 0, 2]) splash(e.x + k, e.y - 2.5, 3.4 - Math.abs(k) * 0.5, { wait: Math.abs(k) * 0.05 });
       sparks(e.x, e.y, 40, 20, { size: 1.6 });
       for (let i = 0; i < 9; i++) cut(e.x, e.y, (i / 9) * Math.PI + any(0.2), any(5, 2.4), 0.16, { hue: HUE.bone, life: 0.35 });
       d.cityFlash = 1;
@@ -659,7 +819,7 @@ export function createDirector(stage, taste) {
           cut(z.x + Math.cos(a) * 0.7, z.y + Math.sin(a) * 0.7, a, 1.6, 0.3, { hue: HUE.bone, life: 0.3 });
         }
         tremble(0.6);
-        smoke(z.x, z.y, 6, 1.1, { speed: 4 });
+        blast(z.x, z.y, 1.7, { hue: enemy() });
         shock(z.x, z.y, 0.9);
       } else if (z.shape === "poly") {
         z.points.forEach(([x, y], i) => {
@@ -674,6 +834,7 @@ export function createDirector(stage, taste) {
       } else if (z.beam || z.scale || z.shape === "gaze") {
         tremble(z.beam ? 0.6 : 0.9);
         d.cityFlash = z.beam ? 0.8 : 1.4;
+        if (z.beam) for (const k of [0.45, 0.62, 0.8]) stage.smashes.push([mix(z.x, z.x2, k), mix(z.y, z.y2, k), 1.6]);
         if (z.shape === "gaze") strike(3);
         if (z.scale) shock(z.x, 0, 1.4, 2);
       } else if (z.thread) sparks((z.x + z.x2) / 2, (z.y + z.y2) / 2, 6, 6, { hue: HUE.bone });
@@ -706,7 +867,9 @@ export function createDirector(stage, taste) {
       d.rising = e.phase - 1;
       for (let i = 0; i < 14; i++) cut(e.x, e.y, any(TAU), any(9, 4), 0.2, { hue: HUE.bone, life: 0.5, wait: any(0.15) });
       sparks(e.x, e.y, 70, 24, { size: 2 });
-      smoke(e.x, e.y, 14, 2.4, { speed: 9 });
+      for (let i = 0; i < 5; i++)
+        blast(e.x + Math.cos(i * 1.26) * 1.7, e.y + Math.sin(i * 1.26) * 1.7, 1.9, { hue: enemy(), wait: i * 0.05 });
+      stage.smashes.push([e.x, e.y - 3, 3]);
       d.show?.(e.phase === 2 ? "phase2" : "phase3");
     },
     collapse() {
@@ -717,13 +880,14 @@ export function createDirector(stage, taste) {
       shock(e.x, e.y, 2.2, 1.6);
       tremble(1.2);
       sparks(e.x, e.y, 60, 22, { size: 1.8 });
+      blast(e.x, e.y, 3.6, { hue: enemy() });
       d.cityFlash = 1;
     },
   };
 
   /** Death of a boss: a held picture, the last gaze, then the body gives way. */
   const fall = (e, w) => {
-    const life = e.sky ? 4.2 : e.kind === "hand" ? 2.4 : 2.6;
+    const life = e.sky ? DEATH : e.kind === "hand" ? 2.4 : 2.6;
     freeze(0.75);
     strike(1, 3, 2);
     tremble(1.2);
@@ -743,7 +907,8 @@ export function createDirector(stage, taste) {
         speed: 6,
       });
       d.dying = { kind: e.kind, sky: e.sky, x: e.x, y: e.y, t: 0, life, w };
-      for (let i = 0; i < 4; i++)
+      // A star dies in her own way: see anatomy.js. The others break.
+      for (let i = 0; i < 4 && !e.sky; i++)
         d.later(i * 0.42, () => {
           const [x, y] = [e.x + any(1.6, -1.6), e.y + any(1.6, -1.6)];
           shock(x, y, 0.9, 2);
@@ -754,8 +919,9 @@ export function createDirector(stage, taste) {
           d.sound?.("crack");
         });
       d.later(life - 0.55, () => {
-        strike(1, 2);
         d.sound?.("fall");
+        if (e.sky) return;
+        strike(1, 2);
         shock(e.x, e.y, 2.6, 1.3);
         tremble(1.4);
         chips(e.x, e.y, 26, 1.8);
@@ -778,23 +944,7 @@ export function createDirector(stage, taste) {
     if (k >= 1) return void (d.dying = null);
     const j = () => any(0.09, -0.09) * (1 + k * 2);
     if (g.sky) {
-      const last = smooth(0.82, 1, k);
-      stage.discs.push({
-        x: g.x + j(),
-        y: g.y + j(),
-        size: (STARS[g.sky].size / 2.4) * 2.05 * (1 - 0.35 * smooth(0.3, 0.86, k)) * (1 + last * 1.6),
-        look: {
-          uTint: TINTS[g.sky],
-          uOpen: 1.1 - 0.9 * smooth(0.45, 0.8, k),
-          uLook: [0, -0.4],
-          uPupil: 0.03,
-          uCrack: 1 + k * 2,
-          uHot: 1.2 + k,
-          uReach: 1.6 - 1.2 * smooth(0.3, 0.86, k) + last * 3,
-          uBurn: smooth(0.55, 0.98, k),
-          uFade: 1 - smooth(0.93, 1, k),
-        },
-      });
+      anatomy.die(g, (STARS[g.sky].size / 2.4) * 2.05);
       return;
     }
     if (g.kind === "hand") {
@@ -806,24 +956,26 @@ export function createDirector(stage, taste) {
     for (const side of [1, -1]) {
       const open = easeOut(k) * 1.1 * side;
       stage.model(
-        "hull",
+        "nova.hull",
         place(
           [g.x + n[0] * open + j() * 0.4, g.y + n[1] * open - k * k * 2, 0],
           [side * k * 0.6, side * k * 0.9, Math.PI + side * k * 0.7],
           0.95,
         ),
-        { ...HERS, cut: [-n[0], -n[1], 0, side], burn: smooth(0.4, 1, k), seed: 5 },
+        { ...HERS, skin: SKIN.nova, tint: [1, 1, 1], cut: [-n[0], -n[1], 0, side], burn: smooth(0.4, 1, k), seed: 5 },
       );
-      stage.model("scythe", place([g.x + side * (0.4 + k * 2.4), g.y - k * 3 * k + k, 0], [k * 3, 0, Math.PI + side * k * 5], 0.9), {
-        ...HERS,
-        burn: smooth(0.5, 1, k),
-        seed: side,
-      });
     }
+    // The harpoon goes on alone.
+    stage.model("nova.harpoon", place([g.x + 0.4 + k * 2.4, g.y - k * 3 * k + k, 0], [k * 3, 0, Math.PI + k * 5], 0.95), {
+      ...HERS,
+      skin: SKIN.nova,
+      tint: [1, 1, 1],
+      burn: smooth(0.5, 1, k),
+    });
   };
 
   /** Pieces of stone or bone that fly away. */
-  const chips = (x, y, n, size) => {
+  const chips = (x, y, n, size, made) => {
     for (let i = 0; i < n; i++) {
       const a = any(TAU);
       const v = any(9, 2);
@@ -839,10 +991,11 @@ export function createDirector(stage, taste) {
         vy: Math.sin(a) * v + 2,
         spin: any(9, -9),
         tilt: any(9, -9),
-        stone: 1,
+        stone: made ? 0 : 1,
+        made,
       });
     }
-    sparks(x, y, n * 2, 9, { hue: HUE.bone });
+    sparks(x, y, n * 2, 9, { hue: made?.matter === MATTER.metal || made?.matter === MATTER.rust ? HUE.gold : HUE.bone });
   };
 
   /**
@@ -851,6 +1004,12 @@ export function createDirector(stage, taste) {
    */
   d.watch = (w) => {
     for (const e of w.events) shows[e.type]?.(e, w);
+  };
+
+  /** Ends the death of a star at once, for those who have seen it before. */
+  d.skip = () => {
+    if (!d.dying || d.dying.t < 0.25) return;
+    Object.assign(d, { dying: null, scripted: false, barsWanted: 0, stop: 0 });
   };
 
   /**
@@ -887,6 +1046,13 @@ export function createDirector(stage, taste) {
       puppet: null,
       // A flight without danger can be left before its launch has ended.
       flight: null,
+      /** What the hull remembers: what each star became, and the wounds of this night. */
+      memory: d.memory ?? { pacts: {}, scars: 0 },
+      rush: 0,
+      wrecks:
+        fight && !["tunnel", "sol", "chalk"].includes(fight)
+          ? [0, 1, 2, 3].map((i) => ({ x: (i % 2 ? 1 : -1) * any(10, 5), y: i * 10 - 14, side: i % 2 ? 1 : -1, seen: any() }))
+          : null,
       dying: null,
       seized: 0,
     });
@@ -894,81 +1060,32 @@ export function createDirector(stage, taste) {
 
   // --- Drawing of the bodies ---------------------------------------------------------------------
 
-  /**
-   * Draws a ship: hull, scythes and horns grow with the hold of the star.
-   * @param {number[]} at
-   * @param {number[]} turn
-   * @param {number} size
-   * @param {number} form from 1 to 3
-   * @param {object} look
-   * @param {number} beat opening of the scythes
-   */
-  const ship = (at, turn, size, form, look, beat = 0) => {
-    const base = place(at, turn, size);
-    stage.model("hull", base, look);
-    const [wings, horns] = [clamp(form - 1), clamp(form - 2)];
-    for (const k of [1, -1]) {
-      // Splinters that follow the ship without touching it. They open with the hold of the star, and breathe.
-      for (const [x, y, lean, long] of [
-        [0.78, -1.12, 0.16, 0.86],
-        [0.56, 1.02, -0.1, 0.62],
-      ]) {
-        const free = 0.05 * beat + 0.12 * wings;
-        stage.model(
-          "splinter",
-          multiply(base, place([(x + free) * k, y - free * 0.6, 0.04], [0, 0, k * (lean + free * 0.5)], [k * long, long, 1])),
-          look,
-        );
-      }
-      if (wings > 0.02)
-        stage.model(
-          "scythe",
-          multiply(
-            base,
-            place([0.13 * k, 0.25, -0.05], [0, 0, k * (0.75 * (1 - wings) - beat * 0.22)], [k * 0.9 * wings, 0.9 * wings, 0.9]),
-          ),
-          look,
-        );
-      if (horns > 0.02) {
-        stage.model(
-          "horn",
-          multiply(base, place([0.12 * k, 0.75, 0], [0, 0, k * 0.5 * (1 - horns)], [k * 0.9 * horns, 0.9 * horns, 0.9])),
-          look,
-        );
-        stage.model(
-          "scythe",
-          multiply(base, place([0.1 * k, -0.5, -0.1], [0, 0, k * (-0.4 - beat * 0.3)], [k * 0.75 * horns, 0.85 * horns, 0.8])),
-          look,
-        );
-      }
-    }
-  };
+  /** Draws a ship at the time of the picture. See drawShip. */
+  const ship = (who, at, turn, size, look, state = {}) => drawShip(stage, who, at, turn, size, look, { time: d.time, ...state });
   d.ship = ship;
+  d.exhaust = (...a) => exhaust(...a);
 
-  /** Fire behind a ship. */
-  const exhaust = (x, y, size, power, hue, turn = 0) => {
-    const [c, s] = [Math.cos(turn), Math.sin(turn)];
-    for (const [ox, w, h] of [
-      [0, 0.34, 1.5],
-      [-0.2, 0.2, 0.85],
-      [0.2, 0.2, 0.85],
-    ]) {
-      const [lx, ly] = [ox * size, (-1.15 - h * power) * size];
+  /** Fire behind a ship: one flame for each engine, and the white heart of it. */
+  const exhaust = (who, x, y, size, power, turn = 0, bank = 0) => {
+    const [bx, by] = [Math.sin(turn), -Math.cos(turn)];
+    engines(who, [x, y], turn, size, bank).forEach(([ex, ey, wide], i) => {
+      const [w, h] = [0.34 * wide * (0.8 + 0.3 * power), 1.15 * wide * power];
+      stage.fx.add(ex + bx * h * 0.8, ey + by * h * 0.8, -0.1, w, h, Math.PI + turn, 0, FX.flame, 0, FIRE[who], 1.5, i * 0.31);
       stage.fx.add(
-        x + lx * c - ly * s,
-        y + lx * s + ly * c,
-        -0.1,
-        w * size,
-        h * power * size,
-        Math.PI + turn,
+        ex + bx * h * 0.25,
+        ey + by * h * 0.25,
         0,
-        FX.flame,
+        w * 0.7,
+        h * 0.4,
+        turn - Math.PI / 2,
         0,
-        hue,
-        1.1,
-        ox + 0.3,
+        FX.trail,
+        0,
+        FIRE[who],
+        1.1 * power,
+        i * 0.3,
       );
-    }
+    });
   };
 
   /** Occult energy around a body: flames that lick upwards. */
@@ -1044,10 +1161,13 @@ export function createDirector(stage, taste) {
     const m = muscle(w, f, dt);
     const angry = f.raging && !(f.stone > 0) ? 0.035 : 0;
     // The rules keep the true place: only the drawing moves.
+    const [up, side, spin, big] =
+      f.t < 0.75 && ENTRANCES[f.kind] && !w.drill ? ENTRANCES[f.kind](1 - smooth(0, 0.75, f.t), f) : [0, 0, 0, 0];
     const seen = Object.create(f, {
-      x: { value: f.x + m.x + any(angry, -angry) },
-      y: { value: f.y + m.y + any(angry, -angry) },
-      turn: { value: (f.turn || 0) + m.lean },
+      x: { value: f.x + m.x + side + any(angry, -angry) },
+      y: { value: f.y + m.y + up + any(angry, -angry) },
+      turn: { value: (f.turn || 0) + m.lean + spin },
+      size: { value: (f.size ?? 1) * (1 + big) },
     });
     if (f.open > 0 && !f.away) {
       // Open: the guard is down for as long as the arc lasts.
@@ -1078,6 +1198,7 @@ export function createDirector(stage, taste) {
       seed: f.id * 0.137,
       tint: coat.tint,
       stain: coat.stain,
+      matter: coat.matter ?? MATTER.bone,
       glow: own.glow.map((v) => v * heat),
       rim: own.rim,
       coil: m.coil,
@@ -1110,12 +1231,11 @@ export function createDirector(stage, taste) {
     } else if (shape === "mask" || shape === "echo") {
       if (f.away) return;
       if (shape === "echo") {
-        if (!stone) exhaust(f.x, f.y, 0.62, 0.7, HUE.red, Math.PI);
-        ship([f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI + f.turn], 0.62, 1.6, {
-          ...HERS,
+        // An echo has the ship of Nova, seen through blood.
+        if (!stone) exhaust("nova", f.x, f.y, 0.62, 0.7, Math.PI);
+        ship("nova", [f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI + f.turn], 0.62, {
           ...look,
-          tint: HERS.tint,
-          stain: HERS.stain,
+          dye: [1.5, 0.45, 0.4],
           rim: HERS.rim,
         });
         return;
@@ -1157,19 +1277,20 @@ export function createDirector(stage, taste) {
     else if (f.kind === "nova") {
       if (f.away && f.clock < 0.85) return;
       if (!stone) {
-        exhaust(f.x, f.y, 0.95, 1, HUE.red, f.turn + Math.PI);
+        exhaust("nova", f.x, f.y, 0.95, 1, f.turn + Math.PI);
         aura(f.x, f.y, 1.15, 6, HUE.red, 0.8, 0.2);
       }
       ship(
+        "nova",
         [f.x, f.y, 0],
         [0.25, clamp(f.turn * 0.8, -0.7, 0.7), Math.PI + f.turn],
-        0.95,
-        3,
+        1.05,
         { ...HERS, flash: look.flash, stone, seed: 3, coil: look.coil, wear },
-        Math.sin(t * 5) * 0.5 + 0.5,
+        { beat: Math.sin(t * 5) * 0.5 + 0.5, rush: f.state === "cuts" ? 2 : 0 },
       );
       if (f.state === "cuts" || any() < 0.06) lightning(f.x, f.y, 2.2, { life: 0.1 });
-    } else if (STARS[f.kind]) {
+    } else if (f.kind === "limb") anatomy.limb(f, look);
+    else if (STARS[f.kind]) {
       const beat = 1 + Math.sin(t * 2.2) * 0.012 + (f.charge || 0) * 0.05;
       const suck = f.state === "collapse" && f.step < 2 ? smooth(0, 1, f.charge) : 0;
       const wide = (f.size / 2.4) * 2.05;
@@ -1203,6 +1324,8 @@ export function createDirector(stage, taste) {
           uCrack: d.crack,
           uFade: 1 - (f.hidden || 0) * 0.97,
           uTint: stone ? HUE.pale : d.tint,
+          uCrusted: 1,
+          ...CRUSTS[f.kind],
         },
       });
     }
@@ -1258,9 +1381,12 @@ export function createDirector(stage, taste) {
     },
     // The same ship as the player, drawn without light: a hole in the sky with its shape.
     shade(w, f, look) {
-      const dark = { ...look, tint: [0.05, 0.05, 0.055], stain: [0.03, 0.03, 0.035], glow: [1.6, 1.5, 1.3], rim: [0.7, 0.66, 0.58] };
+      const dark = { ...look, dye: [0.12, 0.12, 0.13], glow: [1.6, 1.5, 1.3], rim: [0.9, 0.85, 0.75] };
       aura(f.x, f.y, 1.1, 6, HUE.bone, 0.45, 0.2);
-      ship([f.x, f.y, 0], [0.2, clamp(f.turn * 1.4, -0.8, 0.8), Math.PI + f.turn], HULL, d.form, dark, Math.sin(f.t * 5) * 0.5 + 0.5);
+      ship("ilan", [f.x, f.y, 0], [0.2, clamp(f.turn * 1.4, -0.8, 0.8), Math.PI + f.turn], HULL, dark, {
+        form: d.form,
+        beat: Math.sin(f.t * 5) * 0.5 + 0.5,
+      });
     },
     soul(w, f, look) {
       stage.model("soul", place([f.x, f.y, 0], [Math.sin(f.t * 0.9 + f.id) * 0.5, f.t * 0.5, Math.sin(f.t * 0.7 + f.id) * 0.35], 0.8), {
@@ -1274,8 +1400,8 @@ export function createDirector(stage, taste) {
       stage.signs.add(f.x, f.y, 0.3, 1.25 - k * 0.35, 1.25 - k * 0.35, 0, 0, SIGN.ring, 0, HUE.bone, k, 0.02);
     },
     watcher(w, f, look) {
-      if (!look.stone) exhaust(f.x, f.y, 0.8, 0.9, HUE.gold, Math.PI + f.turn);
-      ship([f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], 0.8, 1.55, { ...look, ...HULLS.watcher });
+      if (!look.stone) exhaust("watcher", f.x, f.y, 0.86, 0.9, Math.PI + f.turn);
+      ship("watcher", [f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], 0.86, look);
     },
     lantern(w, f, look, hue) {
       const sway = Math.sin(f.t * 1.3 + f.id) * 0.16;
@@ -1340,8 +1466,8 @@ export function createDirector(stage, taste) {
   /** Model that breaks when each enemy falls. */
   const HALVES = {
     mask: "mask",
-    echo: "hull",
-    watcher: "hull",
+    echo: "nova.hull",
+    watcher: "watcher.hull",
     horned: "horned",
     pilgrim: "pilgrim",
     finger: "claw",
@@ -1362,11 +1488,19 @@ export function createDirector(stage, taste) {
     moored: "moored",
   };
 
+  /** What a body is made of. */
+  const madeOf = (f) =>
+    CRUSTS[f.kind === "limb" ? (f.star_ ?? f.look) : f.kind]
+      ? CRUSTS[f.kind === "limb" ? (f.star_ ?? f.look) : f.kind].uCrust
+      : ["nova", "echo", "watcher", "shade"].includes(f.kind)
+        ? MATTER.metal
+        : (PIGMENTS[f.kind === "moon" ? f.look : f.kind]?.matter ?? MATTER.bone);
+
   /** Paint kept by the pieces of a body. */
   const painted = (kind) => {
-    const { tint, stain, glow, rim } =
-      (d.tint !== HUE.bone && (PIGMENTS[kind] ?? (kind === "watcher" && { ...GREY, ...HULLS.watcher }))) || GREY;
-    return { tint, stain, glow, rim };
+    const { tint, stain, glow, rim, matter } = (d.tint !== HUE.bone && PIGMENTS[kind]) || GREY;
+    const skin = { echo: SKIN.nova, watcher: SKIN.watcher }[kind];
+    return { tint: skin === undefined ? tint : [1, 1, 1], stain, glow, rim, matter: matter ?? MATTER.bone, skin: skin ?? -1 };
   };
 
   // --- One picture --------------------------------------------------------------------------------
@@ -1374,7 +1508,19 @@ export function createDirector(stage, taste) {
   /** Pushes the particles forward and hands them to the stage. */
   const play = (dt, flow) => {
     const slow = dt * flow;
+    const ship_ = d.passing;
     for (const p of d.bits) {
+      if (ship_ && p.k === FX.smoke) {
+        // The ship opens the smoke it goes through.
+        const [dx, dy] = [p.x - ship_.x, p.y - ship_.y];
+        const l = Math.hypot(dx, dy);
+        if (l < 1.5) {
+          const force = ((1.5 - l) * ship_.v * slow) / (l + 0.3);
+          p.vx += dx * force;
+          p.vy += dy * force;
+          p.va += (dx > 0 ? 1 : -1) * force * 0.3;
+        }
+      }
       if (p.wait > 0) {
         p.wait -= dt;
         continue;
@@ -1401,6 +1547,7 @@ export function createDirector(stage, taste) {
         h.y += h.vy * slow;
         h.vy -= 16 * slow;
         stage.model("shard", place([h.x, h.y, 0.3], [h.tilt * h.t, h.spin * h.t, h.turn], h.size * (1 - easeIn(k))), {
+          ...h.made,
           stone: h.stone,
           seed: h.turn,
         });
@@ -1409,9 +1556,13 @@ export function createDirector(stage, taste) {
       const model = HALVES[h.kind];
       if (!model) continue;
       if (!h.sharp) {
-        stage.model(model, place([h.x, h.y - k * 0.6, 0], [k * 0.8, 0, h.turn], h.size), {
+        // It keeps its own way of falling, trails smoke, and burns away as it goes down.
+        const [x, y] = [h.x + h.drift * h.t, h.y - h.drop * h.t * h.t * 0.5];
+        if (any() < 0.35)
+          bit(FX.smoke, x, y, { w: 0.5 * h.size, h: 0.5 * h.size, a: any(TAU), life: 0.6, grow: 0.8, hue: enemy(), power: 0.6, z: -0.3 });
+        stage.model(model, place([x, y, 0], [k * 0.8, h.drift * k, (h.turn || 0) + h.spin * h.t], h.size), {
           ...painted(h.kind),
-          burn: 0.12 + k * 0.95,
+          burn: Math.max(0, k * 1.25 - 0.2),
           flash: Math.max(0, 0.7 - k * 4),
           seed: h.x,
         });
@@ -1437,6 +1588,34 @@ export function createDirector(stage, taste) {
       }
     }
     d.halves = d.halves.filter((h) => h.t < h.life);
+  };
+
+  /** Cranes and lamps of the drowned quays: they go by between the city and the fight, faster than the first. */
+  const wrecks = (dt) => {
+    if (!d.wrecks) return;
+    for (const m of d.wrecks) {
+      m.y -= (d.pace * 0.16 + 0.4) * dt;
+      if (m.y < -19) Object.assign(m, { y: 19 + any(9), x: any(4) + m.side * any(11, 4.5), seen: any() });
+      if (m.y > 4) continue;
+      const low = m.seen < 0.62 ? "mast" : "lamp";
+      stage.model(
+        low,
+        place(
+          [m.x - (d.cam?.x || 0) * 0.5, m.y, -8.5 - m.seen * 3],
+          [0.5, m.side * 0.5 + m.seen * 2, m.side * 0.04],
+          [m.side * 1.5, 1.4, 1.5],
+        ),
+        {
+          matter: MATTER.rust,
+          tint: [0.34, 0.3, 0.3],
+          stain: [0.3, 0.14, 0.07],
+          glow: look.air.lamp,
+          rim: [0, 0, 0],
+          // They come out of the mist at the height of the roofs: never a crane hanging in the sky.
+          fog: 0.66 + 0.34 * smooth(-3, 4, m.y),
+        },
+      );
+    }
   };
 
   /**
@@ -1470,6 +1649,7 @@ export function createDirector(stage, taste) {
       aimed(w);
       spectacle.draw(w);
       drowned.draw(w, me);
+      anatomy.draw(w, me, dt * flow);
       for (const x of w.shots)
         stage.fx.add(x.x + x.vx * lead, x.y + x.vy * lead, 0.2, 0.62, 0.115, Math.atan2(x.vy, x.vx), 0, FX.trail, 0, HUE.pale, 1.25, x.x);
       for (const o of w.orbs) {
@@ -1484,6 +1664,7 @@ export function createDirector(stage, taste) {
       if (w.me.veil) stage.signs.add(me.x, me.y, 0, 1.35, 1.35, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, 0);
     }
 
+    look.heat = null;
     // The ship -------------------------------------------------------------------------------------
     if (me && !d.hideShip) {
       const possessed = w && w.seized > 0;
@@ -1498,19 +1679,32 @@ export function createDirector(stage, taste) {
       const bank = clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.way?.[0] || 1) * (1 - me.dash / 0.28) * TAU : 0);
       const gone = w?.spells.some((q) => q.id === "absence");
       const look3 = { ...OURS, flash: striking ? 0.18 : 0, ...(me.look || {}) };
-      if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], tint: [0.12, 0.08, 0.2], bump: 0 });
+      if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], dye: [0.9, 0.6, 1.6] });
       const seen = !w || gone || me.safe <= 0 || striking || Math.floor(d.time * 14) % 2 || w.mode !== "fight";
       const size = me.size ?? HULL;
       if (seen && !(w && w.mode === "over")) {
+        // The engines shake the hull, more so when it goes fast.
+        const purr = (0.004 + Math.hypot(me.vx || 0, me.vy || 0) * 0.0009) * (taste.calm ? 0 : 1);
         ship(
-          [me.x, me.y, me.z || 0],
-          [me.pitch ?? clamp((me.vy || 0) * -0.02, -0.4, 0.4), bank, turn],
+          "ilan",
+          [me.x + any(purr, -purr), me.y + any(purr, -purr), me.z || 0],
+          [me.pitch ?? clamp((me.vy || 0) * -0.028, -0.5, 0.5), bank, turn],
           size,
-          d.form,
           look3,
-          0.5 + 0.5 * Math.sin(d.time * 7),
+          {
+            form: d.form,
+            beat: 0.5 + 0.5 * Math.sin(d.time * 7),
+            rush: (d.rush = chase(d.rush ?? 0, me.dash > 0 || striking ? 1 : clamp((me.vy || 0) * 0.05), 16, dt)),
+            pacts: d.memory.pacts,
+            scars: d.memory.scars + (w ? w.tally.hurt : 0),
+            graft: w?.graft && { star: w.graft.star, t: w.graft.t, pulse: w.graft.pulse },
+          },
         );
-        if (!me.pitch) exhaust(me.x, me.y, size, 0.8 + clamp((me.vy || 0) * 0.04, -0.35, 0.6), HUE.pale, turn);
+        const power = 0.8 + clamp((me.vy || 0) * 0.04, -0.35, 0.6) + d.rush * 0.6;
+        if (!me.pitch) {
+          exhaust("ilan", me.x, me.y, size, power, turn, bank);
+          look.heat = { x: me.x, y: me.y - 1.2, size: 0.11, power: 0.5 + 0.5 * power };
+        }
         if (possessed || (w && w.chain > 1))
           aura(me.x, me.y - 0.2, possessed ? 1.7 : 1.15, possessed ? 9 : 5, HUE.pale, possessed ? 1.2 : 0.7, 0.1);
         if (w && w.tier > 0 && !possessed) aura(me.x, me.y - 0.5, 0.55 + 0.22 * w.tier, 3 + w.tier * 2, HUE.gold, 0.45 + 0.2 * w.tier, 0.5);
@@ -1525,16 +1719,24 @@ export function createDirector(stage, taste) {
     for (const g of d.ghosts) {
       g.t += dt;
       if (g.t < g.life)
-        ship([g.x, g.y, -0.3], [0, g.bank || 0, g.turn], HULL, d.form, {
-          tint: g.red ? [0.2, 0.06, 0.05] : [0.1, 0.16, 0.2],
-          glow: g.red ? [1.6, 0.2, 0.1] : [0.5, 0.9, 1.3],
-          rim: g.red ? [1.5, 0.2, 0.1] : [0.7, 1.1, 1.4],
-          ghost: 0.7 * (1 - g.t / g.life),
-          bump: 0,
-        });
+        ship(
+          "ilan",
+          [g.x, g.y, -0.3],
+          [0, g.bank || 0, g.turn],
+          HULL,
+          {
+            dye: g.red ? [0.2, 0.06, 0.05] : [0.1, 0.16, 0.2],
+            glow: g.red ? [1.6, 0.2, 0.1] : [0.5, 0.9, 1.3],
+            rim: g.red ? [1.5, 0.2, 0.1] : [0.7, 1.1, 1.4],
+            ghost: 0.7 * (1 - g.t / g.life),
+          },
+          { form: d.form, rush: 1 },
+        );
     }
     d.ghosts = d.ghosts.filter((g) => g.t < g.life);
     if (d.lidWanted) d.lid = chase(d.lid ?? 0, d.lidWanted, 9, dt);
+    d.passing = me && !d.hideShip ? { x: me.x, y: me.y, v: 2 + Math.hypot(me.vx || 0, me.vy || 0) + (me.dash > 0 ? 40 : 0) } : null;
+    wrecks(dt * flow);
     if (d.dying) agony(dt * (frozen ? 0.18 : 1));
     play(dt, frozen ? 0.18 : w && w.mode === "held" ? 0.12 : 1);
     d.lastBeat = beat;
@@ -1571,6 +1773,24 @@ export function createDirector(stage, taste) {
         aim.y = (w.me.y + 5) * 0.05;
         aim.roll = clamp(-w.me.vx * 0.0022, -0.035, 0.035);
         aim.yaw = w.me.x * 0.012;
+        // It breathes, dives behind a breakthrough, and steps back before a star.
+        if (!taste.calm) {
+          aim.y += Math.sin(d.time * 0.9) * 0.1;
+          aim.zoom += Math.sin(d.time * 0.55) * 0.008;
+        }
+        const facing = w.foes.find((f) => f.star);
+        if (facing) aim.zoom -= 0.03 + 0.05 * (facing.charge || 0);
+        if (w.me.dash > 0) {
+          const [px, py] = [w.me.leap ? w.me.leap.to[0] : w.me.x, w.me.leap ? w.me.leap.to[1] : w.me.y];
+          Object.assign(aim, {
+            x: px * 0.22,
+            y: py * 0.16,
+            pitch: -0.13,
+            zoom: taste.calm ? 1 : 1.13,
+            roll: clamp((px - w.me.x) * -0.03, -0.09, 0.09),
+            speed: 11,
+          });
+        }
         if (w.mode === "held") Object.assign(aim, { zoom: 1.07, speed: 3 });
         else if (w.mode === "strike") {
           const st = w.strike;
@@ -1679,6 +1899,7 @@ export function createDirector(stage, taste) {
       hurt: d.hurt,
       bars: d.bars,
       void: d.voided || 0,
+      rear: w ? (d.day ? 0.4 : 1) : 0,
       day: d.day || 0,
       impact: d.impact[0]?.mode || 0,
       speed: [at[0], at[1], taste.calm ? d.speed * 0.4 : d.speed],
@@ -1875,7 +2096,9 @@ export function createDirector(stage, taste) {
 
   /** Marks, lines of the constellation and the circle that closes. */
   const signs = (w) => {
-    const list = w.mode === "held" ? w.held.links : w.mode === "strike" ? w.strike.links : [];
+    const linked = w.mode === "held" ? w.held.links : w.mode === "strike" ? w.strike.links : [];
+    // Whoever flies beside the ship is the last point of the drawing.
+    const list = linked.length && w.ally ? [...linked, w.ally] : linked;
     for (const f of w.foes) {
       if (!(f.mark > 0) || f.away) continue;
       const k = clamp((d.time - (d.marks.get(f.id) ?? 0)) / 0.22);

@@ -159,6 +159,32 @@ D'autres attendent plus loin dans l'histoire :
 
 Un ennemi juré est plus rapide, plus lourd ou plus rancunier que les autres.
 
+## Les étoiles et leurs membres
+
+Chaque étoile porte trois membres, et chaque membre porte une attaque. Celui qui se lève est celui qui va servir.
+
+- **Trancher** : un membre se marque et se frappe comme un ennemi. Une fois tombé, l'étoile perd cette attaque jusqu'à la fin du combat. Elle accélère un peu, sauf Algol.
+- **Greffer** : le membre tranché flotte neuf secondes. Traverse-le, et il se fixe à ta coque. Il se bat seul, contre 12 points d'emprise, jusqu'à ta prochaine blessure.
+- **Choisir** : une seule greffe à la fois. Tu peux aussi laisser passer le membre et viser l'étoile.
+
+| Greffe | Effet |
+| --- | --- |
+| Côte de Bételgeuse | une vague brûle les tirs et les ennemis proches |
+| Dard d'Antarès | pique l'ennemi le plus proche et le marque |
+| Traîne de Mira | les tirs s'effacent dans ton sillage |
+| Soleils de Capella | deux soleils tournent autour de toi et brûlent tout |
+| Paupière d'Algol | ce qui est devant toi devient pierre |
+
+La mort d'une étoile dure trois secondes. Une touche la passe.
+
+## Voler à deux
+
+Quand l'histoire met Suri ou Nova à tes côtés, elle vole un peu en arrière de toi. Elle ne peut pas être blessée. Ta constellation passe par elle : avec Suri, une frappe rend une vie, une fois toutes les 24 secondes. Avec Nova, elle brise ce qu'elle touche.
+
+## Une coque qui se souvient
+
+Ton vaisseau montre ta partie : une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, une cicatrice par blessure jusqu'au matin. Plus l'emprise monte, plus les panneaux s'ouvrent sur l'oeil d'Algol. Ces marques se voient aussi à l'accueil et ne changent pas tes forces.
+
 ## L'emprise d'Algol
 
 La colonne à droite monte à chaque frappe, moins vite si la frappe est juste. À cent, la bête pilote pendant sept secondes. Elle est invincible et déchire ce qu'elle approche. Elle rend ensuite les commandes et prend une vie, sauf si c'est la dernière.

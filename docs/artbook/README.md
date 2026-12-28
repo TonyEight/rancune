@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les dix-sept planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les dix-neuf planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -77,15 +77,15 @@ Chaque réplique porte une humeur. Elle règle les sourcils, les paupières, les
 
 ![Le vaisseau de verre noir au-dessus de la ville, sous l'étoile](08-vaisseau.webp)
 
-Algol, quand elle accepte de porter quelqu'un. Du verre noir taillé à plat, des arêtes d'acier, une lumière froide à l'intérieur. La lame centrale est fendue et ne tient que par elle.
+Algol, quand elle accepte de porter quelqu'un. Elle a pris la forme de ce qu'il a perdu : un bac de verre noir et ses soixante sièges vides, entre deux longues lames.
 
-## 9. Lisible à 60 pixels
+## 9. La coque se souvient
 
-![Le vaisseau vu de dessus avec ses quatre détails, ses formes et sa silhouette](09-vaisseau-details.webp)
+![Le vaisseau au repos, à moitié ouvert, possédé, puis au bout de trois parties différentes](09-vaisseau-details.webp)
 
-Sur un téléphone, il mesure un ongle. Tout part donc de la silhouette : un H aux pointes tendues. Plus l'emprise d'Algol monte, plus il lui pousse de pointes. Celui de Nova a la même coupe, dans le sang séché.
+En haut, l'emprise monte : les rangées de sièges s'ouvrent comme des paupières, et l'oeil d'Algol regarde. En bas, la même coque au bout de trois parties : quatre étoiles apaisées, quatre dévorées, puis deux choix contraires et une nuit de blessures.
 
-Les deux bandes orange viennent du gilet de secours d'Ilan. C'est la seule partie du vaisseau qui ne soit pas à Algol.
+Les deux bouées orange viennent du bac d'Ilan. C'est la seule partie du vaisseau qui ne soit pas à Algol.
 
 ## 10. Le bestiaire
 
@@ -128,6 +128,18 @@ Ils ont gardé leur métier. Le docker tient encore sa porte, le passeur sa rame
 ![Quinze dépouilles dessinées en grand, chacune sur un disque d'encre cerclé de sa couleur](16-depouilles.webp)
 
 Un ennemi laisse son pouvoir, pas de l'or. Un dessin plein, une couleur, jamais de rouge : à pleine vitesse, ce qui se ramasse ne doit pas ressembler à ce qui blesse.
+
+## 17. Les vaisseaux
+
+![Quatre vaisseaux, en silhouette puis en matière : Ilan, Nova, Suri et les Veilleurs](17-flotte.webp)
+
+Chaque vaisseau est bâti sur ce que son pilote a perdu. Ilan vole dans la coque d'un bac aux soixante sièges vides. Nova a ressoudé une épave avec l'aile d'un autre. Suri garde la lampe de sa clinique et des ailes recousues d'un fil bleu. Les Veilleurs ont tous le même appareil, et la plaque du nom est limée.
+
+## 18. Trancher, puis porter
+
+![Cinq étoiles et leurs trois membres, puis le vaisseau d'Ilan avec chacun de ces membres greffé](18-greffes.webp)
+
+Chaque membre porte une attaque. Tranché, il tombe. Traversé, il se greffe à la coque et se bat pour celui qui l'a coupé, jusqu'à la prochaine blessure.
 
 ---
 

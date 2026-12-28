@@ -21,6 +21,9 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Apprendre en volant** : une courte scène, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
 - **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
 - **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs, dans le sens de ton mouvement. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
+- **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se greffe à ton vaisseau et se bat pour toi.
+- **Voler avec ses décisions** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
+- **Voler à deux** : quand l'histoire met Suri ou Nova à tes côtés, elle devient un point de ta constellation.
 - **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.
 - **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation. Chacun s'essaie dix secondes, sans danger, dès qu'on le trouve.
 - **Changer de réponse à chaque ennemi** : une porte de navire à contourner, un banc à relier d'un seul trait, un voleur à rattraper, un passeur à interrompre avant qu'il relève les morts.
@@ -41,11 +44,11 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 ## L'art book
 
 <p align="center">
-  <a href="docs/artbook/README.md"><img src="docs/artbook/08-vaisseau.webp" width="49%" alt="Le vaisseau de verre noir au-dessus de Port-Sel."></a>
+  <a href="docs/artbook/README.md"><img src="docs/artbook/17-flotte.webp" width="49%" alt="Quatre vaisseaux, en silhouette puis en matière : Ilan, Nova, Suri et les Veilleurs."></a>
   <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
 </p>
 
-Dix-sept planches sur les lettres, les visages, le vaisseau, les ennemis, leurs dépouilles, les étoiles et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
+Dix-neuf planches sur les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
@@ -86,4 +89,4 @@ npm test           # règles, récit, sauvegarde, page livrée, documentation
 
 ## Licence
 
-Le code et les dessins sont sous [licence GNU GPL 3](LICENSE). Les polices Shippori Mincho B1 et Barlow gardent leur licence SIL Open Font, dans `src/fonts/`. Les têtes des personnages partent des données de [MakeHuman](https://github.com/makehumancommunity/makehuman), dans le domaine public (CC0), et sont préparées avec Blender.
+Le code et les dessins sont sous [licence GNU GPL 3](LICENSE). Les polices Shippori Mincho B1 et Barlow gardent leur licence SIL Open Font, dans `src/fonts/`. Les têtes des personnages partent des données de [MakeHuman](https://github.com/makehumancommunity/makehuman), dans le domaine public (CC0), et sont préparées avec Blender. Les vaisseaux, les matières, la fumée, le feu et l'eau sont les nôtres, fabriqués avec Blender.

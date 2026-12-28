@@ -83,7 +83,7 @@ export const HEARS = {
  * Things that the narration names, and the model that shows them. The palm is the grudge named "la Main", with its
  * capital letter: the hand of a person never shows it.
  */
-const THINGS = [
+export const THINGS = [
   [/cloche/i, "bell"],
   [/lanterne|bougie|allum|lampe/i, "lantern"],
   [/bouée|balise/i, "buoy"],
@@ -92,7 +92,7 @@ const THINGS = [
   [/masque/i, "mask"],
   [/\bfils\b|aiguille/i, "weaver"],
   [/\bMains?\b/, "palm"],
-  [/vaisseau|bac\b|coque|ailes/i, "hull"],
+  [/vaisseau|bac\b|coque|ailes/i, "ship"],
   [/lumière|âme|souffle|voix/i, "soul"],
 ];
 

@@ -2,6 +2,24 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 28/12/2026 - Version 3.9.0, des vaisseaux qui se souviennent
+
+### Évolutions
+
+- **Quatre vaisseaux neufs** : Ilan, Nova, Suri et les Veilleurs volent chacun dans ce qu'ils ont perdu. La coque d'Ilan garde la trace de tes décisions et de tes blessures.
+- **Des étoiles à démembrer** : trois membres, une attaque chacun. Tranche, puis traverse ce qui tombe : le membre se greffe à ton vaisseau et se bat pour toi.
+- **Des combats plus vivants** : explosions, fumée, flammes et eau simulées, matières qui s'usent sous les coups, caméra qui plonge et recule.
+- **Voler à deux** : quand l'histoire met Suri ou Nova à tes côtés, elle devient un point de ta constellation. Suri soigne, Nova brise.
+- **Sept morts d'étoiles**, chacune selon sa vraie physique. Une touche passe la scène.
+- Chaque ennemi a sa matière, son entrée, son recul et sa chute. La ville a de l'eau, des rues et des épaves.
+- Les greffes ont leur fiche dans le carnet. Trois conseils expliquent les membres, les greffes et le vol à deux au bon moment.
+- Le jeu choisit seul un rendu allégé quand l'appareil ralentit.
+- Les étoiles gagnent en résistance, pour compenser les attaques qu'elles peuvent perdre. Algol garde la sienne.
+
+### Corrections
+
+- Au premier vol, dépasser le mur sans le percer ne bloque plus la leçon : le mur revient devant le vaisseau.
+
 ## 28/12/2026 - Version 3.8.0, une histoire qui se tient
 
 ### Évolutions

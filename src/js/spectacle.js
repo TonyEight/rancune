@@ -262,8 +262,8 @@ export function createSpectacle(d, stage) {
       });
     },
     slough(s) {
-      d.ship([s.x, s.y, 0], [0, Math.sin(s.t * 3) * 0.3, 0], 0.94, 1.5, {
-        tint: [0.1, 0.2, 0.16],
+      d.ship("ilan", [s.x, s.y, 0], [0, Math.sin(s.t * 3) * 0.3, 0], 0.94, {
+        dye: [0.5, 1.6, 1.1],
         glow: [0.2, 1.8, 1.1],
         rim: [0.1, 0.9, 0.6],
         ghost: 0.75 + 0.2 * Math.sin(s.t * 14),

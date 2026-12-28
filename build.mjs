@@ -11,7 +11,7 @@ import { deflateRawSync, gzipSync } from "node:zlib";
 import { columns } from "./src/js/squeeze.js";
 
 /** Heaviest page allowed, in bytes. Decided for this game on 27/12/2026: see docs/ACCESSIBILITE_SOBRIETE.md. */
-const BUDGET = 4_000_000;
+const BUDGET = 5_000_000;
 
 /** Oldest browsers served. */
 const target = ["chrome111", "firefox115", "safari16.4"];
@@ -68,6 +68,8 @@ const csp = [
 // The models travel folded: see src/js/squeeze.js.
 const models = columns(new Uint8Array(await readFile("src/models/models.bin")));
 const people = await readFile("src/models/people.bin");
+const forge = columns(new Uint8Array(await readFile("src/models/forge.bin")));
+const textures = await readFile("src/models/textures.bin");
 const fold = (b) => `${b.length} ${deflateRawSync(b, { level: 9 }).toString("base64")}`;
 const template = (await readFile("src/index.html", "utf8")).replace(/\n\s*/g, "\n");
 // Function replacements: the bundle may contain "$&"-like sequences.
@@ -80,6 +82,8 @@ const html = template
   .replace("__CSS__", () => style)
   .replace("__MODELS__", () => fold(models))
   .replace("__PEOPLE__", () => fold(people))
+  .replace("__FORGE__", () => fold(forge))
+  .replace("__TEXTURES__", () => textures.toString("base64"))
   .replace("__JS__", () => script);
 const bytes = Buffer.byteLength(html);
 if (bytes > BUDGET) throw new Error(`Budget de poids dépassé : ${bytes} octets pour ${BUDGET} au plus.`);

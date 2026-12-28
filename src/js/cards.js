@@ -8,6 +8,7 @@ import { OATHS } from "./boosts.js";
 import { SHARDS } from "./build.js";
 import { h } from "./dom.js";
 import { GLYPHS } from "./glyphs.js";
+import { GRAFTS, SEVERED } from "./limbs.js";
 import { RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
 
@@ -17,6 +18,7 @@ const FAMILIES = {
   spoil: { name: "Dépouille", from: SPOILS },
   shard: { name: "Éclat", from: SHARDS },
   oath: { name: "Serment", from: OATHS },
+  graft: { name: "Greffe", from: GRAFTS },
 };
 
 /** What each rite does, short enough to be read in the middle of a fight. */
@@ -100,6 +102,15 @@ const CARDS = {
     fast: ["42 % de dégâts en plus, jusqu'au premier coup reçu.", "Si tu te fais rarement toucher."],
     host: ["2 fois plus d'ennemis jurés.", "Si tu veux des dépouilles et que tu es déjà solide."],
   },
+  graft: {
+    betelgeuse: [null, "Colle-toi aux tirs serrés : la vague t'ouvre la place."],
+    antares: [null, "Reste en mouvement, le dard vise seul et marque pour toi."],
+    mira: [null, "Passe devant les tirs, puis reviens dans ton sillage."],
+    capella: [null, "Frôle l'étoile : les deux soleils la touchent sans arrêt."],
+    algol: [null, "Place-toi en face, à distance : la paupière voit large de loin."],
+    sol: [null, "Reste aligné sous l'étoile quand la lumière monte."],
+    vesper: [null, "Fige le temps souvent : tes marques viennent seules."],
+  },
 };
 
 /**
@@ -109,8 +120,15 @@ const CARDS = {
 const written = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 
 /**
+ * How often a graft strikes, and what it costs.
+ * @param {{ every: number }} graft
+ */
+const graftMuch = ({ every }) =>
+  `${every < 0.5 ? "Tout le temps" : `Toutes les ${written(every)} secondes`}, jusqu'à ta prochaine blessure. ${SEVERED.grip} d'emprise à la pose.`;
+
+/**
  * Card of a power.
- * @param {"rite" | "spoil" | "shard" | "oath"} kind
+ * @param {"rite" | "spoil" | "shard" | "oath" | "graft"} kind
  * @param {string} id
  */
 export function cardOf(kind, id) {
@@ -121,7 +139,10 @@ export function cardOf(kind, id) {
     name: power.name,
     hue: power.hue ?? "pale",
     does: kind === "spoil" ? `${power.text}.` : power.text,
-    much: much ?? `${written(power.last)} secondes, ${written(power.last * 1.6)} si elle est renforcée.`,
+    much:
+      kind === "graft"
+        ? graftMuch(power)
+        : (much ?? `${written(power.last)} secondes, ${written(power.last * 1.6)} si elle est renforcée.`),
     when,
   };
 }
@@ -163,7 +184,7 @@ export function drawing(id) {
 
 /**
  * A whole card: name, family, answers, and what can be done with it.
- * @param {"rite" | "spoil" | "shard" | "oath"} kind
+ * @param {"rite" | "spoil" | "shard" | "oath" | "graft"} kind
  * @param {string} id
  * @param {...any} more
  */

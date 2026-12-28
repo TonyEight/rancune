@@ -12,7 +12,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
 - Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
 - Music: `node tools/music.mjs folder [name]` writes each theme of `src/js/scores.js` as an mp3 and counts the clipped samples (`CHROMIUM_PATH` when the browser of Playwright is missing).
-- Models: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification). People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (same modules plus `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
+- Ships, limbs, matters, smoke, fire and water: `PYTHON=python npm run forge -- [work folder]` with `bpy` (Blender 5) rebuilds `forge.bin` and `textures.bin`, about twenty minutes. Mantaflow is broken in the module of Blender until `tools/forge/fluid.py` repairs it: import it first.
+- Models of the enemies: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification). People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (same modules plus `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
 
 ## Done means
 
@@ -35,7 +36,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - A new effect must stay legible: enemy shots are drawn after the ink, red with a black outline whatever the colour of the night. Keep them there.
 - The colour of a place belongs to `airs.js`, the matter of a body to `pigments.js`. If a new colour does not show in the game, look at the ink program first: it once turned every colour into black and bone.
 - Red cuts across a picture are for screens without danger only.
-- In `tools/sculpt.py`, each matter of a hard body is meshed apart: shared points make the light bleed on the glass.
+- The limbs of a star are enemies of kind `limb`: a table indexed by kind must know them. `tests/director.test.mjs` plays every fight in front of a blank stage to catch it.
 - A line of dialogue that describes a rule ("cut the one who stretches the threads") must be true in the rules: nothing checks it.
 - A change of shape in the save needs its conversion in `save.js` and a test on a save of the former version: a game in progress is never lost.
 - Every push needs a new title at the head of `CHANGELOG.md`, documentation included: the hook only renumbers a title that is not on `origin/main` yet. Run `npm test` before pushing, it checks the number.
@@ -49,7 +50,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
 - Ink strokes on skin are straight and all go the same way: bent or level, they read as wrinkles and age the face.
 - Blending is off while faces are drawn: the alpha of their colour carries the matter for the ink.
-- The build refuses a page over 4 MB. Make room first; raising the limit is the owner's decision.
+- The build refuses a page over 5 MB. Make room first; raising the limit is the owner's decision.
 - Prettier breaks `src/index.html`: format with `npx prettier@3 --write` on scripts and styles only.
 
 ## Settled decisions
@@ -70,11 +71,13 @@ Reopen one only for a new fact, and name that fact.
 - Breakthrough, 28/12/2026: the direction of the movement decides, and the automatic target only serves whoever does not move.
 - Powers, 28/12/2026: one card for all of them, in `cards.js` (effect, how much, when). The notebook never shows what is left to find.
 - Music, 28/12/2026: one theme per star, sixty seconds at least without a repeat, and the next part comes with a wave or a phase. The owner found a loop of fifteen seconds monotonous.
-- Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act, a ship of black glass. The owner found the former picture monotonous and the bone ship soft.
+- Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act. The owner found the former picture monotonous and the bone ship soft.
+- Ships, 28/12/2026: each one is built on what its pilot has lost, and the hull of Ilan carries every decision of the player. Recognisable by its black shape alone.
+- Limbs, 28/12/2026: three per star, one attack each. Cutting removes the attack, flying through grafts it until the next wound. One graft at a time, no new gesture. An ally cannot be hurt.
 - Spoils, 28/12/2026: they act as soon as they are taken and nothing is stored. The way an enemy falls decides what it leaves: embers for needles, the spoil for a constellation, a stronger one for a riposte. Three effects at most, never red. Masks and horned ones stay under 35 % of the ordinary enemies.
 - The art book never shows the last two nights: no `ash` nor `noon` air, no spoil of an enemy that only lives there.
 - Faces, 27/12/2026: the heads start from MakeHuman (public domain, CC0) and are prepared in Blender, at the request of the owner, who found the ones sculpted by formulas erratic and Nova not feminine. Real proportions first, then one exaggerated feature per person. Only its data, never its code (AGPL). The owner approved the result in 3.4.0, ink of the emotions included: it is the reference for a new face.
-- Everything is drawn and synthesised by the page: no image and no audio file. It is what keeps the picture in one hand and the weight low.
+- Everything is drawn and synthesised by the page. No audio file, and the only pictures are matters and simulations made here with Blender (`textures.bin`), since 28/12/2026, at the request of the owner.
 - No runtime dependency, no measurement of the player, no compulsory account. One other site is allowed since 27/12/2026, at the request of the owner: the Google Drive of the player, only if `site.json` carries an identifier and only when the player asks. Never a server of ours, never a wider right than `drive.appdata`, never a client secret in the repository.
 - The version number is computed at each commit by `hooks/pre-commit`, from the share of code changed since `origin/main`: never write it by hand. `npm install` enables the hook.
 

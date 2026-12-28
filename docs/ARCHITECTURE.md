@@ -18,6 +18,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `counter.js` | le moment avant chaque attaque, la riposte, la dernière rage |
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
+| | `limbs.js` | les membres des étoiles, les greffes, Suri et Nova en vol |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
 | | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
 | | `practice.js` | le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
@@ -31,6 +32,9 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
 | | `spectacle.js` | rites, braises, âmes |
+| | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
+| | `ships.js` | les quatre vaisseaux et ce que la coque d'Ilan garde de la partie |
+| | `textures.js` | ouvre les matières et les simulations rangées dans la page |
 | | `drowned.js` | l'équipage noyé, les dépouilles et leurs effets |
 | | `glyphs.js` | le dessin de chaque dépouille, pour le combat et pour l'affichage |
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
@@ -61,12 +65,12 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 ## Une image, étape par étape
 
 1. Le ciel, la ville et l'étoile se dessinent avec les couleurs du lieu (`airs.js`).
-2. Les visages et les modèles s'éclairent. Un visage projette d'abord ses ombres sur lui-même : nez, mèches, lunettes. Les ennemis et les vaisseaux sont sculptés par `tools/sculpt.py` à partir de formules, puis allégés. Les personnages ont leur propre chaîne, décrite plus bas.
+2. Les visages et les modèles s'éclairent. Un visage projette d'abord ses ombres sur lui-même : nez, mèches, lunettes. Les ennemis sont sculptés par `tools/sculpt.py` à partir de formules, puis allégés. Les vaisseaux et les personnages ont leur propre chaîne, décrite plus bas. Chaque corps reçoit une matière, avec son relief, son usure et ses reflets.
 3. Les effets s'ajoutent : flammes, fumée, coupures.
 4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Un impact ne garde que deux tons.
 5. Les signes utiles au jeu (tirs ennemis, marques, dangers) se posent après l'encre pour rester lisibles.
 
-Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.
+Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Aux paliers bas, les programmes de dessin passent au rendu allégé (`uLite`) : matière sans relief, moins de fumée. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.
 
 ## Une attaque, étape par étape
 
@@ -86,6 +90,22 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 1. `scores.js` décrit chaque morceau : ses parties, leur ordre, sa mélodie. Un tambour est une ligne de "X" et de points.
 2. `music.js` joue une mesure d'avance. `turn()` demande la partie suivante : elle arrive à la mesure qui suit, sans couper une note.
 3. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
+
+## Un vaisseau, une matière, une fumée : de Blender au jeu
+
+1. `npm run forge` enchaîne tout (`tools/forge/make.py`). Il faut le module `bpy` de Blender 5, et vingt minutes environ.
+2. `matters.py` calcule huit matières : couleur, relief, usure, brillance. `ships.py` et `limbs.py` modélisent vaisseaux et membres pièce par pièce, puis gravent leurs détails dans une image.
+3. `books.py` simule fumée, feu, encre et eau avec le simulateur de fluides de Blender, Mantaflow, puis range chaque simulation en planche d'images.
+4. `pack.py` écrit `forge.bin` (les corps) et `textures.bin` (les images).
+
+**Le défaut de Mantaflow** : le module Python de Blender charge le simulateur avant que ses grilles aient hérité de leurs méthodes. Le premier calcul s'arrête sur `setConst`. `fluid.py` crée un petit domaine d'amorce, puis reconstruit le simulateur une fois l'héritage en place.
+
+## Un membre, étape par étape
+
+1. `hold()` (`limbs.js`) fait pousser trois membres autour de l'étoile. Chacun est un ennemi ordinaire de la sorte `limb` : il se marque, se relie et se frappe avec les mêmes règles.
+2. `sever()` le détache. `left()` retire son attaque de celles que l'étoile peut choisir.
+3. `graft()` le fixe au vaisseau. Il agit seul jusqu'à la prochaine blessure.
+4. `anatomy.js` dessine tout cela. La partie garde les greffes connues, et `ships.js` dessine la coque d'après les décisions.
 
 ## Un visage, de MakeHuman au jeu
 
@@ -123,7 +143,9 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **L'icône** : `mark.js`, puis `node tools/icons.mjs`.
 - **Une lettre qui manque dans une police** : `tools/fonts.py`.
 - **Une musique** : `scores.js`. `node tools/music.mjs dossier [nom]` l'écrit en fichier mp3 et compte les échantillons saturés. Les tests refusent un thème de combat qui se répète avant soixante secondes.
-- **Un modèle** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
+- **Un ennemi en volume** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
+- **Un vaisseau, une matière, une fumée** : `tools/forge/`, puis `npm run forge`.
+- **Un membre ou une greffe** : ses nombres dans `limbs.js`, sa fiche dans `cards.js`, son dessin dans `anatomy.js`. Lancer ensuite les robots.
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
 - **Une expression** : `MOODS` (`faces.js`) pour les muscles et pour l'encre (`weary` sous les yeux et dans l'ombre, `gloom` sur le front, `flush` sur les joues), `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
 - **Un personnage** : ses traits dans `PEOPLE` (`tools/people.py`), ses cheveux et ses vêtements dans `tools/wardrobe.py`, ses couleurs dans `LOOKS` (`faces.js`). Puis `MAKEHUMAN=dossier npm run people -- nom`, environ trois minutes pour tout le monde. Il faut une copie de MakeHuman et le module `bpy` de Blender : les commandes sont en tête du fichier.
@@ -142,6 +164,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |
 | Des têtes tirées de MakeHuman, préparées dans Blender | des proportions justes, demandées par le propriétaire après un premier essai sculpté par formules | refaire un visage demande ces deux outils. Jouer ou assembler la page n'en demande aucun |
+| Matières et fumées calculées dans Blender | un relief et une physique que le navigateur ne peut pas calculer en direct | 1,4 Mo de plus dans la page, et Blender pour les refaire |
+| Des membres qui sont des ennemis comme les autres | aucune règle ni aucun geste à apprendre | chaque liste d'ennemis doit connaître la sorte `limb` |
 | Aucune bibliothèque dans la page | rien à mettre à jour, rien d'inconnu dans le fichier | le moteur de dessin est à notre charge |
 
 ## La sauvegarde

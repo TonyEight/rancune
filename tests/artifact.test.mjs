@@ -35,7 +35,7 @@ test("one page, locked by its CSP, without any remote address", () => {
   assert.match(csp, /connect-src 'self'(;| https:\/\/www\.googleapis\.com;)/);
   assert.equal(html.match(/\bfetch\(/g).length, 1, "a single place speaks to the network");
   assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|XMLHttpRequest|WebSocket|sendBeacon/.test(html));
-  assert.ok(Buffer.byteLength(html) < 4_000_000, "budget de poids : 4 Mo");
+  assert.ok(Buffer.byteLength(html) < 5_000_000, "budget de poids : 5 Mo");
 });
 
 test("house typography: plain dashes, quotes and dots, no ampersand between words", async () => {

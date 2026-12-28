@@ -248,6 +248,23 @@ export function createAudio(levels) {
     moons: () => [0, 1, 2, 3, 4, 5, 6].forEach((i) => play("mark", { gain: 0.2, note: note(i) - 12, wait: i * 0.05, wet: 0.7 })),
     collapse: () => play("breath", { gain: 1, rate: 0.32, wet: 0.6 }),
     burst: () => (play("impact", { gain: 1, rate: 0.6, wet: 0.8 }), play("beam", { gain: 0.8, rate: 0.7 })),
+    sever: (e) => (
+      play("break", { gain: 0.8, rate: 0.8, pan: side(e), wet: 0.6 }),
+      play("slash", { gain: 0.8, rate: 0.6, wet: 0.5 }),
+      play("choir", { gain: 0.45, note: -9, wet: 0.9 })
+    ),
+    graft: () => (
+      play("roar", { gain: 0.5, rate: 1.1, wet: 0.6 }),
+      play("wire", { gain: 0.5, note: -7, wet: 0.8 }),
+      play("lock", { gain: 0.5, wait: 0.12 })
+    ),
+    torn: () => play("break", { gain: 0.6, rate: 1.2, wet: 0.4 }),
+    wield: (e) => play(e.star === "sol" || e.star === "algol" ? "beam" : "impact", { gain: 0.3, rate: 1.5, wet: 0.4 }),
+    prick: (e) => play("slash", { gain: 0.16, rate: 1.9, pan: side(e), every: 0.2 }),
+    lend: (e) =>
+      e.who === "nova"
+        ? play("slash", { gain: 0.9, rate: 0.6, wet: 0.5 })
+        : [0, 2, 4].forEach((n, i) => play("bell", { gain: 0.35, note: note(n), wait: i * 0.05, wet: 0.8 })),
     // Each rite has its own voice: a note of the scale, and the matter it is made of.
     rite: (e) => {
       const n = Object.keys(RITES).indexOf(e.id);

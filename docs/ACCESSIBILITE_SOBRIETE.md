@@ -10,7 +10,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire.
 - Les secousses se dosent de zéro au maximum. Les vibrations se coupent dans les réglages, et aucune information n'en dépend.
 - Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite.
-- "Réduire les éclats" retire aussi les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.
+- La mort d'une étoile se passe d'une touche. "Réduire les éclats" retire aussi l'air qui tremble, la caméra qui plonge et les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.
 - L'expression d'un visage n'est jamais la seule source d'une information : le texte la porte toujours.
 - Trois façons de jouer : pouce, souris, clavier, avec une sensibilité réglable pour chacune.
 - Les gestes s'apprennent sans limite de temps et sans rien perdre. Les consignes suivent la façon de jouer, deviennent plus précises après deux essais manqués, et le premier vol se refait à volonté.
@@ -32,21 +32,33 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 4 Mo, contrôle fait à chaque assemblage. Cette limite a été relevée par rapport à Heure de perm (310 Ko) à la demande du propriétaire, pour un jeu en 3D temps réel. La version livrée pèse environ 3,4 Mo, soit 2,4 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
+La page ne peut pas dépasser 5 Mo, contrôle fait à chaque assemblage. Le propriétaire a relevé cette limite deux fois : de 310 Ko (Heure de perm) à 4 Mo pour un jeu en 3D, puis à 5 Mo pour les matières et les effets fabriqués dans Blender. La version livrée pèse environ 4,6 Mo, soit 3,3 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
 
 | Contenu | Poids approximatif |
 | --- | --- |
-| Modèles et visages, rangés et compressés | 2,4 Mo |
+| Modèles, vaisseaux et visages, rangés et compressés | 2,7 Mo |
+| Matières, fumée, feu et eau, en images compressées | 1,4 Mo |
 | Programme, récit, dessin et musique compris | 420 Ko |
 | Polices | 60 Ko |
 
 ### Ce qui est en place
 
-- Aucune image ni aucun fichier son : tout est dessiné et calculé sur l'appareil.
+- Aucun fichier son, et aucune image toute faite d'un combat : la page transporte des matières et des simulations, l'appareil dessine le reste.
 - Une seule page à charger. Ensuite, une question à son propre site pour savoir s'il existe une version plus récente, au plus toutes les dix minutes. Aucune mesure d'audience, aucun compte obligatoire. Le seul autre site possible est le Google Drive du joueur, s'il le demande : un fichier de quelques Ko.
 - Le dessin s'arrête en pause et quand la page est cachée. Le son aussi.
-- La finesse du dessin baisse sur un appareil lent.
+- La finesse du dessin baisse sur un appareil lent. Le jeu passe alors seul au rendu allégé : moins de relief, moins de fumée, aucune règle changée.
 - L'art book et les captures restent dans le dépôt : le joueur ne les télécharge jamais avec le jeu, à part les deux images de la fiche d'installation.
+
+### Le coût d'une image
+
+Neuf scènes de combat, comparées à la version 3.8.0 sur une machine sans carte graphique. Ces chiffres comparent deux versions et ne disent rien de la fluidité sur un téléphone.
+
+| Format | Rendu complet | Rendu allégé |
+| --- | --- | --- |
+| Téléphone | -7 % | -13 % |
+| Ordinateur | -1 % | -16 % |
+
+Les scènes les plus chères en grand format sont la mêlée de dix ennemis (+20 %) et Algol (+15 %).
 
 ### Ce qui manque
 

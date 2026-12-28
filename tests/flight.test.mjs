@@ -144,3 +144,14 @@ test("the trial names the rite and gives the words of its card", () => {
   assert.equal(wordsOf(w, "touch").name, cardOf("rite", "swarm").name);
   assert.equal(wordsOf(w, "touch").count, "10 s");
 });
+
+test("whoever went past the wall without piercing finds it ahead again", () => {
+  const w = newLesson({});
+  Object.assign(w.drill, { i: LESSONS.indexOf("pierce"), rest: 0 });
+  w.me.y = 7;
+  run(w, 1);
+  assert.ok(w.me.y > w.drill.wall, "the ship starts beyond the wall");
+  run(w, 11 * 60);
+  assert.ok(w.me.y < w.drill.wall, "the wall is ahead again");
+  assert.equal(gesture(w), "pierce");
+});

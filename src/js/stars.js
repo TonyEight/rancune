@@ -6,6 +6,7 @@
  * strikes noon. Vesper knows the player: she closes figures, and calls their own rites by their name.
  */
 import { crown, fan } from "./foes.js";
+import { hold, left, LIMB } from "./limbs.js";
 import { chase, clamp, TAU } from "./math.js";
 import { RITES } from "./rites.js";
 import { between, orb, say, spawn, threat, toward } from "./world.js";
@@ -113,6 +114,8 @@ export const STARS = {
       ["figure", "mirror", "regard", "collapse", "mirror"],
     ],
   },
+  /** One of the three limbs of a star. It carries an attack: see limbs.js. */
+  limb: { ...LIMB, limb: true },
   /** A body bound to a star: mask, vertebra, sting, sun or echo. */
   moon: { life: 125, r: 0.7, xp: 6, size: 0.85, share: 0.24, limb: true, embers: 2 },
 };
@@ -514,14 +517,14 @@ const ORBITS = {
  * @param {number} dt
  */
 export function actStar(w, s, dt) {
-  if (s.kind === "moon") return;
+  if (s.kind === "moon" || s.kind === "limb") return;
   const law = STARS[s.kind];
-  s.clock += dt * Math.sqrt(w.hard);
+  s.clock += dt * Math.sqrt(w.hard) * (s.fury ?? 1);
   s.phase ??= 1;
   s.lid ??= 0;
   s.state ??= "wake";
   s.next ??= () => {
-    const list = law.acts[s.phase - 1];
+    const list = left(s, law.acts[s.phase - 1]);
     go(s, list[(s.turnOf = (s.turnOf ?? -1) + 1) % list.length]);
   };
   const share = s.life / s.full;
@@ -563,6 +566,8 @@ export function actStar(w, s, dt) {
     m.turn = law.look === "vertebra" ? Math.atan2(y - m.y || 0.01, x - m.x || 0.01) : 0;
     [m.x, m.y, m.away] = [x, y, !!s.away];
   }
+
+  hold(w, s, dt);
 
   s.shut = s.state === "closed" || s.state === "wake";
   s.lid = chase(s.lid, s.shut ? 0 : 1, 6, dt);

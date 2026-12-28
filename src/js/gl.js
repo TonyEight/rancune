@@ -33,7 +33,7 @@ export function program(gl, vertex, fragment, attributes = []) {
     [gl.FRAGMENT_SHADER, fragment],
   ]) {
     const s = gl.createShader(type);
-    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${source}`);
+    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DArray;\n${source}`);
     gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
     gl.attachShader(p, s);
@@ -62,7 +62,7 @@ export function set(gl, u, values) {
     if (typeof v === "number") gl.uniform1f(at, v);
     else if (v.unit !== undefined) {
       gl.activeTexture(gl.TEXTURE0 + v.unit);
-      gl.bindTexture(gl.TEXTURE_2D, v.texture);
+      gl.bindTexture(v.stack ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D, v.texture);
       gl.uniform1i(at, v.unit);
     } else if (v.length === 16) gl.uniformMatrix4fv(at, false, v);
     else if (v.length === 12) gl.uniform1fv(at, v);
@@ -221,35 +221,37 @@ export function loadModels(gl, data) {
   const size = new DataView(data).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)));
   const models = {};
-  for (const [name, [scale, start, vertices, triangles]] of Object.entries(head)) {
+  for (const [name, [scale, start, vertices, triangles, wide = 12]] of Object.entries(head)) {
     const at = 4 + size + start;
     models[name] = {
-      ...mesh(gl, new Uint8Array(data, at, vertices * 12), new Uint8Array(data, at + vertices * 12, triangles * 6)),
+      ...mesh(gl, new Uint8Array(data, at, vertices * wide), new Uint8Array(data, at + vertices * wide, triangles * 6), wide),
       scale,
       count: triangles * 3,
-      rows: new DataView(data, at, vertices * 12),
+      rows: new DataView(data, at, vertices * wide),
     };
   }
   return models;
 }
 
 /**
- * One model: 12 bytes per vertex (position, shade, glow, normal).
+ * One model: 12 bytes per vertex (position, shade, glow, normal, matter), and 4 more for its place on a skin.
  * @param {WebGL2RenderingContext} gl
  * @param {Uint8Array} vertices
  * @param {Uint8Array} indices
+ * @param {number} wide bytes of a vertex
  */
-function mesh(gl, vertices, indices) {
+function mesh(gl, vertices, indices, wide) {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-  gl.vertexAttribPointer(0, 3, gl.SHORT, true, 12, 0);
-  gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, true, 12, 6);
-  gl.vertexAttribPointer(2, 4, gl.BYTE, true, 12, 8);
-  for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
+  gl.vertexAttribPointer(0, 3, gl.SHORT, true, wide, 0);
+  gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, true, wide, 6);
+  gl.vertexAttribPointer(2, 4, gl.BYTE, true, wide, 8);
+  if (wide > 12) gl.vertexAttribPointer(3, 2, gl.UNSIGNED_SHORT, true, wide, 12);
+  for (let i = 0; i < (wide > 12 ? 4 : 3); i++) gl.enableVertexAttribArray(i);
   gl.bindVertexArray(null);
   return { vao };
 }

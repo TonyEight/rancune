@@ -6,7 +6,10 @@
  * because browsers of 2022 have WebGL 2 but no way to unzip.
  */
 
-/** Columns of bytes of a vertex: three numbers of two bytes, then six of one. */
+/**
+ * Columns of bytes of a vertex: three numbers of two bytes, then six of one. A model that wears a skin has four more,
+ * the place on the skin, in two numbers of two bytes.
+ */
 const COLUMNS = 12;
 
 /** Smallest step kept in a position: a thirteenth bit would be thinner than the pen. */
@@ -24,7 +27,7 @@ const zig = (v) => ((v << 1) ^ (v >> 15)) & 0xffff;
 const zag = (v) => (v >>> 1) ^ -(v & 1);
 
 /**
- * Reads the header: [scale, first byte, vertices, triangles] for each model.
+ * Reads the header: [scale, first byte, vertices, triangles, bytes of a vertex when they are not twelve] for each model.
  * @param {Uint8Array} bytes
  */
 const heading = (bytes) => {
@@ -70,25 +73,32 @@ function walk(tri, count) {
 export function columns(bytes) {
   const [at, head] = heading(bytes);
   const parts = [bytes.subarray(0, at)];
-  for (const [, start, nv, nt] of Object.values(head)) {
-    const rows = bytes.subarray(at + start, at + start + nv * COLUMNS);
-    const tri = new Uint16Array(bytes.slice(at + start + nv * COLUMNS, at + start + nv * COLUMNS + nt * 6).buffer);
+  for (const [, start, nv, nt, wide = COLUMNS] of Object.values(head)) {
+    const rows = bytes.subarray(at + start, at + start + nv * wide);
+    const tri = new Uint16Array(bytes.slice(at + start + nv * wide, at + start + nv * wide + nt * 6).buffer);
     const { out, points } = walk(tri, nv);
     const view = new DataView(rows.buffer, rows.byteOffset, rows.length);
-    const flat = new Uint8Array(nv * COLUMNS + nt * 6);
-    const last = new Int32Array(COLUMNS);
+    const flat = new Uint8Array(nv * wide + nt * 6);
+    const last = new Int32Array(wide);
     points.forEach((v, i) => {
       for (let k = 0; k < 3; k++) {
-        const p = Math.round(view.getInt16(v * COLUMNS + k * 2, true) / STEP);
+        const p = Math.round(view.getInt16(v * wide + k * 2, true) / STEP);
         const d = zig(p - last[k]);
         last[k] = p;
         flat[k * 2 * nv + i] = d & 255;
         flat[(k * 2 + 1) * nv + i] = d >> 8;
       }
       for (let k = 6; k < COLUMNS; k++) {
-        const b = rows[v * COLUMNS + k];
+        const b = rows[v * wide + k];
         flat[k * nv + i] = b - last[k];
         last[k] = b;
+      }
+      for (let k = COLUMNS; k < wide; k += 2) {
+        const p = Math.round(view.getUint16(v * wide + k, true) / STEP);
+        const d = zig(p - last[k]);
+        last[k] = p;
+        flat[k * nv + i] = d & 255;
+        flat[(k + 1) * nv + i] = d >> 8;
       }
     });
     let high = 0;
@@ -96,8 +106,8 @@ export function columns(bytes) {
       // How far back a point is, counted from the newest one: small numbers, mostly.
       const back = high - v;
       if (v === high) high++;
-      flat[nv * COLUMNS + i] = back & 255;
-      flat[nv * COLUMNS + nt * 3 + i] = back >> 8;
+      flat[nv * wide + i] = back & 255;
+      flat[nv * wide + nt * 3 + i] = back >> 8;
     });
     parts.push(flat, new Uint8Array(-flat.length & 3));
   }
@@ -113,17 +123,21 @@ export function rows(bytes) {
   const [at, head] = heading(bytes);
   const whole = bytes.slice();
   const out = new DataView(whole.buffer);
-  for (const [, start, nv, nt] of Object.values(head)) {
+  for (const [, start, nv, nt, wide = COLUMNS] of Object.values(head)) {
     const from = at + start;
-    const last = new Int32Array(COLUMNS);
+    const last = new Int32Array(wide);
     for (let i = 0; i < nv; i++) {
       for (let k = 0; k < 3; k++) {
         last[k] += zag(bytes[from + k * 2 * nv + i] | (bytes[from + (k * 2 + 1) * nv + i] << 8));
-        out.setInt16(from + i * COLUMNS + k * 2, Math.max(-32767, Math.min(32767, last[k] * STEP)), true);
+        out.setInt16(from + i * wide + k * 2, Math.max(-32767, Math.min(32767, last[k] * STEP)), true);
       }
-      for (let k = 6; k < COLUMNS; k++) whole[from + i * COLUMNS + k] = last[k] = (last[k] + bytes[from + k * nv + i]) & 255;
+      for (let k = 6; k < COLUMNS; k++) whole[from + i * wide + k] = last[k] = (last[k] + bytes[from + k * nv + i]) & 255;
+      for (let k = COLUMNS; k < wide; k += 2) {
+        last[k] += zag(bytes[from + k * nv + i] | (bytes[from + (k + 1) * nv + i] << 8));
+        out.setUint16(from + i * wide + k, Math.min(65535, last[k] * STEP), true);
+      }
     }
-    const list = from + nv * COLUMNS;
+    const list = from + nv * wide;
     let high = 0;
     for (let i = 0; i < nt * 3; i++) {
       const v = high - (bytes[list + i] | (bytes[list + nt * 3 + i] << 8));

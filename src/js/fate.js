@@ -247,7 +247,7 @@ export const asks = (star) => star in HEIRLOOMS;
  * @param {object} save
  */
 export function openNight(save) {
-  Object.assign(save, { hours: hoursOf(save.night, save.cycle), lives: null, grip: 0, step: "opening", place: null });
+  Object.assign(save, { hours: hoursOf(save.night, save.cycle), lives: null, grip: 0, scars: 0, step: "opening", place: null });
   save.best.night = Math.max(save.best.night, save.night);
 }
 

@@ -34,6 +34,9 @@ const own = await readFile(new URL("artbook.css", import.meta.url), "utf8");
 
 const studio = await build({ entryPoints: [new URL("artbook.js", import.meta.url).pathname], bundle: true, write: false, format: "iife" });
 const people = (await readFile(new URL("src/models/people.bin", root))).toString("base64");
+const [forge, textures] = await Promise.all(
+  ["forge", "textures"].map(async (n) => (await readFile(new URL(`src/models/${n}.bin`, root))).toString("base64")),
+);
 const models = (await readFile(new URL("src/models/models.bin", root))).toString("base64");
 
 const path = ["/opt/pw-browsers/chromium"].find((p) => existsSync(p));
@@ -44,8 +47,12 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1800, height: 1200 } });
 page.on("pageerror", (e) => console.error(e.message));
 await page.setContent(`<!doctype html><html lang="fr"><style>${fonts.join("")}${letters}${own}</style><main></main>`);
-await page.addScriptTag({ content: `window.MODELS="${models}";window.PEOPLE="${people}"` });
+await page.addScriptTag({
+  content: `window.MODELS="${models}";window.PEOPLE="${people}";window.FORGE="${forge}";window.TEXTURES="${textures}"`,
+});
 await page.addScriptTag({ content: studio.outputFiles[0].text });
+// The pictures of the matters are unpacked by the browser before the first plate.
+await page.evaluate(() => window.studio.ready);
 
 const only = process.argv.slice(2);
 for (const [name, plate] of Object.entries(PLATES)) {

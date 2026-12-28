@@ -9,7 +9,8 @@ import { GLYPHS } from "./glyphs.js";
 import { FACE, FACE_DEPTH } from "./faces.js";
 import { loadPeople } from "./people.js";
 import { batch, glyphTexture, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
-import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY } from "./shaders.js";
+import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY, WATER } from "./shaders.js";
+import { loadTextures, MATTER } from "./textures.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
 
 /** Half width of the battlefield, in units of the world. */
@@ -19,7 +20,7 @@ export const FIELD_X = 4.8;
 export const FIELD_Y = 8.5;
 
 /** Codes of the light effects, in the order of the Effects program. */
-export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trail: 6, chip: 7, ink: 8 };
+export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trail: 6, chip: 7, ink: 8, burst: 9, water: 10 };
 
 /** Codes of the signs, in the order of the Signs program. */
 export const SIGN = { orb: 0, needle: 1, sigil: 2, line: 3, ring: 4, danger: 5, zone: 6, arc: 7, glyph: 8 };
@@ -47,6 +48,11 @@ const PLAIN = {
   coil: 0,
   /** From 0 to 1: how much of its life the body has lost. */
   wear: 0,
+  /** What the body is made of, or the skin it wears when it has one. */
+  matter: MATTER.bone,
+  skin: -1,
+  /** From 0 to 1: how far behind, lost in the mist. */
+  fog: 0,
 };
 
 /** Settings of the picture at rest. The director changes them, the stage only reads them. */
@@ -60,6 +66,8 @@ export const restingLook = () => ({
   air: airCopy("dusk"),
   lamps: [],
   shocks: [],
+  /** Hot air: place on the field, width and force. */
+  heat: null,
   gain: 1,
   boil: 12,
   impact: 0,
@@ -69,6 +77,8 @@ export const restingLook = () => ({
   day: 0,
   /** 1: what is behind the bodies is out of focus. */
   focus: 0,
+  /** 1: the scenery steps back behind what fights. */
+  rear: 0,
   /** What stands behind a face: 0 for the city, or one of the backgrounds of the Sky program. */
   back: 0,
   /** From 0 to 1: moves the light on a wall, the lamps and the rain from one shot to the next. */
@@ -145,21 +155,34 @@ function sunView(at, way) {
  * @param {HTMLCanvasElement} canvas
  * @param {ArrayBuffer} modelData
  * @param {Uint8Array} peopleData
+ * @param {ArrayBuffer} forgeData ships and limbs built in Blender
+ * @param {Uint8Array} textureData
  */
-export function createStage(canvas, modelData, peopleData) {
+export function createStage(canvas, modelData, peopleData, forgeData, textureData) {
   const gl = open(canvas);
   if (!gl) return null;
   const luck = newChance(7);
   const noise = { unit: 0, texture: noiseTexture(gl, () => chance(luck)) };
-  const models = loadModels(gl, modelData);
+  const models = { ...loadModels(gl, modelData), ...loadModels(gl, forgeData) };
+  const { skins, matters, books, ready } = loadTextures(gl, textureData);
   const people = loadPeople(gl, peopleData);
   people.fasten(models.josue, "josue");
   const glyphs = { unit: 6, texture: glyphTexture(gl, Object.values(GLYPHS)) };
   const shade = { unit: 5, ...shadowTarget(gl, SHADE * 2, SHADE) };
   const make = (s) => program(gl, s.vertex, s.fragment, s.attributes);
-  const [mesh, sky, city, disc, effects, signs, blur, ink, gaze, face] = [MESH, SKY, CITY, DISC, EFFECTS, SIGNS, BLUR, INK, GAZE, FACE].map(
-    make,
-  );
+  const [mesh, sky, city, water, disc, effects, signs, blur, ink, gaze, face] = [
+    MESH,
+    SKY,
+    CITY,
+    WATER,
+    DISC,
+    EFFECTS,
+    SIGNS,
+    BLUR,
+    INK,
+    GAZE,
+    FACE,
+  ].map(make);
   const faceDepth = make(FACE_DEPTH);
   const empty = gl.createVertexArray();
 
@@ -173,7 +196,10 @@ export function createStage(canvas, modelData, peopleData) {
       w: 3.4 + chance(luck) * 3.6,
       d: 3.4 + chance(luck) * 3.6,
       h: 2.5 + tall * 21,
-      seed: chance(luck),
+      seed: chance(luck) * 0.999,
+      /** Windows blown out by the fight, from 0 to 7, and the lap where it happened. */
+      blown: 0,
+      lap: 0,
     };
   });
 
@@ -187,6 +213,10 @@ export function createStage(canvas, modelData, peopleData) {
     faces: [],
     discs: [],
     quality: 1,
+    /** Resolves when the pictures of Blender are on the graphics card. */
+    ready,
+    /** Explosions that reach the towers: [x, y, force] on the field. */
+    smashes: [],
     width: 0,
     height: 0,
     aspect: 1,
@@ -318,6 +348,10 @@ export function createStage(canvas, modelData, peopleData) {
   stage.draw = (look) => {
     const { time } = look;
     const beat = Math.floor(time * look.boil);
+    // A device that slows down gets the same picture with fewer readings: see adapt in main.js.
+    const lite = stage.quality < 0.7 ? 1 : 0;
+    const shocks = new Float32Array(12);
+    look.shocks.slice(-3).forEach((s, i) => shocks.set([...stage.seen(s.x, s.y), s.radius, s.force], i * 4));
     const [main, near, near2, wide, wide2] = targets;
     const span = [stage.aspect, 1];
     const suns = stage.faces.length ? cast(unit(look.key.way)) : [];
@@ -389,12 +423,48 @@ export function createStage(canvas, modelData, peopleData) {
         uKey: air.key,
         uFill: air.fill,
         uDay: look.day,
+        uMatters: matters,
+        uLite: lite,
       });
+      const blows = stage.smashes.map(([x, y, force]) => [...stage.seen(x, y), force]);
       for (const t of plan) {
-        const z = (((t.z - town.travel) % depth) + depth) % depth;
-        towers.add(t.x, 0, 14 - z, t.seed, t.w, t.h, t.d);
+        const lap = Math.floor((t.z - town.travel) / depth);
+        const z = t.z - town.travel - lap * depth;
+        // Once it has gone by, a tower comes back whole: it is another one.
+        if (lap !== t.lap) [t.lap, t.blown] = [lap, 0];
+        for (const [bx, by, force] of blows) {
+          const [a, b] = project(view, t.x, t.h * 0.7, 14 - z);
+          const near = 1 - Math.hypot((a * 0.5 + 0.5 - bx) * stage.aspect, b * 0.5 + 0.5 - by) / (0.1 + 0.05 * force);
+          if (near > 0 && z > 20) t.blown = Math.min(7, t.blown + Math.ceil(near * 2.5 * force));
+        }
+        towers.add(t.x, 0, 14 - z, t.seed + t.blown, t.w, t.h, t.d);
       }
       towers.draw();
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(water.p);
+      set(gl, water.u, {
+        uNoise: noise,
+        uView: view,
+        uBox: [town.x, -150, 190, 170],
+        uFrom: [town.x, town.height, 0],
+        uTime: time,
+        uTravel: town.travel,
+        uTint: star.tint,
+        uHaze: town.haze,
+        uFar: 170,
+        uDay: look.day,
+        uTop: air.top,
+        uLow: air.low,
+        uCloud: air.cloud,
+        uLamp: air.lamp,
+        uNeon: air.neon,
+        uFlash: town.flash,
+        uPicture: [main.w, main.h],
+      });
+      gl.uniform4fv(water.u.uShock, shocks);
+      gl.bindVertexArray(empty);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.clear(gl.DEPTH_BUFFER_BIT);
     }
 
@@ -417,6 +487,10 @@ export function createStage(canvas, modelData, peopleData) {
         uFade: 1,
         uCrack: 0,
         uBurn: 0,
+        uMatters: matters,
+        uCrust: MATTER.rust,
+        uCrusted: 0,
+        uSkinTone: [0.2, 0.17, 0.16],
         ...d.look,
       });
       gl.bindVertexArray(empty);
@@ -475,7 +549,13 @@ export function createStage(canvas, modelData, peopleData) {
       uKeyLight: look.key.light,
       uFillWay: unit(look.fill.way),
       uFillLight: look.fill.light,
-      uSky: look.air.fill,
+      uSky: air.fill,
+      uTop: air.top,
+      uLow: air.low,
+      uCloud: air.cloud,
+      uSkins: skins,
+      uMatters: matters,
+      uLite: lite,
     });
     gl.uniform4fv(mesh.u.uLamp, lamps);
     gl.uniform3fv(mesh.u.uLampLight, lampLight);
@@ -493,6 +573,9 @@ export function createStage(canvas, modelData, peopleData) {
           uModel: matrix,
           uScale: models[name].scale,
           uTint: m.tint,
+          uMatter: m.matter,
+          uSkin: m.skin,
+          uFog: m.fog,
           uStain: m.stain,
           uCloth: m.cloth,
           uLacquer: m.lacquer,
@@ -518,7 +601,7 @@ export function createStage(canvas, modelData, peopleData) {
     // Flames lit behind a body stay behind it; sparks and cuts pass in front.
     gl.depthMask(false);
     gl.useProgram(effects.p);
-    set(gl, effects.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat });
+    set(gl, effects.u, { uNoise: noise, uView: stage.view, uTime: time, uBeat: beat, uBooks: books, uLite: lite, uSoot: soot(air) });
     stage.fx.draw();
     gl.depthMask(true);
     gl.disable(gl.DEPTH_TEST);
@@ -535,8 +618,6 @@ export function createStage(canvas, modelData, peopleData) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, stage.width, stage.height);
     gl.useProgram(ink.p);
-    const shocks = new Float32Array(12);
-    look.shocks.slice(-3).forEach((s, i) => shocks.set([...stage.seen(s.x, s.y), s.radius, s.force], i * 4));
     const size = [stage.width, stage.height];
     set(gl, ink.u, {
       uNoise: noise,
@@ -552,6 +633,7 @@ export function createStage(canvas, modelData, peopleData) {
       uImpact: look.impact,
       uVoid: look.void,
       uFocus: look.focus,
+      uRear: look.rear,
       uBars: look.bars,
       uWipe: look.wipe,
       uWipeWay: look.wipeWay,
@@ -564,6 +646,8 @@ export function createStage(canvas, modelData, peopleData) {
       uShatter: look.shatter,
     });
     gl.uniform4fv(ink.u.uShock, shocks);
+    const heat = look.heat && !lite ? look.heat : null;
+    gl.uniform4f(ink.u.uHeat, ...(heat ? [...stage.seen(heat.x, heat.y), heat.size, heat.power] : [0, 0, 1, 0]));
     whole();
 
     gl.enable(gl.BLEND);
@@ -601,11 +685,18 @@ export function createStage(canvas, modelData, peopleData) {
     stage.models.length = 0;
     stage.faces.length = 0;
     stage.discs.length = 0;
+    stage.smashes.length = 0;
     stage.pixels?.(gl);
   };
 
   return stage;
 }
+
+/**
+ * Colour of the smoke: the light of the place, held back by the soot.
+ * @param {Record<string, number[]>} air
+ */
+const soot = (air) => [0, 1, 2].map((k) => 0.08 + 0.3 * air.key[k] * 0.5 + 0.22 * air.cloud[k] + 0.12 * air.fill[k]);
 
 /**
  * Same direction, length one.

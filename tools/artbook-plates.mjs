@@ -40,7 +40,7 @@ export const PLATES = {
         Object.assign(t.look.star, { x: 0, y: 0.6, size: 0.27, power: 1, open: 1, hot: 1.3, reach: 1.5, tint: 0 });
         t.face("ilan", "hard", -0.62, 0.2, 0.84, { turn: 0.55, nod: 0.05, roll: 0.06, gaze: [0, 0.02] });
         t.face("nova", "angry", 0.62, 0.18, 0.84, { turn: -0.5, nod: 0.06, roll: -0.07, jaw: 0.35 });
-        t.ship("ours", 0, -0.12, 0.21, [-0.35, 0.3, 0.1]);
+        t.ship("ilan", 0, -0.12, 0.3, [-0.35, 0.3, 0.1], { form: 1.6 });
       });
       return (
         img(sky, "position:absolute;inset:0") +
@@ -212,13 +212,13 @@ export const PLATES = {
         t.air("tide", { way: [-0.5, 0.7, 0.5], key: 1.2 });
         Object.assign(t.look.city, { shown: 1, height: 60, pitch: 0.24 });
         Object.assign(t.look.star, { x: 0.86, y: 0.62, size: 0.2, power: 1, open: 1, hot: 1.2, reach: 1.4, tint: 1 });
-        t.ship("ours", -0.05, 0.02, 0.41, [-0.5, 0.42, 0.24]);
+        t.ship("ilan", -0.03, 0.0, 0.58, [-0.55, 0.42, 0.24], { form: 2.1, beat: 0.4 });
       });
       return (
         img(hero, "position:absolute;inset:0") +
         cut(27, 14, "mask:radial-gradient(ellipse 520px 560px at 48% 50%,transparent 72%,#000)") +
         '<div class="abs" style="left:80px;top:64px;width:640px;text-shadow:0 0 18px #000,0 0 6px #000"><p class="kicker">Le vaisseau d\'Ilan</p><h1 style="margin:14px 0 20px">Algol, à l\'arrêt</h1></div>' +
-        '<div class="abs" style="left:80px;bottom:56px;width:560px;padding:22px 26px;background:#0a090be6"><p class="small">Un chasseur de verre noir. Une lame fendue en deux que sa propre lumière retient, des ailes en croissant inversé, quatre éclats qui le suivent sans le toucher. Deux bandes orange, arrachées au gilet de secours : la seule couleur qu\'Ilan a gardée.</p></div>' +
+        '<div class="abs" style="left:80px;bottom:56px;width:560px;padding:22px 26px;background:#0a090be6"><p class="small">La coque d\'un bac, en verre noir. Sur le pont, soixante sièges vides. Quand l\'emprise monte, les deux moitiés du pont se soulèvent comme des paupières, et l\'oeil d\'Algol regarde.</p></div>' +
         folio("08")
       );
     },
@@ -226,38 +226,33 @@ export const PLATES = {
   ),
   "09-vaisseau-details": plate(
     (S) => {
-      const top = S.shoot(1000, 1200, (t) => {
-        t.air("frost", { way: [-0.5, 0.6, 0.6], key: 1.15 });
-        t.back("city", 0.4);
-        t.look.city.shown = 0;
-        t.look.focus = 0;
-        t.ship("ours", 0.06, 0.05, 0.33);
-      });
-      const form = (o, h, p = "ours") =>
-        S.shoot(760, 760, (t) => {
-          t.air("storm", { way: [-0.5, 0.6, 0.6], key: 1.1 });
+      const one = (state, air = "storm") =>
+        S.shoot(1000, 1000, (t) => {
+          t.air(air, { way: [-0.5, 0.6, 0.6], key: 1.2 });
           t.back("rain", 0.2);
-          t.ship(p, 0, 0, o ? 0.36 : 0.4, [0, 0, 0], o, h);
+          t.ship("ilan", 0, 0.02, 0.45, [-0.18, 0.16, 0], { time: 2, ...state });
         });
-      const shade = S.shoot(760, 760, (t) => {
-        t.air("dawn");
-        t.back("city", 0);
-        t.ship("black", 0, 0, 0.4);
-      });
-      const dot = (x, y, tx, ty) => `<circle cx="${x}" cy="${y}" r="7"/><path d="M${x} ${y}L${tx} ${ty}"/>`;
+      const forms = [
+        [{ form: 1 }, "Au repos : les paupières sont closes"],
+        [{ form: 2, beat: 0.5 }, "Emprise à moitié : l'oeil s'entrouvre"],
+        [{ form: 3, beat: 0.5 }, "Possession : une seconde paire de lames"],
+      ];
+      const lives = [
+        [
+          { form: 1.4, pacts: { betelgeuse: "soothe", antares: "soothe", mira: "soothe", capella: "soothe" } },
+          "Quatre étoiles apaisées : coutures d'or",
+        ],
+        [
+          { form: 2.4, pacts: { betelgeuse: "devour", antares: "devour", mira: "devour", capella: "devour" } },
+          "Quatre étoiles dévorées : leurs pièces restent",
+        ],
+        [{ form: 1.6, scars: 3, pacts: { betelgeuse: "devour", mira: "soothe" } }, "Une nuit de blessures, et deux choix contraires"],
+      ];
       return (
-        img(top, "position:absolute;left:0;top:0") +
-        `<svg class="wire" viewBox="0 0 1800 1200">${dot(538, 150, 690, 104)}${dot(530, 562, 250, 172)}${dot(781, 622, 838, 952)}${dot(376, 827, 200, 952)}</svg>` +
-        '<div class="note" style="left:704px;top:84px;width:270px"><b>Lame fendue</b>La moitié gauche est brisée.</div>' +
-        '<div class="note" style="left:60px;top:84px;width:250px"><b>L\'oeil</b>Il s\'ouvre avec l\'emprise.</div>' +
-        '<div class="note" style="left:748px;top:966px;width:230px"><b>Bandes</b>Le gilet de secours.</div>' +
-        '<div class="note" style="left:60px;top:966px;width:290px"><b>Éclats</b>Ils flottent, et s\'écartent quand il frappe.</div>' +
-        box(1000, 0, 400, 400, form(0, 0), "Au repos") +
-        box(1400, 0, 400, 400, form(1, 0), "Emprise à moitié") +
-        box(1000, 400, 400, 400, form(1, 1), "Possession") +
-        box(1400, 400, 400, 400, form(0, 0, "hers"), "Celui de Nova") +
-        box(1000, 800, 400, 400, shade, "Silhouette") +
-        '<div class="abs" style="left:1436px;top:836px;width:330px"><h2>Lisible à 60 pixels</h2><p class="small" style="margin-top:12px">Un H aux pointes tendues. Les arêtes d\'acier sont posées en dedans du trait d\'encre : sur un petit écran, l\'encre épaissit et la lumière reste.</p></div>' +
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Le vaisseau d\'Ilan</p><h1 style="margin-top:10px">La coque se souvient</h1></div>' +
+        [...forms, ...lives]
+          .map(([state, cap], i) => box(60 + (i % 3) * 566, 176 + (i > 2 ? 492 : 0), 548, 474, one(state, i > 2 ? "tide" : "storm"), cap))
+          .join("") +
         folio("09")
       );
     },
@@ -387,7 +382,7 @@ export const PLATES = {
       return (
         box(0, 0, 1800, 640, view("dawn", 1800, 640, { height: 26, pitch: 0.06, x: 26 }, { x: 1.5, y: 0.5, size: 0.42, open: 0.9 })) +
         box(0, 650, 890, 550, view("sodium", 1780, 1100, { height: 9, pitch: -0.1, x: 0 }, { x: 0.5, y: 0.46, size: 0.24 }), "La rue") +
-        box(900, 650, 900, 550, view("neon", 1800, 1100, { height: 84, pitch: 0.42, x: -30 }, { power: 0 }), "Le plongeon") +
+        box(900, 650, 900, 550, view("verdigris", 1800, 1100, { height: 46, pitch: 0.3, x: 0 }, { power: 0 }), "Le plongeon") +
         '<div class="abs" style="left:80px;top:64px;width:760px;text-shadow:0 0 18px #000,0 0 5px #000"><p class="kicker">Décor</p><h1 style="margin:14px 0 18px">Port-Sel, ville vide</h1><p class="lead">Béton strié, rouille aux angles, enseignes qui clignotent pour personne. Quelques fenêtres sont allumées. Il n\'y a plus d\'habitants depuis deux ans.</p></div>' +
         folio("13")
       );
@@ -531,6 +526,80 @@ export const PLATES = {
     },
     { tone: "ink" },
   ),
+  "17-flotte": plate(
+    (S) => {
+      const all = [
+        ["ilan", "Ilan", "La coque d'un bac, soixante sièges vides.", { form: 1.5 }],
+        ["nova", "Nova", "Une épave ressoudée, une aile prise ailleurs, un harpon.", {}],
+        ["suri", "Suri", "Un hydravion de secours, une lampe de clinique, des ailes recousues.", { time: 0.13 }],
+        ["watcher", "Les Veilleurs", "Tous les mêmes. La plaque du nom est limée.", {}],
+      ];
+      const one = (who, state, black) =>
+        S.shoot(860, black ? 560 : 1200, (t) => {
+          t.air(black ? "dawn" : { ilan: "tide", nova: "ember", suri: "verdigris", watcher: "frost" }[who], {
+            way: [-0.5, 0.6, 0.6],
+            key: 1.2,
+          });
+          t.back(black ? "lamps" : "rain", 0.3);
+          t.ship(who, 0, 0, black ? 0.52 : 0.39, black ? [0, 0, 0] : [-0.25, 0.3, 0.08], { ...state, black });
+        });
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Les vaisseaux</p><h1 style="margin-top:10px">Chacun vole avec ce qu\'il a perdu</h1></div>' +
+        all
+          .map(([who, name, text, state], i) => {
+            const x = 60 + i * 424;
+            return (
+              box(x, 176, 408, 266, one(who, state, true), "") +
+              box(x, 458, 408, 570, one(who, state, false), name) +
+              `<p class="small abs" style="left:${x}px;top:1044px;width:396px">${text}</p>`
+            );
+          })
+          .join("") +
+        folio("17")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "18-greffes": plate(
+    (S) => {
+      const all = [
+        ["betelgeuse", "Bételgeuse", "Ses côtes. Greffées, une vague brûle ce qui approche."],
+        ["antares", "Antarès", "Ses pinces et son dard. Greffé, il pique et marque seul."],
+        ["mira", "Mira", "Ses traînes. Greffées, les tirs s'effacent derrière toi."],
+        ["capella", "Capella", "Ses cornes d'or. Greffées, deux soleils tournent autour de toi."],
+        ["algol", "Algol", "Ses paupières. Greffées, ce que tu regardes devient pierre."],
+      ];
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Les membres des étoiles</p><h1 style="margin-top:10px">Trancher, puis porter</h1></div>' +
+        all
+          .map(([star, name, text], i) => {
+            const x = 60 + i * 339;
+            // The needles are taken away: the star keeps her three limbs, and nobody strikes.
+            let grown = 0;
+            const sky = S.fight(650, 760, star, 7, (w) => {
+              const whole = w.foes.some((f) => f.limbs?.length === 3 && !f.away);
+              if (whole) w.shots.length = 0;
+              w.me.safe = 0;
+              for (const f of w.foes) f.mark = 0;
+              return (grown += whole ? 1 : 0) > [330, 245, 330, 260, 245][i];
+            });
+            const worn = S.shoot(650, 760, (t) => {
+              t.air(["ember", "verdigris", "iris", "brass", "frost"][i], { way: [-0.5, 0.6, 0.6], key: 1.2 });
+              t.back("rain", 0.3);
+              t.ship("ilan", 0, 0, 0.42, [-0.2, 0.2, 0], { form: 1.4, time: 1, graft: { star, t: 1, pulse: 0.4 } });
+            });
+            return (
+              box(x, 176, 325, 400, sky, name) +
+              box(x, 590, 325, 400, worn, "") +
+              `<p class="small abs" style="left:${x}px;top:1006px;width:310px">${text}</p>`
+            );
+          })
+          .join("") +
+        folio("18")
+      );
+    },
+    { tone: "ink" },
+  ),
   // Pictures of the README.
   banniere: plate(
     (S) => {
@@ -540,7 +609,7 @@ export const PLATES = {
         Object.assign(t.look.star, { x: 0, y: 0.52, size: 0.3, power: 1, open: 1, hot: 1.3, reach: 1.5, tint: 0 });
         t.face("ilan", "hard", -0.68, 0.06, 1, { turn: 0.55, nod: 0.05, roll: 0.06 });
         t.face("nova", "angry", 0.68, 0.04, 1, { turn: -0.5, nod: 0.06, roll: -0.07, jaw: 0.35 });
-        t.ship("ours", 0, -0.02, 0.26, [-0.35, 0.3, 0.1]);
+        t.ship("ilan", 0, -0.02, 0.36, [-0.35, 0.3, 0.1], { form: 1.6 });
       });
       return (
         img(sky, "position:absolute;inset:0") +
@@ -559,7 +628,7 @@ export const PLATES = {
         ["betelgeuse", 4, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 6],
         ["dam", 4, (w) => full(w, 5, 2)],
         ["mira", 5, (w, d) => d.time > 13 && w.mode === "fight" && w.orbs.length > 8],
-        ["roof", 3, (w) => full(w, 4, 1) && w.orbs.length > 3],
+        ["roof", 4, (w) => full(w, 3, 0) && w.orbs.length > 2],
         ["algol", 5, (w, d) => d.time > 14 && w.mode === "fight" && w.orbs.length > 8],
       ]
         .map(([f, seed, until], i) => box(i * 362, 0, 352, 640, S.fight(704, 1280, f, seed, until)))
@@ -599,7 +668,7 @@ export const PLATES = {
         0,
         1280,
         720,
-        S.fight(1280, 720, "antares", 6, (w, d) => d.time > 16 && w.mode === "fight" && w.orbs.length > 8),
+        S.fight(1280, 720, "algol", 5, (w, d) => d.time > 14 && w.mode === "fight" && w.orbs.length > 8),
       ),
     {
       tone: "ink",

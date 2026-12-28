@@ -14,6 +14,7 @@ import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
 import { nightAt } from "./nights.js";
 import { newLesson, newTrial } from "./practice.js";
+import { allyOf } from "./limbs.js";
 import { fall, latest, load, win } from "./save.js";
 import { RITES } from "./rites.js";
 import { createScreens } from "./screens.js";
@@ -47,7 +48,7 @@ async function start() {
   const canvas = $("canvas");
   let stage;
   try {
-    stage = createStage(canvas, rows(unfold($("#models"))), unfold($("#people")));
+    stage = createStage(canvas, rows(unfold($("#models"))), unfold($("#people")), rows(unfold($("#forge"))), raw($("#textures")));
     if (!stage) throw new Error("WebGL 2 is missing");
   } catch (error) {
     console.error(error);
@@ -56,6 +57,8 @@ async function start() {
   }
   $("#models").remove();
   $("#people").remove();
+  $("#forge").remove();
+  $("#textures").remove();
   const audio = createAudio(save.settings);
   const director = createDirector(stage, taste);
   const controls = createControls(canvas, () => stage, save.settings.reach);
@@ -203,9 +206,13 @@ async function start() {
   /** Prepares the sky of the menus. */
   const open = (...where) => director.open(...(sky = where));
 
+  /** The hull remembers: stars eaten or soothed, and the wounds of the night. */
+  const remember = () => (director.memory = { pacts: save.hero.pacts, scars: save.scars });
+
   /** Puts the ship in front of the camera, for the menus. */
   const pose = (place) => {
     posed = place;
+    remember();
     const wide = stage.aspect > 1;
     director.hideShip = false;
     director.tour = null;
@@ -268,6 +275,7 @@ async function start() {
       fine: save.settings.fine,
       oaths: save.oaths,
       cycle: save.cycle,
+      ally: allyOf(save, name),
     });
     return fly(w, { star: nightAt(night).star, place: name, over: nightName(night), title, score, heat });
   };
@@ -281,6 +289,7 @@ async function start() {
     world = w;
     since = performance.now();
     director.open(star, place);
+    remember();
     Object.assign(director, { starSize: null, starAt: null, starOpen: 0 });
     controls.reset();
     controls.live = true;
@@ -308,7 +317,11 @@ async function start() {
       Object.assign(director, { impact: [], hurt: 1, barsWanted: 0.5 });
       await pause(1.5);
     } else if (how === "won") {
+      // A touch or a key shortens the death of a star.
+      const skip = () => director.skip();
+      for (const type of ["pointerdown", "keydown"]) addEventListener(type, skip);
       while (director.dying) await pause(0.1);
+      for (const type of ["pointerdown", "keydown"]) removeEventListener(type, skip);
       if (!w.drill) audio.score("camp", 0.5);
       await pause(w.drill ? 0.4 : 0.9);
     }
@@ -586,10 +599,21 @@ async function start() {
  */
 function unfold(box) {
   const [size, words] = box.textContent.trim().split(" ");
-  const raw = atob(words);
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return inflate(bytes, Number(size));
+  return inflate(letters(words), Number(size));
+}
+
+/**
+ * Bytes written as letters in the page.
+ * @param {Element} box
+ */
+const raw = (box) => letters(box.textContent.trim());
+
+/** @param {string} words */
+function letters(words) {
+  const text = atob(words);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes;
 }
 
 start();

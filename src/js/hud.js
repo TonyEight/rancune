@@ -3,6 +3,7 @@ import { $, h, replay } from "./dom.js";
 import { TIER_NAMES, TIERS } from "./boosts.js";
 import { BRIEF, drawing } from "./cards.js";
 import { ADVICE, createCoach, HINTS } from "./coach.js";
+import { GRAFTS } from "./limbs.js";
 import { RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
 import { WHISPERS } from "./story.js";
@@ -21,6 +22,7 @@ const CRIES = {
   dette: "Une vie de moins",
   phase2: "La couronne se fend",
   phase3: "Le coeur est à nu",
+  tranche: "Membre tranché",
 };
 
 /** Titles written above the name of a boss. */
@@ -114,6 +116,13 @@ export function createHud(controls, save) {
         el.status.textContent = title;
         return replay(el.card, "on");
       }
+      if (what === "greffe") {
+        // A graft says what it is, then what it does.
+        const { name, text, hue } = GRAFTS[more];
+        el.cry.replaceChildren(h("strong", { text: name }), h("span", { text }));
+        Object.assign(el.cry.dataset, { kind: "spoil", hue });
+        return replay(el.cry, "on");
+      }
       if (what === "spoil" || what === "rite") {
         // What has just been received or called: its name, then what it does.
         const [name, text, hue] = what === "rite" ? [RITES[more].name, BRIEF[more], RITES[more].hue] : [more, title.text, title.hue];
@@ -174,6 +183,11 @@ export function createHud(controls, save) {
           save.learned.spoil++;
           if (!save.found.includes(e.kind)) save.found.push(e.kind);
         }
+        if (e.type === "sever" && !save.learned.graft) [advice, adviceEnd] = ["graft", performance.now() + 6000];
+        if (e.type === "graft") {
+          save.learned.graft++;
+          if (!save.grafts.includes(e.star)) save.grafts.push(e.star);
+        }
         if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
         if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
@@ -193,9 +207,11 @@ export function createHud(controls, save) {
           const known =
             { pierce: learned.pierce > 2, counter: learned.counter > 2, mark: true, seven: true, spoil: learned.spoil > 1 }[hint] ??
             save.cycle > 1;
+          if (!hint && e.i === 1 && w.ally && !learned.ally++) [advice, adviceEnd] = ["ally", now + 6500];
           if (hint && !known) [advice, adviceEnd] = [hint, now + 5500];
         }
         if (e.type === "phase" && e.phase) el.boss.dataset.phase = e.phase;
+        if (e.type === "boss" && e.star && !save.learned.graft) [advice, adviceEnd] = ["limb", performance.now() + 7000];
       }
       if (w.grip > 80 && w.seized <= 0) hud.whisper("grip", 0.004);
     },

@@ -100,7 +100,14 @@ Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir
 
 ![Le vaisseau, ses détails et ses formes](artbook/09-vaisseau-details.webp)
 
-Verre noir taillé à plat, arêtes d'acier, lumière froide. Une lame fendue, des ailes en croissant inversé, des éclats qui le suivent sans le toucher. Deux bandes orange, prises au gilet de secours d'Ilan. Il doit rester lisible à soixante pixels de large : juger d'abord sa silhouette, puis ses détails. L'emprise lui ajoute des pointes. Celui de Nova a la même coupe en rouge sombre.
+Un vaisseau est bâti sur ce que son pilote a perdu, et se reconnaît à sa seule silhouette, à soixante pixels de large.
+
+- **Ilan** : la coque d'un bac en verre noir, soixante sièges vides, deux longues lames, deux bouées orange. Les rangées de sièges s'ouvrent comme des paupières quand l'emprise monte.
+- **Nova** : une épave ressoudée, dissymétrique, une aile prise ailleurs, un harpon.
+- **Suri** : un hydravion de secours, la lampe de sa clinique, des ailes recousues d'un fil bleu.
+- **Les Veilleurs** : des appareils identiques, un anneau, une plaque dont le nom est limé.
+
+La coque d'Ilan garde les décisions du joueur : pièces d'étoiles dévorées, coutures d'or des étoiles apaisées, cicatrices de la nuit.
 
 ### Le mouvement
 

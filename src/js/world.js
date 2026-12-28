@@ -12,6 +12,7 @@ import { bury, SHOAL } from "./crew.js";
 import { advance } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
 import { LEVELS } from "./levels.js";
+import { ALLIES, escort, fallen, lend, sever, wield } from "./limbs.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
@@ -51,9 +52,9 @@ export const SEIZED = 7;
 /**
  * A world ready for a fight.
  * @param {{ seed: number, fight: string, night: number, hero: object, lives?: number, grip?: number, level?: string,
- *   fine?: object, oaths?: string[], cycle?: number }} from
+ *   fine?: object, oaths?: string[], cycle?: number, ally?: "suri" | "nova" | null }} from
  */
-export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair", fine = {}, oaths = [], cycle = 1 }) {
+export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair", fine = {}, oaths = [], cycle = 1, ally = null }) {
   const build = buildOf(hero, level, fine);
   const l = LEVELS[level];
   const climb = CLIMB[night - 1] ?? 0;
@@ -108,6 +109,11 @@ export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair"
     lure: null,
     /** Enemies that a ferrier can call back. */
     fallen: [],
+    /** Limbs cut from a star, then the one that the ship wears. */
+    severed: [],
+    graft: null,
+    /** Who flies beside the ship. wait: seconds before Suri can heal again, lent: seconds since she was part of a drawing. */
+    ally: ally && { who: ally, x: ALLIES.side[ally] * 1.7, y: -9, vx: 0, vy: 0, wait: 0, lent: 0 },
     /** Rites worn, and those at work. */
     rites: (hero?.worn || []).filter(Boolean).map((id) => ({ id, rank: hero.rites?.[id] ?? 1, wait: 0 })),
     spells: [],
@@ -145,6 +151,8 @@ export function newWorld({ seed, fight, night, hero, lives, grip, level = "fair"
       spoils: 0,
       dropped: 0,
       stolen: 0,
+      limbs: 0,
+      grafts: 0,
     },
     beat: { i: -1, t: 0 },
     next: 1,
@@ -311,6 +319,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   // Threads fall with whoever stretches them.
   if (f.kind === "weaver" || f.kind === "quill") w.zones = w.zones.filter((z) => z.by !== f.id);
   strip(w, f, how);
+  if (f.kind === "limb") sever(w, f);
   bury(w, f);
   // A mine that needles have opened throws out what it held.
   if (f.kind === "buoy" && how === "shot") for (let i = 0; i < 10; i++) orb(w, f.x, f.y, (i / 10) * TAU + f.turn, 2.4, { push: 0.3 });
@@ -325,7 +334,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
     turn: f.turn,
     stone: f.stone > 0,
     size: f.size ?? 1,
-    look: f.look,
+    look: f.look ?? f.star_,
     sky: f.sky,
     boss: !!f.boss,
     xp: f.xp,
@@ -334,6 +343,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
     w.orbs.forEach((o) => say(w, "ash", { x: o.x, y: o.y }));
     w.orbs = [];
     w.zones = [];
+    w.severed = [];
     w.foes.forEach((o) => o !== f && !o.dead && ((o.dead = true), say(w, "kill", { ...o, how: "echo", angle: 0, boss: false })));
   }
   return true;
@@ -367,6 +377,11 @@ export function hurt(w, x, y) {
   w.combo = 0;
   addGrip(w, 5);
   cool(w);
+  if (w.graft) {
+    // The graft takes the blow with it.
+    say(w, "torn", { x: me.x, y: me.y, star: w.graft.star });
+    w.graft = null;
+  }
   say(w, "hurt", { x, y, lives: me.lives });
   if (w.build.has("thorn")) for (const f of w.foes) if (Math.hypot(f.x - me.x, f.y - me.y) < 4.5) wound(w, f, 60, { how: "wave" });
   if (me.lives <= 0) {
@@ -380,7 +395,7 @@ export function hurt(w, x, y) {
  * @param {object} w
  * @param {number} amount
  */
-function addGrip(w, amount) {
+export function addGrip(w, amount) {
   if (w.seized > 0 || w.drill) return;
   w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, 100);
   if (w.grip >= 100) {
@@ -397,12 +412,25 @@ function addGrip(w, amount) {
  */
 function release(w, perfect, forced = false) {
   const links = w.held.links.filter((f) => !f.dead);
+  const count = links.length + (w.ally ? 1 : 0);
   const { me } = w;
   const rite = w.rites[w.held.rite] ?? null;
   if (rite) pay(w, rite, w.build.has("setting") ? 0.5 : 1);
   w.mode = "strike";
   w.held = null;
-  w.strike = { links, rite, blow: blowOf(links.length), perfect, i: 0, t: 0, from: [me.x, me.y], home: [me.x, me.y], done: false, wait: 0 };
+  w.strike = {
+    links,
+    rite,
+    ally: !!w.ally,
+    blow: blowOf(count),
+    perfect,
+    i: 0,
+    t: 0,
+    from: [me.x, me.y],
+    home: [me.x, me.y],
+    done: false,
+    wait: 0,
+  };
   w.tally.strikes++;
   if (perfect) {
     w.chain++;
@@ -414,7 +442,7 @@ function release(w, perfect, forced = false) {
       say(w, "heal", { x: me.x, y: me.y });
     }
   } else w.chain = 0;
-  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count: links.length, forced });
+  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count, forced });
 }
 
 /**
@@ -452,10 +480,15 @@ function strike(w, dt) {
     s.t = 0;
     return;
   }
+  if (s.ally) {
+    // The last point of the drawing is a friend.
+    s.ally = false;
+    lend(w, s.links, force);
+  }
   if (!s.done) {
     s.done = true;
     s.wait = LANDING[s.blow];
-    say(w, "blow", { blow: s.blow, perfect: s.perfect, points: s.links.map((f) => [f.x, f.y]), chain: w.chain });
+    say(w, "blow", { blow: s.blow, perfect: s.perfect, points: pointsOf(w, s), chain: w.chain });
     land(w, s, force);
     if (s.rite) {
       const n = s.links.length;
@@ -491,7 +524,7 @@ function strike(w, dt) {
  */
 function land(w, s, force) {
   const alive = w.foes.filter((f) => !f.dead && !f.away);
-  const points = s.links.map((f) => [f.x, f.y]);
+  const points = pointsOf(w, s);
   if (s.blow === "blade") {
     for (const f of alive) {
       if (reach(points, f.x, f.y) >= 0.8) continue;
@@ -516,6 +549,13 @@ function land(w, s, force) {
     say(w, "domain", {});
   }
 }
+
+/**
+ * Corners of a constellation: the enemies, then whoever flies beside the ship.
+ * @param {object} w
+ * @param {{ links: object[] }} s
+ */
+export const pointsOf = (w, s) => [...s.links.map((f) => [f.x, f.y]), ...(w.ally ? [[w.ally.x, w.ally.y]] : [])];
 
 /**
  * Distance from a point to a closed drawing, zero inside.
@@ -897,7 +937,8 @@ function live(w, input, dt) {
     w.mode = "held";
     Object.assign(w.me, { leap: null, dash: 0 });
     w.held = { t: 0, ring: 0, links: links.slice(0, 9), rite: null };
-    say(w, "hold", { n: w.held.links.length, blow: blowOf(w.held.links.length) });
+    const n = w.held.links.length + (w.ally ? 1 : 0);
+    say(w, "hold", { n, blow: blowOf(n) });
     return;
   }
   // Without enough marks, a raised thumb only slows the world down, on the same reserve.
@@ -945,10 +986,14 @@ function live(w, input, dt) {
   endure(w, flow);
   gather(w, flow);
   collect(w, flow);
+  escort(w, dt * Math.max(w.flow, 0.3));
+  fallen(w, flow);
+  wield(w, flow);
   w.still = Math.max(0, w.still - flow);
   for (const f of w.foes) f.lit = Math.max(0, (f.lit || 0) - flow);
 
   for (const f of w.foes) {
+    if (f.dead) continue;
     f.hit = Math.max(0, f.hit - dt * 7);
     if (f.mark > 0 && (f.mark -= flow) <= 0) say(w, "fade", { id: f.id });
     if (f.stone > 0) {

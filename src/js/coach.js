@@ -22,6 +22,9 @@ export const HINTS = {
   ferrier: "Le passeur relève ceux que tu abats. Perce-le pendant qu'il appelle.",
   thief: "Les naufrageurs emportent tes braises. Abats-les avant qu'ils s'enfuient : ils rendent tout.",
   moored: "Les amarrés partagent une corde. Abats-les ensemble : seul, le survivant enrage.",
+  limb: "Trois membres, trois attaques. Vise celui qui se lève et tranche-le : l'étoile perd son attaque.",
+  graft: "Le membre tranché tombe. Traverse-le : il se greffe à ta coque et se bat pour toi.",
+  ally: "Tu n'es plus seul. Dès trois marques, ta constellation passe aussi par l'autre vaisseau.",
   spoil: "Une constellation fait tomber la dépouille de l'ennemi. Va la chercher : elle agit tout de suite.",
   rite: "Un rite t'attend en bas de l'écran. Touché pendant le temps figé, il frappe deux fois plus fort.",
 };

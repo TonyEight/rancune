@@ -336,6 +336,7 @@ export function createBooks({ save, audio, taste, lesson, trial }, panels, keepe
         h("h3", { text: "Tes pouvoirs" }),
         family("Rites", "rite", Object.keys(hero.rites), tryOut),
         family("Dépouilles", "spoil", save.found),
+        family("Greffes", "graft", save.grafts),
         family("Éclats", "shard", hero.owned),
         family("Serments", "oath", Object.keys(OATHS)),
         h("h3", { text: "Ce que tu sais" }),

@@ -103,6 +103,16 @@ const HOLD = {
   },
 };
 
+/**
+ * Pushes the ship back in front of the wall, on the same side as at the beginning.
+ * @param {object} w
+ * @param {{ wall: number }} d
+ */
+function before(w, d) {
+  w.me.y = Math.max(-7, d.wall - 2.4);
+  w.me.safe = 0.5;
+}
+
 /** What each gesture learns from what has just happened. */
 const HEAR = {
   strike: {
@@ -115,9 +125,7 @@ const HEAR = {
   },
   pierce: {
     hurt(w, d) {
-      // Pushed back: the wall closes again, on the same side as before.
-      w.me.y = Math.max(-7, d.wall - 2.4);
-      w.me.safe = 0.5;
+      before(w, d);
       fail(w, d);
     },
   },
@@ -202,7 +210,10 @@ export function drill(w, dt) {
   }
   d.t += dt;
   HOLD[LESSONS[d.i]](w, d);
-  if (d.open && d.t > SLOW) fail(w, d);
+  if (!d.open || d.t <= SLOW) return;
+  // Gone past the wall without piercing it: whoever keeps going forward would never meet it again.
+  if (LESSONS[d.i] === "pierce" && w.me.y > d.wall && !w.me.leap) before(w, d);
+  fail(w, d);
 }
 
 /**

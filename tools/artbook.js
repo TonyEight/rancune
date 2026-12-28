@@ -12,8 +12,9 @@ import { createFace, LOOKS, MODEL } from "../src/js/faces.js";
 import { multiply, place } from "../src/js/math.js";
 import { wordmark } from "../src/js/mark.js";
 import { NIGHTS } from "../src/js/nights.js";
-import { HULLS, PIGMENTS } from "../src/js/pigments.js";
+import { PIGMENTS } from "../src/js/pigments.js";
 import { createStage, FX, HUE, restingLook } from "../src/js/render.js";
+import { drawShip } from "../src/js/ships.js";
 import { BACKS } from "../src/js/shots.js";
 import { newWorld, step } from "../src/js/world.js";
 import { brain, heroOf, nightOf } from "../tests/robot.mjs";
@@ -22,7 +23,7 @@ const canvas = document.createElement("canvas");
 canvas.style.cssText = "position:fixed;left:-9999px;top:0;display:block";
 document.body.append(canvas);
 const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-const stage = createStage(canvas, bytes(window.MODELS).buffer, bytes(window.PEOPLE));
+const stage = createStage(canvas, bytes(window.MODELS).buffer, bytes(window.PEOPLE), bytes(window.FORGE).buffer, bytes(window.TEXTURES));
 
 /** Takes the picture that is on the canvas. */
 const keep = () => canvas.toDataURL("image/png");
@@ -33,12 +34,16 @@ const size = (w, h) => {
   canvas.style.height = `${h}px`;
 };
 
-/** Paint of the ships, with the light that burns in them. */
+/** Light that burns in each ship. */
 const SHIPS = {
-  ours: { ...HULLS.ours, glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] },
-  hers: { ...HULLS.hers, glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] },
-  black: { tint: [0, 0, 0], stain: [0, 0, 0], lacquer: [0, 0, 0], cloth: [0, 0, 0], glow: [0, 0, 0], rim: [0, 0, 0] },
+  ilan: { glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] },
+  nova: { glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] },
+  suri: { glow: [2.6, 2.2, 1.5], rim: [0.6, 0.55, 0.42] },
+  watcher: { glow: [1.6, 1.5, 1.3], rim: [0.5, 0.48, 0.42] },
 };
+
+/** Nothing but the shape. */
+const BLACK = { dye: [0, 0, 0], glow: [0, 0, 0], rim: [0, 0, 0], ghost: 1 };
 
 /** Tools given to the person who composes a picture. Places go from -1 to 1 on both axes. */
 const tools = (look) => {
@@ -79,23 +84,9 @@ const tools = (look) => {
         stage.fx.add(eye[12], eye[13], eye[14] + r, r, r * 0.8, 0, 0, FX.glow, 0, who === "ilan" ? HUE.pale : HUE.red, 0.8, 0);
       }
     },
-    /** A ship of the game: same parts, same joints as in the director. */
-    ship(paint, x, y, k, rot = [0, 0, 0], open = 0, horns = 0) {
-      const base = place(spot(x, y), rot, k * stage.half);
-      const own = SHIPS[paint];
-      stage.model("hull", base, own);
-      for (const e of [1, -1]) {
-        for (const [px, py, lean, long] of [
-          [0.78, -1.12, 0.16, 0.86],
-          [0.56, 1.02, -0.1, 0.62],
-        ])
-          stage.model("splinter", multiply(base, place([(px + 0.12 * open) * e, py, 0.04], [0, 0, e * lean], [e * long, long, 1])), own);
-        if (open) stage.model("scythe", multiply(base, place([0.13 * e, 0.25, -0.05], [0, 0, 0], [e * 0.9 * open, 0.9 * open, 0.9])), own);
-        if (horns) {
-          stage.model("horn", multiply(base, place([0.12 * e, 0.75, 0], [0, 0, 0], [e * 0.9, 0.9, 0.9])), own);
-          stage.model("scythe", multiply(base, place([0.1 * e, -0.5, -0.1], [0, 0, -0.4 * e], [0.75 * e, 0.85, 0.8])), own);
-        }
-      }
+    /** A ship of the game, as the director draws it: its form, and what the player has done to it. */
+    ship(who, x, y, k, rot = [0, 0, 0], { black = false, ...state } = {}) {
+      drawShip(stage, who, spot(x, y), rot, k * stage.half, black ? BLACK : SHIPS[who], state);
     },
     body(kind, x, y, k, rot = [0.12, 0.3, 0], more = {}) {
       stage.model(kind, place(spot(x, y), rot, k * stage.half), { rim: look.air.rim, ...PIGMENTS[kind], ...more });
@@ -113,6 +104,7 @@ const tools = (look) => {
 };
 
 window.studio = {
+  ready: stage.ready,
   airs: Object.fromEntries(Object.entries(AIRS).map(([k, v]) => [k, { ...v, swatch: swatch(k) }])),
   looks: LOOKS,
   pigments: PIGMENTS,

@@ -7,6 +7,7 @@ import { createFace, LOOKS, MODEL } from "./faces.js";
 import { clamp, easeBack, easeOut, mix, multiply, place } from "./math.js";
 import { PIGMENTS } from "./pigments.js";
 import { FX, HUE } from "./render.js";
+import { drawShip } from "./ships.js";
 import { BACKS, board, cast, HEARS } from "./shots.js";
 
 /**
@@ -55,7 +56,7 @@ const HOLD = {
   mask: [1.7, [0.05, 0.5, 0.08]],
   weaver: [1.25, [0.1, 0.4, 0.1]],
   palm: [1.15, [0.2, 0.5, 0.25]],
-  hull: [1.2, [-0.9, 0.5, 0.3]],
+  ship: [1.2, [-0.6, 0.35, 0.3]],
   soul: [1.8, [0.1, 0.4, 0.2]],
 };
 
@@ -192,22 +193,21 @@ export function createActing(stage, taste) {
       const [k, rest] = HOLD[s.thing];
       const unit = Math.min(free.high, free.wide) * 0.3 * k;
       const pigment = PIGMENTS[s.thing] ?? {};
-      stage.model(
-        s.thing,
-        place(
-          [free.wide * 0.05 * Math.sin(t * 0.3), free.y + Math.sin(t * 0.8) * 0.1, 0],
-          [rest[0], rest[1] + t * 0.16, rest[2] + Math.sin(t * 0.5) * 0.05],
-          unit * (0.96 + 0.04 * easeOut(t)),
-        ),
-        {
+      const spot = [
+        [free.wide * 0.05 * Math.sin(t * 0.3), free.y + Math.sin(t * 0.8) * 0.1, 0],
+        [rest[0], rest[1] + t * 0.16, rest[2] + Math.sin(t * 0.5) * 0.05],
+        unit * (0.96 + 0.04 * easeOut(t)),
+      ];
+      if (s.thing === "ship") drawShip(stage, "ilan", ...spot, { glow: [0.45, 1.55, 2.7], rim: [0.3, 0.62, 0.95] }, { time: t });
+      else
+        stage.model(s.thing, place(...spot), {
           glow: WARM,
           rim: air.rim.map((v) => v * 0.7),
           seed: 0.4,
           ...pigment,
           // A soul is light all through: seen from so near, it would leave a white hole.
           ...(s.thing === "soul" ? { glow: [0.16, 0.2, 0.26] } : {}),
-        },
-      );
+        });
     }
 
     // Light: the air of the place, seen from the side that the frame asks for.
