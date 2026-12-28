@@ -140,4 +140,4 @@ node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 
 Les planches sont décrites dans `tools/artbook-plates.mjs`. Une image de combat vient d'un vrai combat joué par un robot, avec un hasard fixé : elle ressort identique tant que les règles et le dessin ne changent pas.
 
-Les dessins, les personnages et les lettres sont les nôtres, sous [licence GNU GPL 3](../../LICENSE). Le carnet laisse des surprises de côté : l'histoire complète est dans [Récit et décisions](../RECIT.md). Les règles à respecter pour dessiner la suite sont dans [Identité](../IDENTITE.md).
+Les dessins, les personnages et les lettres sont les nôtres, sous [licence GNU GPL 3](../../LICENSE). Le carnet laisse des surprises de côté : l'histoire complète est dans [Scénario](../SCENARIO.md). Les règles à respecter pour dessiner la suite sont dans [Identité](../IDENTITE.md).

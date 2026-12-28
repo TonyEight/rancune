@@ -5,7 +5,7 @@ Le jeu est prêt à être servi tel quel : une page, un service hors réseau, de
 ## Avant d'ouvrir
 
 - [ ] Vérifier le nom **R4NCūN3** à l'INPI. Une recherche rapide du 27/12/2026 n'a trouvé aucun jeu qui le porte : elle ne vaut pas une recherche d'antériorité.
-- [ ] Relire l'historique du dépôt : le rendre public montre tous ses commits, et `docs/RECIT.md` dévoile l'histoire.
+- [ ] Relire l'historique du dépôt : le rendre public montre tous ses commits, et `docs/SCENARIO.md` dévoile l'histoire.
 - [ ] Jouer la première nuit sur un vrai téléphone, sur iPhone et sur Android.
 - [ ] Écouter le jeu au casque.
 

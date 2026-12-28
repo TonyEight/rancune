@@ -62,7 +62,8 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 | Document | Pour savoir |
 | --- | --- |
 | [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la difficulté |
-| [Récit et décisions](docs/RECIT.md) | l'histoire entière et ce que change chaque choix (dévoile tout) |
+| [Scénario](docs/SCENARIO.md) | l'histoire entière, les personnages, le plan de chaque scène et ce que change chaque choix (dévoile tout) |
+| [Script](docs/SCRIPT.md) | tous les dialogues dans l'ordre du jeu, à lire et à annoter (dévoile tout) |
 | [Équilibrage](docs/EQUILIBRAGE.md) | comment la difficulté est réglée et mesurée |
 | [Art book](docs/artbook/README.md) | à quoi ressemble le jeu, planche par planche |
 | [Identité](docs/IDENTITE.md) | personnages, dessin, couleurs, son, écriture |

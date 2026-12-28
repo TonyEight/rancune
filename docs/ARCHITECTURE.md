@@ -118,7 +118,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Si
 - **Le premier vol** : ses étapes dans `practice.js`, ses mots dans `TAUGHT` (`coach.js`).
 - **La vitesse au clavier et à la souris** : `PACE` et `FOLLOW` (`controls.js`).
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
-- **Un lieu, une réponse, une réplique** : voir [Récit et décisions](RECIT.md).
+- **Un lieu, une réponse, une réplique** : voir [Scénario](SCENARIO.md).
 - **Un niveau de difficulté** : `levels.js`, voir [Équilibrage](EQUILIBRAGE.md).
 - **L'icône** : `mark.js`, puis `node tools/icons.mjs`.
 - **Une lettre qui manque dans une police** : `tools/fonts.py`.

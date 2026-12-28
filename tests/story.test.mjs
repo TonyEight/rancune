@@ -151,7 +151,7 @@ test("nobody can see a whole night", () => {
 });
 
 test("conditions only name what an answer can write", () => {
-  const written = new Set(["roll", "early", "devoured"]);
+  const written = new Set(["roll", "early", "devoured", "knows", ...Object.keys(HEIRLOOMS)]);
   const uses = [];
   const read = (o) => {
     if (Array.isArray(o) && typeof o[2] === "string") uses.push(o[2]);
@@ -164,7 +164,7 @@ test("conditions only name what an answer can write", () => {
   for (const o of [story.ENDINGS, story.FACTS, story.QUESTIONS]) read(o);
   read(story.STARS_SAY);
   for (const word of uses.flatMap((u) => u.split(/[ |]/)))
-    if (word.includes(".")) assert.ok(NIGHTS[word[0] - 1].places[word.slice(2)], word);
+    if (word.includes(".")) assert.ok(NIGHTS[word.replace("!", "")[0] - 1].places[word.replace("!", "").slice(2)], word);
     else if (!/^\w+(>=|<)-?\d+$/.test(word)) assert.ok(written.has(word.replace("!", "")), word);
 });
 
@@ -231,12 +231,11 @@ test("the player flies after one short scene, and the rest of the beginning come
   assert.ok(first.lines.length <= 14 && count(first.lines) <= 210, `${first.lines.length} lines, ${count(first.lines)} words`);
   const said = first.lines.map((l) => l[1]).join(" ");
   // Each thing is explained before it is needed: the place, the man, his reason, the closed door, the pact, the star.
-  assert.match(
-    said,
-    /Port-Sel[\s\S]*Ilan Vesper[\s\S]*secouriste, dans ce port[\s\S]*Nova est restée ici[\s\S]*fermée[\s\S]*Ça se signe[\s\S]*Algol/,
-  );
-  const met = first.lines.findIndex(([who]) => who === "algol");
-  assert.ok(first.lines[met - 1][1].includes("étoile finit par descendre"), "the star is seen coming before it speaks");
+  assert.match(said, /Port-Sel[\s\S]*grille fermée[\s\S]*Nova Vesper[\s\S]*Ilan, le secouriste[\s\S]*signent un pacte[\s\S]*Algol/);
+  // Each one is seen coming before a word is said.
+  const before = (who) => first.lines[first.lines.findIndex(([w]) => w?.startsWith(who)) - 1][1];
+  assert.match(before("dorn"), /une femme en uniforme/);
+  assert.match(before("algol"), /étoile descend vers toi/);
   for (const p of [...others, { lines: NIGHTS[0].opening, recap: NIGHTS[0].recap }]) assert.ok(p.lines.length <= 6, p.recap);
   for (const { recap } of [...story.PROLOGUE, NIGHTS[0]]) assert.equal(recap.match(/[.!?](\s|$)/g).length, 2, recap);
 });
@@ -252,13 +251,13 @@ test("no fact of the former beginning is lost, for those who read and for those 
     "a hundred and one people": /cent une personnes/i,
     "forty-one stayed": /quarante et un/i,
     "he said that the next one was coming": /suivant arrivait/,
-    "he knew": /Je sais|assuré le contraire/,
-    "never found": /jamais (retrouvés|été retrouvés)/,
+    "he knew": /Je sais|il savait que c'était faux/,
+    "never found": /personne ne les a vus arriver|Personne n'a revu/,
     "Nova had a place": /avait une place/,
     "Nova signed": /a signé/,
     "she does not answer": /ne répond plus/,
     "five stars, one per night": /Cinq étoiles[^.]*une par nuit/,
-    "nine thousand people": /neuf mille personnes/,
+    "nine thousand people": /neuf mille personnes/i,
     "what a grudge is": /rancune/,
     "one hour per place": /une heure/,
   };

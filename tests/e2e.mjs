@@ -148,7 +148,7 @@ async function beginning(mode) {
   await click(page, "Relire");
   assert.match(await page.locator("dialog .log").innerText(), /Port-Sel était une ville[\s\S]*Ilan Vesper/);
   await click(page, "Fermer");
-  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "13", "one short scene before flying");
+  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "14", "one short scene before flying");
   for (let i = 0; i < 80 && (await page.locator("#screen.dialogue").count()); i++)
     await page
       .getByRole("button", { name: "Suite" })

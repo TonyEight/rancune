@@ -1,0 +1,123 @@
+/**
+ * Writes docs/SCRIPT.md: the whole script, in the order of the game, taken from the code.
+ *
+ * It is meant to be read and annotated. Nothing is written by hand in it: correct the lines in
+ * src/js/nights.js and src/js/story.js, then run "npm run script".
+ */
+import { writeFileSync } from "node:fs";
+import { NIGHTS } from "../src/js/nights.js";
+import { ENDINGS, NAMES, PROLOGUE, STARS_SAY } from "../src/js/story.js";
+
+/** What each word of a condition means, for a reader. */
+const MEANS = {
+  early: "avoué à Suri le premier soir",
+  knows: "Suri sait qu'il a menti",
+  photo: "la photo a été donnée",
+  photoKept: "la photo a été gardée",
+  josue: "la halle a été rallumée",
+  josueFree: "Josué a été encouragé à parler",
+  stub: "le talon soixante a été gardé",
+  awa: "Suri sait qui était sa mère",
+  novaHeard: "la page du phare a été lue à Nova",
+  confessed: "le mensonge a été avoué à quelqu'un",
+  lou: "le prénom de Lou est retrouvé",
+  met: "l'enfant a été rencontrée",
+  shown: "Dorn a entendu la bande",
+  novaAlly: "Nova est restée en ligne",
+  capella: "Capella a été dévorée",
+  devoured: "les quatre premières étoiles ont été dévorées",
+  roll: "douze noms et la vérité dite",
+  page: "la page de Dorn a été arrachée",
+  accused: "Dorn a été accusée",
+  understood: "il a dit à Dorn qu'il comprenait",
+  signal: "il a répondu aux trois coups de lumière",
+  light: "la lumière du couloir est restée allumée",
+  candle: "la quarante-deuxième bougie a été allumée",
+  plate: "il a demandé pour qui est la septième assiette",
+  ate: "il a mangé",
+  count: "il a recompté",
+  heir: "la clé de la tour a été acceptée",
+  offered: "il a proposé son nom",
+  dornName: "le nom de Dorn a été demandé",
+  seen: "les phares ont été allumés",
+};
+const TRUST = {
+  suri: "confiance de Suri",
+  nova: "confiance de Nova",
+  dorn: "confiance de Dorn",
+  ashes: "cendres",
+  voices: "noms retrouvés",
+};
+
+/**
+ * A condition in plain French.
+ * @param {string} when
+ */
+export const means = (when) =>
+  when
+    .split(" ")
+    .map((all) =>
+      all
+        .split("|")
+        .map((word) => {
+          const [, who, sign, n] = word.match(/^(\w+)(>=|<)(-?\d+)$/) || [];
+          if (who) return `${TRUST[who] ?? who} : ${sign === "<" ? `moins de ${n}` : `${n} ou plus`}`;
+          const bare = word.replace("!", "");
+          const place = bare.includes(".") && `${NIGHTS[bare[0] - 1].places[bare.slice(2)].name} (nuit ${bare[0]}) : vu`;
+          const text = place || MEANS[bare] || `"${bare}"`;
+          return word.startsWith("!") ? `pas "${text}"` : text;
+        })
+        .join(" ou "),
+    )
+    .join(", et ");
+
+const said = ([who, text, when]) => {
+  const [name, mood] = (who || "").split(" ");
+  const head = name ? `**${NAMES[name]}**${mood ? ` (${mood})` : ""} : ` : "*Récit* : ";
+  return `- ${head}${text}${when ? ` *[si ${means(when)}]*` : ""}`;
+};
+const talk = (lines = []) => lines.map(said).join("\n");
+
+/** The whole script, as a page. */
+export function script() {
+  const out = [
+    "# Script",
+    "**Ce document dévoile toute l'histoire.** Il est écrit par `npm run script` depuis le code : on l'annote ici, on corrige dans `src/js/nights.js` et `src/js/story.js`. La structure et les personnages sont dans [SCENARIO.md](SCENARIO.md).",
+    'Entre crochets, la condition d\'une réplique. Entre parenthèses, l\'humeur jouée. "Récit" est la voix qui dit "tu".',
+    "## Prologue",
+  ];
+  const when = ["Avant le premier vol", "Après le premier vol", "Sur le quai, une fois le combat gagné", "En route vers le lieu suivant"];
+  PROLOGUE.forEach((p, i) => out.push(`### ${when[i]}`, talk(p.lines), `Pour qui passe : ${p.recap}`));
+  NIGHTS.forEach((n, i) => {
+    out.push(`## Nuit ${i + 1}. ${n.title}`, `But affiché : ${n.aim}`, "### Début de la nuit", talk(n.opening));
+    for (const e of n.events || []) out.push(`#### En plus, si ${means(e.when)}`, talk(e.lines));
+    for (const p of Object.values(n.places)) {
+      const marks = [p.main && "scène principale", p.first && "obligatoire", p.when && `si ${means(p.when)}`].filter(Boolean);
+      out.push(`### ${p.name}${marks.length ? ` (${marks.join(", ")})` : ""}`);
+      if (p.fight) out.push("Avant le combat", talk(p.intro), "Après le combat");
+      out.push(talk(p.after));
+      if (p.ask) out.push(`> ${p.ask}`);
+      for (const a of p.answers || []) {
+        out.push(`**Réponse : ${a.name}.** ${a.text}${a.need ? ` *[si ${means(a.need)}]*` : ""}`);
+        if (a.after.length) out.push(talk(a.after));
+      }
+    }
+    const s = STARS_SAY[n.star];
+    out.push(`### Devant ${n.name} (scène principale, obligatoire)`, talk(s.before), "### L'étoile est vaincue", talk(s.beaten));
+    if (s.devour) out.push("**Réponse : Dévorer.**", talk(s.devour), "**Réponse : Apaiser.**", talk(s.soothe));
+  });
+  out.push("## Les fins");
+  for (const e of Object.values(ENDINGS))
+    out.push(
+      `### ${e.name}`,
+      `${e.need ? `*[si ${means(e.need)}]* ` : ""}${e.text}`,
+      talk(e.lines),
+      `Dernière phrase du livre : ${e.last}`,
+    );
+  return `${out.filter(Boolean).join("\n\n")}\n`;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  writeFileSync(new URL("../docs/SCRIPT.md", import.meta.url), script());
+  console.log("docs/SCRIPT.md");
+}

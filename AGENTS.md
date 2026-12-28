@@ -18,7 +18,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 
 - Code: build, then the three suites pass. Documentation alone: `npm test` passes.
 - Rules or numbers: the robots were run before and after, the change was compared, and the table of `docs/EQUILIBRAGE.md` was updated.
-- Story: what the player says has a cost on both sides, and `docs/RECIT.md` still tells the truth.
+- Story: what the player says has a cost on both sides, and `docs/SCENARIO.md` still tells the truth. After any change of text, run `npm run script`: it writes `docs/SCRIPT.md` from the code.
+- Thread of the story: the answer of each night is said in a scene that every player sees (`main: true`, or in front of the star). `tests/thread.test.mjs` listens to 3 000 games: add a rule to it when a line leans on a new fact.
 - A new place: its page in `src/js/pages.js`, and its fact in `FACTS` when the plot moves.
 - Delivery: the steps of `docs/LIVRAISON.md` were followed.
 - Picture: the changed moment was looked at, on a computer and at phone size, not only the resting screen.

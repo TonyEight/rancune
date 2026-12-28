@@ -7,7 +7,7 @@
  */
 export const PAGES = {
   "1.quay": [
-    "Le quai sent encore le gasoil et la pluie. Tu te poses à l'endroit exact où tu étais debout, il y a deux ans. Des rancunes sortent de l'eau, le visage cousu, et tu tires sans regarder à qui elles ressemblent.",
+    "Le quai sent encore le gasoil et la pluie. Tu te poses à l'endroit exact où tu étais debout, cette nuit-là. Des rancunes sortent de l'eau, le visage cousu, et tu tires sans regarder à qui elles ressemblent.",
     [
       "Tu choisis la moitié de la vérité, celle qui ne te fait pas mal. Suri la prend et la range quelque part.",
       "Tu réponds que tu ne sais pas. Ça sort tout seul, d'une voix de professionnel. C'est la même voix que cette nuit-là.",
@@ -41,7 +41,7 @@ export const PAGES = {
     [],
   ],
   "1.tickets": [
-    "La billetterie est restée ouverte. Il y a un tampon, un encrier sec, et une chaise tournée vers la fenêtre. Louis Mercier avait rangé son bureau avant de partir. Il ne pensait pas partir loin.",
+    "La billetterie est restée ouverte. Il y a un tampon, un encrier sec, et une chaise tournée vers la fenêtre. Louis Mercier avait rangé son bureau avant de rejoindre la file. Il ne pensait pas attendre longtemps.",
     [
       "Tu gardes le talon soixante. Tu le mets avec ta plaque, contre ta peau. Tu ne sais pas pourquoi, et ça t'agace.",
       "Tu brûles tout le carnet. Cent deux petites flammes. Il y en a une qui met plus longtemps que les autres.",
@@ -84,7 +84,7 @@ export const PAGES = {
     ],
   ],
   "2.tower": [
-    "Dorn habite tout en haut, toutes lampes allumées. Elle n'a pas l'air surprise de te voir. Elle te montre une chaise, elle reste debout. C'est là que tu apprends ce que mange une étoile.",
+    "Dorn habite en haut de la tour, toutes lampes allumées. Elle n'a pas l'air surprise de te voir. Elle te montre une chaise, elle reste debout. C'est là que tu apprends ce que mange une étoile.",
     [
       "Tu lui dis le mot, et il reste au milieu de la pièce. Elle ne le ramasse pas. Elle t'en tend un autre, de la même taille.",
       "Tu dis que tu comprends. C'est sans doute la chose la plus dangereuse que tu aies dite cette nuit.",
@@ -92,7 +92,7 @@ export const PAGES = {
     ],
   ],
   "2.dinner": [
-    "Suri habite au quatrième. Il y a des plantes en plastique et une seule photo, retournée contre le mur. Elle fait toujours trop de riz. Vous mangez sans parler du quai.",
+    "Suri habite au quatrième. Il y a des plantes en plastique et une seule photo, retournée contre le mur. Elle fait toujours trop de riz. Vous mangez sans parler du travail.",
     [
       "Tu poses la photo sur la troisième assiette. Tu aurais pu le faire avant. Elle ne te le fait pas remarquer tout de suite.",
       "Tu lui demandes ce qu'elle sait de cette personne qu'elle attend. Elle ferme les yeux pour mieux voir.",
@@ -109,7 +109,7 @@ export const PAGES = {
   "2.dormitory": [
     "Les pilotes dorment sous leurs propres phrases. Les murs en sont couverts, à hauteur d'oreiller. Tu les lis à la lampe, comme dans un musée, jusqu'à ce que tu reconnaisses ton écriture.",
     [
-      "Tu poses la question à Algol. Elle répond à côté. Tu l'entends, qu'elle répond à côté.",
+      "Tu poses la question à Algol. Elle répond juste, et pas à la question. Tu l'entends.",
       "Tu recopies les murs, tous. Tu as l'impression de voler quelque chose, et de le rendre en même temps.",
       "Tu frottes ta phrase avec ta manche. Il reste une trace grise, et un homme qui se demande ce qu'elle disait.",
     ],
@@ -131,10 +131,10 @@ export const PAGES = {
     ],
   ],
   "3.archives": [
-    "Aux archives, tout est rangé et tout est blanc. Des milliers de fiches sans nom, dans l'ordre alphabétique de ce qu'elles ne disent plus. À la lettre K, tu restes longtemps.",
+    "Aux archives, tout est rangé et tout est blanc. Des milliers de fiches sans nom, dans l'ordre alphabétique de ce qu'elles ne disent plus. À la lettre K, tu ralentis.",
     [
       "Tu lui dis tout, à la radio, d'une traite. Le prénom, le manteau, la question, ta réponse. Puis il n'y a plus que le bruit de sa respiration.",
-      "Tu réponds : rien d'intéressant. Tu mets la fiche dans ta veste. Elle te tient chaud, et tu as honte que ça te tienne chaud.",
+      "Tu réponds qu'il n'y a rien. Tu mets la fiche dans ta veste. Elle te tient chaud, et tu as honte que ça te tienne chaud.",
       "Tu rapportes la fiche à Dorn. Elle te paie. Vous évitez tous les deux de regarder ce qu'il y a sur la table.",
     ],
   ],
@@ -148,7 +148,7 @@ export const PAGES = {
   "3.ferry": [
     "Le bac est couché sur le côté, et ta soeur tourne autour. Elle est maigre, elle est furieuse, elle vole mille fois mieux que toi. Vous vous battez comme quand vous étiez petits : pour de vrai, et en faisant attention.",
     [
-      "Tu le dis enfin. Sept mots. Nova coupe ses moteurs, et pendant une seconde vous n'avez plus que l'âge que vous aviez dans le couloir.",
+      "Tu le dis enfin, d'une traite. Pendant une seconde, vous n'avez plus que l'âge que vous aviez dans le couloir de la maison.",
       "Tu expliques que c'était pour qu'ils restent calmes. Elle t'écoute jusqu'au bout. Elle t'écoute comme on écoute un répondeur.",
     ],
   ],
@@ -212,9 +212,9 @@ export const PAGES = {
     ],
   ],
   "4.tapes": [
-    "La salle des bandes n'a pas de fenêtre. Tu trouves la bonne date, tu poses la bande, tu mets le casque. Et tu entends la seule chose que tu n'avais jamais imaginée : tu avais dit vrai.",
+    "La salle des bandes n'a pas de fenêtre. Nova a trouvé la bonne date et posé la bande. Tu mets le casque, et tu entends des gens vivants.",
     [
-      "Tu écoutes jusqu'au bout. Onze minutes. Tu ne bouges pas un doigt. Quand c'est fini, tu restes avec le casque sur les oreilles et le silence dedans.",
+      "Tu écoutes jusqu'au bout. Tu ne bouges pas un doigt. Quand c'est fini, tu restes avec le casque sur les oreilles et le silence dedans.",
       "Tu montes la bande chez Dorn et tu la poses sur ses dossiers. Vous l'écoutez debout, tous les deux, comme on écoute un hymne.",
       "Tu effaces la bande. Il n'y a pas d'autre copie. Maintenant, ça n'est écrit qu'ici.",
     ],
@@ -254,7 +254,7 @@ export const PAGES = {
     ],
   ],
   "5.bedroom": [
-    "Il y a une bosse sous le papier peint du couloir. Tu la suis du doigt : le haut d'une porte, puis une poignée. Tu l'as collé toi-même, ce papier. Il y a encore ton coup de cutter.",
+    "Il y a une bosse sous le papier peint du couloir. Tu la suis du doigt : le haut d'une porte, puis une poignée. Personne ne l'a collé, ce papier. C'est ce que fait l'oubli, quand on le laisse tranquille deux ans.",
     [
       "Tu lui demandes de te rendre le prénom. Elle le fait. Je ne sais pas comment t'expliquer : j'étais en train de manger, et tout à coup j'ai pesé quelque chose.",
       "Tu lui demandes seulement ce que tu avais dit, avant de me lâcher la main. C'est une drôle de question. C'est la bonne.",
@@ -340,7 +340,7 @@ export const PAGES = {
     ],
   ],
   "7.ledger": [
-    "En haut de la tour, une femme écrit très vite. Au-dessus de la mer, l'étoile a la taille d'une assiette, puis d'une table. Tu te bats devant la fenêtre pour lui gagner une minute. Elle l'emploie à tailler son crayon.",
+    "En haut de la tour, une femme écrit très vite. Au-dessus de la mer, l'étoile a la taille d'une assiette, puis d'une table. Tu te bats devant la fenêtre pour lui gagner une minute. Elle l'emploie à finir une ligne.",
     [
       "Tu lui proposes ton nom à la place des leurs. Elle pose son stylo pour la première fois.",
       "Tu lui prends le stylo. Vous regardez l'étoile grossir, tous les deux, et tu comprends ce que c'est, une minute de Dorn.",

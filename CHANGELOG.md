@@ -2,17 +2,20 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
-## 28/12/2026 - Version 3.8.0, un début qui se raconte
+## 28/12/2026 - Version 3.8.0, une histoire qui se tient
 
 ### Évolutions
 
-- **Le début est une vraie scène** : pourquoi la ville est vide, ce qu'Ilan y faisait, pourquoi il revient, ce qu'est un pacte et comment Algol arrive.
-- **Algol a une raison** : elle dit pourquoi elle a choisi Ilan, juste après le premier vol.
-- Le joueur pilote après une minute de récit environ. Les morceaux suivants s'appuient sur ce qui a déjà été dit.
+- **Le scénario est réécrit de la première à la dernière scène** : chaque nuit pose une question, et sa réponse ouvre la nuit suivante.
+- **Le début raconte** : un port vide, une barque, une grille fermée, donc un pacte. On pilote au bout d'une minute environ.
+- **Le fil principal ne se rate plus** : la réponse de chaque nuit est dans une scène que tout le monde voit. Les autres lieux l'enrichissent.
+- **De vraies scènes** : Ilan répond, les personnages se coupent la parole, mentent ou changent d'avis, et leurs relations avancent chaque nuit.
+- Le carnet, les questions, les résumés et le livre suivent la nouvelle histoire. Les parties en cours continuent.
 
 ### Corrections
 
-- Le récit explique pourquoi un souvenir perdu ce soir manque aussi dans le passé.
+- Aucune réplique ne suppose plus un fait que le joueur n'a pas appris.
+- Suri n'oublie plus qu'Ilan lui a déjà dit la vérité, quelle que soit la façon dont elle l'a apprise.
 
 ## 28/12/2026 - Version 3.7.0, le premier vol
 

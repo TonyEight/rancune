@@ -78,12 +78,12 @@ export function tell(from) {
   const chapters = [
     {
       number: "Prologue",
-      title: "Un oeil, pour commencer",
+      title: "La grille",
       scenes: [
         {
           parts: [
             ...novel(PROLOGUE[0].lines),
-            tale("Tu signes. La ville s'éloigne sous toi, et Algol t'apprend à voler."),
+            tale("Tu signes. La ville s'éloigne sous toi, et tes mains trouvent les commandes toutes seules."),
             ...novel(PROLOGUE[1].lines),
           ],
         },

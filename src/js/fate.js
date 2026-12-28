@@ -25,7 +25,8 @@ const LONGER = [1, 2];
 
 /**
  * Whether the story allows something. Conditions are words separated by spaces, all needed; "a|b" is one or
- * the other, "!a" the opposite, "suri>=2" the trust of someone, "ashes>=60" a number, "2.tower" a place seen.
+ * the other, "!a" the opposite, "suri>=2" the trust of someone, "ashes>=60" a number, "2.tower" a place seen,
+ * "capella" a star devoured.
  * @param {object} save
  * @param {string | undefined} when
  */
@@ -41,6 +42,10 @@ export function holds(save, when) {
     if (word.includes(".")) return word in save.done;
     if (word === "devoured") return FOUR.every((star) => save.hero.pacts[star] === "devour");
     if (word === "roll") return save.voices.length >= VOICES_NEEDED && save.flags.includes("confessed");
+    // A star that was devoured.
+    if (FOUR.includes(word)) return save.hero.pacts[word] === "devour";
+    // Whether Suri knows that Ilan lied: he told her, or someone else did.
+    if (word === "knows") return one("early") || ["awa", "exposed", "late", "public"].some((f) => save.flags.includes(f));
     // Told on the very first evening, before anything asked for it.
     if (word === "early") return save.flags.includes("confessed") && save.done[`1.quay`] === 2;
     return save.flags.includes(word);

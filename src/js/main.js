@@ -470,7 +470,7 @@ async function start() {
     const { star, name } = nightAt(save.night);
     rest(save);
     screens.keep();
-    if (told !== star) await talk(heard(save, STARS_SAY[star].before));
+    if (told !== star) await talk(heard(save, STARS_SAY[star].before), undefined, STARS_SAY[star].recap);
     told = star;
     await beat(star, name, null);
   };
