@@ -69,19 +69,21 @@ Avec moins de trois marques, lever le pouce ralentit seulement le temps, et le r
 
 **Percer**, c'est passer à travers. **Riposter**, c'est percer un ennemi juste avant qu'il attaque.
 
-- **Un ennemi se ramasse avant d'attaquer**, et un cercle clair se resserre autour de lui. Le cercle s'épaissit quand il est à portée.
-- **Fonce dans le cercle**, sans lever le pouce : tout près, le vaisseau s'élance seul et traverse, quel que soit le nombre de marques. Sans cercle, toucher un ennemi te blesse.
+- **Une fente de lumière veut dire "fonce ici"**, sans lever le pouce : tout près, le vaisseau s'élance seul et traverse, quel que soit le nombre de marques. Sans fente, toucher un ennemi te blesse.
+- **Sa couleur dit ce que tu vas obtenir** : dorée sur le corps d'un ennemi qui se ramasse avant d'attaquer, c'est une riposte. Blanche sur une porte, c'est une percée.
+- **Quatre crochets disent si tu es à bonne distance** : écartés quand tu approches, ils se ferment sur l'ennemi quand le vaisseau peut s'élancer. Le nez du vaisseau s'allume alors dans la même couleur.
+- **Réussie, une riposte éclate en doré** et son nom s'affiche. Une percée laisse seulement une traînée pâle.
 - **La riposte** annule son attaque. Il reste ouvert un instant, cerclé de vert : le toucher est sans danger, et il prend moitié plus de dégâts. La percée revient aussitôt : tu peux enchaîner sur le suivant.
-- **La porte d'un Battant** porte une fente lumineuse. Fonce dedans : elle se brise pour de bon, et tes tirs passent.
+- **La porte d'un Battant** porte une fente blanche. Fonce dedans : elle se brise pour de bon, et tes tirs passent.
 - **Pour t'échapper**, avec moins de trois marques, lève puis repose le pouce : la percée part dans le sens de ton mouvement, à travers les tirs. Celle qui en frôle un au dernier moment ralentit le temps et recharge la réserve.
 - **Sur ordinateur**, le clic droit et la touche majuscule percent à tout moment, même avec trois marques.
 - **Les boss résistent mieux** : ils restent ouverts moins longtemps, prennent un quart de dégâts en plus, et ne peuvent plus être interrompus pendant sept secondes.
 
-La percée revient en une seconde environ : un petit arc se referme autour du coeur du vaisseau pendant l'attente. Quand elle rate, un mot le dit à côté du vaisseau : "Trop loin", "Trop tôt" ou "À côté". Tant que tu n'as pas réussi trois ripostes, le temps ralentit au premier cercle de chaque combat.
+La percée revient en une seconde environ : un petit arc se referme autour du coeur du vaisseau pendant l'attente. Quand elle rate, un mot le dit à côté du vaisseau : "Trop loin", "Trop tôt" ou "À côté". Tant que tu n'as pas réussi trois ripostes, le temps ralentit à la première fente dorée de chaque combat.
 
 ## Lire un ennemi
 
-Les ennemis gardent leurs distances entre eux et devant une étoile. Celui qui va attaquer se repère d'abord : un arc doré se remplit autour de lui. Un fin contour clair entoure ceux que tu as marqués.
+Les ennemis gardent leurs distances entre eux et devant une étoile. Celui qui va attaquer se repère d'abord : il rougeoie, puis une fente dorée s'ouvre sur son corps. Un fin contour clair entoure ceux que tu as marqués.
 
 Aucune barre de vie sur les ennemis ordinaires : regarde leur corps. Il recule sous les coups, se fend, puis perd des morceaux. Presque vaincu, il s'enflamme et accélère. Achève-le, ou prends tes distances.
 
@@ -162,7 +164,7 @@ Trois choses à savoir avant d'aller en chercher une :
 | Ennemi | Ce qu'il fait | Comment répondre |
 | --- | --- | --- |
 | Masque | tire en éventail | le marquer en passant |
-| Cornu | vise, puis fonce tout droit | sortir de la ligne rouge, ou foncer dans son cercle pendant qu'il vise |
+| Cornu | vise, puis fonce tout droit | sortir de la ligne rouge, ou foncer dans sa fente dorée pendant qu'il vise |
 | Pèlerin | déroule une spirale de tirs | tourner dans le même sens qu'elle |
 | Battant | avance derrière une porte de navire qui arrête les tirs, marquée d'une fente lumineuse | foncer dans la porte : elle se brise pour de bon. À défaut, tes tirs la fendent en six secondes environ |
 | Alevins | un banc qui plonge d'un seul bloc | les relier : une constellation les blesse tous. À moins de quatre, ils abandonnent |
@@ -176,7 +178,7 @@ D'autres attendent plus loin dans l'histoire :
 | Ennemi | Ce qu'il fait | Comment répondre |
 | --- | --- | --- |
 | Murène | surgit du bas ou des côtés, après une bande rouge | s'écarter, puis la frapper quand elle reprend son souffle |
-| Passeur | relève les ennemis que tu abats | foncer dans son cercle pendant qu'il appelle |
+| Passeur | relève les ennemis que tu abats | foncer dans sa fente dorée pendant qu'il appelle |
 | Naufrageur | ramasse tes braises et s'enfuit avec | l'abattre avant : il rend tout, et davantage |
 | Amarrés | tendent leur corde en travers de ton chemin | les abattre ensemble. Seul, le survivant enrage |
 | Bouée | éclate quand un tir la touche | la couper avec une frappe, ou passer au large |

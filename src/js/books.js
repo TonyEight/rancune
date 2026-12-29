@@ -120,13 +120,13 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             "li",
             {},
             strong("Perce."),
-            " Fonce dans un ennemi entouré d'un cercle clair, ou dans la porte d'un Battant : tout près, le vaisseau s'élance seul et passe à travers. Sans cercle, le choc te blesse.",
+            " Une fente de lumière montre où foncer. Quand les crochets se referment, tu es à bonne distance : le vaisseau s'élance seul et passe à travers. Blanche, la fente brise une porte. Sans fente, le choc te blesse.",
           ),
           h(
             "li",
             {},
             strong("Riposte."),
-            " Le cercle clair apparaît quand un ennemi se ramasse avant d'attaquer. Le percer ou le frapper à cet instant annule son attaque : il reste ouvert, et tu peux percer de nouveau aussitôt.",
+            " La fente est dorée quand un ennemi se ramasse avant d'attaquer. Le percer ou le frapper à cet instant annule son attaque : il reste ouvert, et tu peux percer de nouveau aussitôt.",
           ),
           h(
             "li",

@@ -5,7 +5,7 @@ import { gesture, HELP, LESSONS } from "./practice.js";
 
 /** What each new enemy asks for, whatever the way to play. */
 export const HINTS = {
-  counter: "Un cercle clair entoure l'ennemi qui va attaquer. Fonce dedans à cet instant : son attaque est annulée.",
+  counter: "Une fente dorée s'ouvre sur l'ennemi qui va attaquer. Fonce dedans à cet instant : son attaque est annulée.",
   lantern: "Tant qu'une lanterne brille, elle protège les autres. Frappe quand elle s'éteint.",
   sworn: "Une auréole d'os : ennemi juré, plus dur. Il laisse toujours sa dépouille, renforcée.",
   soul: "Ceux-là ne se combattent pas. Va les chercher.",
@@ -118,16 +118,16 @@ export const TAUGHT = {
   counter: {
     name: "Riposte",
     touch: [
-      "Il se ramasse avant de foncer, et un cercle clair l'entoure. Pouce posé, fonce dedans.",
-      "Garde le pouce posé, reste sous lui. Dès que le cercle apparaît, glisse vers lui : le vaisseau s'élance seul.",
+      "Il se ramasse avant de foncer, et une fente dorée s'ouvre sur lui. Pouce posé, fonce dedans.",
+      "Garde le pouce posé, reste sous lui. Dès que la fente s'ouvre, glisse vers lui : quand les crochets se ferment, le vaisseau s'élance seul.",
     ],
     mouse: [
-      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, fonce dedans avec la souris.",
-      "Reste sous lui, sans cliquer. Dès que le cercle apparaît, va vers lui : le vaisseau s'élance seul.",
+      "Il se ramasse avant de foncer, et une fente dorée s'ouvre sur lui. À cet instant, fonce dedans avec la souris.",
+      "Reste sous lui, sans cliquer. Dès que la fente s'ouvre, va vers lui : quand les crochets se ferment, le vaisseau s'élance seul.",
     ],
     keys: [
-      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, fonce dans le cercle avec les flèches.",
-      "Reste sous lui. Dès que le cercle apparaît, garde la flèche du haut enfoncée : le vaisseau s'élance seul.",
+      "Il se ramasse avant de foncer, et une fente dorée s'ouvre sur lui. À cet instant, fonce dedans avec les flèches.",
+      "Reste sous lui. Dès que la fente s'ouvre, garde la flèche du haut enfoncée : quand les crochets se ferment, le vaisseau s'élance seul.",
     ],
   },
 };

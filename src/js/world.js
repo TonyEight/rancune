@@ -809,11 +809,18 @@ export function prey(w) {
 }
 
 /**
+ * Distance still to fly before the ship throws itself at an enemy. Zero or less: it is close enough.
+ * @param {object} w
+ * @param {object} f
+ */
+export const left = (w, f) => gap(w, f) - (ready(w, f) ? PIERCE.near + 0.6 * f.r : PIERCE.door);
+
+/**
  * Whether an enemy is close enough for the ship to throw itself at it.
  * @param {object} w
  * @param {object} f
  */
-export const within = (w, f) => gap(w, f) < (ready(w, f) ? PIERCE.near + 0.6 * f.r : PIERCE.door);
+export const within = (w, f) => left(w, f) < 0;
 
 /**
  * The hand flies straight into an enemy about to attack, or into a closed door: the ship throws itself at it, whatever
@@ -872,7 +879,7 @@ function pierce(w) {
       .sort((a, b) => far(a) - far(b) || a.id - b.id)
       .slice(0, 3)
       .forEach((f) => mark(w, f));
-  say(w, "pierce", { x: me.x, y: me.y, way, to, close, prey: goal?.id });
+  say(w, "pierce", { x: me.x, y: me.y, way, to, close, prey: goal?.id, cuts: !!goal && ready(w, goal) });
 }
 
 /**

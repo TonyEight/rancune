@@ -9,6 +9,7 @@ import { createActing } from "./acting.js";
 import { airCopy, AIRS, FIGHT_AIR, STAR_AIR } from "./airs.js";
 import { FINGERS, fingertip, STRETCH } from "./bosses.js";
 import { OPEN, ready, windup } from "./counter.js";
+import { createCues } from "./cues.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
 import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, smooth, TAU } from "./math.js";
@@ -23,7 +24,7 @@ import { createDrowned } from "./drowned.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
-import { constellation, LANDING, within } from "./world.js";
+import { charged, constellation, LANDING, left, within } from "./world.js";
 
 /** Colour of each star: its fire, its flares and the light of its edges. The places have their own, in airs.js. */
 export const TINTS = {
@@ -433,6 +434,7 @@ export function createDirector(stage, taste) {
   const spectacle = createSpectacle(d, stage);
   const armory = createArmory(d, stage);
   const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
+  d.cues = createCues(stage);
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
 
@@ -469,9 +471,11 @@ export function createDirector(stage, taste) {
     pierce(e) {
       const [a, l] = [Math.atan2(e.way[1], e.way[0]), Math.hypot(e.to[0] - e.x, e.to[1] - e.y)];
       const [mx, my] = [(e.x + e.to[0]) / 2, (e.y + e.to[1]) / 2];
-      bit(FX.trail, mx, my, { w: l / 2 + 0.6, h: 0.42, a, life: 0.3, hue: HUE.pale, power: 1.5 });
-      cut(mx, my, a, l / 2 + 1.4, 0.34, { life: 0.3, power: 1.6 });
-      sparks(e.x, e.y, 9, 11, { angle: a + Math.PI, hue: HUE.pale });
+      // Gold from the first instant when an attack is about to be cut, pale when the ship only goes through.
+      const hue = e.cuts ? HUE.gold : HUE.pale;
+      bit(FX.trail, mx, my, { w: l / 2 + 0.6, h: e.cuts ? 0.62 : 0.42, a, life: 0.3, hue, power: 1.5 });
+      cut(mx, my, a, l / 2 + 1.4, 0.34, { life: 0.3, power: 1.6, hue });
+      sparks(e.x, e.y, 9, 11, { angle: a + Math.PI, hue });
       // The air closes behind it: a wake of ink on both sides.
       for (const k of [-1, 1])
         bit(FX.smoke, e.x + e.way[0] * l * 0.35, e.y + e.way[1] * l * 0.35, {
@@ -497,14 +501,15 @@ export function createDirector(stage, taste) {
     },
     counter(e) {
       // The attack breaks like glass, and the world stops long enough to see it.
-      for (let i = 0; i < 6; i++) cut(e.x, e.y, (i / 6) * TAU + any(0.4), any(3.4, 1.6), 0.22, { hue: HUE.pale, life: 0.3, power: 1.7 });
-      bit(FX.wave, e.x, e.y, { w: 1.2, h: 1.2, life: 0.4, hue: HUE.pale, grow: 3, power: 1.6, z: 1 });
-      chips(e.x, e.y, e.boss ? 9 : 4, e.boss ? 0.7 : 0.4);
-      bit(FX.smoke, e.x, e.y, { w: 1.5, h: 1.5, a: any(TAU), life: 0.6, grow: 0.9, hue: HUE.pale, power: 0.6, z: -0.3 });
-      lamp(e.x, e.y, 1.6, [0.9, 1.3, 1.7], 0.3);
+      for (let i = 0; i < 6; i++) cut(e.x, e.y, (i / 6) * TAU + any(0.4), any(3.4, 1.6), 0.26, { hue: HUE.gold, life: 0.42, power: 2 });
+      bit(FX.wave, e.x, e.y, { w: 1.2, h: 1.2, life: 0.5, hue: HUE.gold, grow: 3.4, power: 2, z: 1 });
+      sparks(e.x, e.y, e.boss ? 40 : 22, 13, { hue: HUE.gold, size: 1.4 });
+      chips(e.x, e.y, e.boss ? 9 : 6, e.boss ? 0.7 : 0.5);
+      bit(FX.smoke, e.x, e.y, { w: 1.5, h: 1.5, a: any(TAU), life: 0.6, grow: 0.9, hue: HUE.gold, power: 0.6, z: -0.3 });
+      lamp(e.x, e.y, 2, [1.9, 1.3, 0.45], 0.4);
       shock(e.x, e.y, e.boss ? 1.5 : 0.8, 2.2);
       tremble(e.boss ? 0.6 : 0.3);
-      freeze(e.boss ? 0.14 : 0.08);
+      freeze(e.boss ? 0.14 : 0.1);
       if (e.boss) strike(1);
       d.show?.("riposte");
     },
@@ -1205,9 +1210,7 @@ export function createDirector(stage, taste) {
       stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, f.open / (f.boss ? OPEN.boss : OPEN.foe), HUE.jade, 1, -0.055);
     }
     if (m.wound > 0 && !f.star && !w.drill && !d.still) {
-      // Whoever is about to attack stands out: an arc fills around it, and is whole when the blow leaves.
-      const r = 0.52 + 1.02 * (f.size ?? 1);
-      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, clamp(m.wound), HUE.gold, 0.35 + 0.65 * m.wound, 0.02);
+      // Whoever is about to attack stands out: it smoulders, then a crack opens on its body. See aimed.
       aura(f.x, f.y + 0.1, 0.7 * (f.size ?? 1), 3, HUE.gold, 0.9 * m.wound, d.time * 3 + f.id);
     }
     paint(w, seen, m, clamp(1 - f.life / f.full));
@@ -2123,7 +2126,7 @@ export function createDirector(stage, taste) {
     }
   };
 
-  /** Where a breakthrough would go, and how long before the next one. */
+  /** Where to fly in, what it will do, and how long before the next breakthrough. */
   const aimed = (w) => {
     const { me } = w;
     if (w.drill?.goal) {
@@ -2137,16 +2140,19 @@ export function createDirector(stage, taste) {
     if (me.dashWait > 0) {
       const all = w.build.dashWait + 0.3;
       stage.signs.add(me.x, me.y + 0.1, 0.3, 0.34, 0.34, 0, 0, SIGN.arc, 1 - me.dashWait / all, HUE.pale, 0.7, 0);
-      return;
     }
-    // Whoever is about to attack can be charged, wherever the hand is going. Close enough, the circle thickens.
-    const all = w.foes.filter((f) => !f.dead && !f.away && f.y < 8.4 && ready(w, f));
+    // Gold: flying in cuts the attack. White: the ship goes through a door. The hooks say when it is close enough.
+    const all = w.foes.filter((f) => charged(w, f) && f.y < 8.4);
     const far = (f) => Math.hypot(f.x - me.x, f.y - me.y);
-    for (const f of all.sort((a, b) => far(a) - far(b) || a.id - b.id).slice(0, 3)) {
-      const r = guard(f) + 0.7 * (1 - windup(w, f));
-      const near = within(w, f);
-      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.ring, 0, HUE.pale, near ? 1.5 : 0.9, near ? 0.05 : 0.02);
+    const near = all.sort((a, b) => far(a) - far(b) || a.id - b.id).slice(0, 3);
+    for (const f of near) {
+      const cuts = ready(w, f);
+      const high = clamp(f.r * 1.7, 0.9, 2.6);
+      if (cuts) d.cues.crack(f.x, f.y + high / 2, high, windup(w, f), HUE.gold, d.time + f.id);
+      if (me.dashWait <= 0 && !me.leap) d.cues.hooks(f.x, f.y, guard(f), left(w, f), cuts ? HUE.gold : HUE.pale, d.time);
     }
+    const goal = me.dashWait <= 0 && !me.leap && near.find((f) => within(w, f));
+    if (goal) d.cues.nose(me, goal, ready(w, goal) ? HUE.gold : HUE.pale);
   };
 
   /** Marks, lines of the constellation and the circle that closes. */

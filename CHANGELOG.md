@@ -2,6 +2,15 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.4.0, la fente dorée
+
+### Évolutions
+
+- **Une fente de lumière montre où foncer**, sur tous les ennemis et plus seulement sur la porte du Battant. Dorée, elle annonce une riposte. Blanche, une percée.
+- **Quatre crochets disent si tu es à bonne distance** : ils se ferment sur l'ennemi quand le vaisseau peut s'élancer, et son nez s'allume.
+- **Une riposte réussie se reconnaît tout de suite** : éclat doré, cloche, et "Riposte" en doré. La percée garde sa traînée pâle.
+- Le cercle clair et l'arc doré qui annonçaient une attaque disparaissent. Le contour clair en trois morceaux veut toujours dire que l'ennemi est marqué.
+
 ## 29/12/2026 - Version 4.3.0, fonce dans le cercle
 
 ### Évolutions

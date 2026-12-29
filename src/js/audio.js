@@ -217,6 +217,8 @@ export function createAudio(levels) {
     // An attack cut short: the metal of the blade, then the breath that was missing.
     counter: (e) => (
       play("metal", { gain: 0.6, note: 7, pan: side(e), wet: 0.6 }),
+      // A bell that a breakthrough alone never rings.
+      play("bell", { gain: 0.42, note: 12, pan: side(e), wet: 0.7 }),
       play("slash", { gain: 0.7, rate: 1.25, pan: side(e), wet: 0.3 }),
       play("impact", { gain: e.boss ? 0.9 : 0.5, rate: 1.35, wet: 0.4 })
     ),

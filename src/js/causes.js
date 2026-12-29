@@ -8,7 +8,7 @@
 /** Name, then what to do next time, in one line. Kinds first, then hands and duels, stars, chiefs, places. */
 export const ATTACKS = {
   mask: ["L'éventail d'un Masque", "Glisse d'un pas de côté : il tire toujours vers l'endroit où tu étais."],
-  "horned::line": ["La charge d'un Cornu", "Sors de la bande rouge, ou fonce dans son cercle clair pendant qu'il vise."],
+  "horned::line": ["La charge d'un Cornu", "Sors de la bande rouge, ou fonce dans sa fente dorée pendant qu'il vise."],
   "horned:rush": ["Le sillage d'un Cornu", "Laisse-le passer, puis attends que sa trace s'écarte."],
   pilgrim: ["La spirale d'un Pèlerin", "Tourne dans le même sens qu'elle, sans revenir en arrière."],
   lantern: ["Les braises d'une Lanterne", "Passe entre deux, elles sont lentes. Frappe-la quand elle s'éteint."],
@@ -159,7 +159,7 @@ export function nameOf({ key, how, kind, rush, star }) {
   if (how === "shock") {
     if (rush || kind === "husk") return lineOf(RAMS[kind] ?? kind);
     const body = star ? "l'étoile" : BODIES[kind];
-    if (body) return [`Un choc contre ${body}`, "Garde un peu de distance, sauf s'il porte un cercle clair : là, fonce."];
+    if (body) return [`Un choc contre ${body}`, "Garde un peu de distance, sauf s'il porte une fente dorée : là, fonce."];
   }
   return lineOf(key) ?? ["Un coup venu de l'ombre", "Garde ta percée pour le prochain."];
 }

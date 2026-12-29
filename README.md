@@ -20,7 +20,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 
 - **Apprendre en volant** : une courte scène, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
 - **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
-- **Percer et riposter** : un ennemi s'entoure d'un cercle clair avant d'attaquer. Fonce dedans : le vaisseau s'élance seul et l'attaque est annulée. Le mouvement est le même au pouce, à la souris et au clavier.
+- **Percer et riposter** : une fente dorée s'ouvre sur l'ennemi qui va attaquer. Fonce dedans : le vaisseau s'élance seul et l'attaque est annulée. Le mouvement est le même au pouce, à la souris et au clavier.
 - **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se greffe à ton vaisseau et se bat pour toi.
 - **Voler avec ses décisions** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
 - **Voler à deux** : quand l'histoire met Suri ou Nova à tes côtés, elle devient un point de ta constellation.

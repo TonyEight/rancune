@@ -48,6 +48,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `ships.js` | les quatre vaisseaux, leurs peintures et ce que la coque d'Ilan garde de la partie |
 | | `textures.js` | ouvre les matières et les simulations rangées dans la page |
 | | `turmoil.js` | hordes, retournements, souffles, accords et emballement |
+| | `cues.js` | la fente, les crochets et le nez du vaisseau : où foncer, et pour quel effet |
 | | `drowned.js` | l'équipage noyé, les dépouilles et leurs effets |
 | | `glyphs.js` | le dessin de chaque dépouille, pour le combat et pour l'affichage |
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |

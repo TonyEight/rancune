@@ -290,6 +290,9 @@ small {
   background: var(--ink);
   font-weight: 600;
 }
+#cry[data-kind="riposte"] strong {
+  color: var(--gold);
+}
 #cry[data-kind="syzygie"] strong,
 #cry[data-kind="bete"] strong,
 #cry[data-kind="dette"] strong {
@@ -299,7 +302,6 @@ small {
 #cry[data-kind="eclipse"] strong {
   color: var(--pale);
 }
-#cry[data-kind="riposte"] strong,
 #cry[data-kind="frole"] strong,
 #cry[data-kind="blade"] strong {
   font-size: clamp(2.2rem, 11vmin, 4.5rem);
