@@ -5,7 +5,7 @@
 | Commande | Ce qu'elle contrôle | Durée |
 | --- | --- | --- |
 | `npm test` | règles du combat, premier vol, fiches des pouvoirs, musique, récit, livre, sauvegarde, copies entre appareils, numéro de version, page livrée, documentation du code | 10 secondes |
-| `npm run test:e2e` | 28 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive. Le début est joué trois fois : au pouce, à la souris, au clavier | 4 minutes |
+| `npm run test:e2e` | 29 parcours complets dans un navigateur, du premier lancement à une fin, avec un faux Google pour Drive. Le début est joué trois fois : au pouce, à la souris, au clavier | 4 minutes |
 | `npm run test:a11y` | 43 écrans en trois tailles, de nuit et de jour : contrastes, noms, taille des boutons, débordements | 5 minutes |
 | `npm run test:bots -- 24 all fair` | trois robots jouent tous les combats d'un niveau : voir [Équilibrage](EQUILIBRAGE.md) | 5 minutes |
 
@@ -18,8 +18,8 @@ Les deux suites du navigateur se lancent l'une après l'autre : elles demandent 
 | Part du code qui change | Le numéro avance | Exemple |
 | --- | --- | --- |
 | 10 % ou plus | refonte | 2.4.1 devient 3.0.0 |
-| de 0,1 % à 10 % | nouvelle fonction | 2.4.1 devient 2.5.0 |
-| moins de 0,1 %, ou documentation seule | correction | 2.4.1 devient 2.4.2 |
+| de 1 % à 10 % | nouvelle fonction | 2.4.1 devient 2.5.0 |
+| moins de 1 %, ou documentation seule | correction | 2.4.1 devient 2.4.2 |
 
 - **Déclarer une refonte** : une grande évolution peut peser moins de 10 % du code. Écrire alors le premier numéro voulu dans `package.json`, au champ `major`. Le calcul ne descend jamais dessous, et ce champ n'a plus d'effet une fois ce numéro atteint. C'est ainsi que la 4.0.0 a été choisie.
 - Le numéro avance une seule fois par envoi sur `main`, quel que soit le nombre de commits.

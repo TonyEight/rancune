@@ -6,12 +6,14 @@
  */
 import { OATHS } from "./boosts.js";
 import { SHARDS } from "./build.js";
+import { DEGREES, POWERS } from "./dark.js";
 import { h } from "./dom.js";
 import { GLYPHS } from "./glyphs.js";
 import { GRAFTS, SEVERED } from "./limbs.js";
 import { RITES } from "./rites.js";
 import { FEATS } from "./feats.js";
 import { COATS } from "./ships.js";
+import { PILOTS } from "./arms.js";
 import { SPOILS } from "./spoils.js";
 import { nameOf } from "./causes.js";
 
@@ -22,6 +24,15 @@ const FAMILIES = {
   shard: { name: "Éclat", from: SHARDS },
   oath: { name: "Serment", from: OATHS },
   graft: { name: "Greffe", from: GRAFTS },
+  // Sixteen of them: "ilan1" is the first degree of Ilan.
+  dark: {
+    name: "Pouvoir obscur",
+    from: Object.fromEntries(
+      Object.entries(POWERS).flatMap(([who, all]) =>
+        all.map((p, i) => [`${who}${i + 1}`, { ...p, hue: PILOTS[who].hue, ...DEGREES[i], name: p.name }]),
+      ),
+    ),
+  },
 };
 
 /** What each rite does, short enough to be read in the middle of a fight. */
@@ -114,6 +125,24 @@ const CARDS = {
     sol: [null, "Reste aligné sous l'étoile quand la lumière monte."],
     vesper: [null, "Fige le temps souvent : tes marques viennent seules."],
   },
+  dark: {
+    ilan1: [null, "Face à une attaque qui part, ou à une salve droit devant toi."],
+    ilan2: [null, "Au milieu des tirs : dix d'entre eux te rendent une vie."],
+    ilan3: [null, "Quand ils sont nombreux, ou sous le ciel d'une étoile."],
+    ilan4: [null, "Pour finir une étoile, juste avant que la bête arrive."],
+    nova1: [null, "Bien en face, sur ce qui se ramasse pour attaquer."],
+    nova2: [null, "Avance dans la salve : chaque tir coupé repart."],
+    nova3: [null, "Quand tu ne peux plus approcher, ou sous le ciel d'une étoile."],
+    nova4: [null, "Pour finir une étoile, juste avant que la bête arrive."],
+    suri1: [null, "Avant de figer le temps : cinq marques d'un coup."],
+    suri2: [null, "Quand il te manque une vie."],
+    suri3: [null, "Avec une étoile et ses gardes : frappe le plus proche."],
+    suri4: [null, "Couds tout le monde, puis attends que le fil lâche."],
+    watcher1: [null, "Pour marquer tout le ciel avant ta prochaine salve."],
+    watcher2: [null, "Pose-la là où tu veux tenir, puis tire de l'intérieur."],
+    watcher3: [null, "Au milieu de la mêlée : les faisceaux tournent autour de toi."],
+    watcher4: [null, "Pour finir une étoile, juste avant que la bête arrive."],
+  },
 };
 
 /**
@@ -130,8 +159,14 @@ const graftMuch = ({ every }) =>
   `${every < 0.5 ? "Tout le temps" : `Toutes les ${written(every)} secondes`}, jusqu'à ta prochaine blessure. ${SEVERED.grip} d'emprise à la pose.`;
 
 /**
+ * What a dark power asks for and takes, then how long it lasts.
+ * @param {{ need: number, cost: number, lasts: number }} degree
+ */
+const darkMuch = ({ need, cost, lasts }) => `Dès ${need} d'emprise, en reprend ${cost}.${lasts ? ` Dure ${lasts} secondes.` : ""}`;
+
+/**
  * Card of a power.
- * @param {"rite" | "spoil" | "shard" | "oath" | "graft"} kind
+ * @param {"rite" | "spoil" | "shard" | "oath" | "graft" | "dark"} kind
  * @param {string} id
  */
 export function cardOf(kind, id) {
@@ -145,7 +180,9 @@ export function cardOf(kind, id) {
     much:
       kind === "graft"
         ? graftMuch(power)
-        : (much ?? `${written(power.last)} secondes, ${written(power.last * 1.6)} si elle est renforcée.`),
+        : kind === "dark"
+          ? darkMuch(power)
+          : (much ?? `${written(power.last)} secondes, ${written(power.last * 1.6)} si elle est renforcée.`),
     when,
   };
 }
@@ -235,7 +272,7 @@ export function drawing(id) {
 
 /**
  * A whole card: name, family, answers, and what can be done with it.
- * @param {"rite" | "spoil" | "shard" | "oath" | "graft"} kind
+ * @param {"rite" | "spoil" | "shard" | "oath" | "graft" | "dark"} kind
  * @param {string} id
  * @param {...any} more
  */

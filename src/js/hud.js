@@ -3,9 +3,11 @@ import { $, h, replay } from "./dom.js";
 import { TIER_NAMES, TIERS } from "./boosts.js";
 import { BRIEF, drawing } from "./cards.js";
 import { ADVICE, createCoach, HINTS, MISSED } from "./coach.js";
+import { DEGREES, degreeOf, POWERS } from "./dark.js";
 import { GRAFTS } from "./limbs.js";
 import { RITES } from "./rites.js";
 import { isGreen } from "./save.js";
+import { SKIES } from "./skies.js";
 import { SPOILS } from "./spoils.js";
 import { WHISPERS } from "./story.js";
 import { blowOf } from "./world.js";
@@ -26,6 +28,21 @@ const CRIES = {
   tranche: "Membre tranché",
   souffle: "Souffle",
   tais: "Tes aiguilles se taisent",
+};
+
+/** How a sky breaks: what the player did, then what it opens. */
+const BROKEN = {
+  cut: ["Noeud coupé", "Son ciel se déchire : l'étoile est ouverte"],
+  clash: ["Ciel contre ciel", "Le tien tient plus longtemps : l'étoile est ouverte"],
+};
+
+/**
+ * Way of the eyelid of the button, from closed, 0, to wide open, 1.
+ * @param {number} open
+ */
+const lid = (open) => {
+  const [up, down] = [24 - 17 * open, 24 + 15 * open];
+  return `M3 24Q24 ${up - 6 * open} 45 24Q24 ${down + 6 * open} 3 24Z`;
 };
 
 /** Titles written above the name of a boss. */
@@ -53,6 +70,7 @@ export function createHud(controls, save, lens) {
       "card",
       "status",
       "rites",
+      "dark",
       "fervor",
       "boons",
       "turn",
@@ -69,6 +87,9 @@ export function createHud(controls, save, lens) {
   const told = new Set();
   let [quiet, whisperEnd, adviceEnd] = [0, 0, 0];
   let wordless = false;
+  // The press, not the click, like the rites.
+  el.dark.onpointerdown = (e) => (e.preventDefault(), (controls.dark = true));
+  el.dark.onclick = (e) => e.detail === 0 && (controls.dark = true);
 
   /** Writes a value only when it changes: the page is not laid out again for nothing. */
   const put = (key, value, act) => {
@@ -107,6 +128,9 @@ export function createHud(controls, save, lens) {
       el.rites.replaceChildren(...slots);
       for (const k of Object.keys(shown)) delete shown[k];
       el.hud.hidden = false;
+      el.dark.hidden = !!w.drill;
+      // The hold at which each degree learnt answers, on the gauge.
+      el.grip.replaceChildren(h("b"), ...DEGREES.slice(0, w.drill ? 0 : w.depth).map(({ need }) => h("i", { "--at": need / 100 })));
       el.boss.hidden = true;
       // The survival has no words, Algol's included.
       wordless = !!w.survival;
@@ -136,8 +160,23 @@ export function createHud(controls, save, lens) {
       if (what === "turn") {
         // The place turns over: what happens, then how to live with it.
         el.turn.replaceChildren(h("strong", { text: more }), h("span", { text: title }));
+        el.turn.className = "";
         el.status.textContent = `${more}. ${title}`;
         return replay(el.turn, "on");
+      }
+      if (what === "sky") {
+        // A sky: whose it is, its name, its law. It stays while everything else holds its breath.
+        el.turn.replaceChildren(h("em", { text: title.over }), h("strong", { text: more }), h("span", { text: title.text }));
+        el.turn.dataset.hue = title.hue;
+        el.status.textContent = `${title.over} : ${more}. ${title.text}`;
+        el.turn.className = "";
+        return replay(el.turn, "heaven");
+      }
+      if (what === "rompu" || what === "dark") {
+        const [name, text] = what === "dark" ? [more, title.text] : BROKEN[more];
+        el.cry.replaceChildren(h("strong", { text: name }), h("span", { text }));
+        Object.assign(el.cry.dataset, { kind: "dark", hue: title?.hue ?? "gold" });
+        return replay(el.cry, "on");
       }
       if (what === "temps") {
         for (const [i, step] of [...el.acts.children].entries()) step.className = i <= more ? "on" : "";
@@ -234,6 +273,10 @@ export function createHud(controls, save, lens) {
           if (!w.survival && !save.grafts.includes(e.star)) save.grafts.push(e.star);
         }
         if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
+        if (e.type === "dark" || e.type === "realm") {
+          save.learned.dark++;
+          hud.whisper(["murmur", "reverse", "closed", "bare"][e.degree - 1], 0.6);
+        }
         if (e.type === "accord") save.learned.accord++;
         if (e.type === "breath" && !save.learned.breath++) [advice, adviceEnd] = ["breath", performance.now() + 4500];
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
@@ -290,6 +333,16 @@ export function createHud(controls, save, lens) {
         el.grip.classList.toggle("high", v > 75);
         el.grip.setAttribute("aria-label", `Emprise d'Algol : ${v} sur 100`);
       });
+      const degree = degreeOf(w);
+      put("dark", `${degree}${w.sky && degree > 1 ? "!" : ""}`, () => {
+        el.dark.dataset.degree = degree;
+        // Under the sky of a star, a reversal or a sky of one's own is an answer: the button says so.
+        el.dark.classList.toggle("answer", !!w.sky && degree > 1);
+        el.dark.disabled = !degree;
+        el.dark.querySelector(".lid").setAttribute("d", lid(degree ? 0.25 + degree * 0.1875 : 0.04));
+        el.dark.querySelector("span").textContent = degree ? DEGREES[degree - 1].name : "";
+        el.dark.setAttribute("aria-label", degree ? `Pouvoir obscur : ${POWERS[w.pilot][degree - 1].name}` : "Pouvoir obscur, endormi");
+      });
       put("charge", Math.round(w.charge), (v) => el.charge.style.setProperty("--v", v / 100));
       const boss = w.foes.find((f) => f.boss);
       put("boss", boss ? boss.id : 0, () => {
@@ -339,6 +392,9 @@ export function createHud(controls, save, lens) {
                 : null;
       }
       if (advice && now < adviceEnd) say = words[advice] ?? HINTS[advice];
+      if (degree && w.depth && save.learned.dark < 2 && !w.sky) say ??= words.dark;
+      // Under a sky, how to live comes before anything else.
+      if (w.sky) say = `${SKIES[w.sky.key].way} Ou coupe le noeud qui brille.`;
       put("advice", say, (v) => {
         el.advice.textContent = v || "";
         el.advice.className = v ? "on" : "";

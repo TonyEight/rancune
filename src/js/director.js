@@ -21,6 +21,7 @@ import { RITES } from "./rites.js";
 import { createAnatomy, DEATH } from "./anatomy.js";
 import { createArmory, FLAME, lightOf } from "./armory.js";
 import { createDrowned } from "./drowned.js";
+import { createHeavens } from "./heavens.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
@@ -439,6 +440,7 @@ export function createDirector(stage, taste) {
   d.golden = new Set();
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
+  const heavens = createHeavens(d, stage);
 
   // --- What each event shows --------------------------------------------------------------------
 
@@ -448,6 +450,7 @@ export function createDirector(stage, taste) {
     ...turmoil.shows,
     ...anatomy.shows,
     ...armory.shows,
+    ...heavens.shows,
     touch(e, w) {
       armory.land(e);
       const f = e.shut || any() < 0.4 ? w.foes.find((o) => o.id === e.id) : null;
@@ -1195,6 +1198,8 @@ export function createDirector(stage, taste) {
    * @param {number} dt
    */
   const body = (w, f, dt) => {
+    // The knot of a sky belongs to its staging: see heavens.js.
+    if (f.kind === "knot") return;
     const m = muscle(w, f, dt);
     const angry = f.raging && !(f.stone > 0) ? 0.035 : 0;
     // The rules keep the true place: only the drawing moves.
@@ -1694,6 +1699,7 @@ export function createDirector(stage, taste) {
       drowned.draw(w, me);
       turmoil.draw(w, me);
       anatomy.draw(w, me, dt * flow);
+      heavens.draw(w, me, dt * (frozen ? 0.4 : 1));
       if (me && !(w.mode === "over" && !d.still)) armory.draw(w, me, lead);
       for (const o of w.orbs) {
         const [x, y] = [o.x + o.vx * lead, o.y + o.vy * lead];
@@ -1955,6 +1961,7 @@ export function createDirector(stage, taste) {
       hurt: d.hurt,
       bars: d.bars,
       void: d.voided || 0,
+      realm: heavens.scene(dt, w),
       rear: w ? (d.day ? 0.4 : 1) : 0,
       day: d.day || 0,
       impact: d.impact[0]?.mode || 0,
@@ -2061,7 +2068,12 @@ export function createDirector(stage, taste) {
         0,
       );
       for (const [x, y, r] of z.safe) {
-        const grow = easeOut(z.t * 3) * (1 - smooth(z.warn + z.last, z.warn + z.last + 0.3, z.t));
+        const grow = z.heart ? 1 : easeOut(z.t * 3) * (1 - smooth(z.warn + z.last, z.warn + z.last + 0.3, z.t));
+        if (z.heart) {
+          // Too wide for a shadow: its edge is enough.
+          stage.signs.add(x, y, 0.1, r, r, 0, 0, SIGN.ring, 0, HUE.pale, 1 - smooth(z.warn, z.warn + 0.3, z.t), 0.008);
+          continue;
+        }
         stage.signs.add(x, y, 0.1, r * 1.12 * grow, r * 1.12 * grow, 0, 0, SIGN.orb, 0, HUE.ink, 0.62, 0.4);
         stage.signs.add(x, y, 0.1, r * 1.2 * grow, r * 1.2 * grow, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.03);
         if (!live) stage.signs.add(x, y, 0.1, r * mix(3, 1.25, k), r * mix(3, 1.25, k), 0, 0, SIGN.ring, 0, HUE.pale, 0.8, 0.008);
@@ -2105,6 +2117,11 @@ export function createDirector(stage, taste) {
       }
     } else if (z.t < z.warn) {
       const n = z.points.length;
+      if (z.block) {
+        // A whole quarter of the sky, hatched.
+        const [[ax, ay], , [cx, cy]] = z.points;
+        stage.signs.add(z.x, z.y, 0, Math.abs(cx - ax) / 2, Math.abs(cy - ay) / 2, 0, 0, SIGN.danger, 0.4 + 0.9 * k, HUE.red, 1, 0);
+      }
       z.points.forEach(([x, y], i) => {
         const [bx, by] = z.points[(i + 1) % n];
         const drawn = clamp(k * 1.6 * n - i);

@@ -6,8 +6,8 @@ import { next, share } from "../version.mjs";
 
 test("the share of changed code chooses between correction, novelty and overhaul", () => {
   assert.equal(next("2.3.4", 0), "2.3.5");
-  assert.equal(next("2.3.4", 0.0009), "2.3.5");
-  assert.equal(next("2.3.4", 0.001), "2.4.0");
+  assert.equal(next("2.3.4", 0.0031), "2.3.5", "a correction of thirty lines stays a correction");
+  assert.equal(next("2.3.4", 0.01), "2.4.0");
   assert.equal(next("2.9.4", 0.09), "2.10.0");
   assert.equal(next("2.3.4", 0.1), "3.0.0");
 });

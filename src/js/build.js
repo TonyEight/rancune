@@ -6,7 +6,10 @@ export const QUALITIES = {
   power: { name: "Puissance", text: "Chaque tir et chaque frappe font plus de dégâts." },
   rate: { name: "Cadence", text: "Le vaisseau tire plus vite." },
   reflex: { name: "Réflexe", text: "Le temps reste figé plus longtemps et l'instant juste s'élargit." },
-  will: { name: "Volonté", text: "L'emprise monte moins vite. Une vie de plus tous les trois points." },
+  will: {
+    name: "Volonté",
+    text: "L'emprise monte moins vite, tes pouvoirs obscurs frappent plus fort. Une vie de plus tous les trois points.",
+  },
 };
 
 /** Highest value of a quality. */
@@ -62,6 +65,9 @@ export function buildOf(hero = {}, level = "fair", fine = {}) {
     /** Share of the reserve lost per second of frozen time. */
     drain: 34 / (1 + 0.09 * q.reflex) / (set.has("breath") ? 1.45 : 1),
     grip: (1 / (1 + 0.08 * q.will)) * l.grip,
+    /** Strength of the dark powers, and time that they ask for between two calls. */
+    dark: 1 + 0.07 * q.will,
+    darkWait: 1,
     /** Hold of Algol that never goes away. */
     gripStart: Math.min(60, Math.max(0, debt)),
     lives: Math.max(1, 5 + Math.floor(q.will / 3) + l.lives + (fine.lives ?? 0)),

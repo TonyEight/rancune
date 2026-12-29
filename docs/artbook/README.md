@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt et une planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-trois planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -11,7 +11,7 @@
 | **Les machines** | [Le vaisseau](#8-le-vaisseau), [ses détails](#9-lisible-à-60-pixels) |
 | **La rancune** | [Le bestiaire](#10-le-bestiaire), [l'équipage noyé](#15-léquipage-noyé), [les dépouilles](#16-ce-quils-laissent), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
 | **La ville** | [Les ambiances](#12-douze-ambiances), [Port-Sel](#13-port-sel) |
-| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement), [les membres et les greffes](#18-trancher-puis-porter), [les retournements](#19-le-lieu-se-retourne), [les armes](#20-quatre-armes) |
+| **Le mouvement** | [Le combat](#14-la-planche-en-mouvement), [les membres et les greffes](#18-trancher-puis-porter), [les retournements](#19-le-lieu-se-retourne), [les armes](#20-quatre-armes), [les ciels des étoiles](#21-les-ciels-des-étoiles), [les pouvoirs obscurs](#22-les-pouvoirs-obscurs) |
 
 ## Trois règles
 
@@ -153,12 +153,24 @@ Chaque lieu a un moment où il se met de la partie. Le dessin ne dit qu'une chos
 
 Le geste ne change pas, l'arme décide de la distance. Les aiguilles d'Ilan couvrent le ciel de loin. La lame de Nova demande d'aller au contact. Le fil de Suri tranche ce que son vol balaie. Le rayon d'un Veilleur part à rythme fixe, et il faut être au bon endroit. Chaque arme change deux fois de trajectoire. Aucune ne porte de rouge.
 
+## 21. Les ciels des étoiles
+
+![Six ciels côte à côte : un soir orange, un désert de dards, la mer vue du fond, une salle de lames, un tribunal d'or, une salle pleine d'yeux](21-ciels.webp)
+
+Une étoile garde la nuit où elle a commencé à mourir. Blessée, elle s'y réfugie et t'emmène. Le décor n'est jamais un simple fond : c'est un lieu, et sa loi vient de lui. Dans la mer, il y a une porte. Au tribunal, on condamne la place où tu te tiens.
+
+## 22. Les pouvoirs obscurs
+
+![Les quatre pilotes : en haut leur ciel fermé, un quai de pierre, des lames, des fils, un phare ; en bas le même ciel en clair, sans bord](22-pouvoirs.webp)
+
+En haut, un ciel fermé : la nuit qui a fait signer le pilote. En bas, le même sans bord : l'encre et le papier s'échangent, et il n'y a plus nulle part où se cacher. Un fil sur cinq est bleu chez Suri. Elle ne sait pas pourquoi.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les vingt et une planches et quatre images du README
+node tools/artbook.mjs            # les vingt-trois planches et quatre images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

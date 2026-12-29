@@ -272,13 +272,48 @@ const journeys = {
     await page.locator(".answer").first().click();
     await skipTo(page, "night");
     await click(page, "Carnet");
+    assert.doesNotMatch(await page.locator("dialog").textContent(), /\[object/, "every sheet is drawn");
     await page.locator("dialog summary", { hasText: "Rites" }).click();
-    assert.match(await page.locator("dialog .power").first().innerText(), /Effet[\s\S]*Combien[\s\S]*Quand/);
+    assert.match(await page.locator("dialog details[open] .power").first().innerText(), /Effet[\s\S]*Combien[\s\S]*Quand/);
     assert.doesNotMatch(await page.locator("dialog").innerText(), /inconnu|ligne blanche|pas vue/);
     await click(page, /^Essayer/);
     await page.locator("#coach .step").waitFor();
     await page.locator("#coach button").click();
-    await page.locator("dialog .power").first().waitFor();
+    await page.locator("dialog details[open] .power").first().waitFor();
+  },
+
+  async "a dark power: the eye opens with the hold, and answers a key or the thumb"() {
+    for (const touch of [false, true]) {
+      const page = await open({
+        save: saved((s) => Object.assign(s, { step: "map", night: 2, grip: 70, done: { "1.quay": 0 } })),
+        size: touch ? [390, 780] : [1000, 700],
+        touch,
+      });
+      await click(page, "Reprendre");
+      await skipTo(page, "night");
+      await click(page, "Y aller");
+      const eye = page.locator("#dark");
+      for (let i = 0; i < 60 && !(await eye.isVisible()); i++) {
+        if (await page.locator(".skip").count()) await page.locator(".skip").click();
+        await page.waitForTimeout(300);
+      }
+      await eye.waitFor();
+      assert.match(await eye.getAttribute("aria-label"), /^Pouvoir obscur : /);
+      await clean(page);
+      // A flight begins under the thumb.
+      const finger = touch && (await page.context().newCDPSession(page));
+      const down = { x: 195, y: 600, id: 1 };
+      if (finger) await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [down] });
+      await page.waitForTimeout(3000);
+      if (finger) {
+        const { x, y, width, height } = await eye.boundingBox();
+        await finger.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [down, { x: x + width / 2, y: y + height / 2, id: 2 }],
+        });
+      } else await page.keyboard.press("KeyF");
+      await page.locator('#cry[data-kind="dark"] span').waitFor({ state: "attached" });
+    }
   },
 
   async "a place: fight, question, consequence, hour gone, then back later"() {

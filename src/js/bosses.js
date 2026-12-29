@@ -1,6 +1,7 @@
 /** The Hand, Nova and the shade: three duels, each with its own way to teach the constellation. The stars are in stars.js. */
 import { crown, fan } from "./foes.js";
 import { chase, clamp, mix, TAU } from "./math.js";
+import { closesIn } from "./skies.js";
 import { between, orb, say, spawn, threat, toward } from "./world.js";
 
 /** Life, radius and experience of the bosses and of their limbs. */
@@ -124,6 +125,13 @@ const ACTS = {
     n.state ??= "drift";
     const go = (state) => Object.assign(n, { state, clock: 0, step: 0 });
     const angry = n.life < n.full * 0.5;
+    // Her own sky, once: the first time that a pilot opens one in front of the player.
+    if (["drift", "sky"].includes(n.state) && closesIn(w, n)) {
+      n.shut = true;
+      n.x = chase(n.x, 0, 2, dt);
+      n.y = chase(n.y, 5.6 + Math.sin(n.t * 1.4) * 0.3, 2.5, dt);
+      return;
+    }
     // Alone, she could not be linked: her reflections are also her weakness. They come twice.
     n.split ??= 0;
     if (n.split < 2 && n.life < n.full * [0.88, 0.45][n.split] && !w.foes.some((f) => f.kind === "echo" && !f.dead)) {

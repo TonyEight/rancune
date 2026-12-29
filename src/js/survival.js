@@ -6,6 +6,7 @@
  * the survival never touch each other: nothing here gives experience, ashes or pages.
  */
 import { EVOLVES, FORMS, PILOTS } from "./arms.js";
+import { depthOf } from "./dark.js";
 import { FIGHTS, leader, sent, star as sky } from "./fights.js";
 import { horde } from "./horde.js";
 import { FLOW, LEVELS } from "./levels.js";
@@ -179,11 +180,11 @@ export const PERKS = {
   },
   leash: {
     name: "Laisse courte",
-    text: "L'emprise d'Algol monte 25 % moins vite.",
+    text: "Tes pouvoirs obscurs reviennent 20 % plus tôt et frappent 15 % plus fort.",
     hue: "red",
     most: 4,
     last: "À cent d'emprise, la bête reste plus longtemps et ne prend plus de vie.",
-    do: (b, n) => (b.grip *= 0.75 ** n),
+    do: (b, n) => ((b.darkWait *= 0.8 ** n), (b.dark += 0.15 * n)),
   },
   shell: {
     name: "Coquille",
@@ -415,6 +416,7 @@ export function worldOf(run, save, from = null) {
     hard: hardOf(star ? Math.min(LATE, run.wave) : run.wave, run.level),
     pilot: run.pilot,
     forms: run.forms,
+    depth: depthOf(seen.stars.length),
     coat: run.day ? null : save.survival.kit?.coat,
     // The challenge of the day is the same for everyone.
     green: !run.day && isGreen(save),

@@ -5,6 +5,7 @@
  * return does: a strike with a constellation, a breakthrough without one. Flying into an enemy about to attack is
  * enough to pierce it: that gesture belongs to the rules, and is the same for every hand.
  * Mouse: the ship follows it, the button held stops time, letting go strikes or pierces. Keyboard: same with space.
+ * The dark power has its own button, the wheel of the mouse and the F key.
  * The right button and shift break through at once, whatever the marks: a hand is free for them there.
  */
 import { clamp, mix } from "./math.js";
@@ -21,6 +22,9 @@ export const PACE = { short: 4.5, long: 14, rise: 0.32 };
 
 /** Keys of the two rites. */
 const RITE_KEYS = { Digit1: 0, Numpad1: 0, KeyE: 0, Digit2: 1, Numpad2: 1, KeyR: 1 };
+
+/** Keys of the dark power. */
+const DARK_KEYS = new Set(["KeyF", "Digit3", "Numpad3"]);
 
 /** Keys of the breakthrough. */
 const PIERCE_KEYS = new Set(["ShiftLeft", "ShiftRight"]);
@@ -54,6 +58,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     pierce: false,
     /** Slot of the rite asked for, or null. */
     rite: null,
+    /** The dark power asked for. Kept until time flows again: a thumb must lift to touch its button. */
+    dark: false,
     drag: [0, 0],
     /** Speed of the fight, from 0.7 to 1: the keys and the mouse make up for it. */
     flow: 1,
@@ -125,11 +131,13 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     if (e.pointerType === "mouse") [buttons, c.down] = [0, false];
     else lift(e);
   });
+  surface.addEventListener("wheel", (e) => (e.preventDefault(), (c.dark = true)), { passive: false });
   surface.addEventListener("contextmenu", (e) => e.preventDefault());
 
   addEventListener("keydown", (e) => {
     if (!c.live || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code in RITE_KEYS) return void (c.rite = RITE_KEYS[e.code]);
+    if (DARK_KEYS.has(e.code)) return void (c.dark = true);
     if (PIERCE_KEYS.has(e.code)) return void (c.pierce = true);
     if (!KEYS[e.code] && e.code !== "Space") return;
     e.preventDefault();
@@ -153,7 +161,7 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
 
   /** Forgets what was in progress, when a fight starts or resumes. */
   c.reset = () => {
-    Object.assign(c, { press: false, pierce: false, rite: null, drag: [0, 0], ready: c.mode !== "touch" || c.down });
+    Object.assign(c, { press: false, pierce: false, rite: null, dark: false, drag: [0, 0], ready: c.mode !== "touch" || c.down });
   };
 
   /**
@@ -161,8 +169,17 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
    * @param {object} w
    */
   c.read = (w) => {
-    const input = { dx: 0, dy: 0, hold: true, press: false, pierce: c.pierce && w.mode !== "strike", rite: c.rite };
+    const input = {
+      dx: 0,
+      dy: 0,
+      hold: true,
+      press: false,
+      pierce: c.pierce && w.mode !== "strike",
+      rite: c.rite,
+      dark: c.dark && w.mode === "fight",
+    };
     [c.rite, c.pierce] = [null, false];
+    if (input.dark) c.dark = false;
     // During a breakthrough, the hand moves the place where the ship comes back.
     const [x, y] = w.me.leap?.home ?? [w.me.x, w.me.y];
     if (c.mode === "touch") {

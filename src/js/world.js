@@ -11,6 +11,7 @@ import { buildOf } from "./build.js";
 import { actorOf } from "./causes.js";
 import { counter, pry, RAGE, ready, strikes } from "./counter.js";
 import { bury, KNOCK, SHOAL } from "./crew.js";
+import { callDark, depthOf, reign, shared, UNDER, warded } from "./dark.js";
 import { spread } from "./crowd.js";
 import { advance, FIGHTS } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
@@ -20,6 +21,7 @@ import { reap } from "./horde.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
+import { HOLDS, underSky } from "./skies.js";
 import { collect, strip } from "./spoils.js";
 import { cutting, fell, grazed, landed, rises, shattered, snaps, swell, trailed } from "./surges.js";
 import { FIELD, turning } from "./turns.js";
@@ -94,6 +96,7 @@ export function newWorld({
   coat = null,
   forms = [],
   green = false,
+  depth = depthOf(night - 1),
 }) {
   const build = buildOf(hero, level, fine);
   boost?.(build);
@@ -205,6 +208,13 @@ export function newWorld({
     strike: null,
     seized: 0,
     domain: 0,
+    /** Dark powers, see dark.js: degrees learnt, seconds before the next call, reversal and sky of the pilot. */
+    depth,
+    tired: 0,
+    ward: null,
+    realm: null,
+    /** Sky that a star has closed over the field: see skies.js. */
+    sky: null,
     chain: 0,
     combo: 0,
     comboTime: 0,
@@ -237,6 +247,11 @@ export function newWorld({
       accords: 0,
       chiefs: 0,
       cuts: 0,
+      /** Dark powers called, the deepest of them, then the skies of the stars: broken, and lived through. */
+      dark: 0,
+      deepest: 0,
+      skies: 0,
+      lived: 0,
     },
     beat: { i: act ? Math.max(-1, script.beats.findIndex((b) => b.act === act) - 1) : -1, t: 0, wait: act ? 0.7 : undefined },
     next: 1,
@@ -393,9 +408,15 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
     const sewn = w.spells.find((s) => s.id === "suture" && s.ids.includes(f.id));
     if (sewn) for (const o of w.foes) if (o !== f && sewn.ids.includes(o.id)) wound(w, o, amount * 0.4 * sewn.k, { how: "stitch" });
   }
+  // Under the sky of Suri, what one feels, the others feel.
+  const pain = how !== "stitch" && how !== "echo" ? shared(w) : 0;
+  if (pain) for (const o of w.foes) if (o !== f && !o.dead && !o.of) wound(w, o, amount * pain, { how: "stitch" });
+  if (f.dead) return false;
   if (f.stone > 0) amount *= 1.8;
   else if (f.open > 0) amount *= f.boss ? 1.25 : 1.5;
   f.life -= amount;
+  // A duel is short: she holds until she has shown her sky.
+  if (HOLDS[f.kind] && !f.skies) f.life = Math.max(f.life, f.full * HOLDS[f.kind]);
   f.hit = how === "burn" ? Math.max(f.hit, 0.3) : 1;
   // A constellation that bites one of a shoal bites them all.
   if (f.school && (how === "slash" || how === "blow") && w.mode === "strike")
@@ -486,7 +507,7 @@ export function relive(w) {
 export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
   const { me } = w;
   if (me.safe > 0 || w.seized > 0 || w.domain > 0 || w.mode !== "fight") return;
-  if (me.dash > 0) return;
+  if (me.dash > 0 || warded(w, me.x, me.y) || w.realm?.degree === 4) return;
   // In a flight without danger, a hit is only a sign.
   if (w.drill) {
     me.safe = 0.9;
@@ -1067,6 +1088,7 @@ function live(w, input, dt) {
   }
   if (w.mode === "strike") return strike(w, dt);
   if (input.rite !== null && input.rite !== undefined) castSlot(w, input.rite);
+  if (input.dark) callDark(w);
   if (w.mode === "held") {
     // The other hand can always break through: time starts again, and the marks stay.
     if (input.pierce && w.me.dashWait <= 0) [w.mode, w.held] = ["fight", null];
@@ -1146,6 +1168,8 @@ function live(w, input, dt) {
   // A trance pleases her: the hold rises faster.
   addGrip(w, (w.tier > 2 ? 0.7 : 0.3) * flow);
   endure(w, flow);
+  reign(w, dt * Math.max(w.flow, 0.5));
+  underSky(w, flow);
   gather(w, flow);
   collect(w, flow);
   escort(w, dt * Math.max(w.flow, 0.3));
@@ -1191,7 +1215,7 @@ function live(w, input, dt) {
         hurt(w, f.x, f.y, { key: f.kind, how: "shock", kind: f.kind, rush: !!f.rush, star: !!f.star });
   }
   w.foes = w.foes.filter((f) => !f.dead && !f.left);
-  if (!(w.still > 0)) spread(w, theirs);
+  if (!(w.still > 0)) spread(w, w.realm ? theirs * UNDER.shots : theirs);
   threaten(w, theirs);
   if (w.mode === "fight" && !w.drill) advance(w, flow);
 }

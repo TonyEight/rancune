@@ -18,6 +18,7 @@ Une nouvelle partie commence par une scène d'une minute environ, puis Algol t'a
 | Percer à tout moment | - | clic droit | majuscule |
 | Appeler un rite | toucher son bouton | clic du milieu pour le premier | 1 et 2, ou E et R |
 | Quitter un vol sans danger | "Passer" | "Passer" | Entrée |
+| Appeler un pouvoir obscur | toucher l'oeil, à droite | molette | F ou 3 |
 | Mettre en pause | bouton en haut à gauche | bouton en haut à gauche | échap |
 
 Seul le petit cercle clair au centre du vaisseau peut être touché. Les ailes traversent les tirs.
@@ -219,6 +220,49 @@ Ton vaisseau montre ta partie : une pièce de chaque étoile dévorée, une cout
 ## L'emprise d'Algol
 
 La colonne à droite monte à chaque frappe, moins vite si la frappe est juste. À cent, la bête pilote pendant sept secondes. Elle est invincible et déchire ce qu'elle approche. Elle rend ensuite les commandes et prend une vie, sauf si c'est la dernière.
+
+Cette emprise se dépense aussi : c'est le carburant des pouvoirs obscurs.
+
+## Les pouvoirs obscurs
+
+Un oeil s'ouvre à droite dès qu'un pouvoir répond, avec son nom. Plus l'emprise est haute, plus il est profond. L'appeler fait redescendre l'emprise. Les quatre crans de la colonne montrent les seuils.
+
+| Degré | Emprise | S'apprend | Ce qu'il fait |
+| --- | --- | --- | --- |
+| **Murmure** | 20 | au premier vol | un coup bref |
+| **Revers** | 42 | après une étoile | une défense qui rend les coups |
+| **Ciel clos** | 64 | après deux étoiles | ton propre ciel se ferme, ta loi seule compte |
+| **Ciel nu** | 86 | après quatre étoiles | le même ciel, sans bord ; il prend toute l'emprise et toute la réserve |
+
+| Pilote | Murmure | Revers | Ciel clos | Ciel nu |
+| --- | --- | --- | --- | --- |
+| **Ilan** | ce qui est devant devient pierre | rien ne te touche, dix tirs avalés rendent une vie | les ennemis deviennent pierre un par un | plus rien ne bouge |
+| **Nova** | une coupure tout droit | chaque tir proche est coupé et rendu | les coupes tombent seules | le ciel entier est une lame |
+| **Suri** | cinq ennemis cousus et marqués | une vie revient, tout ralentit | une blessure est sentie par tous | tout est cousu, puis le fil lâche |
+| **Un Veilleur** | tout est marqué, les tirs proches soufflés | un cercle où aucun tir n'entre | deux faisceaux tournent autour de toi | une lumière où personne n'ose bouger |
+
+En survie, les quatre degrés suivent les étoiles vaincues dans ton histoire.
+
+## Le ciel d'une étoile
+
+Blessée, une étoile referme sa nuit sur toi : deux fois par combat dans l'histoire, une fois en survie. Son nom et sa loi s'affichent, puis tu as deux secondes avant qu'elle s'applique.
+
+| Ciel | Sa loi | Comment la suivre |
+| --- | --- | --- |
+| Bételgeuse, le dernier soir | un battement brûle près d'elle, le suivant au loin | descends, puis remonte |
+| Antarès, le désert des dards | le sable pique ce qui s'arrête | reste en mouvement |
+| Mira, la nuit de la mer | la pluie tombe en rideau, avec une seule porte | suis la porte |
+| Nova, la salle des lames | les coupes tombent dans l'ordre où elles s'écrivent | va où la première est tombée |
+| Capella, le tribunal | le quart du ciel où tu te tiens est condamné | change de place à chaque coup |
+| Algol, la salle d'attente | quand elle regarde, ce qui bouge brûle | arrête-toi net |
+
+**Trois façons d'en sortir** :
+
+1. **Suivre la loi** jusqu'au bout, une douzaine de secondes.
+2. **Couper le noeud** : il brille entre l'étoile et toi, et s'ouvre peu après la loi. Tire dessus ou mets-le dans ta constellation.
+3. **Répondre** : un Revers te protège de sa loi. Un Ciel clos ou un Ciel nu brise le sien.
+
+Un ciel brisé laisse l'étoile ouverte pendant quatre secondes. Frappe à ce moment-là.
 
 ## Ce que tu gardes d'un lieu à l'autre
 

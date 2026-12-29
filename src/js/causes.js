@@ -76,6 +76,15 @@ export const ATTACKS = {
   "bare:sol": ["La lumière rase", "Elle vient de côté. Change d'étage à chaque rayon."],
   "bare:vesper": ["L'écriture de Vesper", "Le milieu de chaque figure reste libre un instant : sors aussitôt après."],
 
+  "sky:betelgeuse": ["Le ciel de Bételgeuse", "Un battement brûle près d'elle, le suivant au loin : descends, puis remonte."],
+  "sky:antares": ["Le ciel d'Antarès", "Le sable pique ce qui s'arrête : continue à bouger, même un peu."],
+  "sky:mira": ["Le ciel de Mira", "Chaque rideau a une porte, et la suivante s'ouvre de l'autre côté."],
+  "sky:capella": ["Le ciel de Capella", "Elle condamne le quart où tu te tiens : passe dans le voisin à chaque coup."],
+  "sky:algol": ["Le ciel d'Algol", "Dès que son oeil s'ouvre, ne bouge plus jusqu'à ce qu'il se ferme."],
+  "sky:sol": ["Le ciel du soleil peint", "Une seule ombre te protège, et elle marche : reste dedans."],
+  "sky:vesper": ["Le ciel de Vesper", "Elle récite trois ciels que tu connais : réponds à chacun comme avant."],
+  "sky:nova": ["Le ciel de Nova", "Ses coupes tombent dans l'ordre : va là où la première est tombée."],
+
   "chief:rake": ["Les trois entailles d'un chef", "Elles tombent l'une après l'autre : reviens là où la première a frappé."],
   "chief:cage": ["Le piège d'un chef", "La figure est large et lente : sors tout de suite, par le bas."],
   "chief:steps": ["Les pas d'un chef", "Ils marchent vers toi en ligne droite : écarte-toi de cette ligne."],
@@ -124,6 +133,7 @@ const BODIES = {
   nova: "Nova",
   shade: "ton ombre",
   limb: "un membre de l'étoile",
+  knot: "le noeud d'un ciel",
   moon: "un corps de l'étoile",
 };
 
@@ -138,6 +148,7 @@ const RAMS = { horned: "horned::line", fry: "fry::line", eel: "eel::line", husk:
 export function actorOf(w, f) {
   if (!f) return w.turn ? `turn:${w.turn.id}` : "";
   if (w.leading) return `chief:${w.leading}`;
+  if (f.state === "sky") return `sky:${f.kind}`;
   if (f.star) return f.bare ? `bare:${f.kind}` : (f.state ?? "rest");
   return `${f.kind}:${f.state ?? ""}`;
 }

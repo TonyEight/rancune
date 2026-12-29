@@ -126,14 +126,14 @@ window.studio = {
     stage.draw(look);
     return keep();
   },
-  /** One instant of a real fight, played by a robot until the condition is true. */
-  fight(w, h, fight, seed, until, more = {}) {
+  /** One instant of a real fight, played by a robot until the condition is true. dark: degree of the power called after a while. */
+  fight(w, h, fight, seed, until, { dark = 0, ...more } = {}) {
     size(w, h);
     const d = createDirector(stage, { calm: false, shake: 0.4 });
     const night = nightOf(fight);
     d.open(NIGHTS[night - 1].star, fight);
     const hero = { ...heroOf(night, true), ...more.hero };
-    const world = newWorld({ seed, fight, night, ...more, hero });
+    const world = newWorld({ seed, fight, night, ...(dark && { depth: dark }), ...more, hero });
     const play = brain(world, seed, "usual");
     const draw = stage.draw;
     let quiet = true;
@@ -143,8 +143,11 @@ window.studio = {
       stage.fx.count = stage.signs.count = 0;
     };
     let n = 0;
-    while (n++ < 9000) {
-      if (d.stop <= 0) (step(world, play()), d.watch(world), (world.events.length = 0));
+    while (n++ < 16000) {
+      const call = dark && world.t > 9 && !world.tally.dark && world.foes.length > 4;
+      if (call) world.grip = 95;
+      else if (dark && !world.tally.dark) world.grip = 0;
+      if (d.stop <= 0) (step(world, { ...play(), ...(call && { dark: true }) }), d.watch(world), (world.events.length = 0));
       const done = until(world, d);
       quiet = !done;
       d.frame(world, 1 / 60);

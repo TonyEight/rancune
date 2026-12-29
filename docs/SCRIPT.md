@@ -333,6 +333,9 @@ But affiché : Découvrir qui a effacé les quarante et un du quai, et pourquoi.
 ### Début de la nuit
 
 - **Suri Kanté** (dur) : Je vole avec toi, mais je n'ai pas digéré ce que tu m'as dit. *[si avoué à Suri le premier soir]*
+- **Algol** : Tu me sens monter, quand tu te bats. Dorn appelle ça l'emprise. Tu la crains, et tu as raison.
+- **Ilan Vesper** (curieux) : Et si je m'en sers ?
+- **Algol** : Alors je redescends. Hier, tu me laissais murmurer. Ce soir, je peux me retourner : ce qui vient sur toi, c'est moi qui le mords.
 - **Suri Kanté** : J'ai passé la journée en face, à demander. Quarante et un morts : pas un avis, pas une tombe, pas un souvenir.
 - **Ilan Vesper** (dur) : Commandante, vous tenez les registres. Qui a effacé ces gens ?
 - **Capella Dorn** : Antarès se lève dans quelques heures. Treize pilotes refusent de décoller.
@@ -619,6 +622,10 @@ But affiché : Retrouver ta soeur Nova, et savoir pourquoi elle n'est jamais ren
 
 ### Début de la nuit
 
+- **Ilan Vesper** (fatigué) : Hier, Antarès a refermé un désert sur moi. En plein ciel, au-dessus de la ville.
+- **Algol** : Une étoile garde toujours une nuit. Quand elle a mal, elle t'enferme dedans, et c'est sa loi qui compte.
+- **Ilan Vesper** (curieux) : Et toi, tu gardes laquelle ?
+- **Algol** : La tienne. Elle est prête. Tu n'as qu'à l'ouvrir.
 - **Capella Dorn** : Un vaisseau rouge tourne autour du bac échoué, depuis deux nuits. Il est immatriculé au nom de Vesper.
 - **Ilan Vesper** (stupéfait) : Nova. Elle est vivante. *[si pas "la page du phare a été lue à Nova"]*
 - **Ilan Vesper** (dur) : C'est bien elle. Je l'ai entendue, au phare. *[si la page du phare a été lue à Nova]*
@@ -1173,7 +1180,8 @@ But affiché : Savoir ce que tu as donné à Algol, et arrêter la dernière ét
 - **Ilan Vesper** (stupéfait) : La cinquième, c'est toi. *[si pas "Une fréquence (nuit 4) : vu"]*
 - **Ilan Vesper** (dur) : Nova avait raison. La cinquième, c'est toi. *[si Une fréquence (nuit 4) : vu]*
 - **Algol** : Je meurs, Ilan, comme les autres. Cette nuit, je tombe.
-- **Ilan Vesper** (en colère) : Et la nuit du bac, qu'est-ce que je t'ai donné ?
+- **Algol** : D'ici là, je te laisse tout. Même le ciel sans bord. Personne n'en revient entier.
+- **Ilan Vesper** (en colère) : Je ne le suis déjà plus. Et la nuit du bac, qu'est-ce que je t'ai donné ?
 - **Algol** : C'est resté dans ta maison. Va voir. Ensuite, appelle-moi.
 
 #### En plus, si pas "Suri sait qu'il a menti"

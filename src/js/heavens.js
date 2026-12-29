@@ -1,0 +1,356 @@
+/**
+ * Staging of the dark powers: the look, the name, the sky that closes, the figure of the star, then the law at work.
+ *
+ * Reads the fight and never changes it. The scenery of each sky is painted by the REALM program of shaders.js; what is
+ * drawn here belongs to the field: the knot of a star, the reversal around the ship, rays, threads and shadows.
+ */
+import { POWERS, rayOf, WARD } from "./dark.js";
+import { chase, clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
+import { FX, HUE, SIGN } from "./render.js";
+import { shadeAt, SKIES, SKY } from "./skies.js";
+
+/** Scenery of each sky, in the order of the REALM program, then its colour. */
+const SCENES = {
+  betelgeuse: [1, HUE.gold],
+  antares: [2, HUE.jade],
+  mira: [3, HUE.violet],
+  capella: [4, HUE.gold],
+  algol: [5, HUE.pale],
+  sol: [6, HUE.gold],
+  vesper: [7, HUE.bone],
+  nova: [8, HUE.violet],
+  ilan: [9, HUE.pale],
+  suri: [10, HUE.bone],
+  watcher: [11, HUE.jade],
+};
+
+/** Colour of each pilot. */
+const OWN = { ilan: HUE.pale, nova: HUE.violet, suri: HUE.bone, watcher: HUE.jade };
+
+/** Names of the colours, for the words written over the fight. */
+const NAMES = { [HUE.pale]: "pale", [HUE.gold]: "gold", [HUE.violet]: "violet", [HUE.jade]: "jade", [HUE.bone]: "bone" };
+
+/** Whose eyes are shown when a pilot calls. The watcher keeps his visor down. */
+const EYES = { ilan: "ilan", nova: "nova", suri: "suri", watcher: "shade" };
+
+// prettier-ignore
+/** Figures drawn over the field: lines from star to star, in a square two units wide. The first star is the one that owns the sky. */
+export const FIGURES = {
+  orion: {
+    stars: [[-0.5, 0.7], [0.4, 0.66], [-0.16, 0.06], [0, 0], [0.16, -0.06], [-0.36, -0.78], [0.5, -0.72], [-0.02, 1]],
+    lines: [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [5, 6], [0, 7], [1, 7]],
+  },
+  scorpion: {
+    stars: [[0.36, 0.42], [0.74, 0.92], [0.86, 0.62], [0.78, 0.32], [0.24, 0.12], [0.14, -0.24], [0.1, -0.6], [-0.16, -0.86], [-0.5, -0.82], [-0.68, -0.56], [-0.52, -0.38]],
+    lines: [[1, 0], [2, 0], [3, 0], [0, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10]],
+  },
+  whale: {
+    stars: [[-0.24, 0.14], [-0.9, 0.62], [-0.64, 0.84], [-0.44, 0.58], [-0.66, 0.36], [0.12, -0.2], [0.46, -0.32], [0.88, -0.26], [0.5, -0.76]],
+    lines: [[1, 2], [2, 3], [3, 4], [4, 1], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 5]],
+  },
+  coach: {
+    stars: [[0.34, 0.74], [-0.44, 0.66], [-0.7, -0.06], [-0.12, -0.84], [0.56, -0.36], [0.5, 0.42]],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]],
+  },
+  perseus: {
+    stars: [[0.4, -0.02], [0, 0.44], [0.16, 0.84], [-0.18, 0.16], [0.34, -0.38], [-0.42, -0.22], [-0.48, -0.66], [-0.2, -0.88], [0.24, 0.28]],
+    lines: [[2, 1], [1, 3], [1, 8], [8, 0], [0, 4], [3, 5], [5, 6], [6, 7]],
+  },
+  lyre: {
+    stars: [[0.06, 0.92], [-0.14, 0.52], [0.24, 0.38], [0.1, -0.74], [-0.28, -0.6]],
+    lines: [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4], [4, 1]],
+  },
+  sun: {
+    stars: [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * TAU) * 0.8, Math.sin((i / 8) * TAU) * 0.8])],
+    lines: Array.from({ length: 8 }, (_, i) => [i + 1, ((i + 3) % 8) + 1]),
+  },
+  boat: {
+    stars: [[0, 0.92], [-0.92, 0.1], [-0.62, -0.46], [0.62, -0.46], [0.92, 0.1], [0, 0.1]],
+    lines: [[1, 2], [2, 3], [3, 4], [4, 5], [5, 1], [5, 0]],
+  },
+  blade: {
+    stars: [[0, 0.96], [0, -0.42], [-0.34, -0.42], [0.34, -0.42], [0, -0.88]],
+    lines: [[0, 1], [2, 1], [1, 3], [1, 4]],
+  },
+  tower: {
+    stars: [[0, 0.94], [-0.24, 0.52], [0.24, 0.52], [-0.4, -0.86], [0.4, -0.86], [0, 0.52]],
+    lines: [[0, 5], [1, 5], [5, 2], [1, 3], [2, 4], [3, 4]],
+  },
+};
+
+/** Figure of the star that each pilot has signed with. */
+const SIGNED = { ilan: "perseus", nova: "blade", suri: "lyre", watcher: "tower" };
+
+/**
+ * Creates the staging of the dark powers.
+ * @param {object} d the director
+ * @param {object} stage
+ */
+export function createHeavens(d, stage) {
+  const { bit, sparks, cut, lightning, shock, lamp, freeze, tremble, strike, stare } = d;
+  const any = (a = 1, b = 0) => b + Math.random() * (a - b);
+  /** The sky on the picture: what it is, how far it has opened, where from. It outlives the one of the rules while it closes. */
+  const seen = { key: null, deep: 0, open: 0, x: 0, y: 0, beat: 0 };
+  /** Figures being drawn. */
+  let figures = [];
+  /** Threads that last a moment: [points, seconds]. */
+  let sewn = [];
+
+  const rod = (...a) => d.cues.rod(...a);
+
+  /** Draws a figure star after star. */
+  const figure = (name, x, y, size, hue, life = 2.2) => figures.push({ name, x, y, size, hue, life, t: 0 });
+
+  /** The eyes, the held picture, then the sky that opens from its owner. */
+  const opens = (key, deep, x, y, hue, name) => {
+    const wait = deep ? 1.15 : 0.85;
+    freeze(wait + 0.5);
+    d.barsWanted = 0.12;
+    d.scripted = true;
+    Object.assign(d.aim, { x: x * 0.7, y: y * 0.75, zoom: 1.7, roll: 0.09, yaw: 0.24, pitch: -0.2, speed: 8 });
+    strike(3);
+    d.later(wait, () => {
+      Object.assign(seen, { key, deep, open: 0.001, x, y });
+      strike(1, 2, ...(deep ? [0, 1] : []));
+      shock(x, y, 2.6, 1.2);
+      shock(x, y, 1.8, 2.4);
+      tremble(1.2);
+      for (let i = 0; i < 16; i++) lightning(x, y, any(9, 4), { angle: (i / 16) * TAU, hue, life: 0.45, wide: 0.22 });
+      Object.assign(d.aim, { x: 0, y: 0, zoom: 0.92, roll: 0, yaw: 0, pitch: 0, speed: 9 });
+      figure(name, 0, 0.6, 3.9, hue, deep ? 3 : 2.4);
+    });
+    d.later(wait + 0.75, () => ((d.scripted = false), (d.barsWanted = 0)));
+  };
+
+  const shows = {
+    dark(e) {
+      const hue = OWN[e.who];
+      const { name, text } = POWERS[e.who][e.degree - 1];
+      if (e.degree > 2) return;
+      stare(EYES[e.who], 0.5, { uOpen: 1.2, uBrow: 1.5, uPupil: 0.03, uPossessed: 1, uBand: 0.13 });
+      d.show?.("dark", name, { text, hue: NAMES[hue] });
+      freeze(e.degree === 1 ? 0.22 : 0.3);
+      strike(e.degree === 1 ? 1 : 3);
+      shock(e.x, e.y, 1.4, 2);
+      tremble(0.6);
+      if (e.degree === 2) {
+        bit(FX.wave, e.x, e.y, { w: WARD.reach * 2, h: WARD.reach * 2, life: 0.5, hue, grow: -0.5, power: 2 });
+        return void figure(SIGNED[e.who], e.x, e.y, 1.9, hue, 1.1);
+      }
+      if (e.who === "ilan") {
+        // The cone that turns to stone: from the ship to the top of the sky.
+        d.eye = { t: 0, life: 0.7, x: e.x, y: Math.min(6, e.y + 5.5), small: 0.6 };
+        for (const s of [-1, 1]) cut(e.x + s * 2.6, e.y + 5.6, Math.PI / 2 - s * 0.42, 7, 0.24, { hue, life: 0.45, power: 1.6 });
+      } else if (e.who === "nova") {
+        cut(e.x, e.y + 6, Math.PI / 2, 11, 1.1, { hue: HUE.bone, life: 0.45, power: 2.4 });
+        cut(e.x, e.y + 6, Math.PI / 2, 11, 0.4, { hue, life: 0.6, power: 2, wait: 0.05 });
+      } else if (e.who === "watcher") {
+        bit(FX.wave, e.x, e.y, { w: 3, h: 3, grow: 7, life: 0.8, hue, power: 1.8 });
+        lamp(e.x, e.y, 5, [0.7, 1.3, 1.1], 0.5);
+      }
+    },
+    sewn: (e) => sewn.push({ points: e.points, t: 0 }),
+    realm(e) {
+      const hue = OWN[e.who];
+      const { name, law } = POWERS[e.who][e.degree - 1];
+      stare(EYES[e.who], e.degree === 4 ? 1.1 : 0.8, { uOpen: 1.35, uBrow: 1.7, uPupil: 0.02, uPossessed: 1, uBand: 0.26 });
+      d.show?.("sky", name, { over: e.degree === 4 ? "Ciel nu" : "Ciel clos", text: law, hue: NAMES[hue] });
+      opens(e.who, e.degree === 4 ? 1 : 0, e.x, e.y, hue, SIGNED[e.who]);
+    },
+    realmEnd: (e) => closes(OWN[e.who], e.x, e.y),
+    sky(e) {
+      const [, hue] = SCENES[e.key];
+      const { name, law, figure: drawn } = SKIES[e.key];
+      if (e.key === "nova") stare("nova", 0.8, { uOpen: 1.3, uBrow: 1.6, uBand: 0.24 });
+      else ((d.lidWanted = 1.3), d.later(1.7, () => Object.assign(d, { lid: undefined, lidWanted: undefined })));
+      d.show?.("sky", name, { over: "Son ciel se ferme", text: law, hue: NAMES[hue] });
+      opens(e.key, 0, e.x, e.y, hue, drawn);
+    },
+    skyBreak(e) {
+      const [, hue] = SCENES[e.key];
+      closes(hue, e.x, e.y);
+      freeze(0.3);
+      strike(1, 3, 1);
+      tremble(1.4);
+      for (let i = 0; i < 18; i++) cut(e.x, e.y, any(TAU), any(10, 4), 0.24, { hue: HUE.bone, life: 0.5, wait: any(0.12) });
+      sparks(e.x, e.y, 70, 24, { hue, size: 1.8 });
+      d.blast(e.x, e.y, 3, { hue });
+      d.show?.("rompu", e.how);
+    },
+    skyEnd: (e) => closes(SCENES[e.key][1], e.x, e.y),
+    warded(e) {
+      const hue = OWN[e.who];
+      bit(FX.wave, e.x, e.y, { w: 0.8, h: 0.8, life: 0.22, hue, grow: 1.6, power: 1.5 });
+      sparks(e.x, e.y, 3, 7, { hue });
+    },
+    wardEnd: (e) => bit(FX.wave, e.x, e.y, { w: WARD.reach * 2, h: WARD.reach * 2, life: 0.3, hue: HUE.bone, grow: 0.6 }),
+    darkCut(e) {
+      cut(e.x, e.y, e.angle, any(6, 3.2), 0.34, { hue: HUE.bone, life: 0.28, power: 1.8 });
+      cut(e.x, e.y, e.angle + any(0.3, -0.3), 2.6, 0.2, { hue: HUE.violet, life: 0.24, wait: 0.03 });
+      tremble(0.12);
+    },
+    beatSky(e) {
+      seen.beat = 1;
+      shock(e.x, e.y, 0.8, e.near ? 1.2 : 2.4);
+    },
+    recite: (e) => ((seen.key = e.key), (seen.beat = 1), strike(3), tremble(0.5)),
+  };
+
+  /** The sky breaks like glass. */
+  const closes = (hue, x, y) => {
+    if (!seen.key) return;
+    seen.open = 0;
+    seen.key = null;
+    d.shatter = 0.001;
+    d.shatterAt = [x, y];
+    strike(3);
+    tremble(0.8);
+    shock(x, y, 1.6, 2);
+    d.sound?.("break");
+  };
+
+  /** A figure over the field, drawn line after line, then star after star. */
+  const draw = (f, dt) => {
+    f.t += dt;
+    const k = f.t / f.life;
+    const { stars, lines } = FIGURES[f.name];
+    const at = ([x, y]) => [f.x + x * f.size, f.y + y * f.size * 1.25];
+    const fade = 1 - smooth(0.72, 1, k);
+    const drawn = clamp(k * 2.6) * lines.length;
+    lines.forEach(([a, b], i) => {
+      const part = clamp(drawn - i);
+      if (part <= 0) return;
+      const [from, to] = [at(stars[a]), at(stars[b])];
+      rod(from[0], from[1], mix(from[0], to[0], part), mix(from[1], to[1], part), 0.07, f.hue, 0.9 * fade, i * 0.3, -0.4);
+    });
+    stars.forEach((s, i) => {
+      const [x, y] = at(s);
+      const r = (i ? 0.15 : 0.34) * easeOut(clamp(k * 5 - i * 0.12)) * (1 + 0.15 * Math.sin(f.t * 14 + i));
+      stage.signs.add(x, y, -0.3, r, r, 0, 0, SIGN.orb, 0, f.hue, fade, 0.3);
+      if (!i) stage.fx.add(x, y, -0.3, 1.6, 1.6, 0, 0, FX.glow, 0, f.hue, 1.4 * fade, 0);
+    });
+  };
+
+  /** What holds the sky of a star: shards around a heart, and threads that go to the four corners. */
+  const knot = (f, hue) => {
+    const [x, y] = [f.x, f.y];
+    const held = f.shut ? 0.35 : 1;
+    [[-6, 9], [6, 9], [-6, -9], [6, -9]].forEach(([cx, cy], i) => rod(x, y, cx, cy, 0.035 + 0.02 * f.hit, hue, 0.5 * held, i * 0.2, -0.5)); // prettier-ignore
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * TAU + d.time * 1.1;
+      const r = 0.62 + 0.1 * Math.sin(d.time * 3 + i) + 0.25 * f.hit;
+      stage.model("shard", place([x + Math.cos(a) * r, y + Math.sin(a) * r, 0.2], [d.time * 1.4 + i, i, a], 0.36), {
+        tint: [0.75, 0.74, 0.72],
+        flash: f.hit * 0.7,
+        stone: f.stone > 0 ? 1 : 0,
+        seed: i,
+      });
+    }
+    const beat = 0.34 + 0.05 * Math.sin(d.time * 9);
+    stage.signs.add(x, y, 0.3, beat, beat, 0, 0, SIGN.orb, 0, hue, held, 0.2);
+    stage.fx.add(x, y, 0.1, 1.5, 1.5, 0, 0, FX.glow, 0, hue, 0.9 * held, 0);
+    stage.signs.add(x, y, 0.3, 1.05, 1.05, -d.time, 0, SIGN.arc, clamp(f.life / f.full), hue, held, 0.02);
+  };
+
+  /** The signs of the law in force, each one drawn as what the player must do. */
+  const LAWS = {
+    antares(w, k) {
+      // The sand closes on a ship that stands still.
+      const idle = clamp((k.idle ?? 0) / 0.6);
+      if (idle > 0.15)
+        stage.signs.add(w.me.x, w.me.y, 0.2, 1.5 - 0.6 * idle, 1.5 - 0.6 * idle, d.time * 3, 0, SIGN.arc, idle, HUE.gold, 0.9, 0.01);
+    },
+    mira(w, k) {
+      if (k.door === undefined) return;
+      stage.fx.add(k.door, 6.5, -0.4, 1.3, 7, 0, 0, FX.glow, 0, HUE.pale, 0.7, 0);
+      for (const s of [-1, 1]) rod(k.door + s * 1.05, 8.6, k.door + s * 1.05, 6.6, 0.06, HUE.pale, 0.9, 0.1);
+    },
+    sol(w, k) {
+      const [x, y] = shadeAt(k.t);
+      stage.signs.add(x, y, -0.2, 1.7, 1.7, 0, 0, SIGN.orb, 0, HUE.ink, 0.5, 0.4);
+      const [nx, ny] = shadeAt(k.t + 1);
+      rod(x, y, nx, ny, 0.05, HUE.pale, 0.9, 0.2);
+    },
+  };
+
+  return {
+    shows,
+
+    /**
+     * Draws what belongs to the powers in this image.
+     * @param {object} w
+     * @param {object} me
+     * @param {number} dt
+     */
+    draw(w, me, dt) {
+      seen.beat = chase(seen.beat, 0, 3, dt);
+      if (w.sky) {
+        const [, hue] = SCENES[w.sky.key];
+        if (seen.key && !w.sky.knot.dead) knot(w.sky.knot, hue);
+        if (w.sky.t > SKY.wait) LAWS[w.sky.key]?.(w, w.sky);
+      }
+      const own = OWN[w.pilot];
+      if (w.ward) {
+        const [x, y] = w.ward.at ?? [me.x, me.y];
+        const r = WARD.reach * (0.96 + 0.03 * Math.sin(d.time * 7));
+        const left = clamp(w.ward.t / 4);
+        stage.signs.add(x, y, 0.2, r, r, d.time * 0.8, 0, SIGN.arc, left, own, 1, -0.05);
+        stage.signs.add(x, y, 0.2, r * 1.06, r * 1.06, 0, 0, SIGN.ring, 0, own, 0.7, 0.004);
+        stage.fx.add(x, y, -0.3, r * 1.3, r * 1.3, 0, 0, FX.glow, 0, own, 0.55, 0);
+      }
+      const r = w.realm;
+      if (r && seen.key) {
+        if (r.who === "watcher" && r.degree === 3) {
+          const a = rayOf(r);
+          for (const [wide, power] of [[1.5, 0.8], [0.7, 1.4]]) stage.fx.add(me.x, me.y, -0.2, 14, wide, a, 0, FX.trail, 0, own, power, 0.3); // prettier-ignore
+          stage.fx.add(me.x, me.y, -0.2, 14, 1.5, a + Math.PI, 0, FX.trail, 0, own, 0.8, 0.3);
+          rod(
+            me.x - Math.cos(a) * 13,
+            me.y - Math.sin(a) * 13,
+            me.x + Math.cos(a) * 13,
+            me.y + Math.sin(a) * 13,
+            0.22,
+            own,
+            0.9,
+            d.time % 1,
+          );
+        }
+        if (r.who === "suri") {
+          // Everyone is sewn to the next one.
+          const list = w.foes.filter((f) => !f.dead && !f.away && f.kind !== "soul");
+          list.forEach((f, i) => {
+            const g = list[(i + 1) % list.length];
+            if (g !== f && i < 24) rod(f.x, f.y, g.x, g.y, 0.05 + 0.04 * f.hit, HUE.pale, 0.9, i * 0.17);
+          });
+        }
+      }
+      for (const s of sewn) {
+        s.t += dt;
+        const fade = 1 - s.t / 0.9;
+        s.points.forEach(([x, y], i) => {
+          const [fx, fy] = i ? s.points[i - 1] : [me.x, me.y];
+          rod(fx, fy, x, y, 0.09, HUE.bone, fade, i * 0.2);
+        });
+      }
+      sewn = sewn.filter((s) => s.t < 0.9);
+      for (const f of figures) draw(f, dt);
+      figures = figures.filter((f) => f.t < f.life);
+      if (seen.key && !w.sky && !w.realm && seen.open > 0.5) closes(HUE.bone, 0, 0);
+    },
+
+    /**
+     * The scenery for this image, or null when the city is there.
+     * @param {number} dt
+     * @param {object | null} w
+     */
+    scene(dt, w) {
+      if (!w) seen.key = null;
+      if (!seen.key) return null;
+      seen.open = Math.min(1, seen.open + dt * 1.7);
+      const [kind] = SCENES[seen.key];
+      const z = w?.zones.find((o) => o.shape === "gaze");
+      const beat = seen.key === "algol" ? (z ? clamp(z.t / 0.3) : 0) : seen.beat;
+      return { kind, deep: seen.deep, open: easeOut(seen.open), at: [seen.x, seen.y], beat, hue: SCENES[seen.key][1] };
+    },
+  };
+}

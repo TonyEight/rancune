@@ -34,6 +34,8 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés plus durs et plus généreux, serments prêtés avant un combat.
 - **Voir venir** : les ennemis gardent leurs distances et celui qui va attaquer se repère d'abord. Une défaite nomme l'attaque et donne sa parade.
 - **Survivre** : depuis l'accueil, des vagues de plus en plus dures, une étoile toutes les cinq vagues, un renfort sur trois à chaque pause et des records par niveau. Le troisième exemplaire d'un renfort change ta façon de jouer.
+- **Appeler un pouvoir obscur** : l'emprise d'Algol est ton carburant. Chaque pilote a quatre degrés, du simple murmure au ciel sans bord, où sa propre nuit devient la loi. Attends assez, sans atteindre cent.
+- **Sortir du ciel d'une étoile** : blessée, elle t'enferme dans sa nuit et impose sa règle. Suis-la, coupe le noeud qui la retient, ou réponds avec ton propre ciel.
 - **Changer d'arme** : les aiguilles d'Ilan, la lame de Nova, le fil de Suri, le rayon d'un Veilleur. Même geste, quatre façons de se battre, et chaque arme évolue deux fois.
 - **Revenir** : un rang de C à S pour chaque combat, à améliorer depuis le carnet, un défi par jour, le même pour tous, et huit exploits qui débloquent des peintures.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
@@ -81,6 +83,7 @@ Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, e
 | --- | --- |
 | [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la survie, la difficulté |
 | [Scénario](docs/SCENARIO.md) | l'histoire entière, les personnages, le plan de chaque scène et ce que change chaque choix (dévoile tout) |
+| [Lore](docs/LORE.md) | la rancune, les quatre degrés, la nuit de chaque pilote et le ciel de chaque étoile (dévoile tout) |
 | [Script](docs/SCRIPT.md) | tous les dialogues dans l'ordre du jeu, à lire et à annoter (dévoile tout) |
 | [Équilibrage](docs/EQUILIBRAGE.md) | comment la difficulté est réglée et mesurée |
 | [Art book](docs/artbook/README.md) | à quoi ressemble le jeu, planche par planche |

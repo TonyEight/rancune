@@ -300,6 +300,98 @@ void main(){
 }`,
 };
 
+/** Scenery of the skies opened by the dark powers: one per star, one per pilot. It covers the city from the place of its owner. */
+export const REALM = {
+  vertex: FULL,
+  fragment: `${LIGHT}${STAR}
+in vec2 vUv;out vec4 color;
+uniform vec2 uSpan,uAt;uniform float uKind,uDeep,uOpen,uTime,uBeat,uHue;
+float line(float d,float w){return smoothstep(w,w*.4,abs(d));}
+float box(vec2 p,vec2 b,float s){vec2 q=abs(p)-b;return smoothstep(s,-s,max(q.x,q.y));}
+/* A person standing in a line, seen from behind: head, shoulders, coat. */
+float person(vec2 p){float h=smoothstep(.085,.070,length((p-vec2(0.,.40))*vec2(1.1,.95)));float w=mix(.17,.12,smoothstep(-.4,.3,p.y))*smoothstep(.335,.27,p.y);return max(h,smoothstep(.012,-.012,abs(p.x)-w));}
+/* An eye in a wall: open from 0 to 1. */
+vec2 eye(vec2 p,float o){float ax=abs(p.x),up=.42*o*max(1.-ax*ax*1.1,0.),e=smoothstep(.02,-.02,abs(p.y)-up)*step(ax,.95);float r=length(p);float ir=smoothstep(.30,.27,r)*smoothstep(.10,.13,r);
+  return vec2(e*(.35+.9*ir-.35*smoothstep(.13,.10,r)),line(p.y-.02+.08*ax*ax,.05)*step(ax,.9)*(1.-o));}
+float bank(vec2 q){return N(q).r*.6+N(q*2.3+.2).g*.28+N(q*5.1).a*.12;}
+vec3 scene(vec2 p,int kind){
+  float n=bank(p*.09+.3),up=p.y;vec3 c=vec3(0.);
+  if(kind==1){
+    /* The skin of a giant, so near that it fills the sky. It swells at each beat. */
+    vec2 q=(p-vec2(0.,.9))/(1.55+.10*uBeat);float r=length(q),cell_=bank(q*.21+uTime*.004)*.7+ridge(q*.33+uTime*.006)*.3;float in_=smoothstep(1.,.985,r);
+    c=mix(vec3(.05,.022,.03),vec3(.30,.13,.07)*(.35+1.5*pow(cell_,2.2))+gold(.34*pow(smoothstep(.62,.95,cell_),2.)),in_);c*=mix(1.,.55+.75*pow(r,4.),in_);
+    c+=gold(.55*exp(-abs(r-1.)*16.)+(.20+.5*uBeat)*exp(-max(r-1.,0.)*3.))*(1.-in_*.4);
+    float sea=smoothstep(-.42,-.46,up);c=mix(c,vec3(.03,.02,.03)+gold(.30*smoothstep(.56,.72,N(vec2(p.x*.25,p.y*1.6+uTime*.03)).g)*exp(-abs(p.x)*1.4)),sea);
+    return c;}
+  if(kind==2){
+    c=mix(vec3(.05,.07,.07),vec3(.15,.17,.13),smoothstep(1.,-.3,up))+jade(.10*n);
+    vec2 m=p-vec2(.42,.62);float r=length(m);c+=bone(.62*smoothstep(.20,.195,r)*(.55+.6*N(m*.5).r))+jade(.16*exp(-r*2.6));
+    for(int i=0;i<5;i++){float f=float(i),h=.18-.26*f+.16*sin(p.x*(1.5-.12*f)+f*2.1+uTime*.05*(f+1.))+.10*(N(vec2(p.x*.11+f*.37,.2)).r-.5);float s=smoothstep(.006,-.006,up-h);
+      float rib=.5+.5*sin((p.y-h)*60.+N(p*.35+f).r*9.);vec3 sand=mix(vec3(.17,.18,.13),vec3(.045,.05,.05),f/4.)*(.75+.5*rib*exp((up-h)*3.));c=mix(c,sand,s);c+=bone(.30*line(up-h,.012))*(1.-f*.16);
+      float x=p.x*2.2+f*1.7,id=floor(x);vec4 g=N(vec2(id*.137+f*.21,.4));vec2 t=vec2((fract(x)-.5)/2.2-.05*(g.r-.5),up-h);t.x-=.22*t.y*t.y*sign(g.g-.5)*4.;float tall=.10+.22*g.b;c=mix(c,vec3(.02,.025,.025),step(.45,g.a)*smoothstep(.022*(1.-t.y/tall)+.004,.004,abs(t.x))*step(0.,t.y)*step(t.y,tall));}
+    return c;}
+  if(kind==3){
+    c=mix(vec3(.015,.018,.05),vec3(.10,.10,.25),smoothstep(-1.,1.1,up));float net=pow(ridge(vec2(p.x*.32,up*.7)+vec2(uTime*.013,.1)),8.)+.7*pow(ridge(vec2(p.x*.5,up)-vec2(.1,uTime*.02)),10.);c+=vec3(.42,.42,.85)*net*smoothstep(.1,1.2,up);
+    float a=p.x/(2.4-up);float shaft=smoothstep(.50,.72,N(vec2(a*.55+uTime*.004,.3)).r);c+=vec3(.16,.15,.36)*shaft*smoothstep(-1.1,1.,up);
+    for(int i=0;i<3;i++){float f=float(i);vec2 q=p*(3.+f*1.6)+vec2(f*3.1,-uTime*(.10+.05*f));vec4 h=N(floor(q)*.0713+.002);c+=vec3(.6,.6,.95)*smoothstep(.10,.02,length(fract(q)-.2-.6*h.rg))*step(.72,h.a)*.7;}
+    float bed=smoothstep(.02,-.02,up+.72-.10*N(vec2(p.x*.2,.6)).r-.06*sin(p.x*4.));return mix(c,vec3(.02,.02,.045),bed);}
+  if(kind==4){
+    /* A court without a roof: columns that go away, and the beam of a scale. */
+    c=mix(vec3(.12,.095,.06),vec3(.055,.05,.06),smoothstep(-.4,1.1,up))+gold(.10*n);float d=1.-abs(p.x)*.55;c+=gold(.32*exp(-length((p-vec2(0.,.12))*vec2(1.,.6))*2.6));
+    for(int i=0;i<5;i++){float f=float(i),x=.34*pow(1.55,f),w=.055*pow(1.5,f);float q=abs(p.x)-x,s=smoothstep(.006,-.006,abs(q)-w)*step(-.30-.16*f,up);float fl=.5+.5*cos(q/w*12.);
+      c=mix(c,vec3(.20,.165,.11)*(.35+.75*fl)*(1.-.5*smoothstep(-w,w,q))*(1.05-.12*f),s);c+=bone(.20*line(abs(q)-w,.006))*step(-.30-.16*f,up);}
+    float floor_=smoothstep(-.30,-.34,up);vec2 g=vec2(p.x/(-up+.02),1./(-up+.02));c=mix(c,vec3(.10,.085,.06)*(.6+.6*step(.5,fract(g.x*1.6+floor(g.y*2.)*.5)))+gold(.16*exp(-abs(p.x)*2.)),floor_);
+    float t=.16*sin(uTime*.7);vec2 b=p-vec2(0.,.70);b=mat2(cos(t),sin(t),-sin(t),cos(t))*b;c+=gold(.9*(box(b,vec2(.62,.012),.004)));
+    for(int s=-1;s<2;s+=2){vec2 e=p-vec2(float(s)*.62*cos(t),.70+float(s)*.62*sin(t));c+=gold(.45*(line(e.x-.10*(-e.y)/.3,.005)+line(e.x+.10*(-e.y)/.3,.005))*step(-.3,e.y)*step(e.y,0.));vec2 u=e+vec2(0.,.30);c+=gold(.8*smoothstep(.13,.125,length(u*vec2(1.,1.9)))*step(u.y,0.));}
+    return c;}
+  if(kind==5||kind==9){
+    /* The hall where they wait. In the sky of Algol the walls are made of eyes; in the one of Ilan, the line has turned to stone. */
+    c=mix(vec3(.035,.05,.065),vec3(.09,.115,.14),smoothstep(-1.,.6,up)*n*1.6);
+    if(kind==5){
+      vec2 q=p*vec2(2.6,3.6);q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q);vec4 h=N(id*.0713+.004);vec2 e=(fract(q)-.5)*2.3;float o=clamp(.12+.34*h.r*step(.35,h.b)+uBeat*1.6-h.g*.5*uBeat,0.,1.);vec2 k=eye(e,o);
+      c+=cold(k.x*.62*(.55+.6*h.g))+cold(k.y*.17);c*=.55+.45*smoothstep(1.7,.2,length(p*vec2(.8,1.)));return c;}
+    vec2 e=(p-vec2(0.,.66))*vec2(.92,1.);vec4 s=star(e/.40,.37,uTime,1.1,.55,.42+.12*sin(uTime*.7),vec2(0.,-.4),.09,1.);c=c*(1.-s.a)+s.rgb*.75;
+    for(int i=0;i<4;i++){float f=float(i),z=.42+.30*f,y=-.02-.20*f*f*.45-.10*f;vec2 q=vec2(p.x/z*2.1+f*.5+.13*sin(f*9.),(up-y)/z*1.35);float id=floor(q.x);vec4 h=N(vec2(id*.137+f*.31,.7));q.x=fract(q.x)-.5+(h.r-.5)*.12;q.y+=.06*(h.g-.5)-.02;q.y/=.86+.28*h.b;
+      float m=person(q)*step(.08,h.a);vec3 st=mix(vec3(.62,.68,.74),vec3(.17,.20,.24),f/3.)*(.35+1.1*N(vec2(q.x*.5+id*.1,q.y*.4)).a)*(1.25-1.05*smoothstep(-.13,.12,q.x));st*=mix(1.,.35,smoothstep(.1,-1.6,q.y));c=mix(c,st,m);}
+    return c;}
+  if(kind==6){
+    vec2 q=p-vec2(0.,.34);float r=length(q),a=atan(q.y,q.x)/TAU;float ray=step(.5,fract(a*18.+.02*uTime))*.5+.5*N(vec2(a*5.,r*.1)).a;c=mix(vec3(.36,.29,.16),vec3(.62,.50,.27),ray)*(.72+.4*n);c*=1.-.35*smoothstep(.6,2.,r);
+    c=mix(c,vec3(.02),smoothstep(.27,.26,r));c+=bone(.8*line(r-.285,.012));for(int i=0;i<3;i++)c=mix(c,vec3(.05,.035,.02),line(r-.5-.22*float(i)-.02*sin(a*TAU*9.+float(i)),.008)*.8);return c;}
+  if(kind==7){
+    /* A page of the register: lines, a margin, and a hand that keeps writing. */
+    float g=.36+.10*n+.05*N(p*.9).a;c=vec3(g,g*.96,g*.86);float y=up*7.+.05*N(vec2(p.x*.2,.3)).r,row=floor(y),f=fract(y);c*=1.-.45*line(f-.10,.035);c=mix(c,vec3(.30,.10,.09),line(p.x+uSpan.x*.72,.008)*.8);
+    vec4 h=N(vec2(row*.137,.21));float x=p.x+uSpan.x*.66,end=.5+1.5*h.r*uSpan.x;float w=N(vec2(p.x*.62+row*.31,row*.071)).b;float ink=line(f-.42-.55*(w-.5)-.10*sin(p.x*62.+w*9.),.10)*step(0.,x)*step(x,min(end,fract(uTime*.05+h.g)*3.5))*step(.16,N(vec2(p.x*1.1,row*.3)).a);
+    return mix(c,vec3(.05,.05,.06),ink*.9);}
+  if(kind==8){
+    /* Blades planted in black water, row behind row. */
+    c=mix(vec3(.10,.05,.13),vec3(.03,.022,.05),smoothstep(-.3,1.1,up))+violet(.16*n)+vec3(.26,.07,.12)*exp(-pow((up+.02)*3.2,2.))*.6;
+    for(int i=0;i<4;i++){float f=float(i),z=.5+.42*f,h0=.02-.17*f;float x=p.x/z*3.1+f*.37;float id=floor(x);vec4 h=N(vec2(id*.137+f*.23,.63));float lean=(h.r-.5)*.55,tall=(.42+.55*h.g)*z;
+      for(int m=0;m<2;m++){float s=m==0?1.:-1.;float y=(up-h0)*s;if(y<0.)continue;y*=m==0?1.:1.5;float u=(fract(x)-.5)/3.1*z-lean*y*.5;float w=.022*z*smoothstep(tall,tall*.72,y);float b=smoothstep(w+.003,w-.003,abs(u))*step(y,tall);float hilt=box(vec2(u,y-tall*.18),vec2(.075*z,.010*z),.004);
+        vec3 st=mix(vec3(.95,.88,1.),vec3(.20,.14,.26),smoothstep(-w*.2,w*.2,u))*(.42+.19*f);c=mix(c,mix(st,c,m==0?0.:.62+.2*N(vec2(p.x*.5,up*2.+uTime*.06)).g),max(b,hilt)*step(.14,h.a));}}
+    return c;}
+  if(kind==10){
+    /* A room full of threads: they all leave from one point, and every one of them is taut. */
+    c=mix(vec3(.13,.125,.12),vec3(.05,.055,.07),smoothstep(-1.,1.,up))*(.7+.6*n);vec2 o=p-vec2(.10,1.25);float a=atan(o.x,-o.y),r=length(o);float cloth_=.5+.5*sin(p.x*5.+N(p*.12).r*7.);c*=.72+.5*cloth_*smoothstep(-.2,-1.,up)+.2;
+    for(int i=0;i<3;i++){float f=float(i),q=a*(9.+f*7.)+f*.4;float id=floor(q);vec4 h=N(vec2(id*.091+f*.17,.37));float w=(.5+h.r*.3-.15)+.05*sin(r*14.-uTime*(5.+4.*h.g))*exp(-abs(r-1.2)*2.);float t=line((fract(q)-w)*r/(9.+f*7.),.0055+.002*f);
+      c+=mix(bone(.55),vec3(.22,.42,.95),step(.80,h.b))*t*(.45+.6*h.a);float k=r-.7-1.5*h.a;c=mix(c,vec3(.72,.68,.60),smoothstep(.030,.024,length(vec2((fract(q)-w)*r/(9.+f*7.),k*.7)))*step(.5,h.g));}
+    return c;}
+  /* The lantern room: rings of glass around a light. */
+  vec2 q=p-vec2(0.,.05);float r=length(q),a=atan(q.y,q.x)/TAU;c=vec3(.02,.05,.045)+jade(.12*n);float pan=fract(a*16.),ring=fract(r*4.2);c+=vec3(.10,.22,.19)*(.25+.75*N(vec2(floor(a*16.)*.13,floor(r*4.2)*.29)).r)*smoothstep(.2,1.,r);c=mix(c,vec3(.012,.02,.02),max(line(pan-.5,.03/max(r,.3)),line(ring-.5,.05)));
+  for(int s=0;s<2;s++){float d=abs(fract(a-uTime*.12+.5*float(s)+.5)-.5);c+=jade(.62*smoothstep(.055,.0,d)*exp(-r*.35));}c+=bone(.9*exp(-r*r*26.));return c;
+}
+void main(){
+  vec2 p=(vUv*2.-1.)*uSpan,o=p-(uAt*2.-1.)*uSpan;float r=length(o),a=atan(o.y,o.x)/TAU;
+  float R=uOpen*(length(uSpan)*2.05)*(1.+.16*(N(vec2(a*3.,.3+uTime*.1)).r-.5)*(1.-uOpen)),in_=smoothstep(R,R-.02,r);if(in_<=0.){color=vec4(0.);return;}
+  vec3 c=scene(p,int(uKind+.5));
+  if(uDeep>.5){
+    /* Without an edge, the sky turns over: everything that was dark is light. */
+    float g=max(c.r,max(c.g,c.b));vec3 paper=vec3(.94,.92,.86)*(.80+.25*bank(p*.13));c=mix(paper,vec3(.03),smoothstep(.02,.42,g)*.96);c=mix(c,hue(uHue,.75),smoothstep(.42,.75,g)*.7);
+    c*=1.-.5*smoothstep(1.1,2.2,length(p*vec2(.9,.75)));}
+  c+=hue(uHue,2.2*exp(-abs(r-R)*26.)*(1.-smoothstep(.9,1.,uOpen)));
+  color=vec4(c*in_,in_);
+}`,
+};
+
 /** Light in motion: sparks, cuts, trails, and the books of smoke, fire and water simulated in Blender. Drawn before the ink. */
 export const EFFECTS = {
   attributes: ["aCorner", "aAt", "aBox", "aLook", "aSeed"],

@@ -232,6 +232,15 @@ small {
     0 0 4px var(--ink),
     0 0 2px var(--ink);
 }
+/* Where each degree learnt starts to answer. */
+#grip i {
+  position: absolute;
+  left: -5px;
+  right: -1px;
+  bottom: calc(var(--at) * 100%);
+  height: 2px;
+  background: var(--bone);
+}
 #charge {
   position: absolute;
   left: 20%;
@@ -1532,9 +1541,99 @@ noscript p {
 }
 @media (pointer: coarse) {
   #coach kbd,
+  #dark kbd,
   #rites kbd {
     display: none;
   }
+}
+/* The dark power: an eye that opens as the hold rises. It only takes room when it can answer. */
+#dark {
+  position: absolute;
+  right: 30px;
+  bottom: calc(27% + 82px);
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--pale);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: auto;
+  touch-action: none;
+  transition: opacity 0.2s;
+}
+#dark:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+#dark svg {
+  position: absolute;
+  inset: 0 0 12px;
+  width: 66px;
+  height: 54px;
+  overflow: visible;
+}
+#dark .lid {
+  fill: rgb(var(--night) / 86%);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  transition: d 0.25s;
+}
+#dark circle {
+  fill: currentColor;
+}
+#dark .slit {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+#dark span {
+  position: absolute;
+  bottom: 0;
+  padding: 1px 6px;
+  background: var(--ink);
+  color: var(--bone);
+  white-space: nowrap;
+}
+#dark kbd {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 20px;
+  padding: 0 5px;
+  background: var(--ink);
+  color: var(--bone);
+  font: inherit;
+}
+#dark[data-degree="3"] {
+  color: var(--gold);
+}
+#dark[data-degree="4"],
+#dark.answer {
+  color: var(--ember);
+}
+#dark[data-degree="3"] svg,
+#dark[data-degree="4"] svg,
+#dark.answer svg {
+  animation: awake 0.9s steps(8) infinite alternate;
+}
+@keyframes awake {
+  to {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+}
+#cry[data-kind="dark"] {
+  top: 22%;
+}
+#cry[data-kind="dark"].on {
+  animation-duration: 1.7s;
+}
+#cry[data-kind="dark"] strong {
+  font-size: clamp(2.2rem, 11vmin, 4.5rem);
+  color: var(--hue);
 }
 #fervor {
   position: absolute;
@@ -1850,6 +1949,14 @@ noscript p {
   color: var(--ash);
 }
 
+dialog .powers h4 {
+  margin: 22px 0 4px;
+  color: var(--pale);
+  font:
+    800 1.25rem/1.2 Shippori,
+    serif;
+}
+
 /* What is received, rites and names */
 .gains {
   background: linear-gradient(transparent, rgb(var(--night) / 90%) 40%);
@@ -1996,10 +2103,16 @@ output {
   #rites {
     bottom: 40px;
   }
+  #dark {
+    bottom: 122px;
+  }
 }
 @media (pointer: fine) and (min-aspect-ratio: 1/1) {
   #rites {
     left: -84px;
+    right: -84px;
+  }
+  #dark {
     right: -84px;
   }
 }
@@ -2563,6 +2676,43 @@ output {
     opacity: 0;
   }
 }
+/* A sky closes: the name of the place, then its law. Slow, where everything else in the game is fast. */
+#turn.heaven {
+  top: 36%;
+  animation: heaven 3.4s 0.85s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+#turn.heaven em {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  background: var(--ink);
+  font:
+    600 1rem/1.5 Barlow,
+    sans-serif;
+}
+#turn.heaven strong {
+  font-family: Shippori, serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 12.5vmin, 3.9rem);
+  color: var(--hue);
+  -webkit-text-stroke-width: 12px;
+}
+@keyframes heaven {
+  0% {
+    opacity: 0;
+    transform: scale(1.35);
+    letter-spacing: 0.12em;
+  }
+  9%,
+  80% {
+    opacity: 1;
+    transform: none;
+    letter-spacing: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 /* The more it goes on, the bigger the count burns. */
 #combo[data-spree="1"] strong {
   font-size: 3.2rem;
@@ -2587,7 +2737,11 @@ output {
   font-size: clamp(2rem, 10vmin, 4rem);
 }
 @media (prefers-reduced-motion: reduce) {
-  #turn.on {
+  #turn.on,
+  #turn.heaven {
     animation: turn 3.4s steps(2) both;
+  }
+  #dark svg {
+    animation: none !important;
   }
 }

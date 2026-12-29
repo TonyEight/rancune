@@ -629,6 +629,10 @@ export const WHISPERS = {
   trance: ["Plus vite.", "Voilà. Ne pense plus."],
   vesper: ["Elle fait exactement comme toi.", "Vise ce que tu détestes chez toi."],
   regard: ["Regarde-moi. Tout le monde finit par me regarder."],
+  murmur: ["Enfin. Tu demandes.", "Je n'ai fait que cligner.", "C'est tout ce que tu veux ?"],
+  reverse: ["Retourne-moi. Voilà.", "Qu'ils mordent. Je mords aussi."],
+  closed: ["C'est ta nuit. Je l'ai gardée intacte.", "Fais-les attendre."],
+  bare: ["Il n'y a plus de bord. Ne lâche pas ma main."],
 };
 
 /** After a defeat. */

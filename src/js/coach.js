@@ -37,6 +37,7 @@ export const HINTS = {
 /** Advice for each way to play. */
 export const ADVICE = {
   touch: {
+    dark: "L'oeil s'ouvre : touche-le. Plus l'emprise est haute, plus le pouvoir est profond.",
     fly: "Garde le pouce posé : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Lève le pouce.",
     strike: "Repose-le quand les deux cercles se touchent.",
@@ -44,6 +45,7 @@ export const ADVICE = {
     start: "Pose le pouce",
   },
   mouse: {
+    dark: "L'oeil s'ouvre : molette. Plus l'emprise est haute, plus le pouvoir est profond.",
     fly: "Déplace la souris : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens le clic.",
     strike: "Relâche quand les deux cercles se touchent.",
@@ -51,6 +53,7 @@ export const ADVICE = {
     start: "",
   },
   keys: {
+    dark: "L'oeil s'ouvre : touche F. Plus l'emprise est haute, plus le pouvoir est profond.",
     fly: "Flèches pour voler : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens espace.",
     strike: "Relâche quand les deux cercles se touchent.",

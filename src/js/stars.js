@@ -9,6 +9,7 @@ import { bareStar } from "./bare.js";
 import { crown, fan } from "./foes.js";
 import { besiege, horde } from "./horde.js";
 import { hold, left } from "./limbs.js";
+import { closesIn } from "./skies.js";
 import { chase, clamp, TAU } from "./math.js";
 import { RITES } from "./rites.js";
 import { between, orb, say, spawn, threat, toward } from "./world.js";
@@ -121,6 +122,8 @@ export const STARS = {
   },
   /** One of the three limbs of a star. It carries an attack: see limbs.js. */
   limb: { ...LIMB, limb: true },
+  /** What holds the sky of a star together: see skies.js. */
+  knot: { life: 1150, r: 0.6, size: 0.8, xp: 30, embers: 6, touch: false },
   /** A body bound to a star: mask, vertebra, sting, sun or echo. */
   moon: { life: 125, r: 0.57, xp: 6, size: 0.7, share: 0.24, limb: true, embers: 2 },
 };
@@ -563,7 +566,7 @@ const ORBITS = {
  * @param {number} dt
  */
 export function actStar(w, s, dt) {
-  if (s.kind === "moon" || s.kind === "limb") return;
+  if (s.kind === "moon" || s.kind === "limb" || s.kind === "knot") return;
   const law = STARS[s.kind];
   s.clock += dt * Math.sqrt(w.hard) * (s.fury ?? 1);
   s.phase ??= 1;
@@ -575,7 +578,9 @@ export function actStar(w, s, dt) {
   };
   const share = s.life / s.full;
   const phase = share > 0.66 ? 1 : share > 0.33 ? 2 : 3;
-  if (phase !== s.phase) {
+  const calm = !["wake", "call"].includes(s.state) && phase === s.phase;
+  const under = calm && closesIn(w, s);
+  if (phase !== s.phase && !w.sky) {
     Object.assign(s, { phase, moonsAt: 0, hidden: 0, away: false, whip: null, free: false });
     w.orbs.forEach((o) => say(w, "ash", { x: o.x, y: o.y }));
     w.orbs = [];
@@ -588,7 +593,7 @@ export function actStar(w, s, dt) {
     }
     go(s, w.script.brief ? "rest" : "call");
   }
-  const naked = s.lost?.length === 3 && s.state !== "call";
+  const naked = s.lost?.length === 3 && s.state !== "call" && !under && !w.sky;
   if (naked) s.free = true;
   if (!s.free) s.x = chase(s.x, Math.sin(s.t * 0.35) * (phase === 3 ? 1.3 : 0.7), 1.5, dt);
   s.free = false;
@@ -622,10 +627,10 @@ export function actStar(w, s, dt) {
 
   hold(w, s, dt);
 
-  s.shut = s.state === "closed" || s.state === "wake" || s.state === "call";
+  s.shut = ["closed", "wake", "call", "sky"].includes(s.state);
   s.lid = chase(s.lid, s.shut ? 0 : 1, 6, dt);
   s.charge = 0;
   if (s.state !== "collapse") w.pull = 0;
   if (naked) return bareStar(w, s, dt);
-  ACTS[s.state](w, s, dt);
+  if (s.state !== "sky") ACTS[s.state](w, s, dt);
 }

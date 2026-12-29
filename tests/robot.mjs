@@ -2,6 +2,7 @@
 import { FORMS } from "../src/js/arms.js";
 import { FIGHTS } from "../src/js/fights.js";
 import { charged, guarded, newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
+import { degreeOf } from "../src/js/dark.js";
 import { allyOf } from "../src/js/limbs.js";
 import { chance, newChance } from "../src/js/math.js";
 import { SPOILS } from "../src/js/spoils.js";
@@ -58,6 +59,13 @@ export function brain(w, seed, level = "usual") {
       const marked = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away).length;
       const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away && !f.unmarked && !guarded(f)).length));
       if (marked >= many && w.charge > 22 && w.seized <= 0) input.hold = false;
+      if (tick % 15 === 7) {
+        // The eye: a sky of her own is the best answer to the one of a star, and the beast is never far above ninety.
+        const degree = degreeOf(w);
+        const near = w.orbs.filter((o) => Math.hypot(o.x - w.me.x, o.y - w.me.y) < 2.4).length;
+        const useful = degree > 2 || (degree === 2 && (near > 4 || w.sky)) || (degree && (w.foes.length > 5 || w.grip > 90));
+        if (useful && chance(luck) < skill.aim) input.dark = true;
+      }
       if (tick % skill.react === 0) {
         // A spoil that would end a running effect, or that lies under an enemy, is left alone. Some stay up there: the robot climbs for them.
         const spoil =
@@ -90,9 +98,11 @@ export function brain(w, seed, level = "usual") {
             if (!f.away && f.kind !== "soul" && (!hand.near || f.rush || f.star))
               c += Math.max(0, (hand.near ? f.r + 0.5 : 1.9) - Math.hypot(f.x - x, f.y - y)) * 8;
           const prey =
+            w.sky?.knot ??
             w.foes
               .filter((f) => !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0) && !guarded(f))
-              .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || w.foes[0];
+              .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] ??
+            w.foes[0];
           // People in the air and embers are worth a detour, not a wound.
           const soul = w.foes.find((f) => f.kind === "soul" && f.y < 3);
           if (soul) c += Math.hypot(soul.x - x, soul.y - y) * 0.9 * skill.see;

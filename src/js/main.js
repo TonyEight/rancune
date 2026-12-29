@@ -19,7 +19,8 @@ import { fall, isGreen, latest, load, win } from "./save.js";
 import { closeDaily, dayOf, GUEST, LENGTH, newDaily, today } from "./daily.js";
 import { earn, FEATS } from "./feats.js";
 import { keepRank, rankOf } from "./ranks.js";
-import { count as tallyUp, choose, evolve, evolving, finishRun, kitOf, newRun, pass, ripe, suspend, worldOf } from "./survival.js";
+import { depthOf } from "./dark.js";
+import { count as tallyUp, choose, evolve, evolving, finishRun, kitOf, met, newRun, pass, ripe, suspend, worldOf } from "./survival.js";
 import { RITES } from "./rites.js";
 import { photo } from "./photo.js";
 import { createScreens } from "./screens.js";
@@ -299,6 +300,7 @@ async function start() {
       cycle: save.cycle,
       ally: allyOf(save, name),
       forms: save.hero.forms,
+      depth: depthOf(met(save).stars.length),
       green: isGreen(save),
     });
     return fly(w, { star: nightAt(night).star, place: name, over: nightName(night), title, score, heat });
@@ -318,6 +320,7 @@ async function start() {
         hero: save.hero,
         level: save.settings.level,
         fine: save.settings.fine,
+        depth: depthOf(met(save).stars.length),
         ally: allyOf({ ...save, night: n }, name),
         forms: save.hero.forms,
       });

@@ -301,6 +301,28 @@ export function createAudio(levels) {
       play("wire", { gain: 0.5, note: -7, wet: 0.8 }),
       play("lock", { gain: 0.5, wait: 0.12 })
     ),
+    dark: (e) => (
+      play("breath", { gain: 0.8, rate: 0.7, wet: 0.8 }),
+      play("choir", { gain: 0.35, note: -12 + e.degree * 2, wet: 0.9 }),
+      play("slash", { gain: 0.5, rate: 0.7, wet: 0.5 })
+    ),
+    // A sky: the breath held, one stroke of a drum, then the choir of the place.
+    realm: (e) => (
+      play("breath", { gain: 1, rate: 0.5, wet: 0.9 }),
+      play("taiko", { gain: 0.9, rate: 0.6, wait: 0.75, wet: 0.6 }),
+      play("bell", { gain: 0.6, note: e.degree === 4 ? -12 : -5, wait: 0.8, wet: 1 }),
+      play("choir", { gain: 0.7, note: -12, wait: 0.85, wet: 1 })
+    ),
+    sky: () => (
+      play("roar", { gain: 0.6, rate: 0.5, wet: 0.9 }),
+      play("taiko", { gain: 1, rate: 0.5, wait: 0.75, wet: 0.7 }),
+      play("choir", { gain: 0.7, note: -15, wait: 0.85, wet: 1 })
+    ),
+    skyBreak: () => (play("impact", { gain: 1, rate: 0.6, wet: 0.7 }), play("bell", { gain: 0.7, note: 7, wait: 0.1, wet: 1 })),
+    beatSky: () => play("taiko", { gain: 0.6, rate: 0.6, wet: 0.5 }),
+    recite: () => play("bell", { gain: 0.5, note: -7, wet: 1 }),
+    darkCut: (e) => play("slash", { gain: 0.3, rate: 1.3, pan: side(e), every: 0.09 }),
+    warded: (e) => play("lock", { gain: 0.25, rate: 1.4, pan: side(e), every: 0.06 }),
     torn: () => play("break", { gain: 0.6, rate: 1.2, wet: 0.4 }),
     wield: (e) => play(e.star === "sol" || e.star === "algol" ? "beam" : "impact", { gain: 0.3, rate: 1.5, wet: 0.4 }),
     prick: (e) => play("slash", { gain: 0.16, rate: 1.9, pan: side(e), every: 0.2 }),

@@ -375,6 +375,12 @@ export const NIGHTS = [
     hours: 7,
     opening: [
       ["suri hard", "Je vole avec toi, mais je n'ai pas digéré ce que tu m'as dit.", "early"],
+      ["algol", "Tu me sens monter, quand tu te bats. Dorn appelle ça l'emprise. Tu la crains, et tu as raison."],
+      ["ilan ask", "Et si je m'en sers ?"],
+      [
+        "algol",
+        "Alors je redescends. Hier, tu me laissais murmurer. Ce soir, je peux me retourner : ce qui vient sur toi, c'est moi qui le mords.",
+      ],
       ["suri", "J'ai passé la journée en face, à demander. Quarante et un morts : pas un avis, pas une tombe, pas un souvenir."],
       ["ilan hard", "Commandante, vous tenez les registres. Qui a effacé ces gens ?"],
       ["dorn", "Antarès se lève dans quelques heures. Treize pilotes refusent de décoller."],
@@ -755,6 +761,10 @@ export const NIGHTS = [
     aim: "Retrouver ta soeur Nova, et savoir pourquoi elle n'est jamais rentrée.",
     hours: 7,
     opening: [
+      ["ilan tired", "Hier, Antarès a refermé un désert sur moi. En plein ciel, au-dessus de la ville."],
+      ["algol", "Une étoile garde toujours une nuit. Quand elle a mal, elle t'enferme dedans, et c'est sa loi qui compte."],
+      ["ilan ask", "Et toi, tu gardes laquelle ?"],
+      ["algol", "La tienne. Elle est prête. Tu n'as qu'à l'ouvrir."],
       ["dorn", "Un vaisseau rouge tourne autour du bac échoué, depuis deux nuits. Il est immatriculé au nom de Vesper."],
       ["ilan shock", "Nova. Elle est vivante.", "!novaHeard"],
       ["ilan hard", "C'est bien elle. Je l'ai entendue, au phare.", "novaHeard"],
@@ -1475,7 +1485,8 @@ export const NIGHTS = [
       ["ilan shock", "La cinquième, c'est toi.", "!4.radio"],
       ["ilan hard", "Nova avait raison. La cinquième, c'est toi.", "4.radio"],
       ["algol", "Je meurs, Ilan, comme les autres. Cette nuit, je tombe."],
-      ["ilan angry", "Et la nuit du bac, qu'est-ce que je t'ai donné ?"],
+      ["algol", "D'ici là, je te laisse tout. Même le ciel sans bord. Personne n'en revient entier."],
+      ["ilan angry", "Je ne le suis déjà plus. Et la nuit du bac, qu'est-ce que je t'ai donné ?"],
       ["algol", "C'est resté dans ta maison. Va voir. Ensuite, appelle-moi."],
     ],
     /** What the past brings back by itself. The first event whose condition holds happens. */

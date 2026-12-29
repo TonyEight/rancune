@@ -21,6 +21,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `counter.js` | le moment avant chaque attaque, la riposte, la dernière rage |
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
+| | `dark.js` | les pouvoirs obscurs des quatre pilotes : degrés, seuils, effets |
+| | `skies.js` | le ciel de chaque étoile : sa loi, son noeud, et comment il se brise |
 | | `limbs.js` | les membres des étoiles, les greffes, Suri et Nova en vol |
 | | `turns.js` | ce que chaque lieu fait à mi-combat : 27 retournements, un seul moteur |
 | | `horde.js` | les hordes, l'éclatement en chaîne et les assauts |
@@ -43,6 +45,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
 | | `spectacle.js` | rites, braises, âmes |
+| | `heavens.js` | ciels, constellations, noeud et effets des pouvoirs obscurs |
 | | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
 | | `armory.js` | l'image des quatre armes : tir, impact, recul |
 | | `ships.js` | les quatre vaisseaux, leurs peintures et ce que la coque d'Ilan garde de la partie |
@@ -138,6 +141,14 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 3. `graft()` le fixe au vaisseau. Il agit seul jusqu'à la prochaine blessure.
 4. `anatomy.js` dessine tout cela. La partie garde les greffes connues, et `ships.js` dessine la coque d'après les décisions.
 
+## Un ciel, étape par étape
+
+1. `closesIn()` (`skies.js`) ouvre le ciel quand l'étoile passe une part de sa vie. Elle efface ses attaques en cours et pose le noeud. Une étoile sans membres, comme Nova, ne peut pas tomber avant (`HOLDS`).
+2. `underSky()` attend deux secondes, puis applique la loi (`LAWS`). Une loi n'invente aucune façon de blesser : elle passe par `threat()` et par les tirs ordinaires.
+3. `breakSky()` le brise, par le noeud ou par un ciel du joueur. L'étoile reste ouverte.
+4. `callDark()` (`dark.js`) dépense l'emprise et choisit le degré. Un Ciel clos ou nu devient `w.realm`.
+5. `heavens.js` choisit le décor, et le programme `REALM` de `shaders.js` le dessine derrière le combat. Les tirs ennemis restent rouges et au-dessus.
+
 ## Un visage, de MakeHuman au jeu
 
 1. `tools/people.py` lit les données libres de MakeHuman et règle l'âge, l'ossature et les traits des sept personnes. Toutes gardent le même maillage : un sourire sert donc à tout le monde. Les dents et le fond de la bouche sont refaits.
@@ -185,6 +196,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **Une musique** : `scores.js`. `node tools/music.mjs dossier [nom]` l'écrit en fichier mp3 et compte les échantillons saturés. Les tests refusent un thème de combat qui se répète avant soixante secondes.
 - **Un ennemi en volume** : `tools/sculpt.py`, puis `npm run sculpt` (Python avec numpy, scipy, scikit-image et fast-simplification).
 - **Un vaisseau, une matière, une fumée** : `tools/forge/`, puis `npm run forge`.
+- **Un pouvoir obscur** : `POWERS` dans `dark.js`, sa fiche dans `cards.js`, son image dans `heavens.js`, son origine dans `lore.js` et `docs/LORE.md`.
+- **Le ciel d'une étoile** : `SKIES` et `LAWS` dans `skies.js`, son décor dans `REALM`, sa parade dans `causes.js`. Lancer ensuite les robots.
 - **Un membre ou une greffe** : ses nombres dans `limbs.js`, sa fiche dans `cards.js`, son dessin dans `anatomy.js`. Lancer ensuite les robots.
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
 - **Une expression** : `MOODS` (`faces.js`) pour les muscles et pour l'encre (`weary` sous les yeux et dans l'ombre, `gloom` sur le front, `flush` sur les joues), `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.

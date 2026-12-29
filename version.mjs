@@ -1,5 +1,5 @@
 /**
- * Chooses the version number, with the same rule as Carton plein, Heure de perm and Smart Moula: the more of the
+ * Chooses the version number, with the method of Carton plein, Heure de perm and Smart Moula: the more of the
  * program has changed since origin/main, the bigger the step. hooks/pre-commit runs it.
  *
  * The number moves once per push, whatever the number of commits, because it always starts from the
@@ -14,6 +14,12 @@ const ONLINE = "origin/main";
 
 /** Files written by this script or by the build: they say nothing about what has changed. */
 const PRODUCED = ["index.html", "package.json", "package-lock.json"];
+
+/**
+ * Share of the code from which a change is a novelty. At 0.1 %, one file of thirty lines was enough: every correction
+ * became a novelty and the last number stood still. No novelty so far has weighed less than 1.3 %, no correction more than 0.4 %.
+ */
+const NOVELTY = 0.01;
 
 /** The version field of a package file. */
 const FIELD = /"version": "([^"]+)"/;
@@ -48,7 +54,7 @@ export function share(before, after) {
 }
 
 /**
- * Next number: a correction under 0.1 %, a novelty under 10 %, an overhaul beyond. The owner can also declare an overhaul
+ * Next number: a correction under 1 %, a novelty under 10 %, an overhaul beyond. The owner can also declare an overhaul
  * that weighs less: "major" in package.json is the lowest first number allowed. It has no effect once it is reached.
  * @param {string} version
  * @param {number} part
@@ -58,7 +64,7 @@ export function next(version, part, declared = 0) {
   const [major, minor, patch] = version.split(".").map(Number);
   if (part && declared > major) return `${declared}.0.0`;
   if (part >= 0.1) return `${major + 1}.0.0`;
-  if (part >= 0.001) return `${major}.${minor + 1}.0`;
+  if (part >= NOVELTY) return `${major}.${minor + 1}.0`;
   return `${major}.${minor}.${patch + 1}`;
 }
 

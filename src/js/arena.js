@@ -11,7 +11,8 @@ import { LEVELS } from "./levels.js";
 import { RITES } from "./rites.js";
 import { coatsOf } from "./feats.js";
 import { COATS } from "./ships.js";
-import { evolving, EVERY, flowed, fullAt, kitOf, LATE, noBest, PERKS, pilotsOf } from "./survival.js";
+import { depthOf, POWERS } from "./dark.js";
+import { evolving, EVERY, flowed, fullAt, kitOf, LATE, met, noBest, PERKS, pilotsOf } from "./survival.js";
 
 /** Rites worn at once, as in the story. */
 const WORN = 2;
@@ -176,6 +177,12 @@ export function createArena({ save, audio, director, stage }, panels) {
                 ),
               ),
               h("p.told", { "aria-live": "polite", text: PILOTS[kit.pilot].text }),
+              h("p.note", {
+                text: `Pouvoirs obscurs : ${POWERS[kit.pilot]
+                  .slice(0, depthOf(met(save).stars.length))
+                  .map((p) => p.name)
+                  .join(", ")}.`,
+              }),
               pilots.length < Object.keys(PILOTS).length && h("p.note", { text: "D'autres pilotes viendront avec l'histoire." }),
             ],
           ],

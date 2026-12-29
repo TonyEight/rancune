@@ -752,6 +752,60 @@ export const PLATES = {
     },
     { tone: "ink" },
   ),
+  "21-ciels": plate(
+    (S) => {
+      const all = [
+        ["betelgeuse", 1, "Le dernier soir", "Un battement brûle près d'elle, le suivant au loin."],
+        ["antares", 3, "Le désert des dards", "Le sable pique ce qui s'arrête."],
+        ["mira", 3, "La nuit de la mer", "La pluie tombe en rideau, avec une seule porte."],
+        ["ferry", 6, "La salle des lames", "Les coupes tombent dans l'ordre où elles s'écrivent."],
+        ["capella", 4, "Le tribunal", "Le quart du ciel où tu te tiens est condamné."],
+        ["algol", 5, "La salle d'attente", "Quand elle regarde, ce qui bouge brûle."],
+      ];
+      const calm = (w, d) => w.sky && w.sky.t > 3.4 && w.mode !== "held" && !d.impact.length;
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Les ciels des étoiles</p><h1 style="margin-top:10px">Quand elle a mal, elle t\'enferme dans sa nuit</h1></div>' +
+        all
+          .map(([fight, seed, name, law], i) => {
+            const x = 60 + i * 282;
+            return (
+              box(x, 170, 272, 860, S.fight(544, 1720, fight, seed, calm, { lives: 9 }), name) +
+              `<p class="small abs" style="left:${x}px;top:1046px;width:262px">${law}</p>`
+            );
+          })
+          .join("") +
+        folio("21")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "22-pouvoirs": plate(
+    (S) => {
+      const all = [
+        ["ilan", "Ilan", "Le quai des pierres", "L'oeil sans paupière"],
+        ["nova", "Nova", "La salle des lames", "Sans fourreau"],
+        ["suri", "Suri", "La chambre aux fils", "La corde qui casse"],
+        ["watcher", "Un Veilleur", "Le phare", "Minuit plein jour"],
+      ];
+      const one = (pilot, dark) =>
+        S.fight(816, 952, "market", 4, (w, d) => w.realm && w.realm.t > 2.2 && !d.impact.length && d.stop <= 0, { pilot, dark, lives: 9 });
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Les pouvoirs obscurs</p><h1 style="margin-top:10px">Un ciel qu\'on ferme, puis un ciel sans bord</h1></div>' +
+        all
+          .map(([pilot, name, closed, bare], i) => {
+            const x = 60 + i * 424;
+            return (
+              box(x, 170, 408, 430, one(pilot, 3), closed) +
+              box(x, 610, 408, 430, one(pilot, 4), bare) +
+              `<p class="small abs" style="left:${x}px;top:1056px;width:396px">${name}</p>`
+            );
+          })
+          .join("") +
+        folio("22")
+      );
+    },
+    { tone: "ink" },
+  ),
   "combat-large": plate(
     (S) =>
       box(

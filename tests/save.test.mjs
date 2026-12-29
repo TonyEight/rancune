@@ -95,7 +95,7 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
   assert.deepEqual(s.hero.pacts, { betelgeuse: "devour", antares: "soothe" });
   assert.deepEqual(
     s.learned,
-    { strike: 9, pierce: 0, counter: 0, charge: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0, accord: 0, breath: 0, arena: 0 },
+    { strike: 9, pierce: 0, counter: 0, charge: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0, accord: 0, breath: 0, arena: 0, dark: 0 },
     "the new gestures will be told",
   );
   assert.equal(s.settings.buzz, true);

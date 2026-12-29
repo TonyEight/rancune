@@ -35,6 +35,11 @@ Aucune ne change en cours de route. Chacune est dite dans une scène que tout jo
 | Ceux qui avaient signé avec une étoile avant l'effacement se souviennent qu'il y avait quelqu'un, sans savoir qui. | devant Mira |
 | Un **prénom seul** n'efface pas : la personne vit, et tout le monde l'oublie chaque soir. | devant Algol |
 | Un nom retrouvé et noté revient dans la mémoire de ceux qui le lisent. | à partir de la nuit 1 |
+| L'emprise est la rancune que l'étoile laisse passer. Le pilote peut la dépenser, ou la retourner. | début de la nuit 2 |
+| Chaque étoile garde une nuit et peut la refermer sur quelqu'un. Algol garde celle d'Ilan. | début de la nuit 3 |
+| Un ciel peut s'ouvrir sans bord. Personne n'en revient entier. | début de la nuit 5 |
+
+Les quatre degrés, la nuit de chaque pilote et le ciel de chaque étoile sont dans [Lore](LORE.md).
 
 ## Chronologie
 

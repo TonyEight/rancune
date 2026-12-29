@@ -9,7 +9,7 @@ import { GLYPHS } from "./glyphs.js";
 import { FACE, FACE_DEPTH } from "./faces.js";
 import { loadPeople } from "./people.js";
 import { batch, glyphTexture, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
-import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, SIGNS, SKY, WATER } from "./shaders.js";
+import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, REALM, SIGNS, SKY, WATER } from "./shaders.js";
 import { loadTextures, MATTER } from "./textures.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
 
@@ -75,6 +75,8 @@ export const restingLook = () => ({
   /** What the turn of the place does to the picture: see turmoil.js. */
   field: null,
   void: 0,
+  /** Sky of a dark power: scenery, how far it has opened and from where. See heavens.js. */
+  realm: null,
   /** 1 in full daylight: no more stars nor lit windows. */
   day: 0,
   /** 1: what is behind the bodies is out of focus. */
@@ -172,7 +174,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
   const glyphs = { unit: 6, texture: glyphTexture(gl, Object.values(GLYPHS)) };
   const shade = { unit: 5, ...shadowTarget(gl, SHADE * 2, SHADE) };
   const make = (s) => program(gl, s.vertex, s.fragment, s.attributes);
-  const [mesh, sky, city, water, disc, effects, signs, blur, ink, gaze, face] = [
+  const [mesh, sky, city, water, disc, effects, signs, blur, ink, gaze, face, realm] = [
     MESH,
     SKY,
     CITY,
@@ -184,6 +186,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
     INK,
     GAZE,
     FACE,
+    REALM,
   ].map(make);
   const faceDepth = make(FACE_DEPTH);
   const empty = gl.createVertexArray();
@@ -399,7 +402,8 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
     whole();
 
     gl.enable(gl.DEPTH_TEST);
-    if (town.shown > 0.01 && look.void < 1) {
+    // Under the sky of a power, once it has opened, the city is not there any more.
+    if (town.shown > 0.01 && look.void < 1 && !(look.realm?.open >= 1)) {
       const view = multiply(
         perspective(cityFov, stage.aspect, 1, 500),
         lookAt([town.x, town.height, 0], [town.x, town.height - Math.tan(town.pitch) * 10, -10], town.roll),
@@ -472,6 +476,24 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (look.realm) {
+      const r = look.realm;
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(realm.p);
+      set(gl, realm.u, {
+        uNoise: noise,
+        uSpan: span,
+        uAt: stage.seen(...r.at),
+        uKind: r.kind,
+        uDeep: r.deep,
+        uOpen: r.open,
+        uTime: time,
+        uBeat: r.beat,
+        uHue: r.hue,
+      });
+      whole();
+      gl.enable(gl.DEPTH_TEST);
+    }
     for (const d of stage.discs) {
       gl.depthMask(false);
       gl.useProgram(disc.p);

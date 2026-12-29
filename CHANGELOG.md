@@ -2,6 +2,21 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.5.0, les pouvoirs obscurs
+
+### Évolutions
+
+- **L'emprise se dépense** : un oeil s'ouvre à droite de l'écran dès qu'un pouvoir répond. Plus l'emprise est haute, plus il est profond, et l'appeler la fait redescendre. Touche F ou 3 au clavier, molette à la souris.
+- **Quatre degrés par pilote, seize pouvoirs** : Murmure, Revers, Ciel clos, Ciel nu. Ils s'apprennent en arrêtant des étoiles.
+- **Chaque pilote ferme sa propre nuit** : le quai des pierres d'Ilan, la salle des lames de Nova, la chambre aux fils de Suri, le phare du Veilleur. Au dernier degré, elle n'a plus de bord.
+- **Les étoiles ferment aussi la leur**, avec une loi à suivre. Trois façons d'en sortir : suivre la loi, couper le noeud, ou répondre avec un Revers ou ton propre ciel. Un ciel brisé laisse l'étoile ouverte.
+- **Le carnet garde les pouvoirs et les ciels** : ce qu'ils font, et la nuit d'où ils viennent. Algol en parle au début de trois nuits.
+- **Un guide du lore** rassemble tout dans le dépôt : `docs/LORE.md`.
+
+### Corrections
+
+- Le numéro de version annonçait presque toujours une nouveauté. Sous 1 % de code changé, seul le dernier chiffre bouge.
+
 ## 29/12/2026 - Version 4.4.1, une fente bien visible
 
 ### Corrections

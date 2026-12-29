@@ -3,6 +3,9 @@ import { OATHS, OATHS_MAX } from "./boosts.js";
 import { answers, cardView } from "./cards.js";
 import { $, h } from "./dom.js";
 import { raise, thread } from "./fate.js";
+import { DEPTHS, NIGHTS_CLOSED, sheets } from "./lore.js";
+import { DEGREES } from "./dark.js";
+import { PILOTS } from "./arms.js";
 import { installable, putHome } from "./home.js";
 import { lasted } from "./keeper.js";
 import { FINE, FLOW, LEVELS, plainFine, TOUCHY } from "./levels.js";
@@ -140,6 +143,18 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             strong("Appelle un rite."),
             " Touche l'un des deux rites en bas de l'écran. Seul, il coûte de la réserve. Touché pendant que le temps est figé, il se mêle à ta frappe et tombe deux fois plus fort.",
           ),
+          h(
+            "li",
+            {},
+            strong("Appelle Algol."),
+            " L'emprise monte à droite, et l'oeil s'ouvre au-dessus du second rite. Touche-le pour la dépenser : un Murmure à vingt, un Revers à quarante-deux, puis ton propre ciel. Chaque étoile vaincue t'apprend un degré plus profond.",
+          ),
+          h(
+            "li",
+            {},
+            strong("Sors de leur ciel."),
+            " Une étoile blessée referme son ciel sur toi. Suis sa loi, écrite en bas de l'écran, coupe le noeud qui brille, ou réponds par ton Revers ou ton propre ciel. Un ciel brisé laisse l'étoile ouverte.",
+          ),
           h("li", {}, strong("Ramasse."), " Les braises dorées font monter ta ferveur : plus de dégâts, jusqu'à ce qu'un tir te touche."),
           h(
             "li",
@@ -173,7 +188,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
           text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
         }),
         h("p", {
-          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clic droit pour percer à tout moment, touches 1 et 2 pour les rites. Au clavier : flèches, espace à la place du clic, majuscule pour percer à tout moment, 1 et 2.",
+          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clic droit pour percer à tout moment, touches 1 et 2 pour les rites, molette ou touche F pour le pouvoir obscur. Au clavier : flèches, espace à la place du clic, majuscule pour percer à tout moment, 1 et 2.",
         }),
       ),
 
@@ -398,6 +413,50 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             ids.map((id) => cardView(kind, id, more(id))),
           ),
         );
+      const known = sheets(save);
+      /** The dark powers: the rule of each degree learnt, then the night of each pilot already met. */
+      const obscure = () =>
+        h(
+          "details.powers",
+          {},
+          h("summary", { text: `Pouvoirs obscurs, ${known.pilots.length * known.depth}` }),
+          h("p", {
+            text: "L'emprise se dépense. Plus tu la laisses monter, plus le pouvoir est profond. À cent, la bête prend les commandes.",
+          }),
+          h(
+            "ul.names",
+            {},
+            DEGREES.slice(0, known.depth).map((d, i) => h("li", {}, strong(d.name), h("small", { text: DEPTHS[i] }))),
+          ),
+          known.depth < DEGREES.length && h("p.note", { text: "D'autres degrés viendront avec les étoiles vaincues." }),
+          known.pilots.flatMap((who) => [
+            h("h4", { text: PILOTS[who].name }),
+            h("p", { text: NIGHTS_CLOSED[who] }),
+            h(
+              "div.list",
+              {},
+              DEGREES.slice(0, known.depth).map((_, i) => cardView("dark", `${who}${i + 1}`)),
+            ),
+          ]),
+        );
+      /** The skies already lived: what they keep, their law, and the way out. */
+      const skies = () =>
+        known.skies.length > 0 &&
+        h(
+          "details.powers",
+          {},
+          h("summary", { text: `Ciels, ${known.skies.length}` }),
+          h("p", {
+            text: "Une étoile blessée referme son ciel sur toi. Trois issues : suivre sa loi, couper le noeud, ou répondre par ton Revers ou ton propre ciel.",
+          }),
+          h(
+            "ul.names",
+            {},
+            known.skies.map((s) =>
+              h("li", {}, strong(s.name), h("small", { text: `${s.text} Sa loi : ${s.law[0].toLowerCase()}${s.law.slice(1)} ${s.way}` })),
+            ),
+          ),
+        );
       const { facts, questions } = thread(save);
       const list = (all) =>
         h(
@@ -411,6 +470,8 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
         h("p.aim", {}, strong(title), h("span", { text: aimOf(save.night) })),
         button("Relire mon histoire depuis le début", () => reader.read(), { class: "raise" }),
         h("h3", { text: "Tes pouvoirs" }),
+        obscure(),
+        skies(),
         family("Rites", "rite", Object.keys(hero.rites), tryOut),
         family("Dépouilles", "spoil", save.found),
         family("Greffes", "graft", save.grafts),
