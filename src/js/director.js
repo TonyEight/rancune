@@ -435,6 +435,8 @@ export function createDirector(stage, taste) {
   const armory = createArmory(d, stage);
   const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
   d.cues = createCues(stage);
+  /** Enemies that wear the golden crack in this image. */
+  d.golden = new Set();
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
 
@@ -2129,6 +2131,7 @@ export function createDirector(stage, taste) {
   /** Where to fly in, what it will do, and how long before the next breakthrough. */
   const aimed = (w) => {
     const { me } = w;
+    d.golden.clear();
     if (w.drill?.goal) {
       // Where the first flight asks to go: two rings that breathe.
       const [x, y] = w.drill.goal;
@@ -2148,7 +2151,10 @@ export function createDirector(stage, taste) {
     for (const f of near) {
       const cuts = ready(w, f);
       const high = clamp(f.r * 1.7, 0.9, 2.6);
-      if (cuts) d.cues.crack(f.x, f.y + high / 2, high, windup(w, f), HUE.gold, d.time + f.id);
+      if (cuts) {
+        d.golden.add(f.id);
+        d.cues.crack(f.x, f.y + high / 2, high, windup(w, f), HUE.gold, d.time + f.id);
+      }
       if (me.dashWait <= 0 && !me.leap) d.cues.hooks(f.x, f.y, guard(f), left(w, f), cuts ? HUE.gold : HUE.pale, d.time);
     }
     const goal = me.dashWait <= 0 && !me.leap && near.find((f) => within(w, f));
@@ -2161,7 +2167,8 @@ export function createDirector(stage, taste) {
     // Whoever flies beside the ship is the last point of the drawing.
     const list = linked.length && w.ally ? [...linked, w.ally] : linked;
     for (const f of w.foes) {
-      if (!(f.mark > 0) || f.away) continue;
+      // The golden crack stands alone: the mark comes back with the end of the attack.
+      if (!(f.mark > 0) || f.away || d.golden.has(f.id)) continue;
       const k = clamp((d.time - (d.marks.get(f.id) ?? 0)) / 0.22);
       // The outline follows the body: it never covers what it points at.
       const size = (0.35 + 0.92 * (f.size ?? 1)) * mix(1.7, 1, easeOut(k)) * (f.mark < 1.6 && Math.floor(d.time * 9) % 2 ? 0.88 : 1);

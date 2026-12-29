@@ -83,7 +83,7 @@ La percée revient en une seconde environ : un petit arc se referme autour du co
 
 ## Lire un ennemi
 
-Les ennemis gardent leurs distances entre eux et devant une étoile. Celui qui va attaquer se repère d'abord : il rougeoie, puis une fente dorée s'ouvre sur son corps. Un fin contour clair entoure ceux que tu as marqués.
+Les ennemis gardent leurs distances entre eux et devant une étoile. Celui qui va attaquer se repère d'abord : il rougeoie, puis une fente dorée s'ouvre sur son corps. Un fin contour clair entoure ceux que tu as marqués. Il s'efface tant que la fente dorée est ouverte : la marque, elle, reste.
 
 Aucune barre de vie sur les ennemis ordinaires : regarde leur corps. Il recule sous les coups, se fend, puis perd des morceaux. Presque vaincu, il s'enflamme et accélère. Achève-le, ou prends tes distances.
 

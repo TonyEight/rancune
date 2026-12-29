@@ -2,6 +2,12 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.4.1, une fente bien visible
+
+### Corrections
+
+- Le contour clair d'un ennemi marqué se superposait à la fente dorée et aux crochets. Il s'efface pendant que l'ennemi prépare son attaque, puis revient. La marque compte toujours.
+
 ## 29/12/2026 - Version 4.4.0, la fente dorée
 
 ### Évolutions
