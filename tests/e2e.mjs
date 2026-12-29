@@ -75,7 +75,8 @@ async function hand(page, mode) {
         await wait(300);
         await keyboard.up("ArrowUp");
       },
-      counter: async (k) => (await hold(k % 2 ? "ArrowUp" : "ArrowDown", 350), await wait(k % 2 ? 100 : 500)),
+      // Shift goes for the circle by itself: without eyes, the keyboard cannot line up under it.
+      counter: async () => (await hold("ShiftLeft", 60), await wait(250)),
     };
   }
   const thumb = mode === "touch" && (await page.context().newCDPSession(page));
