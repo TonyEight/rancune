@@ -1,6 +1,6 @@
 /**
  * Writes every theme to a sound file, through the same path as in the game, to be heard without playing.
- * Usage: node tools/music.mjs folder [part of a name]. Needs ffmpeg. Prints the highest peak of each: 1 would be the limit.
+ * Usage: node tools/music.mjs folder [part of a name] [style]. Needs ffmpeg. Prints the highest peak of each: 1 would be the limit.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { build } from "esbuild";
 import { chromium } from "playwright";
 import { SCORES } from "../src/js/scores.js";
 
-const [, , folder = "music", only = ""] = process.argv;
+const [, , folder = "music", only = "", style = "first"] = process.argv;
 mkdirSync(folder, { recursive: true });
 
 const source = `
@@ -16,13 +16,14 @@ import { cook, wire } from "./src/js/audio.js";
 import { createMusic } from "./src/js/music.js";
 import { RECIPES } from "./src/js/sounds.js";
 import { writeOut } from "./src/js/scores.js";
-window.record = async (name) => {
-  const { tempo, parts } = writeOut(name);
+window.record = async (name, style) => {
+  const { tempo, parts } = writeOut(name, style);
   const long = (parts.reduce((s, p) => s + p.bars.length, 0) * 240) / tempo;
   const ctx = new OfflineAudioContext(2, Math.ceil((long + 3) * 44100), 44100);
   const out = wire(ctx, { music: 0.7, sound: 0 });
   const bank = Object.fromEntries(Object.entries(RECIPES).map(([k, r]) => [k, cook(ctx, r)]));
   const music = createMusic(ctx, bank, out.score);
+  music.band(style);
   music.play(name, 0.75);
   music.tick(long);
   const sound = await ctx.startRendering();
@@ -44,8 +45,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const page = await browser.newPage();
 await page.addScriptTag({ content: bundle.outputFiles[0].text });
 for (const name of Object.keys(SCORES).filter((n) => n.includes(only))) {
-  const { long, peak, flat, raw } = await page.evaluate((n) => window.record(n), name);
-  const file = `${folder}/${name}`;
+  const { long, peak, flat, raw } = await page.evaluate(([n, s]) => window.record(n, s), [name, style]);
+  const file = `${folder}/${name}${style === "first" ? "" : `-${style}`}`;
   writeFileSync(`${file}.raw`, Buffer.from(raw, "base64"));
   execFileSync("ffmpeg", [
     "-y",

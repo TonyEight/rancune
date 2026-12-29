@@ -40,7 +40,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Revenir** : un rang de C à S pour chaque combat, à améliorer depuis le carnet, un défi par jour, le même pour tous, et huit exploits qui débloquent des peintures.
 - **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
 - **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
-- **Écouter la nuit** : chaque étoile a son thème, et chaque combat change de musique à mesure qu'il avance.
+- **Écouter la nuit** : chaque étoile a son thème, et chaque combat change de musique à mesure qu'il avance. Trois orchestres au choix pour les mêmes mélodies : originale, Shatta Bouyon ou Drill.
 - **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs dessinées jusque dans l'encre, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
 - **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
 - **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.

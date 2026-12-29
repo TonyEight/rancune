@@ -9,6 +9,8 @@
  * per octave; z, y, x, w, v go down from the first one.
  */
 
+import { STYLES } from "./styles.js";
+
 /** Scale of the game, in semitones from D: dark, with two narrow steps. */
 export const SCALE = [0, 1, 5, 7, 8];
 
@@ -393,17 +395,29 @@ const steps = (line) => {
  */
 const degree = (c) => (c === "." ? null : c >= "a" ? c.charCodeAt(0) - 123 : Number(c));
 
+/** Hits of a drum inside one step, by sign: how many, and how strong. */
+const HITS = { X: [1, 1], x: [1, 0.5], r: [2, 0.5], R: [3, 0.6] };
+
+/** Sounds recorded an octave under the melodies. */
+const DEEP = new Set(["bow", "stab", "keys"]);
+
+/** Longest note of the voices that can hold one, in steps. */
+const HELD = { bow: 8, stab: 3 };
+
 /**
  * Writes a theme out in full: parts, bars, then layers. Each layer is a sound with, for each of the sixteen steps,
- * nothing or a list of [semitones, strength, seconds held when it is a bowed note].
+ * nothing or a list of [semitones, strength, seconds held when it is a bowed note, semitones it slides to, delay].
  * @param {string} name
+ * @param {string} [style] band that plays it: see styles.js
  */
-export function writeOut(name) {
+export function writeOut(name, style = "first") {
   const p = SCORES[name];
+  const band = STYLES[style]?.drums ? STYLES[style] : null;
+  const tempo = band ? band.tempo(p.tempo) : p.tempo;
   const scale = p.scale ?? SCALE;
   const tone = (n) => scale[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5);
   const slow = p.tempo < 100;
-  const long = 60 / p.tempo / 4;
+  const long = 60 / tempo / 4;
   const parts = p.form.map(({ tune, end, groove, arp, double, quiet = false, lift = 0 }) => {
     const size = p.tunes[tune].length;
     // A part can finish as the other melody does: the same words, another conclusion.
@@ -417,36 +431,64 @@ export function writeOut(name) {
         /** A bowed note lasts until the next one, eight steps at most. */
         const hold = (k) => {
           const after = signs.findIndex((c, j) => j > k && c !== ".");
-          return Math.min(8, (after < 0 ? 16 : after) - k) * long * 0.94;
+          return Math.min(HELD[sound], (after < 0 ? 16 : after) - k) * long * 0.94;
         };
         layers.push({
           sound,
           gain,
           from,
           life,
-          notes: signs.map((c, k) => (degree(c) === null ? null : [[tone(degree(c)) + shift, 1, ...(sound === "bow" ? [hold(k)] : [])]])),
+          notes: signs.map((c, k) => (degree(c) === null ? null : [[tone(degree(c)) + shift, 1, ...(HELD[sound] ? [hold(k)] : [])]])),
         });
       };
-      for (const d of DRUMS[p.beat]) {
-        if (!d.in.includes(groove)) continue;
+      /** The bass of a band: long, and it slides. */
+      const slide = (line) => {
+        const signs = steps(line);
+        layers.push({
+          sound: "sub",
+          gain: slow || quiet ? 0.36 : 0.5,
+          from: 0,
+          life: 0,
+          notes: signs.map((c, k) => {
+            if (degree(c) === null || Number.isNaN(degree(c))) return null;
+            const next = signs.findIndex((s, j) => j > k && degree(s) !== null);
+            const to = { "^": 12, _: -12 }[signs[next]] ?? null;
+            const after = signs.findIndex((s, j) => j > k && s !== "." && s !== "^" && s !== "_");
+            const span = Math.min(to ? 12 : band.held, (after < 0 ? 16 : after) - k) * long * 0.96;
+            const from = tone(degree(c)) + root;
+            return [[from, 1, span, to && from + to, 0, to && (next - k) * long]];
+          }),
+        });
+      };
+      for (const d of band?.drums ?? DRUMS[p.beat]) {
+        if (!d.in.includes(band && slow && !quiet ? "s" : groove)) continue;
         const hits = steps(d.bars[i % d.bars.length]);
         layers.push({
           sound: d.sound,
           gain: d.gain,
           from: d.from,
           life: 0,
-          notes: hits.map((c) => (c === "." ? null : [[d.note ?? 0, c === "X" ? 1 : 0.5]])),
+          notes: hits.map((c) => {
+            if (c === ".") return null;
+            const [n, force] = HITS[c];
+            return Array.from({ length: n }, (_, j) => [d.note ?? 0, force, 0, null, (j * long) / n]);
+          }),
         });
       }
-      const low = BASS[p.beat][groove] ?? BASS[p.beat].d;
-      sing("bass", slow ? 0.3 : quiet ? 0.42 : 0.54, 0, low[i % low.length], root, slow || quiet ? long * 12 : long * 2.2);
-      const { sound, gain } = p.lead;
-      const high = sound === "bow" ? 12 : 0;
+      const lines = band ? band.bass : BASS[p.beat];
+      const low = (band && slow && !quiet && lines.s) || (lines[groove] ?? lines.d);
+      if (band) slide(low[i % low.length]);
+      else sing("bass", slow ? 0.3 : quiet ? 0.42 : 0.54, 0, low[i % low.length], root, slow || quiet ? long * 12 : long * 2.2);
+      const { sound, gain } = band ? { ...band.lead, gain: slow ? band.lead.rest : band.lead.gain } : p.lead;
+      const high = DEEP.has(sound) ? 12 : 0;
       // The breath leaves the melody to a plucked string, whatever carries it elsewhere.
       if (quiet) sing("wire", 0.3, 0, pick(p.tunes, i), lift);
       else sing(sound, gain, slow ? 0 : 0.15, pick(p.tunes, i), high + lift);
-      if (double) sing(sound === "wire" ? "bow" : "wire", sound === "wire" ? 0.2 : 0.3, 0, pick(p.tunes, i), lift);
-      if (arp) sing("wire", 0.13, 0.4, ARPS[p.beat][i % ARPS[p.beat].length], root + 12);
+      if (double && band)
+        sing(band.double.sound, band.double.gain * (slow ? 0.6 : 1), 0, pick(p.tunes, i), lift + (DEEP.has(band.double.sound) ? 12 : 0));
+      else if (double) sing(sound === "wire" ? "bow" : "wire", sound === "wire" ? 0.2 : 0.3, 0, pick(p.tunes, i), lift);
+      if (arp && band) sing(band.arp.sound, band.arp.gain, 0.3, band.arp.bars[i % band.arp.bars.length], root + 12);
+      else if (arp) sing("wire", 0.13, 0.4, ARPS[p.beat][i % ARPS[p.beat].length], root + 12);
       const span = slow ? 1 : 2;
       if (i % span === 0) {
         const chord = [root, root + 7, ...(groove === "f" ? [root + 12] : [])];
@@ -462,5 +504,5 @@ export function writeOut(name) {
     });
     return { quiet, bars };
   });
-  return { name, tempo: p.tempo, parts };
+  return { name, style, tempo, parts };
 }

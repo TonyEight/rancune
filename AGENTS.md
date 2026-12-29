@@ -82,6 +82,7 @@ Reopen one only for a new fact, and name that fact.
 - Breakthrough, 28/12/2026: the direction of the movement decides, and the automatic target only serves whoever does not move.
 - Powers, 28/12/2026: one card for all of them, in `cards.js` (effect, how much, when). The notebook never shows what is left to find.
 - Music, 28/12/2026: one theme per star, sixty seconds at least without a repeat, and the next part comes with a wave or a phase. The owner found a loop of fifteen seconds monotonous.
+- Bands, 29/12/2026: the player chooses who plays, first version, Shatta Bouyon or Drill, at the request of the owner. The melodies stay the same to the note, and the first version is the one of the story.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act. The owner found the former picture monotonous and the bone ship soft.
 - Ships, 28/12/2026: each one is built on what its pilot has lost, and the hull of Ilan carries every decision of the player. Recognisable by its black shape alone.
 - Limbs, 28/12/2026: three per star, one attack each. Cutting removes the attack, flying through grafts it until the next wound. One graft at a time, no new gesture. An ally cannot be hurt.

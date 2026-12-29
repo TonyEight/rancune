@@ -14,6 +14,7 @@ import { aimOf } from "./map.js";
 import { COATS } from "./ships.js";
 import { FEATS } from "./feats.js";
 import { replays } from "./ranks.js";
+import { STYLES } from "./styles.js";
 import { open } from "./survival.js";
 import { nightAt } from "./nights.js";
 import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
@@ -286,9 +287,29 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
           range(name, s.reach[k], [TOUCHY.low, TOUCHY.high, TOUCHY.step], (v) => (s.reach[k] = v), share),
         ),
         !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
+        h(
+          "fieldset.levels",
+          {},
+          h("legend", { text: "Musique" }),
+          Object.entries(STYLES).map(([k, l]) =>
+            h(
+              "label",
+              {},
+              h("input", {
+                type: "radio",
+                name: "band",
+                value: k,
+                checked: s.band === k,
+                onchange: () => ((s.band = k), audio.mix(), keep()),
+              }),
+              h("span", {}, strong(l.name), h("small", { text: l.text })),
+            ),
+          ),
+          h("p.note", { text: "Les mêmes mélodies, trois orchestres. Le changement s'entend aussitôt." }),
+        ),
         h("h3", { text: "Son, image et toucher" }),
-        mix("Musique", "music", () => audio.mix()),
-        mix("Effets sonores", "sound", () => audio.mix()),
+        mix("Volume de la musique", "music", () => audio.mix()),
+        mix("Volume des effets", "sound", () => audio.mix()),
         mix("Secousses", "shake", () => (taste.shake = s.shake)),
         h(
           "label.toggle",

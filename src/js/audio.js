@@ -54,7 +54,7 @@ export function cook(ctx, recipe) {
 
 /**
  * Creates the sound of the game. Nothing exists before wake(), which browsers only allow on a gesture.
- * @param {{ music: number, sound: number }} levels from 0 to 1
+ * @param {{ music: number, sound: number, band?: string }} levels from 0 to 1, and the band that plays
  */
 export function createAudio(levels) {
   let [ctx, bank, out] = [null, null, null];
@@ -77,6 +77,7 @@ export function createAudio(levels) {
         await new Promise((done) => setTimeout(done));
       }
       music = createMusic(ctx, bank, out.score);
+      music.band(levels.band);
       audio.ready = true;
       if (audio.wanted) music.play(...audio.wanted);
     },
@@ -86,6 +87,7 @@ export function createAudio(levels) {
       if (!ctx) return;
       out.sound.gain.setTargetAtTime(levels.sound, ctx.currentTime, 0.05);
       out.music.gain.setTargetAtTime(levels.music, ctx.currentTime, 0.05);
+      music?.band(levels.band);
     },
 
     /** Silences everything while the game is out of sight. */

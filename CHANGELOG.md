@@ -2,6 +2,14 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.5.1, trois orchestres
+
+### Évolutions
+
+- **La musique se choisit** : originale, Shatta Bouyon ou Drill, dans les réglages. Le changement s'entend aussitôt, même pendant une pause.
+- **Les mélodies restent les mêmes** : chaque étoile garde son thème, dans les trois versions.
+- **Six instruments neufs** : basse qui glisse, caisse claire sèche, claps, cloche, cuivres et piano sombre. Le jeu les calcule lui-même, sans fichier audio.
+
 ## 29/12/2026 - Version 4.5.0, les pouvoirs obscurs
 
 ### Évolutions

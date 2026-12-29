@@ -187,6 +187,68 @@ export const RECIPES = {
     });
   },
 
+  /** Long bass of the other bands: a deep note with enough overtones for the speaker of a phone. */
+  sub: (r) =>
+    fill(r, 1.9, (t) => {
+      const p = TAU * ((D3 / 4) * t + 1.5 * (1 - Math.exp(-t * 42)));
+      const x = Math.sin(p) + 0.42 * Math.sin(2 * p) + 0.2 * Math.sin(3 * p) * Math.exp(-t * 2);
+      return drive(x * Math.exp(-t * 1.15), 2.6) * Math.min(1, t * 400) * 0.82;
+    }),
+  /** Dry snare, all skin and rim. */
+  rim(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.2, (t) =>
+      drive(
+        b(n(), 3100, 0.9) * Math.exp(-t * 34) * 1.5 +
+          (Math.sin(TAU * 421 * t) + 0.6 * Math.sin(TAU * 663 * t)) * Math.exp(-t * 46) * 0.8 +
+          Math.exp(-t * 900) * 0.5,
+        2,
+      ),
+    );
+  },
+  /** Hands: three small bursts, then the room. */
+  clap(r) {
+    const n = hiss();
+    const b = band(r);
+    return fill(r, 0.42, (t) => {
+      const near = [0, 0.011, 0.023].reduce((s, at) => s + (t < at ? 0 : Math.exp(-(t - at) * 160)), 0);
+      return drive(b(n(), 1650, 1.1) * (near + (t > 0.023 ? Math.exp(-(t - 0.023) * 15) * 0.7 : 0)) * 1.6, 1.6) * 0.8;
+    });
+  },
+  /** Cowbell: two square waves that do not agree. */
+  cow(r) {
+    const b = band(r);
+    const square = (f, t) => Math.tanh(Math.sin(TAU * f * t) * 6);
+    return fill(
+      r,
+      0.34,
+      (t) => b(square(D3 * 4, t) + square(D3 * 5.93, t) * 0.8, 1500, 1.4) * (0.35 * Math.exp(-t * 9) + 0.65 * Math.exp(-t * 48)) * 0.62,
+    );
+  },
+  /** Short brass of a keyboard: three saws and a mouth that closes. */
+  stab(r) {
+    const d = dull();
+    return fill(r, 0.8, (t) => {
+      const saw = (k) => 2 * ((D3 * k * t) % 1) - 1;
+      const x = saw(1) + saw(1.006) + 0.7 * saw(0.5) + 0.5 * saw(2.003);
+      return drive(d(x, 0.1 + 0.42 * Math.exp(-t * 9)) * Math.min(1, t * 160) * Math.exp(-t * 2.6), 1.6) * 0.5;
+    });
+  },
+  /** Dark piano, a little out of tune. */
+  keys(r) {
+    const n = hiss();
+    const d = dull();
+    return fill(r, 2.4, (t) => {
+      let x = 0;
+      for (let k = 1; k < 8; k++) {
+        const f = D3 * k * Math.sqrt(1 + 0.0007 * k * k);
+        x += ((Math.sin(TAU * f * t) + Math.sin(TAU * f * 1.0022 * t)) * Math.exp(-t * (1.3 + k * 0.75))) / k ** 1.25;
+      }
+      return drive(x * 0.5 + d(n(), 0.2) * Math.exp(-t * 90) * 0.7, 1.3) * Math.min(1, t * 500) * 0.62;
+    });
+  },
+
   /** A blade passes. */
   slash(r) {
     const n = hiss();

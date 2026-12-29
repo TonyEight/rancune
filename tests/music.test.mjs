@@ -6,27 +6,59 @@ import { createMusic } from "../src/js/music.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { SCORES, THEMES, writeOut } from "../src/js/scores.js";
 import { RECIPES } from "../src/js/sounds.js";
+import { STYLES } from "../src/js/styles.js";
 
 /** Everything that sounds in a bar, as a text. */
 const heard = (layers) => JSON.stringify(layers.map((l) => [l.sound, l.gain, l.from, l.notes]));
 
 /** Bars played before the theme starts again, or before any four bars in a row are heard a second time. */
-function fresh(name) {
-  const { parts } = writeOut(name);
+function fresh(name, style) {
+  const { parts, tempo } = writeOut(name, style);
   const bars = parts.flatMap((p) => p.bars.map(heard));
   const met = new Set();
   for (let i = 0; i + 4 <= bars.length; i++) {
     const four = bars.slice(i, i + 4).join();
-    if (met.has(four)) return i;
+    if (met.has(four)) return (i * 240) / tempo;
     met.add(four);
   }
-  return bars.length;
+  return (bars.length * 240) / tempo;
 }
 
 test("each theme of a fight lasts a minute at least without repeating itself", () => {
-  for (const name of THEMES) {
-    const seconds = (fresh(name) * 240) / SCORES[name].tempo;
-    assert.ok(seconds >= 60, `${name}: ${seconds.toFixed(0)} s`);
+  for (const style of Object.keys(STYLES))
+    for (const name of THEMES) {
+      const seconds = fresh(name, style);
+      assert.ok(seconds >= 60, `${name}, ${style}: ${seconds.toFixed(0)} s`);
+    }
+});
+
+test("every band plays the same melodies, with its own drums, bass and voice", () => {
+  /** Pitches of the voice that sings, from its first note: what the ear follows. */
+  const sung = (name, style, sound) =>
+    writeOut(name, style).parts.map(({ bars }) =>
+      bars.map((b) => {
+        const notes = b.find((l) => l.sound === sound)?.notes.map((n) => n?.[0][0] ?? null);
+        return JSON.stringify(notes);
+      }),
+    );
+  for (const name of Object.keys(SCORES)) {
+    const own = SCORES[name].lead.sound;
+    const shift = (rows, by) => rows.map((bars) => bars.map((b) => b && b.replace(/-?\d+/g, (n) => Number(n) - by)));
+    for (const [style, band] of Object.entries(STYLES)) {
+      if (!band.drums) continue;
+      const loud = (rows) => rows.filter((_, i) => !writeOut(name).parts[i].quiet);
+      assert.deepEqual(
+        shift(loud(sung(name, style, band.lead.sound)), 12),
+        shift(loud(sung(name, "first", own)), own === "bow" ? 12 : 0),
+        `${name}, ${style}`,
+      );
+      for (const layer of writeOut(name, style).parts.flatMap((p) => p.bars.flat())) {
+        assert.ok(RECIPES[layer.sound], `${name}, ${style}: ${layer.sound}`);
+        for (const [note, force, , to] of layer.notes.flat().filter(Boolean))
+          assert.ok(Number.isFinite(note) && force > 0 && (to === null || to === undefined || Number.isFinite(to)), `${name}, ${style}`);
+      }
+      assert.ok(writeOut(name, style).parts[0].bars[0].some((l) => l.sound === "sub"));
+    }
   }
 });
 
@@ -95,4 +127,16 @@ test("a wave brings in the next part at the next bar, and never the breath", () 
     met.add(part);
   }
   assert.equal(met.size, quiet.filter((q) => !q).length);
+});
+
+test("changing the band keeps the theme and starts it again at once", () => {
+  const ctx = card();
+  const music = createMusic(ctx, {}, {});
+  music.band("drill");
+  music.play("hunt", 1);
+  music.tick();
+  music.band("shatta");
+  music.band("unknown");
+  music.tick();
+  assert.equal(music.playing(), "hunt, shatta");
 });

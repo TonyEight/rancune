@@ -13,6 +13,7 @@ import { RANK_MAX, RITES } from "./rites.js";
 import { SPOILS } from "./spoils.js";
 import { GRAFTS, LIMBS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
+import { STYLES } from "./styles.js";
 import { mendRun, noBest, open as openSurvival, pilotsOf } from "./survival.js";
 
 /** Place of the save in the browser. */
@@ -98,6 +99,8 @@ export const newSave = () => ({
     calm: false,
     shake: 1,
     music: 0.7,
+    /** Band that plays the music: see styles.js. */
+    band: "first",
     sound: 0.8,
     buzz: true,
     text: 1,
@@ -292,6 +295,7 @@ export function repair(from) {
   if (Number.isFinite(settings.flow)) s.settings.flow = clamp(settings.flow, FLOW.low, FLOW.high);
   for (const k of Object.keys(s.settings.reach))
     if (Number.isFinite(settings.reach?.[k])) s.settings.reach[k] = clamp(settings.reach[k], TOUCHY.low, TOUCHY.high);
+  if (Object.hasOwn(STYLES, settings.band ?? "")) s.settings.band = settings.band;
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
   for (const [k, f] of Object.entries(FINE))
     if (Number.isFinite(settings.fine?.[k])) s.settings.fine[k] = clamp(settings.fine[k], f.low, f.high);

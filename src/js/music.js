@@ -6,6 +6,7 @@
  */
 import { clamp } from "./math.js";
 import { writeOut } from "./scores.js";
+import { STYLES } from "./styles.js";
 
 /** Seconds written ahead. */
 const AHEAD = 0.16;
@@ -18,6 +19,8 @@ const AHEAD = 0.16;
  */
 export function createMusic(ctx, bank, out) {
   let piece = null;
+  /** Band that plays: see styles.js. */
+  let style = "first";
   let bus = null;
   let [heat, next, step] = [0.5, 0, 0];
   /** Place in the form: part, then bar. turn: a wave asks for the next part. */
@@ -37,11 +40,18 @@ export function createMusic(ctx, bank, out) {
   });
   low.connect(high).connect(out);
 
-  /** Plays one note at an exact time, and cuts it when it must not overlap. */
-  const hit = (sound, at, gain, note = 0, life = 0) => {
+  /**
+   * Plays one note at an exact time, and cuts it when it must not overlap.
+   * to: note it slides to, when: seconds before it starts to slide.
+   */
+  const hit = (sound, at, gain, note = 0, life = 0, to = null, when = 0) => {
     const s = ctx.createBufferSource();
     s.buffer = bank[sound];
     s.playbackRate.value = 2 ** (note / 12);
+    if (to !== null) {
+      s.playbackRate.setValueAtTime(2 ** (note / 12), at + when);
+      s.playbackRate.exponentialRampToValueAtTime(2 ** (to / 12), at + when + 0.13);
+    }
     const g = ctx.createGain();
     g.gain.setValueAtTime(gain, at);
     if (life) g.gain.setTargetAtTime(0, at + life, 0.03);
@@ -70,7 +80,8 @@ export function createMusic(ctx, bank, out) {
       if (!chord) continue;
       // A few milliseconds and uneven strength: the drums breathe.
       const drift = l.life ? 0 : Math.random() * 0.004;
-      for (const [note, force, long = l.life] of chord) hit(l.sound, at + drift, l.gain * force * (0.9 + Math.random() * 0.16), note, long);
+      for (const [note, force, long, to, late = 0, when] of chord)
+        hit(l.sound, at + drift + late, l.gain * force * (0.9 + Math.random() * 0.16), note, long ?? l.life, to, when);
     }
   };
 
@@ -88,7 +99,10 @@ export function createMusic(ctx, bank, out) {
         old.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
         setTimeout(() => old.disconnect(), 2500);
       }
-      piece = name ? writeOut(name) : null;
+      piece = name ? writeOut(name, style) : null;
+      // The deep notes are the whole point of the other bands.
+      low.gain.value = STYLES[style].low ?? -7;
+      high.gain.value = STYLES[style].high ?? 9;
       bus = ctx.createGain();
       bus.connect(low);
       if (piece) {
@@ -97,8 +111,23 @@ export function createMusic(ctx, bank, out) {
       }
       [bar, step, turn, next] = [0, 0, false, ctx.currentTime + 0.12];
     },
+    /**
+     * Changes the band. The theme in progress starts again with it.
+     * @param {string} name
+     */
+    band(name) {
+      if (name === style || !STYLES[name]) return;
+      style = name;
+      if (!piece) return;
+      const theme = piece.name;
+      opens[theme] = part;
+      piece = null;
+      this.play(theme, heat);
+    },
     /** Asks for the next part: it comes in with the next bar. */
     turn: () => (turn = true),
+    /** Theme and band being played, for the tests. */
+    playing: () => piece && `${piece.name}, ${piece.style}`,
     /** Part and bar being played, for the tests. */
     where: () => [part, bar],
     /**
