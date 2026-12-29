@@ -307,6 +307,31 @@ small {
 #cry.on {
   animation: cry 1.05s steps(24) both;
 }
+/* Why a breakthrough met nobody, beside the ship. */
+#missed {
+  position: absolute;
+  top: var(--y);
+  left: calc(50% + var(--x));
+  margin: 0;
+  padding: 1px 10px;
+  background: rgb(var(--night) / 82%);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(26px, -50%);
+}
+#missed[data-side="left"] {
+  transform: translate(calc(-100% - 26px), -50%);
+}
+#missed.on {
+  animation: missed 1.1s linear;
+}
+@keyframes missed {
+  0%,
+  75% {
+    opacity: 1;
+  }
+}
 #advice {
   position: absolute;
   left: 24px;
@@ -2037,12 +2062,239 @@ output {
   text-decoration: none !important;
 }
 
-/* What the ship wears in the survival, and what it finds there. */
-.arena .panel {
-  margin: auto;
-  width: min(100%, 640px);
+/* What the ship wears in the survival: the ship stands in the empty part, always in sight. */
+#screen.arena {
+  padding: 0;
 }
-.arena,
+.deck {
+  flex: 1 0 auto;
+  width: min(100%, 620px);
+  height: 100%;
+  min-height: 520px;
+  margin-inline: auto;
+  display: grid;
+  grid-template:
+    "top" auto
+    "day" auto
+    "ship" minmax(110px, 1fr)
+    "tabs" auto
+    "drawer" minmax(132px, 31%)
+    "go" auto
+    / minmax(0, 1fr);
+}
+.deck .top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left));
+  background: rgb(var(--night) / 82%);
+}
+.deck .top h1 {
+  font-size: 1.5rem;
+  line-height: 48px;
+  letter-spacing: 0;
+}
+.deck .top button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.deck .top svg {
+  width: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+.day-line {
+  grid-area: day;
+  min-height: 48px;
+  padding: 6px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 12px;
+  text-align: left;
+  background: rgb(var(--night) / 82%);
+  border-block: 1px solid var(--line);
+}
+.day-line strong {
+  font-weight: 600;
+}
+.day-line span {
+  font-size: 0.9375rem;
+  color: var(--ash);
+}
+.showcase {
+  grid-area: ship;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(transparent 60%, rgb(var(--night) / 85%));
+  text-shadow: 0 0 6px var(--ink);
+}
+.showcase strong {
+  font:
+    800 1.75rem/1.1 Shippori,
+    serif;
+}
+.brief {
+  grid-area: ship;
+  align-self: start;
+  padding: 10px 16px;
+  background: rgb(var(--night) / 82%);
+  font-size: 0.9375rem;
+  display: grid;
+  gap: 6px;
+}
+.tabs {
+  grid-area: tabs;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  background: rgb(var(--night) / 94%);
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  min-height: 48px;
+  padding: 4px 2px;
+  white-space: nowrap;
+}
+.tabs [aria-selected="true"] {
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 600;
+}
+.tabs button:focus-visible,
+.day-line:focus-visible,
+.drawer:focus-visible,
+.launch .steps button:focus-visible {
+  outline-offset: -4px;
+}
+.tabs [aria-selected="true"]:focus-visible {
+  outline-color: var(--blood);
+}
+.drawer {
+  grid-area: drawer;
+  padding: 12px 16px;
+  overflow-y: auto;
+  background: rgb(var(--night) / 94%);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.told {
+  line-height: 1.35;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.picks .chip {
+  min-height: 48px;
+  padding: 4px 12px;
+  border-width: 1px 1px 3px;
+  border-color: var(--line) var(--line) var(--hue, var(--line));
+}
+.picks.pilots {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+}
+.picks.pilots .chip {
+  padding-inline: 6px;
+  text-align: center;
+}
+.dyes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dye {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--dye);
+  box-shadow: 0 0 0 1px var(--ash);
+}
+.dye[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px var(--bone);
+}
+.launch {
+  grid-area: go;
+  display: grid;
+  gap: 8px;
+  padding: 0 16px max(14px, env(safe-area-inset-bottom));
+  background: rgb(var(--night) / 94%);
+  border-top: 1px solid var(--line);
+}
+.launch .steps {
+  gap: 0;
+}
+.launch .steps button {
+  white-space: nowrap;
+  padding-inline: 0;
+  min-height: 48px;
+  color: var(--ash);
+}
+.launch .steps [aria-pressed="true"] {
+  color: var(--bone);
+  font-weight: 600;
+  box-shadow: inset 0 -3px var(--blood);
+}
+/* An attempt that waits: going on is wider than starting again. */
+.launch.two {
+  grid-template-columns: 2fr 3fr;
+}
+.launch.two .steps {
+  grid-column: 1 / -1;
+}
+.launch.two > .main {
+  order: 1;
+  font-size: 1.125rem !important;
+}
+.launch > button {
+  min-height: 56px;
+  padding-block: 6px;
+}
+.launch > button:not(.main) {
+  border: 1px solid var(--line);
+  min-height: 48px;
+}
+.launch small {
+  color: inherit;
+  font:
+    500 0.9375rem/1.2 Barlow,
+    sans-serif;
+}
+/* Wide: the ship takes the whole left, what is chosen stays on the right. */
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  .deck {
+    width: 100%;
+    min-height: 370px;
+    grid-template:
+      "ship top" auto
+      "ship day" auto
+      "ship tabs" auto
+      "ship drawer" minmax(90px, 1fr)
+      "ship go" auto
+      / minmax(0, 1fr) minmax(360px, 520px);
+  }
+  .showcase {
+    padding: 24px 28px;
+  }
+  .showcase strong {
+    font-size: 2.5rem;
+  }
+}
+
 .over {
   background: linear-gradient(rgb(var(--night) / 60%), rgb(var(--night) / 90%) 45%);
 }

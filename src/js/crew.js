@@ -1,13 +1,14 @@
 /**
  * The drowned crew: six enemies that each ask for another answer than shooting straight ahead.
  *
- * A bearer must be pierced, a thief caught, a ferrier interrupted, a shoal linked, an eel awaited, and two
+ * The door of a bearer must be broken, a thief caught, a ferrier interrupted, a shoal linked, an eel awaited, and two
  * moored ones brought down together. Same contract as foes.js: act(world, enemy, seconds).
  */
 import { scatter } from "./boosts.js";
 import { crown, fan } from "./foes.js";
 import { chase, clamp, TAU } from "./math.js";
-import { between, orb, say, spawn, threat, toward } from "./world.js";
+import { pry } from "./counter.js";
+import { between, guarded, orb, say, spawn, threat, toward } from "./world.js";
 
 /** Embers that fill the net of a thief, then seconds after which it leaves with what it has. */
 export const NET = { full: 9, wait: 12 };
@@ -107,10 +108,21 @@ function lurk(w, f) {
   say(w, "lurk", { x: clamp(from[0], -4.6, 4.6), y: clamp(from[1], -8, 8), angle: f.aim });
 }
 
+/** Seconds of steady fire that split the door of a bearer. */
+export const DOOR = 6;
+
+/** Seconds during which a hit counts as steady fire. */
+export const KNOCK = 0.7;
+
 /** Behaviour of each one. */
 export const CREW = {
-  // Its door stops whatever comes from the ship. A breakthrough passes over and opens it from behind.
+  // Its door stops whatever comes from the ship. A charge breaks it for good, and shots that insist end up doing it.
   bearer(w, f, dt) {
+    if (guarded(f) && f.knock > 0) {
+      f.knock -= dt;
+      f.crack = (f.crack || 0) + dt / DOOR;
+      if (f.crack >= 1) pry(w, f);
+    }
     f.x = chase(f.x, clamp(f.tx + (w.me.x - f.tx) * 0.45, -3.6, 3.6), 0.9, dt);
     // It walks on you behind its door, step by step, until a breakthrough can reach it.
     if (f.t > 2.2) f.ty = Math.max(f.ty - 0.75 * dt, Math.min(f.ty, w.me.y + 4.4), -0.5);

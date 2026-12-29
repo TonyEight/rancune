@@ -20,7 +20,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 
 - **Apprendre en volant** : une courte scène, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
 - **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
-- **Percer et riposter** : le même geste, sans constellation, lance le vaisseau à travers les tirs, dans le sens de ton mouvement. Un ennemi touché pendant qu'il se ramasse voit son attaque annulée.
+- **Percer et riposter** : un ennemi s'entoure d'un cercle clair avant d'attaquer. Fonce dedans : le vaisseau s'élance seul et l'attaque est annulée. Le mouvement est le même au pouce, à la souris et au clavier.
 - **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se greffe à ton vaisseau et se bat pour toi.
 - **Voler avec ses décisions** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
 - **Voler à deux** : quand l'histoire met Suri ou Nova à tes côtés, elle devient un point de ta constellation.
@@ -70,7 +70,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 ## La survie
 
 <p align="center">
-  <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : le choix du pilote, la lame de Nova, l'évolution de l'arme de Suri, son fil, le choix d'un renfort et le bilan du défi du jour.">
+  <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : le vaisseau de Nova et ses quatre onglets, sa lame, l'évolution de l'arme de Suri, son fil, le choix d'un renfort et le bilan du défi du jour.">
 </p>
 
 Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.

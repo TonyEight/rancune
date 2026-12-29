@@ -5,7 +5,7 @@ import { gesture, HELP, LESSONS } from "./practice.js";
 
 /** What each new enemy asks for, whatever the way to play. */
 export const HINTS = {
-  counter: "Un cercle clair entoure l'ennemi qui va attaquer. Perce à cet instant : son attaque est annulée.",
+  counter: "Un cercle clair entoure l'ennemi qui va attaquer. Fonce dedans à cet instant : son attaque est annulée.",
   lantern: "Tant qu'une lanterne brille, elle protège les autres. Frappe quand elle s'éteint.",
   sworn: "Une auréole d'os : ennemi juré, plus dur. Il laisse toujours sa dépouille, renforcée.",
   soul: "Ceux-là ne se combattent pas. Va les chercher.",
@@ -16,10 +16,10 @@ export const HINTS = {
   wagon: "Le train ne s'arrête pas. Casse un wagon et passe par le trou.",
   mistress: "Quand elle se retourne, ne bouge plus. Elle tire sur ce qui bouge.",
   quill: "La plume dessine des traits qui coupent. Abats-la : ils s'effacent.",
-  bearer: "Sa porte arrête tes tirs. Perce : tu passes par-dessus, et il s'ouvre par derrière.",
+  bearer: "Sa porte arrête tes tirs. Fonce dedans pour la briser, puis tire.",
   fry: "Un banc d'alevins : relie-les. Une seule constellation les atteint tous.",
   eel: "Une ombre rouge, puis la murène. Écarte-toi, et frappe-la quand elle reprend son souffle.",
-  ferrier: "Le passeur relève ceux que tu abats. Perce-le pendant qu'il appelle.",
+  ferrier: "Le passeur relève ceux que tu abats. Fonce dedans pendant qu'il appelle.",
   thief: "Les naufrageurs emportent tes braises. Abats-les avant qu'ils s'enfuient : ils rendent tout.",
   moored: "Les amarrés partagent une corde. Abats-les ensemble : seul, le survivant enrage.",
   limb: "Trois membres, trois attaques. Vise celui qui se lève et tranche-le : l'étoile perd son attaque.",
@@ -40,21 +40,21 @@ export const ADVICE = {
     fly: "Garde le pouce posé : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Lève le pouce.",
     strike: "Repose-le quand les deux cercles se touchent.",
-    pierce: "Lève et repose le pouce : tu perces dans la direction de ton geste.",
+    pierce: "Lève et repose le pouce : tu traverses les tirs, dans la direction de ton geste.",
     start: "Pose le pouce",
   },
   mouse: {
     fly: "Déplace la souris : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens le clic.",
     strike: "Relâche quand les deux cercles se touchent.",
-    pierce: "Clique : tu perces dans la direction de ton geste.",
+    pierce: "Clic droit : tu traverses les tirs, dans la direction de ton geste.",
     start: "",
   },
   keys: {
     fly: "Flèches pour voler : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens espace.",
     strike: "Relâche quand les deux cercles se touchent.",
-    pierce: "Appuie sur espace : tu perces dans la direction de la flèche.",
+    pierce: "Majuscule : tu traverses les tirs, dans la direction de la flèche.",
     start: "",
   },
 };
@@ -107,30 +107,33 @@ export const TAUGHT = {
       "Approche-toi du mur sans le toucher. La percée part dans la direction de ton dernier geste.",
     ],
     mouse: [
-      "Ce mur te blesserait. Approche-toi de lui et clique : tu passes au travers.",
-      "Arrête-toi juste sous le mur, puis clique. La percée part dans la direction de ton dernier geste.",
+      "Ce mur te blesserait. Approche-toi de lui et fais un clic droit : tu passes au travers.",
+      "Arrête-toi juste sous le mur, puis clic droit. La percée part dans la direction de ton dernier geste.",
     ],
     keys: [
-      "Ce mur te blesserait. Va vers lui avec la flèche et appuie sur espace : tu passes au travers.",
-      "Garde la flèche du haut enfoncée et appuie sur espace juste avant de toucher le mur.",
+      "Ce mur te blesserait. Va vers lui avec la flèche et appuie sur majuscule : tu passes au travers.",
+      "Garde la flèche du haut enfoncée et appuie sur majuscule juste avant de toucher le mur.",
     ],
   },
   counter: {
     name: "Riposte",
     touch: [
-      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, lève et repose le pouce.",
-      "Reste immobile, pouce posé. Dès que le cercle apparaît, lève et repose le pouce : le vaisseau vise seul.",
+      "Il se ramasse avant de foncer, et un cercle clair l'entoure. Pouce posé, fonce dedans.",
+      "Garde le pouce posé, reste sous lui. Dès que le cercle apparaît, glisse vers lui : le vaisseau s'élance seul.",
     ],
     mouse: [
-      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, clique.",
-      "Reste immobile. Dès que le cercle apparaît, clique : le vaisseau vise seul.",
+      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, fonce dedans avec la souris.",
+      "Reste sous lui, sans cliquer. Dès que le cercle apparaît, va vers lui : le vaisseau s'élance seul.",
     ],
     keys: [
-      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, appuie sur espace.",
-      "Reste immobile. Dès que le cercle apparaît, appuie sur espace : le vaisseau vise seul.",
+      "Il se ramasse avant de foncer, et un cercle clair l'entoure. À cet instant, fonce dans le cercle avec les flèches.",
+      "Reste sous lui. Dès que le cercle apparaît, garde la flèche du haut enfoncée : le vaisseau s'élance seul.",
     ],
   },
 };
+
+/** Why a breakthrough met nobody, written beside the ship. */
+export const MISSED = { far: "Trop loin", aside: "À côté", early: "Trop tôt" };
 
 /** What is shouted once a gesture is made. The blow and the riposte already shout their own name. */
 const RIGHT = { fly: "Tu voles", mark: "Trois marques", pierce: "À travers" };

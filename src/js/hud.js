@@ -2,9 +2,10 @@
 import { $, h, replay } from "./dom.js";
 import { TIER_NAMES, TIERS } from "./boosts.js";
 import { BRIEF, drawing } from "./cards.js";
-import { ADVICE, createCoach, HINTS } from "./coach.js";
+import { ADVICE, createCoach, HINTS, MISSED } from "./coach.js";
 import { GRAFTS } from "./limbs.js";
 import { RITES } from "./rites.js";
+import { isGreen } from "./save.js";
 import { SPOILS } from "./spoils.js";
 import { WHISPERS } from "./story.js";
 import { blowOf } from "./world.js";
@@ -34,8 +35,9 @@ const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé", shade: "Ce qu
  * Creates the display of the fight.
  * @param {{ mode: string, ready: boolean }} controls
  * @param {object} save
+ * @param {() => { half: number }} lens what the camera shows, in units of the field
  */
-export function createHud(controls, save) {
+export function createHud(controls, save, lens) {
   const el = Object.fromEntries(
     [
       "hud",
@@ -56,6 +58,7 @@ export function createHud(controls, save) {
       "turn",
       "acts",
       "wave",
+      "missed",
     ].map((id) => [id, $(`#${id}`)]),
   );
   const coach = createCoach(controls);
@@ -110,7 +113,7 @@ export function createHud(controls, save) {
       const acts = w.survival || w.drill ? 0 : w.script.acts;
       el.acts.replaceChildren(...Array.from({ length: acts }, (_, i) => h(i <= w.act ? "i.on" : "i")));
       el.wave.textContent = w.survival ? `Vague ${w.survival.wave}` : "";
-      for (const k of ["cry", "whisper", "combo", "card", "turn"]) el[k].className = "";
+      for (const k of ["cry", "whisper", "combo", "card", "turn", "missed"]) el[k].className = "";
       advice = null;
       el.advice.textContent = "";
     },
@@ -207,7 +210,20 @@ export function createHud(controls, save) {
         if (e.type === "blow" && e.blow !== "blade") hud.whisper(e.blow, 0.45);
         if (e.type === "release") save.learned.strike++;
         if (e.type === "pierce") save.learned.pierce++;
-        if (e.type === "counter") save.learned.counter++;
+        if (e.type === "counter") {
+          save.learned.counter++;
+          if (e.leap) save.learned.charge++;
+        }
+        // Why it met nobody, for as long as the gesture is being learnt. A door always explains itself.
+        if (e.type === "astray" && (e.door || w.drill || isGreen(save))) {
+          const unit = 100 / (2 * lens().half);
+          el.missed.textContent = MISSED[e.why];
+          el.missed.style.setProperty("--x", `${(e.x * unit).toFixed(1)}vh`);
+          el.missed.style.setProperty("--y", `${(50 - e.y * unit).toFixed(1)}vh`);
+          el.missed.dataset.side = e.x > 1 ? "left" : "right";
+          replay(el.missed, "on");
+        }
+        if (e.type === "first") [advice, adviceEnd] = ["counter", performance.now() + 4500];
         if (e.type === "spoil") {
           save.learned.spoil++;
           if (!w.survival && !w.replay && !save.found.includes(e.kind)) save.found.push(e.kind);
@@ -231,11 +247,9 @@ export function createHud(controls, save) {
               ? w.rites.length && learned.rite + learned.set < 2
                 ? "rite"
                 : w.fight !== "quay" && !learned.pierce && "pierce"
-              : e.i === 2 && w.fight !== "quay" && !learned.counter
-                ? "counter"
-                : e.i > 4 && w.rites.length > 1 && !learned.accord
-                  ? "accord"
-                  : e.i > 2 && learned.spoil < 2 && "spoil";
+              : e.i > 4 && w.rites.length > 1 && !learned.accord
+                ? "accord"
+                : e.i > 2 && learned.spoil < 2 && "spoil";
           const hint = e.hint ?? (missing || null);
           const known =
             {
@@ -243,7 +257,7 @@ export function createHud(controls, save) {
               horde: told.has("horde"),
               siege: told.has("siege"),
               clad: told.has("clad"),
-              counter: learned.counter > 2,
+              counter: learned.charge > 2,
               mark: true,
               seven: true,
               spoil: learned.spoil > 1,

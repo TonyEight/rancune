@@ -37,46 +37,76 @@ Une étoile a trois membres en plus de sa vie : voir [ce que les membres ont cha
 
 ## La mesure
 
-Trois robots jouent chaque combat : un malhabile, un habituel, un expert. Ils ont le vaisseau d'un joueur ordinaire arrivé à cette nuit, avec toutes ses vies et une emprise à zéro. Le tableau donne la part de victoires sur 24 parties, 96 pour les 13 cas qui avaient bougé depuis la version précédente, dans cet ordre, et la durée d'une victoire du robot habituel au niveau Veille. **Une victoire se compte sans reprise** : le robot repart de zéro, alors qu'un joueur repart du dernier temps atteint.
+Trois robots jouent chaque combat : un malhabile, un habituel, un expert. Ils ont le vaisseau d'un joueur ordinaire arrivé à cette nuit, avec toutes ses vies et une emprise à zéro. Le tableau donne la part de victoires sur 24 parties, dans cet ordre, et la durée d'une victoire du robot habituel au niveau Veille. **Une victoire se compte sans reprise** : le robot repart de zéro, alors qu'un joueur repart du dernier temps atteint.
 
 | Nuit | Combat | Récit | Veille | Cruel | Sans aube | Durée |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | L'embarcadère | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 0 s |
-| 1 | La halle | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 0 s |
-| 1 | La clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 0 s |
-| 1 | La jetée (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 100 | 0 s |
-| 1 | Le château d'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 96 / 100 | 0 s |
-| 1 | **Bételgeuse** | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 96 | 70 / 83 / 89 | 0 s |
-| 2 | Le tunnel | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 83 / 96 / 100 | 0 s |
-| 2 | Les grues | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 96 / 96 | 71 / 67 / 96 | 0 s |
-| 2 | La salle des signatures | 100 / 100 / 100 | 96 / 100 / 100 | 96 / 96 / 100 | 71 / 97 / 100 | 0 s |
-| 2 | L'usine des eaux | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 0 s |
-| 2 | **Antarès** | 100 / 96 / 100 | 75 / 55 / 100 | 47 / 54 / 88 | 16 / 25 / 63 | 0 s |
-| 3 | L'école | 100 / 100 / 100 | 96 / 96 / 100 | 96 / 96 / 100 | 71 / 88 / 100 | 0 s |
-| 3 | Le bac (Nova) | 100 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 | 67 / 100 / 100 | 0 s |
-| 3 | Le stade | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 0 s |
-| 3 | La chapelle des marins | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 96 / 100 / 100 | 0 s |
-| 3 | L'îlot | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 68 / 92 / 100 | 0 s |
-| 3 | **Mira** | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 98 / 100 | 83 / 88 / 100 | 0 s |
-| 4 | Le hangar | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 0 s |
-| 4 | Sous la tour | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 0 s |
-| 4 | Le viaduc | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 83 / 88 / 100 | 0 s |
-| 4 | **Capella** | 100 / 100 / 100 | 96 / 100 / 100 | 96 / 100 / 100 | 96 / 96 / 100 | 0 s |
-| 5 | La maison Vesper | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 100 | 0 s |
-| 5 | L'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 96 / 96 | 0 s |
-| 5 | Le toit de la clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 83 / 100 / 100 | 0 s |
-| 5 | La fosse (la Main) | 100 / 100 / 100 | 96 / 100 / 100 | 96 / 100 / 100 | 75 / 92 / 100 | 0 s |
-| 5 | **Algol** | 92 / 100 / 100 | 83 / 67 / 58 | 79 / 50 / 29 | 50 / 33 / 4 | 0 s |
-| 6 | La plage (l'ombre) | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 92 / 100 | 46 / 75 / 92 | 0 s |
-| 6 | La sortie à la mer | 100 / 100 / 100 | 92 / 96 / 100 | 79 / 96 / 100 | 42 / 88 / 96 | 0 s |
-| 6 | La sortie de la ville | 100 / 100 / 100 | 96 / 100 / 100 | 92 / 100 / 100 | 54 / 79 / 100 | 0 s |
-| 6 | **Le soleil d'Algol** | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 92 / 88 / 96 | 0 s |
-| 7 | La file d'attente | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 0 s |
-| 7 | Quatre heures dix | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 72 / 96 / 100 | 0 s |
-| 7 | La tour, quatre heures onze | 100 / 100 / 100 | 96 / 92 / 100 | 63 / 83 / 96 | 45 / 75 / 71 | 0 s |
-| 7 | **Vesper** | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 63 / 88 / 100 | 0 s |
+| 1 | L'embarcadère | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 53 s |
+| 1 | La halle | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 96 / 100 | 96 / 100 / 100 | 94 s |
+| 1 | La clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 105 s |
+| 1 | La jetée (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 79 / 96 / 100 | 105 s |
+| 1 | Le château d'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 96 / 96 | 91 s |
+| 1 | **Bételgeuse** | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 92 | 71 / 75 / 83 | 124 s |
+| 2 | Le tunnel | 100 / 100 / 100 | 92 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 103 s |
+| 2 | Les grues | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 96 / 100 | 54 / 88 / 96 | 100 s |
+| 2 | La salle des signatures | 100 / 100 / 100 | 79 / 96 / 100 | 96 / 92 / 100 | 67 / 83 / 96 | 112 s |
+| 2 | L'usine des eaux | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 88 / 96 / 100 | 112 s |
+| 2 | **Antarès** | 100 / 88 / 100 | 88 / 58 / 100 | 54 / 54 / 83 | 13 / 8 / 79 | 103 s |
+| 3 | L'école | 100 / 100 / 100 | 92 / 96 / 100 | 79 / 88 / 96 | 58 / 88 / 100 | 118 s |
+| 3 | Le bac (Nova) | 100 / 100 / 100 | 79 / 100 / 100 | 71 / 96 / 100 | 67 / 88 / 100 | 121 s |
+| 3 | Le stade | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 96 / 100 / 100 | 118 s |
+| 3 | La chapelle des marins | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 100 | 122 s |
+| 3 | L'îlot | 100 / 100 / 100 | 96 / 100 / 100 | 100 / 100 / 100 | 75 / 100 / 100 | 113 s |
+| 3 | **Mira** | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 75 / 79 / 100 | 142 s |
+| 4 | Le hangar | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 96 / 100 | 108 s |
+| 4 | Sous la tour | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 110 s |
+| 4 | Le viaduc | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 79 / 96 / 100 | 112 s |
+| 4 | **Capella** | 100 / 100 / 100 | 96 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 125 s |
+| 5 | La maison Vesper | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 88 / 100 / 100 | 108 s |
+| 5 | L'eau | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 100 / 100 | 132 s |
+| 5 | Le toit de la clinique | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 83 / 100 / 100 | 106 s |
+| 5 | La fosse (la Main) | 100 / 100 / 100 | 100 / 100 / 100 | 96 / 92 / 100 | 71 / 88 / 100 | 130 s |
+| 5 | **Algol** | 92 / 96 / 100 | 71 / 75 / 67 | 79 / 42 / 25 | 67 / 33 / 8 | 134 s |
+| 6 | La plage (l'ombre) | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 50 / 79 / 88 | 99 s |
+| 6 | La sortie à la mer | 100 / 100 / 100 | 96 / 100 / 100 | 75 / 96 / 100 | 46 / 58 / 100 | 115 s |
+| 6 | La sortie de la ville | 100 / 100 / 100 | 100 / 100 / 100 | 79 / 92 / 92 | 38 / 88 / 96 | 118 s |
+| 6 | **Le soleil d'Algol** | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 92 / 96 | 96 / 88 / 92 | 158 s |
+| 7 | La file d'attente | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 112 s |
+| 7 | Quatre heures dix | 100 / 100 / 100 | 100 / 100 / 100 | 92 / 100 / 100 | 75 / 96 / 100 | 122 s |
+| 7 | La tour, quatre heures onze | 100 / 100 / 100 | 92 / 100 / 100 | 67 / 79 / 96 | 46 / 63 / 79 | 128 s |
+| 7 | **Vesper** | 100 / 100 / 100 | 92 / 100 / 100 | 92 / 100 / 100 | 92 / 88 / 100 | 163 s |
 
-Mesure du 28/12/2026, avec `npm run test:bots -- 24 all <niveau>`.
+Mesure du 29/12/2026, avec `npm run test:bots -- 24 all <niveau>`.
+
+## Ce que l'élan vers le cercle a changé
+
+En 4.3.0, le vaisseau s'élance seul vers un ennemi cerclé ou une porte. Les robots volent maintenant vers leur cible, et ne lèvent le pouce que pour traverser les tirs. Écart moyen avec la 4.2.0 :
+
+| Écart moyen, en points de victoire | Récit | Veille | Cruel | Sans aube |
+| --- | --- | --- | --- | --- |
+| Malhabile | 0 | -1,3 | -1,3 | -1,3 |
+| Habituel | -0,4 | +0,6 | -1,4 | -1,6 |
+| Expert | 0 | +0,3 | -0,7 | +0,3 |
+
+**La correction** : une première mesure pénalisait le robot malhabile aux niveaux durs, car il traversait trop de tirs avant que l'élan parte. La distance de départ est passée de 4,2 à 5.
+
+**Les écarts qui restent** : 11 cas sur 408 dépassent 15 points. Avec 24 parties par cas, une partie de ces écarts vient du hasard. Ils n'ont pas été rejoués.
+
+| Combat | Niveau, robot | 4.2.0 | Maintenant |
+| --- | --- | --- | --- |
+| La sortie à la mer | Sans aube, habituel | 88 | 58 |
+| Le bac (Nova) | Cruel, malhabile | 92 | 71 |
+| Antarès | Sans aube, habituel | 25 | 8 |
+| L'école | Cruel, malhabile | 96 | 79 |
+| La salle des signatures | Veille, malhabile | 96 | 79 |
+| Les grues | Sans aube, malhabile | 71 | 54 |
+| La sortie de la ville | Sans aube, malhabile | 54 | 38 |
+| Antarès | Sans aube, expert | 63 | 79 |
+| Algol | Sans aube, malhabile | 50 | 67 |
+| Les grues | Sans aube, habituel | 67 | 88 |
+| Vesper | Sans aube, malhabile | 63 | 92 |
+
+Les robots mesurent la difficulté. Ils ne disent pas si le mouvement vient naturellement sous la main.
 
 ## Ce que les tailles réduites ont changé
 

@@ -2,6 +2,23 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.3.0, fonce dans le cercle
+
+### Évolutions
+
+- **La riposte se fait pouce posé** : un ennemi s'entoure d'un cercle clair avant d'attaquer. Fonce dedans, et le vaisseau s'élance seul, même avec trois marques. Le mouvement est le même à la souris et au clavier.
+- **La porte du Battant se brise pour de bon** : une fente lumineuse montre où foncer. À défaut, tes tirs finissent par la fendre, en six secondes environ.
+- **Un raté s'explique** : "Trop loin", "Trop tôt" ou "À côté" s'écrit près du vaisseau.
+- **Le temps ralentit au premier cercle** de chaque combat, jusqu'à trois ripostes réussies.
+- **Un ennemi ouvert ne blesse plus** quand tu le touches. Son anneau est vert.
+- **Sur ordinateur**, le clic droit et la touche majuscule percent à tout moment.
+- **La survie se prépare devant ton vaisseau** : il reste visible, avec quatre onglets pour le pilote, les rites, les éclats et la peinture. Le défi du jour tient sur une ligne, et les règles se rangent derrière un "?".
+
+### Corrections
+
+- La peinture Craie se voyait à peine sur le vaisseau de Suri.
+- Le tableau d'équilibrage affichait une durée de 0 seconde pour chaque combat.
+
 ## 29/12/2026 - Version 4.2.0, un ciel allégé
 
 ### Évolutions

@@ -2,8 +2,10 @@
  * Thumb, mouse or keyboard, turned into the few gestures the rules know.
  *
  * Thumb: it stays down to fly, it lifts to stop time, it comes back at the right moment. The rules decide what the
- * return does: a strike with a constellation, a breakthrough without one.
+ * return does: a strike with a constellation, a breakthrough without one. Flying into an enemy about to attack is
+ * enough to pierce it: that gesture belongs to the rules, and is the same for every hand.
  * Mouse: the ship follows it, the button held stops time, letting go strikes or pierces. Keyboard: same with space.
+ * The right button and shift break through at once, whatever the marks: a hand is free for them there.
  */
 import { clamp, mix } from "./math.js";
 import { STEP } from "./world.js";
@@ -19,6 +21,9 @@ export const PACE = { short: 4.5, long: 14, rise: 0.32 };
 
 /** Keys of the two rites. */
 const RITE_KEYS = { Digit1: 0, Numpad1: 0, KeyE: 0, Digit2: 1, Numpad2: 1, KeyR: 1 };
+
+/** Keys of the breakthrough. */
+const PIERCE_KEYS = new Set(["ShiftLeft", "ShiftRight"]);
 
 /** Physical keys, so that arrows, WASD and ZQSD all work. */
 const KEYS = {
@@ -45,6 +50,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     down: false,
     ready: false,
     press: false,
+    /** A breakthrough asked for by itself. */
+    pierce: false,
     /** Slot of the rite asked for, or null. */
     rite: null,
     drag: [0, 0],
@@ -55,23 +62,37 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
   };
   let finger = null;
   let trail = [];
+  /** Buttons of the mouse that are down: the second one pressed only says so in a movement. */
+  let buttons = 0;
   /** Seconds since the arrows have been held. */
   let held = 0;
   const unit = () => (2 * lens().half) / surface.clientHeight;
 
+  /** Left: holds time. Middle: first rite. Right: breaks through. */
+  const click = (e) => {
+    // One bit per button, whoever was pressed first: 1, 2 and 4.
+    const down = (mask, bit) => Math.floor(mask / bit) % 2 === 1;
+    const [now, was] = [e.buttons, buttons];
+    buttons = now;
+    if (down(now, 2) && !down(was, 2)) c.pierce = true;
+    if (down(now, 4) && !down(was, 4)) c.rite = 0;
+    if (down(now, 1) && !down(was, 1)) [c.down, c.ready] = [true, true];
+    if (down(was, 1) && !down(now, 1)) [c.press, c.down] = [c.down, false];
+  };
+
   surface.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse") {
       c.mode = "mouse";
-      if (e.button === 1) return (e.preventDefault(), void (c.rite = 0));
-      if (e.button) return;
-    } else {
-      if (finger !== null) return;
-      c.mode = "touch";
-      // The first touch of a fight only takes the controls.
-      c.press = c.ready;
-      finger = e.pointerId;
-      trail = [e.clientX, e.clientY];
+      if (e.button === 1) e.preventDefault();
+      click(e);
+      return void surface.setPointerCapture(e.pointerId);
     }
+    if (finger !== null) return;
+    c.mode = "touch";
+    // The first touch of a fight only takes the controls.
+    c.press = c.ready;
+    finger = e.pointerId;
+    trail = [e.clientX, e.clientY];
     c.down = true;
     c.ready = true;
     surface.setPointerCapture(e.pointerId);
@@ -79,6 +100,7 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
   surface.addEventListener("pointermove", (e) => {
     const k = unit();
     if (e.pointerType === "mouse") {
+      if (e.buttons !== buttons) click(e);
       const box = surface.getBoundingClientRect();
       const { half, aspect } = lens();
       c.last = c.aim;
@@ -93,20 +115,22 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     trail = [e.clientX, e.clientY];
   });
   const lift = (e) => {
-    if (e.pointerType === "mouse") {
-      if (e.button) return;
-      c.press = c.down;
-    } else if (e.pointerId !== finger) return;
+    if (e.pointerType === "mouse") return click(e);
+    if (e.pointerId !== finger) return;
     finger = null;
     c.down = false;
   };
   surface.addEventListener("pointerup", lift);
-  surface.addEventListener("pointercancel", lift);
+  surface.addEventListener("pointercancel", (e) => {
+    if (e.pointerType === "mouse") [buttons, c.down] = [0, false];
+    else lift(e);
+  });
   surface.addEventListener("contextmenu", (e) => e.preventDefault());
 
   addEventListener("keydown", (e) => {
     if (!c.live || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code in RITE_KEYS) return void (c.rite = RITE_KEYS[e.code]);
+    if (PIERCE_KEYS.has(e.code)) return void (c.pierce = true);
     if (!KEYS[e.code] && e.code !== "Space") return;
     e.preventDefault();
     c.mode = "keys";
@@ -129,7 +153,7 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
 
   /** Forgets what was in progress, when a fight starts or resumes. */
   c.reset = () => {
-    Object.assign(c, { press: false, rite: null, drag: [0, 0], ready: c.mode !== "touch" || c.down });
+    Object.assign(c, { press: false, pierce: false, rite: null, drag: [0, 0], ready: c.mode !== "touch" || c.down });
   };
 
   /**
@@ -137,8 +161,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
    * @param {object} w
    */
   c.read = (w) => {
-    const input = { dx: 0, dy: 0, hold: true, press: false, rite: c.rite };
-    c.rite = null;
+    const input = { dx: 0, dy: 0, hold: true, press: false, pierce: c.pierce && w.mode !== "strike", rite: c.rite };
+    [c.rite, c.pierce] = [null, false];
     // During a breakthrough, the hand moves the place where the ship comes back.
     const [x, y] = w.me.leap?.home ?? [w.me.x, w.me.y];
     if (c.mode === "touch") {

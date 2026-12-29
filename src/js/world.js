@@ -9,8 +9,8 @@ import { armed, armOf, shoot } from "./arms.js";
 import { cool, gather, heat, scatter, TIERS } from "./boosts.js";
 import { buildOf } from "./build.js";
 import { actorOf } from "./causes.js";
-import { counter, pry, RAGE, ready } from "./counter.js";
-import { bury, SHOAL } from "./crew.js";
+import { counter, pry, RAGE, ready, strikes } from "./counter.js";
+import { bury, KNOCK, SHOAL } from "./crew.js";
 import { spread } from "./crowd.js";
 import { advance, FIGHTS } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
@@ -48,9 +48,13 @@ export const RING = 0.85;
 /**
  * The breakthrough: how far it looks for an enemy about to attack, how far it goes without one, then the
  * seconds of the way out, of the way back, and of the moment of grace. still: speed of the hand under which it rests.
- * cone: how straight an enemy must stand on the way asked, 1 for exactly.
+ * cone: how straight an enemy must stand on the way asked, 1 for exactly. charge: speed of the hand that throws the
+ * ship by itself into an enemy about to attack, then how close this enemy, or a closed door, must be.
  */
-export const PIERCE = { reach: 8.5, leap: 2.6, out: 0.12, back: 0.16, grace: 0.3, still: 2.2, cone: 0.8 };
+export const PIERCE = { reach: 8.5, leap: 2.6, out: 0.12, back: 0.16, grace: 0.3, still: 2.2, cone: 0.8, charge: 4, near: 5, door: 3 };
+
+/** The first circle of a fight slows the world down, for whoever has not cut three attacks yet: seconds, and distance. */
+const FIRST = { last: 1.1, near: 7.5 };
 
 /** Kills in a row that open each step of the frenzy. */
 export const SPREE = [15, 40, 80];
@@ -65,9 +69,9 @@ export const SEIZED = 7;
  * A world ready for a fight.
  * @param {{ seed: number, fight: string, night: number, hero: object, lives?: number, grip?: number, level?: string,
  *   fine?: object, oaths?: string[], cycle?: number, ally?: "suri" | "nova" | null, act?: number, lost?: string[],
- *   script?: object, boost?: (build: object) => void, hard?: number, pilot?: string, forms?: (string | null)[], coat?: string | null }} from act: where to start again. lost: limbs that a star
+ *   script?: object, boost?: (build: object) => void, hard?: number, pilot?: string, forms?: (string | null)[], coat?: string | null, green?: boolean }} from act: where to start again. lost: limbs that a star
  *   no longer has. script: a fight that is not in the story. boost: what changes the build. hard: hardness asked for.
- *   pilot: who flies, forms: evolutions of the weapon already chosen.
+ *   pilot: who flies, forms: evolutions of the weapon already chosen. green: the first circle slows the world down.
  */
 export function newWorld({
   seed,
@@ -89,6 +93,7 @@ export function newWorld({
   pilot: who = "ilan",
   coat = null,
   forms = [],
+  green = false,
 }) {
   const build = buildOf(hero, level, fine);
   boost?.(build);
@@ -119,6 +124,8 @@ export function newWorld({
     tempo: 1,
     /** Slowest speed chosen by the player since the start. The rules never read it: it is told beside the record. */
     slowest: 1,
+    /** Whether the first circle is still to come, for a player who learns to cut attacks. */
+    green,
     /** A life that falls between two acts. */
     gift: null,
     /** Enemies brought down before this fight, in the same attempt of the survival. */
@@ -372,6 +379,8 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   }
   // The door of a bearer: nothing comes through from the front, and a blow that falls from above is halved.
   if (guarded(f)) {
+    // Needles that keep falling on it end up splitting it: see crew.js.
+    if (armed(how)) f.knock = KNOCK;
     if (armed(how)) say(w, "clang", { x: f.x, y: f.y - 0.6, id: f.id });
     amount *= armed(how) ? 0 : 0.5;
   }
@@ -765,19 +774,65 @@ export function heading(w) {
 }
 
 /**
- * The enemy that a breakthrough would go for right now: the nearest one about to attack, else a door to open.
+ * Distance from the ship to an enemy.
+ * @param {object} w
+ * @param {object} f
+ */
+const gap = (w, f) => Math.hypot(f.x - w.me.x, f.y - w.me.y);
+
+/**
+ * Whether an enemy stands on the way asked by the hand. At rest, every way is good.
+ * @param {object} w
+ * @param {object} f
+ */
+const ahead = (w, f) => {
+  const way = heading(w);
+  return !way || (f.x - w.me.x) * way[0] + (f.y - w.me.y) * way[1] > PIERCE.cone * gap(w, f);
+};
+
+/**
+ * Whether an enemy can be charged right now: it is about to attack, or its door is closed.
+ * @param {object} w
+ * @param {object} f
+ */
+export const charged = (w, f) => !f.dead && !f.away && (ready(w, f) || guarded(f));
+
+/**
+ * The enemy that a breakthrough would go for right now: the nearest one about to attack, else a door to break.
  * While the hand moves, only what stands that way counts.
  * @param {object} w
  */
 export function prey(w) {
-  const way = heading(w);
-  const far = (f) => Math.hypot(f.x - w.me.x, f.y - w.me.y);
-  const ahead = (f) => !way || (f.x - w.me.x) * way[0] + (f.y - w.me.y) * way[1] > PIERCE.cone * far(f);
   const near = (which) =>
-    w.foes.filter((f) => far(f) < PIERCE.reach && ahead(f) && which(f)).sort((a, b) => far(a) - far(b) || a.id - b.id)[0];
-  // A closed door right in front is always worth it: nothing else opens it.
+    w.foes.filter((f) => gap(w, f) < PIERCE.reach && ahead(w, f) && which(f)).sort((a, b) => gap(w, a) - gap(w, b) || a.id - b.id)[0];
   return near((f) => ready(w, f)) ?? near((f) => guarded(f) && !f.dead && Math.abs(f.x - w.me.x) < 2.2);
 }
+
+/**
+ * Whether an enemy is close enough for the ship to throw itself at it.
+ * @param {object} w
+ * @param {object} f
+ */
+export const within = (w, f) => gap(w, f) < (ready(w, f) ? PIERCE.near + 0.6 * f.r : PIERCE.door);
+
+/**
+ * The hand flies straight into an enemy about to attack, or into a closed door: the ship throws itself at it, whatever
+ * the marks. This is the whole gesture, the same one with a thumb, a mouse and a keyboard.
+ * @param {object} w
+ */
+function charge(w) {
+  if (w.me.dashWait > 0 || w.me.leap || Math.hypot(...w.me.push) < PIERCE.charge) return;
+  const f = prey(w);
+  if (f && within(w, f)) pierce(w);
+}
+
+/**
+ * Says why a breakthrough asked for by the player met nobody.
+ * @param {object} w
+ * @param {string} why "far", "aside" or "early"
+ * @param {object} f the enemy that was wanted
+ */
+const astray = (w, why, f) => say(w, "astray", { why, x: w.me.x, y: w.me.y, id: f.id, door: guarded(f) });
 
 /**
  * Throws the ship through shots and enemies, the way the hand goes. An enemy about to attack on that way is hit, and
@@ -787,14 +842,18 @@ export function prey(w) {
 function pierce(w) {
   const { me } = w;
   if (me.dashWait > 0 || w.seized > 0 || w.oaths.has("still")) return;
-  const far = (f) => Math.hypot(f.x - me.x, f.y - me.y);
+  const far = (f) => gap(w, f);
   const goal = prey(w);
+  if (!goal) {
+    const missed = w.foes.filter((f) => charged(w, f) && f.y < 8.4).sort((a, b) => far(a) - far(b) || a.id - b.id)[0];
+    if (missed) astray(w, far(missed) >= PIERCE.reach ? "far" : "aside", missed);
+  }
   const d = goal ? far(goal) || 1 : 0;
   const way = goal ? [(goal.x - me.x) / d, (goal.y - me.y) / d] : (heading(w) ?? me.way);
   const long = goal ? d + 0.9 : PIERCE.leap;
   const { edge } = w;
   const to = [clamp(me.x + way[0] * long, edge.left, edge.right), clamp(me.y + way[1] * long, edge.low, edge.top + 1)];
-  me.leap = { t: 0, from: [me.x, me.y], to, home: goal ? (me.leap?.home ?? [me.x, me.y]) : [...to], met: [] };
+  me.leap = { t: 0, from: [me.x, me.y], to, home: goal ? (me.leap?.home ?? [me.x, me.y]) : [...to], met: [], goal: goal?.id };
   me.dash = PIERCE.out + PIERCE.back;
   me.dashWait = (w.build.dashWait + 0.3) * (w.boons.wing > 0 ? 0.45 : 1);
   w.tally.pierces++;
@@ -838,6 +897,8 @@ function leap(w, dx, dy, dt) {
     l.met.push(f.id);
     const cut = counter(w, f) || ((f.guard || w.boons.fang > 0) && pry(w, f));
     const force = (cut ? 60 : 24) * w.build.pierce * w.build.damage * heat(w) * (w.boons.ink > 0 ? 2 : 1);
+    // Gone through an enemy that was not gathering itself yet.
+    if (!cut && l.goal === undefined && !(f.open > 0) && !(f.firm > 0) && strikes(f)) astray(w, "early", f);
     if (!wound(w, f, force, { how: "slash", angle }) && !f.unmarked && !f.shut) mark(w, f);
     if (cut) w.slow = Math.max(w.slow || 0, 0.35);
   }
@@ -848,6 +909,19 @@ function leap(w, dx, dy, dt) {
   me.leap = null;
   me.vx = me.vy = 0;
   me.safe = Math.max(me.safe, PIERCE.grace);
+}
+
+/**
+ * The first circle of a fight: the world slows down long enough to see it and to fly into it.
+ * @param {object} w
+ */
+function heed(w) {
+  if (!w.green || w.drill || w.oaths.has("still") || w.seized > 0) return;
+  const f = w.foes.find((o) => !o.dead && !o.away && ready(w, o) && o.y < 7.6 && gap(w, o) < FIRST.near);
+  if (!f) return;
+  w.green = false;
+  w.slow = Math.max(w.slow || 0, FIRST.last);
+  say(w, "first", { x: f.x, y: f.y, id: f.id });
 }
 
 /**
@@ -957,7 +1031,8 @@ export function threat(w, zone) {
 /**
  * Advances the world by one step.
  * @param {object} w
- * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, rite?: number | null }} input
+ * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, pierce?: boolean, rite?: number | null }} input pierce: the
+ *   breakthrough asked for by itself, with the right button or shift, whatever the marks
  * @param {number} dt
  */
 export function step(w, input, dt = STEP) {
@@ -986,6 +1061,10 @@ function live(w, input, dt) {
   if (w.mode === "strike") return strike(w, dt);
   if (input.rite !== null && input.rite !== undefined) castSlot(w, input.rite);
   if (w.mode === "held") {
+    // The other hand can always break through: time starts again, and the marks stay.
+    if (input.pierce && w.me.dashWait <= 0) [w.mode, w.held] = ["fight", null];
+  }
+  if (w.mode === "held") {
     const h = w.held;
     h.t += dt;
     w.flow = 0;
@@ -1002,7 +1081,8 @@ function live(w, input, dt) {
   }
 
   w.slow = Math.max(0, (w.slow || 0) - dt);
-  const links = input.hold || w.seized > 0 ? null : constellation(w);
+  // A leap goes to its end: a thumb that lifts in the middle of a riposte does not cancel it.
+  const links = input.hold || input.pierce || w.me.leap || w.seized > 0 ? null : constellation(w);
   if (links && links.length >= BLADE && w.charge > 6 && w.me.safe < 1.7) {
     w.mode = "held";
     Object.assign(w.me, { leap: null, dash: 0 });
@@ -1024,8 +1104,10 @@ function live(w, input, dt) {
   if (w.domain > 0) wanted = 0.55;
   w.flow = mix(w.flow, wanted, wanted > w.flow ? 0.09 : 0.35);
 
-  // Put back without a constellation, the thumb throws the ship forward.
-  if (input.press) pierce(w);
+  // Put back without a constellation, the thumb throws the ship forward. A charge needs no gesture of its own.
+  if (input.press || input.pierce) pierce(w);
+  else if (input.hold) charge(w);
+  heed(w);
   pilot(w, input, dt);
   shoot(w, input.hold || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5));
   const flow = dt * w.flow;
@@ -1095,7 +1177,8 @@ function live(w, input, dt) {
     w.actor = f;
     actFoe(w, f, own);
     w.actor = null;
-    if (!f.dead && !f.away && f.touch !== false && Math.hypot(f.x - w.me.x, f.y - w.me.y) < f.r * 0.7 + 0.15)
+    // An open enemy is harmless: the ship has just been told to fly into it.
+    if (!f.dead && !f.away && f.touch !== false && !(f.open > 0) && Math.hypot(f.x - w.me.x, f.y - w.me.y) < f.r * 0.7 + 0.15)
       // A blade lives against the bodies: only a charge or a star goes through it.
       if (w.arm.kind !== "blade" || f.rush || f.star)
         hurt(w, f.x, f.y, { key: f.kind, how: "shock", kind: f.kind, rush: !!f.rush, star: !!f.star });

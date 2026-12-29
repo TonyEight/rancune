@@ -22,6 +22,7 @@ export const ICONS = {
   settings: "M3 7.5h18M3 16.5h18M15 4v7M9 13v7",
   hull: "M12 2v20M12 7C7 7 4 10 3 15M12 7c5 0 8 3 9 8M12 12c-3 0-5 2-5.5 5M12 12c3 0 5 2 5.5 5",
   rites: "M12 3l3 6 6 .8-4.5 4.2 1.2 6.5L12 17.3 6.3 20.5 7.5 14 3 9.800 9 9z",
+  back: "M20 12H4M11 5l-7 7 7 7",
   home: "M3 11.5L12 4l9 7.5M6 9.500V20h12V9.500M10 20v-6h4v6",
   book: "M4 4h7l1 1.5L13 4h7v15h-7l-1 1.5L11 19H4zM12 5.5V20",
 };
@@ -54,10 +55,10 @@ export function createPanels({ save, audio }) {
       place.replaceChildren();
     },
 
-    /** A button that sounds before it acts. */
+    /** A button that sounds before it acts. inside: more than words. */
     button: (text, act, props = {}) => {
-      const { cue, ...rest } = props;
-      return h("button", { type: "button", ...rest, onclick: () => (audio.cue(cue || "touch"), act()) }, text);
+      const { cue, inside = [text], ...rest } = props;
+      return h("button", { type: "button", ...rest, onclick: () => (audio.cue(cue || "touch"), act()) }, ...inside);
     },
     /** The button that goes on, one per screen. */
     main: (text, act, more = {}) => panels.button(text, act, { class: "main", "data-first": true, ...more }),

@@ -32,7 +32,7 @@ const until = (w, done, max = 20) => {
 const press = { dx: 0, dy: 0, hold: true, press: true };
 const slash = (w, f, more = {}) => ((w.mode = "strike"), wound(w, f, 1e6, { how: "slash" }), Object.assign(w, { mode: "fight", ...more }));
 
-test("a bearer: its door stops every needle, a breakthrough opens it from behind", () => {
+test("a bearer: its door stops every needle, a breakthrough breaks it for good", () => {
   const w = quiet();
   const f = spawn(w, "bearer", 0, 3, { tx: 0, ty: 3, clock: -1e9 });
   f.life = f.full = 600;
@@ -48,7 +48,7 @@ test("a bearer: its door stops every needle, a breakthrough opens it from behind
   run(w, 0.8);
   assert.ok(f.life < after && f.mark > 0, "once open it takes everything");
   run(w, 3);
-  assert.ok(guarded(f), "the door comes back");
+  assert.ok(!guarded(f) && !(f.open > 0), "the door does not come back, even once it stands again");
 });
 
 test("a bearer walks on the ship, and leaves a hole in its wall of shots", () => {

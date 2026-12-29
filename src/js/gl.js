@@ -213,6 +213,39 @@ export function glyphTexture(gl, paths) {
 }
 
 /**
+ * Whether a point of the bearer belongs to its door. The numbers are those of bearer() in tools/sculpt.py.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ */
+const onDoor = (x, y, z) => {
+  const [c, s] = [Math.cos(0.92), Math.sin(0.92)];
+  const [up, out] = [(y + 0.62) * c + (z - 0.22) * s, (z - 0.22) * c - (y + 0.62) * s + 0.16 * x * x];
+  return (x / 1.36) ** 4 + (up / 0.8) ** 4 < 1.12 ** 4 && out > -0.1 && out < 0.26;
+};
+
+/** Models that come apart: name of the piece, and what belongs to it. The rest is called "name.bare". */
+export const PIECES = { bearer: ["door", onDoor] };
+
+/**
+ * Sorts the triangles of a model, those of its piece first. Returns the indices and how many belong to the piece.
+ * @param {DataView} rows
+ * @param {Uint16Array} indices
+ * @param {number} wide
+ * @param {number} scale
+ * @param {(x: number, y: number, z: number) => boolean} inside
+ */
+function apart(rows, indices, wide, scale, inside) {
+  const at = (i) => inside(...[0, 2, 4].map((o) => (rows.getInt16(i * wide + o, true) / 32767) * scale));
+  const [piece, rest] = [[], []];
+  for (let i = 0; i < indices.length; i += 3) {
+    const face = indices.slice(i, i + 3);
+    (face.every(at) ? piece : rest).push(...face);
+  }
+  return [new Uint16Array([...piece, ...rest]), piece.length];
+}
+
+/**
  * Sends the sculpted models to the graphics card. The layout is the one written by tools/sculpt.py.
  * @param {WebGL2RenderingContext} gl
  * @param {ArrayBuffer} data
@@ -223,12 +256,15 @@ export function loadModels(gl, data) {
   const models = {};
   for (const [name, [scale, start, vertices, triangles, wide = 12]] of Object.entries(head)) {
     const at = 4 + size + start;
-    models[name] = {
-      ...mesh(gl, new Uint8Array(data, at, vertices * wide), new Uint8Array(data, at + vertices * wide, triangles * 6), wide),
-      scale,
-      count: triangles * 3,
-      rows: new DataView(data, at, vertices * wide),
-    };
+    const rows = new DataView(data, at, vertices * wide);
+    let faces = new Uint8Array(data, at + vertices * wide, triangles * 6);
+    let split = 0;
+    if (PIECES[name]) [faces, split] = apart(rows, new Uint16Array(faces.slice().buffer), wide, scale, PIECES[name][1]);
+    const model = { ...mesh(gl, new Uint8Array(data, at, vertices * wide), faces, wide), scale, from: 0, count: triangles * 3, rows };
+    models[name] = model;
+    if (!split) continue;
+    models[PIECES[name][0]] = { ...model, count: split };
+    models[`${name}.bare`] = { ...model, from: split * 2, count: model.count - split };
   }
   return models;
 }

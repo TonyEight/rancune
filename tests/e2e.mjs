@@ -75,7 +75,7 @@ async function hand(page, mode) {
         await wait(300);
         await keyboard.up("ArrowUp");
       },
-      counter: async () => (await hold("Space", 60), await wait(250)),
+      counter: async (k) => (await hold(k % 2 ? "ArrowUp" : "ArrowDown", 350), await wait(k % 2 ? 100 : 500)),
     };
   }
   const thumb = mode === "touch" && (await page.context().newCDPSession(page));
@@ -125,7 +125,14 @@ async function hand(page, mode) {
       await flick();
       await wait(400);
     },
-    counter: async () => (await flick(), await wait(250)),
+    // Up into the circle, the hand still down, then back under the enemy.
+    async counter() {
+      await settle();
+      await go(0, -3.5);
+      await wait(700);
+      await go(0, 1.5);
+      await wait(350);
+    },
   };
 }
 
@@ -163,7 +170,7 @@ async function beginning(mode) {
   if (mode === "keys") (await page.keyboard.press("ArrowUp"), await page.waitForTimeout(500));
   const player = await hand(page, mode);
   await player.start();
-  const word = { touch: /pouce/, mouse: /souris|cli/, keys: /flèche|espace/ }[mode];
+  const word = { touch: /pouce/i, mouse: /souris|cli/, keys: /flèche|espace/ }[mode];
   const moves = { Vole: "fly", Marque: "mark", "Fige et frappe": "strike", Perce: "pierce", Riposte: "counter" };
   const met = [];
   for (let k = 0, end = Date.now() + 240_000; Date.now() < end; k++) {
@@ -405,12 +412,26 @@ const journeys = {
       });
     const page = await open({ save: far(null), size: [300, 520] });
     await click(page, "Survie");
+    const box = () => page.locator(".showcase").boundingBox();
+    const height = Math.round((await box()).height);
+    assert.ok(height >= 110, "the ship is in sight on the smallest phone");
     await page.locator('.chip[data-key="nova"]').click();
-    await page.locator('.chip[data-key="gilt"]').click();
-    await clean(page);
+    for (const name of [/^Rites \d\/2$/, /^Éclats \d\/3$/, "Peinture"]) {
+      await page.getByRole("tab", { name }).click();
+      await clean(page);
+      assert.equal(await page.getByRole("tabpanel").count(), 1);
+      assert.equal(Math.round((await box()).height), height, "no tab covers the ship");
+    }
+    await page.getByRole("button", { name: "Or brossé" }).click();
+    assert.equal(await page.locator(".showcase").getAttribute("aria-label"), "Ton vaisseau : Nova, peinture Or brossé");
+    // The arrows go from one tab to the next, and the focus follows.
+    await page.getByRole("tab", { name: "Peinture" }).press("ArrowRight");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-pilot");
+    assert.equal(await page.locator(".brief").count(), 1, "the rules open by themselves the first time");
     await page.reload();
     await click(page, "Survie");
-    for (const k of ["nova", "gilt"]) assert.equal(await page.locator(`.chip[data-key="${k}"]`).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".brief").count(), 0);
+    assert.equal(await page.locator(".showcase").getAttribute("aria-label"), "Ton vaisseau : Nova, peinture Or brossé");
     await click(page, "Se lancer");
     await page.locator("#wave", { hasText: "Vague 1" }).waitFor();
     const { survival, hero } = await kept(page);

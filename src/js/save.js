@@ -78,7 +78,7 @@ export const newSave = () => ({
   /** Spoils already taken once: the notebook only shows those. */
   found: [],
   grafts: [],
-  learned: { strike: 0, pierce: 0, counter: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0, accord: 0, breath: 0 },
+  learned: { strike: 0, pierce: 0, counter: 0, charge: 0, rite: 0, set: 0, spoil: 0, graft: 0, ally: 0, accord: 0, breath: 0, arena: 0 },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
     calm: false,
@@ -496,3 +496,9 @@ export function fall(save, w) {
   save.grip = Math.min(60, save.grip + 10);
   return { levels, ashes: 0 };
 }
+
+/**
+ * Whether the player still learns to fly into the circle: less than three attacks cut that way.
+ * @param {object} save
+ */
+export const isGreen = (save) => save.learned.charge < 3;

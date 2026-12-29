@@ -46,7 +46,9 @@ const RIGHT = {
   },
   counter(w) {
     const f = w.foes.find((o) => o.state === "aim");
-    return { press: Boolean(f) && w.me.dashWait <= 0 };
+    if (!f) return toward(w, w.drill.t > 0 ? 0 : w.me.x, -2.4);
+    // Nothing but flying straight into it, the thumb down.
+    return w.me.dashWait <= 0 ? toward(w, f.x, f.y) : {};
   },
 };
 
@@ -74,7 +76,7 @@ for (const [i, name] of LESSONS.entries())
       const fresh = { ...w, drill: { ...w.drill, fails: 0 } };
       assert.equal(wordsOf(fresh, mode).help, "");
     }
-    assert.match(wordsOf(w, "touch").how, /pouce|seul/);
+    assert.match(wordsOf(w, "touch").how, /pouce|seul/i);
     if (name !== "mark") assert.match(wordsOf(w, "keys").how, /espace|flèche/);
     const met = learn(w, name);
     assert.ok(met.some((e) => e.type === "learned" && e.name === name));
@@ -116,8 +118,7 @@ test("the breakthrough goes where the hand was going", () => {
   // An enemy on each side: the hand decides which one is crossed.
   for (const side of [-1, 1]) {
     const w = between();
-    run(w, 4, () => ({ dx: side * 0.1 }));
-    const e = run(w, 1, () => ({ press: true })).find((o) => o.type === "pierce");
+    const e = run(w, 6, () => ({ dx: side * 0.1 })).find((o) => o.type === "pierce");
     assert.ok(e.way[0] * side > 0.9, `${side}: ${e.way}`);
   }
 });

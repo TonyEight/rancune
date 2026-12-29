@@ -595,7 +595,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
           uWear: m.wear,
         });
         gl.bindVertexArray(models[name].vao);
-        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, models[name].from);
       }
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

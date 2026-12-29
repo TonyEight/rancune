@@ -7,6 +7,7 @@ import { GLYPHS } from "./glyphs.js";
 import { clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
 import { FX, HUE, SIGN } from "./render.js";
 import { SPOILS } from "./spoils.js";
+import { guarded } from "./world.js";
 
 /** Place of each spoil in the texture of the drawings. */
 const INDEX = Object.fromEntries(Object.keys(GLYPHS).map((k, i) => [k, i]));
@@ -24,11 +25,11 @@ export function createDrowned(d, stage, aura) {
   const { bit, sparks, smoke, cut, lightning, shock, lamp, freeze, tremble } = d;
   const any = (a = 1, b = 0) => b + Math.random() * (a - b);
   const sign = (x, y, z, r, k, t, hue, power = 1, seed = 0, turn = 0) => stage.signs.add(x, y, z, r, r, turn, 0, k, t, hue, power, seed);
-  const rod = (x, y, x2, y2, thick, hue, power = 1, seed = 0) =>
+  const rod = (x, y, x2, y2, thick, hue, power = 1, seed = 0, z = 0.1) =>
     stage.signs.add(
       (x + x2) / 2,
       (y + y2) / 2,
-      0.1,
+      z,
       Math.hypot(x2 - x, y2 - y) / 2,
       thick,
       Math.atan2(y2 - y, x2 - x),
@@ -57,10 +58,29 @@ export function createDrowned(d, stage, aura) {
   const bodies = {
     bearer(w, f, look, hue) {
       const open = f.open > 0 || f.low > 0;
+      const shut = guarded(f);
       if (!look.stone) aura(f.x, f.y + 0.6, 0.9, 4, hue, 0.45 + 0.6 * (f.charge || 0), f.id);
       // It lifts its door before it slams it, and drops it when it is opened.
-      const tilt = open ? 0.85 : -0.55 * (f.charge || 0) + Math.sin(f.t * 2) * 0.04;
-      stage.model("bearer", place([f.x, f.y + 0.35 * (f.charge || 0), 0], [0.12 + tilt, Math.sin(f.t) * 0.06, f.turn], f.size), look);
+      // Once the door is broken it only has its hands left.
+      const tilt = open ? (f.guard ? 0.85 : 0.4) : -0.55 * (f.charge || 0) + Math.sin(f.t * 2) * 0.04;
+      const y = f.y + 0.35 * (f.charge || 0);
+      stage.model(f.guard ? "bearer" : "bearer.bare", place([f.x, y, 0], [0.12 + tilt, Math.sin(f.t) * 0.06, f.turn], f.size), look);
+      if (!shut || look.stone) return;
+      // The crack where to fly in: a thread of light on the plate, that opens as the shots insist.
+      const k = clamp(f.crack || 0);
+      const beat = 0.8 + 0.2 * Math.sin(d.time * 6);
+      const s = f.size;
+      const crack = [[0.05, 0.02], [-0.07, -0.26], [0.06, -0.5], [-0.05, -0.78], [0.04, -1.04]]; // prettier-ignore
+      crack.slice(1).forEach(([x, dy], i) => {
+        const [ax, ay] = crack[i];
+        rod(f.x + ax * s, y + ay * s, f.x + x * s, y + dy * s, 0.05 + 0.07 * k, HUE.pale, (1.5 + 1.5 * k) * beat, i * 0.3, 1);
+      });
+      // Then it branches out.
+      for (let i = 0; i < Math.floor(k * 5); i++) {
+        const [x, dy] = crack[i];
+        const side = i % 2 ? 1 : -1;
+        rod(f.x + x * s, y + dy * s, f.x + (x + side * 0.55) * s, y + (dy + 0.22 - 0.1 * i) * s, 0.045, HUE.pale, 1.4 * beat, i, 1);
+      }
     },
     thief(w, f, look, hue) {
       const full = clamp((f.sack || 0) / 9);
@@ -166,6 +186,14 @@ export function createDrowned(d, stage, aura) {
       shock(e.x, e.y, 0.9);
       tremble(0.25);
       for (let i = 0; i < 6; i++) smoke(e.x + any(2, -2), e.y, 1, 0.8);
+    },
+    breach(e) {
+      // The door comes off in two halves: it will not come back.
+      d.halves.push({ kind: "door", x: e.x, y: e.y, turn: e.turn, size: e.size, a: Math.PI / 2 + any(0.3, -0.3), t: 0, life: 1.1, sharp: true, v: any(3.4, 2.6), spin: any(1.4, -1.4) }); // prettier-ignore
+      d.chips(e.x, e.y - 0.5, 8, 0.6);
+      sparks(e.x, e.y - 0.5, 22, 13, { hue: HUE.pale, size: 1.2 });
+      bit(FX.wave, e.x, e.y - 0.4, { w: 1, h: 1, life: 0.35, hue: HUE.pale, grow: 3, power: 1.5, z: 1 });
+      tremble(0.35);
     },
     pry(e) {
       for (let i = 0; i < 3; i++) cut(e.x, e.y, any(TAU), any(2.6, 1.4), 0.2, { hue: HUE.pale, life: 0.25, power: 1.4 });

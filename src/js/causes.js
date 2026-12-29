@@ -8,7 +8,7 @@
 /** Name, then what to do next time, in one line. Kinds first, then hands and duels, stars, chiefs, places. */
 export const ATTACKS = {
   mask: ["L'éventail d'un Masque", "Glisse d'un pas de côté : il tire toujours vers l'endroit où tu étais."],
-  "horned::line": ["La charge d'un Cornu", "Sors de la bande rouge, ou perce-le pendant qu'il vise."],
+  "horned::line": ["La charge d'un Cornu", "Sors de la bande rouge, ou fonce dans son cercle clair pendant qu'il vise."],
   "horned:rush": ["Le sillage d'un Cornu", "Laisse-le passer, puis attends que sa trace s'écarte."],
   pilgrim: ["La spirale d'un Pèlerin", "Tourne dans le même sens qu'elle, sans revenir en arrière."],
   lantern: ["Les braises d'une Lanterne", "Passe entre deux, elles sont lentes. Frappe-la quand elle s'éteint."],
@@ -23,7 +23,7 @@ export const ATTACKS = {
   quill: ["L'encre d'une Plume", "Elle tire après un trait sur deux : garde une sortie de chaque côté."],
   watcher: ["La rafale d'un Veilleur", "Il tire trois fois au même endroit : pars au premier tir."],
   echo: ["Les tirs d'un reflet", "Deux tirs s'ouvrent autour de toi : reste juste au milieu."],
-  bearer: ["Le mur d'un Battant", "Il manque toujours deux tirs dans son mur. Glisse par ce trou."],
+  bearer: ["Le mur d'un Battant", "Fonce dans sa porte pour la briser. Sinon, glisse par le trou de son mur."],
   thief: ["Les tirs d'un Naufrageur", "Deux tirs s'ouvrent autour de toi : reste au milieu, ou prends-le de vitesse."],
   ferrier: ["Le coup de rame d'un Passeur", "Ses tirs se courbent en s'ouvrant : pars sur le côté tout de suite."],
   "fry::line": ["La plongée des Alevins", "Sors de la bande rouge. Relie-les : à moins de quatre, ils abandonnent."],
@@ -159,7 +159,7 @@ export function nameOf({ key, how, kind, rush, star }) {
   if (how === "shock") {
     if (rush || kind === "husk") return lineOf(RAMS[kind] ?? kind);
     const body = star ? "l'étoile" : BODIES[kind];
-    if (body) return [`Un choc contre ${body}`, "Garde un peu de distance, ou perce : la percée passe à travers les corps."];
+    if (body) return [`Un choc contre ${body}`, "Garde un peu de distance, sauf s'il porte un cercle clair : là, fonce."];
   }
   return lineOf(key) ?? ["Un coup venu de l'ombre", "Garde ta percée pour le prochain."];
 }

@@ -6,6 +6,7 @@ import { autopsy, BRIEF, featLines, forms } from "./cards.js";
 import { dayOf, LENGTH, readable, today } from "./daily.js";
 import { h } from "./dom.js";
 import { hand, lasted } from "./keeper.js";
+import { icon, ICONS } from "./panels.js";
 import { LEVELS } from "./levels.js";
 import { RITES } from "./rites.js";
 import { coatsOf } from "./feats.js";
@@ -31,7 +32,7 @@ const RECORDS = {
  * @param {string} id
  * @param {number} n copies already worn
  */
-const stage = (id, n) => {
+const lastCopy = (id, n) => {
   const full = fullAt(id);
   if (n >= full) return "Acquis : ";
   if (n + 1 === full) return "Maintenant : ";
@@ -40,10 +41,10 @@ const stage = (id, n) => {
 
 /**
  * Creates the screens of the survival.
- * @param {{ save: object, audio: object, director: object }} game
+ * @param {{ save: object, audio: object, director: object, stage: object }} game
  * @param {object} panels
  */
-export function createArena({ save, audio, director }, panels) {
+export function createArena({ save, audio, director, stage }, panels) {
   const { button, hide, keep, main, redraw, show } = panels;
   const strong = (text) => h("strong", { text });
 
@@ -71,21 +72,37 @@ export function createArena({ save, audio, director }, panels) {
         ),
     );
 
-  /** The challenge of the day: one line that says where it stands, and the way in. */
+  /** The challenge of the day: one line, apart from what the ship wears. */
   const challenge = (go) => {
-    const { run, score, held, best } = today(save, dayOf(new Date()));
+    const { run, score, held } = today(save, dayOf(new Date()));
     const said =
       score !== null
-        ? `Fait : ${score} points, ${held} ${held > 1 ? "vagues" : "vague"} sur ${LENGTH}. Le prochain arrive demain.`
+        ? `Fait : ${score} points, ${held} ${held > 1 ? "vagues" : "vague"} sur ${LENGTH}`
         : run
-          ? `En cours, à la vague ${run.wave} sur ${LENGTH}.`
-          : `${LENGTH} vagues, les mêmes pour tout le monde. Seul le premier essai compte.`;
+          ? `En cours, à la vague ${run.wave} sur ${LENGTH}`
+          : `${LENGTH} vagues, un seul essai`;
     return h(
-      "button.way.daily",
+      "button.day-line",
       { type: "button", "data-key": "daily", onclick: () => (audio.cue("launch"), go("daily")()) },
       h("strong", { text: "Défi du jour" }),
-      h("small", { text: `${said}${best ? ` Ton meilleur : ${best}.` : ""}` }),
+      h("span", { text: said }),
     );
+  };
+
+  /**
+   * Stands the ship in the middle of the empty part of the page, whatever its size.
+   * @param {HTMLElement} box
+   */
+  const stand = (box) => {
+    const { left, top, width, height } = box.getBoundingClientRect();
+    if (!director.puppet || !width) return;
+    const unit = (2 * stage.half) / innerHeight;
+    Object.assign(director.puppet, {
+      x: (left + width / 2 - innerWidth / 2) * unit,
+      // A little above the middle: its name is written under it.
+      y: (innerHeight / 2 - top - height * 0.46) * unit,
+      size: Math.min(width * 0.26, height * 0.29) * unit,
+    });
   };
 
   return {
@@ -100,141 +117,238 @@ export function createArena({ save, audio, director }, panels) {
         kit.set = kit.set.filter((k) => hero.owned.includes(k));
         const [pilots, coats] = [pilotsOf(save), coatsOf(save)];
         if (!pilots.includes(kit.pilot)) kit.pilot = "ilan";
+        if (!coats.includes(kit.coat)) kit.coat = null;
         survival.kit = kit;
-        const go = (what) => () => (keep(), hide(), done(what));
-        const body = h("div.panel");
+        /** The empty part of the page: the ship is behind it. */
+        const showcase = h("div.showcase", { role: "img" });
+        const watch = new ResizeObserver(() => stand(showcase));
+        const go = (what) => () => (keep(), watch.disconnect(), hide(), done(what));
+        const body = h("div.deck");
+        let tab = "pilot";
+        // The rules open by themselves the first time only.
+        let rules = !save.learned.arena;
+        save.learned.arena = 1;
+        /** Last rite and last shard touched: the one whose words are shown. */
+        const read = { rites: kit.worn[0], shards: kit.set[0] };
         const toggle = (list, k, most) => {
           const rest = list.filter((x) => x && x !== k);
           // Full: the oldest one leaves, so that one touch is always enough.
           return list.includes(k) ? rest : [...rest, k].slice(-most);
         };
-        /** One choice among several, always made. */
-        const one = (name, all, on, words, pick) =>
+        /** One button among several. */
+        const pick = (k, on, props, act, ...inside) =>
           h(
-            "fieldset.kit",
-            {},
-            h("legend", { text: name }),
-            all.map((k) =>
-              h(
-                "button.chip",
-                {
-                  type: "button",
-                  "data-key": k ?? "bare",
-                  "data-hue": words(k)[2],
-                  "aria-pressed": String(on === k),
-                  onclick: () => (audio.cue("seal"), pick(k), keep(), draw(k ?? "bare")),
-                },
-                strong(words(k)[0]),
-                words(k)[1] && h("small", { text: words(k)[1] }),
+            "button",
+            {
+              type: "button",
+              "data-key": k,
+              "aria-pressed": String(on),
+              ...props,
+              onclick: () => (audio.cue("seal"), act(), keep(), draw(k)),
+            },
+            ...inside,
+          );
+        /** Powers of the hero: the words of the last one touched, then all the names. */
+        const powers = (what, all, on, words, none, act) => {
+          const said = read[what] ?? all[0];
+          if (!all.length) return [h("p.told", { text: none })];
+          return [
+            h("p.told", { "aria-live": "polite" }, strong(`${words(said)[0]}. `), words(said)[1]),
+            h(
+              "div.picks",
+              {},
+              all.map((k) =>
+                pick(k, on.includes(k), { class: "chip", "data-hue": words(k)[2] }, () => ((read[what] = k), act(k)), words(k)[0]),
               ),
             ),
-          );
-        const row = (name, most, all, on, words, pick) =>
-          all.length > 0 &&
-          h(
-            "fieldset.kit",
-            {},
-            h("legend", { text: `${name}, ${on.filter(Boolean).length} sur ${most}` }),
-            all.map((k) =>
+          ];
+        };
+
+        const TABS = {
+          pilot: [
+            "Pilote",
+            () => [
               h(
-                "button.chip",
-                {
-                  type: "button",
-                  "data-key": k,
-                  "data-hue": words(k)[2],
-                  "aria-pressed": String(on.includes(k)),
-                  onclick: () => (audio.cue("seal"), pick(k), keep(), draw(k)),
-                },
-                strong(words(k)[0]),
-                h("small", { text: words(k)[1] }),
+                "div.picks.pilots",
+                {},
+                pilots.map((k) =>
+                  pick(k, kit.pilot === k, { class: "chip", "data-hue": PILOTS[k].hue }, () => (kit.pilot = k), PILOTS[k].name),
+                ),
               ),
-            ),
-          );
+              h("p.told", { "aria-live": "polite", text: PILOTS[kit.pilot].text }),
+              pilots.length < Object.keys(PILOTS).length && h("p.note", { text: "D'autres pilotes viendront avec l'histoire." }),
+            ],
+          ],
+          rites: [
+            `Rites %/${WORN}`,
+            () =>
+              powers(
+                "rites",
+                Object.keys(hero.rites),
+                kit.worn,
+                (k) => [RITES[k].name, BRIEF[k], RITES[k].hue],
+                "Aucun rite pour l'instant : l'histoire t'en donnera.",
+                (k) => {
+                  const list = toggle(kit.worn, k, WORN);
+                  kit.worn = [list[0] ?? null, list[1] ?? null];
+                },
+              ),
+          ],
+          shards: [
+            `Éclats %/${SET}`,
+            () =>
+              powers(
+                "shards",
+                hero.owned,
+                kit.set,
+                (k) => [SHARDS[k].name, SHARDS[k].text, SHARDS[k].hue],
+                "Aucun éclat pour l'instant : l'histoire t'en donnera.",
+                (k) => (kit.set = toggle(kit.set, k, SET)),
+              ),
+          ],
+          paint: [
+            "Peinture",
+            () => [
+              h(
+                "div.dyes",
+                {},
+                [null, ...coats].map((k) =>
+                  pick(
+                    k ?? "bare",
+                    kit.coat === k,
+                    {
+                      class: "dye",
+                      "aria-label": k ? COATS[k].name : "D'origine",
+                      "--dye": k ? COATS[k].swatch : PILOTS[kit.pilot].swatch,
+                    },
+                    () => (kit.coat = k),
+                  ),
+                ),
+              ),
+              coats.length < Object.keys(COATS).length && h("p.note", { text: "Chaque exploit réussi ouvre une peinture." }),
+            ],
+          ],
+        };
+        const names = Object.keys(TABS);
+        const open = (k) => (audio.cue("touch"), (tab = k), draw(`tab-${k}`));
+        /** Left and right go from one tab to the next, as everywhere else. */
+        const slide = (e) => {
+          const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          open(names[(names.indexOf(tab) + step + names.length) % names.length]);
+        };
+
         const draw = (focus) => {
           const best = survival.best[survival.level] ?? noBest();
           const { run } = survival;
+          const coat = kit.coat ? COATS[kit.coat].name : "D'origine";
           wear(kit);
+          showcase.setAttribute("aria-label", `Ton vaisseau : ${PILOTS[kit.pilot].name}, peinture ${coat}`);
+          showcase.replaceChildren(strong(PILOTS[kit.pilot].name), h("span", { text: coat }));
+          const counts = { rites: kit.worn.filter(Boolean).length, shards: kit.set.length };
+          const scrolled = body.querySelector(".drawer")?.dataset.tab === tab ? body.querySelector(".drawer").scrollTop : 0;
           redraw(
             body,
-            focus,
-            h("h1.small", { text: "Survie" }),
-            h("p", {
-              text: `Des vagues de plus en plus dures. Une étoile déjà vaincue revient toutes les ${EVERY} vagues. Après la vague ${LATE}, plus rien ne te soigne.`,
-            }),
-            challenge(go),
-            run &&
+            null,
+            h(
+              "header.top",
+              {},
               h(
-                "div.choices.wide",
+                "button.back",
+                { type: "button", "aria-label": "Revenir à l'accueil", onclick: () => (audio.cue("touch"), go("home")()) },
+                icon(ICONS.back),
+              ),
+              h("h1", { text: "Survie" }),
+              h(
+                "button.ask",
+                {
+                  type: "button",
+                  "data-key": "rules",
+                  "aria-label": "Les règles",
+                  "aria-expanded": String(rules),
+                  onclick: () => (audio.cue("touch"), (rules = !rules), draw("rules")),
+                },
+                "?",
+              ),
+            ),
+            challenge(go),
+            showcase,
+            rules &&
+              h(
+                "div.brief",
                 {},
-                main(`Continuer à la vague ${run.wave}`, go("resume"), { cue: "launch" }),
-                h("p.note", { text: `Niveau ${LEVELS[run.level].name}. Une nouvelle tentative efface celle-ci.` }),
+                h("p", {
+                  text: `Des vagues de plus en plus dures. Une étoile déjà vaincue revient toutes les ${EVERY} vagues. Après la vague ${LATE}, plus rien ne te soigne.`,
+                }),
+                best.wave > 0 && h("p", { text: `Ton record à ce niveau : ${best.kills} abattus, ${best.longest} à la suite.` }),
               ),
             h(
-              "div.steps",
-              { role: "group", "aria-label": "Difficulté" },
-              Object.entries(LEVELS).map(([k, l]) =>
-                h(
-                  "button.chip",
-                  {
+              "div.tabs",
+              { role: "tablist", "aria-label": "Préparer le vaisseau", onkeydown: slide },
+              names.map((k) =>
+                h("button", {
+                  type: "button",
+                  role: "tab",
+                  id: `tab-${k}`,
+                  "data-key": `tab-${k}`,
+                  "aria-selected": String(k === tab),
+                  "aria-controls": "drawer",
+                  tabindex: k === tab ? "0" : "-1",
+                  onclick: () => open(k),
+                  text: TABS[k][0].replace("%", counts[k]),
+                }),
+              ),
+            ),
+            h(
+              "div.drawer",
+              { id: "drawer", role: "tabpanel", "aria-labelledby": `tab-${tab}`, "data-tab": tab, tabindex: "0" },
+              TABS[tab][1](),
+            ),
+            h(
+              "footer.launch",
+              { class: run ? "launch two" : "launch" },
+              h(
+                "div.steps",
+                { role: "group", "aria-label": "Difficulté" },
+                Object.entries(LEVELS).map(([k, l]) =>
+                  h("button", {
                     type: "button",
                     "data-key": k,
                     "aria-pressed": String(survival.level === k),
                     onclick: () => (audio.cue("touch"), (survival.level = k), keep(), draw(k)),
-                  },
-                  strong(l.name),
+                    text: l.name,
+                  }),
                 ),
               ),
-            ),
-            h("p.record", {
-              text: best.wave
-                ? `Record : vague ${best.wave}${flowed(best.flow)}, ${best.kills} abattus, ${best.longest} à la suite.`
-                : "Aucun record à ce niveau.",
-            }),
-            one(
-              "Pilote",
-              pilots,
-              kit.pilot,
-              (k) => [PILOTS[k].name, PILOTS[k].text, PILOTS[k].hue],
-              (k) => (kit.pilot = k),
-            ),
-            pilots.length < Object.keys(PILOTS).length && h("p.note", { text: "D'autres pilotes viendront avec l'histoire." }),
-            row(
-              "Rites",
-              WORN,
-              Object.keys(hero.rites),
-              kit.worn,
-              (k) => [RITES[k].name, BRIEF[k], RITES[k].hue],
-              (k) => {
-                const list = toggle(kit.worn, k, WORN);
-                kit.worn = [list[0] ?? null, list[1] ?? null];
-              },
-            ),
-            row(
-              "Éclats",
-              SET,
-              hero.owned,
-              kit.set,
-              (k) => [SHARDS[k].name, SHARDS[k].text, SHARDS[k].hue],
-              (k) => (kit.set = toggle(kit.set, k, SET)),
-            ),
-            coats.length > 0 &&
-              one(
-                "Peinture",
-                [null, ...coats],
-                kit.coat ?? null,
-                (k) => [k ? COATS[k].name : "D'origine", "", "bone"],
-                (k) => (kit.coat = k),
-              ),
-            h(
-              "div.choices.wide.stay",
-              {},
-              (run ? button : main)(run ? "Nouvelle tentative" : "Se lancer", go("new"), { cue: "launch" }),
-              button("Revenir à l'accueil", go("home")),
+              run &&
+                main("", go("resume"), {
+                  cue: "launch",
+                  inside: [`Continuer à la vague ${run.wave}`, h("small", { text: `Niveau ${LEVELS[run.level].name}` })],
+                }),
+              (run ? button : main)("", go("new"), {
+                cue: "launch",
+                inside: [
+                  run ? "Nouvelle tentative" : "Se lancer",
+                  h("small.record", {
+                    text: run
+                      ? "Elle efface celle-ci"
+                      : best.wave
+                        ? `Record : vague ${best.wave}${flowed(best.flow)}`
+                        : "Aucun record à ce niveau",
+                  }),
+                ],
+              }),
             ),
           );
+          body.querySelector(".drawer").scrollTop = scrolled;
+          if (focus) body.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
+          stand(showcase);
         };
         draw();
         show("arena", body);
+        stand(showcase);
+        watch.observe(showcase);
       }),
 
     /**
@@ -265,7 +379,7 @@ export function createArena({ save, audio, director }, panels) {
                 },
                 h("strong", {}, PERKS[k].name, run.perks[k] && h("b", { text: ` ×${run.perks[k] + 1}` })),
                 h("small", { text: PERKS[k].text }),
-                h("small.last", {}, h("b", { text: stage(k, run.perks[k] ?? 0) }), PERKS[k].last),
+                h("small.last", {}, h("b", { text: lastCopy(k, run.perks[k] ?? 0) }), PERKS[k].last),
               ),
             ),
           ),

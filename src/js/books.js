@@ -120,13 +120,19 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             "li",
             {},
             strong("Perce."),
-            " Avec moins de trois marques, lève et repose le pouce : le vaisseau traverse les tirs et les ennemis, dans la direction de ton geste. Au dernier moment, tu recharges le temps figé.",
+            " Fonce dans un ennemi entouré d'un cercle clair, ou dans la porte d'un Battant : tout près, le vaisseau s'élance seul et passe à travers. Sans cercle, le choc te blesse.",
           ),
           h(
             "li",
             {},
             strong("Riposte."),
-            " Un ennemi se ramasse avant d'attaquer, et un cercle clair l'entoure. Perce ou frappe à cet instant : son attaque est annulée, il reste ouvert, et tu peux percer de nouveau aussitôt.",
+            " Le cercle clair apparaît quand un ennemi se ramasse avant d'attaquer. Le percer ou le frapper à cet instant annule son attaque : il reste ouvert, et tu peux percer de nouveau aussitôt.",
+          ),
+          h(
+            "li",
+            {},
+            strong("Échappe-toi."),
+            " Avec moins de trois marques, lève et repose le pouce : la percée part dans la direction de ton geste et traverse les tirs. Au dernier moment, elle recharge le temps figé.",
           ),
           h(
             "li",
@@ -167,7 +173,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
           text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
         }),
         h("p", {
-          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clique pour percer, touches 1 et 2 pour les rites. Au clavier : flèches, espace à la place du clic, 1 et 2.",
+          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clic droit pour percer à tout moment, touches 1 et 2 pour les rites. Au clavier : flèches, espace à la place du clic, majuscule pour percer à tout moment, 1 et 2.",
         }),
       ),
 

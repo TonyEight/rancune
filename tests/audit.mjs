@@ -193,7 +193,13 @@ for (const [name, how] of Object.entries({
     });
   const crew = await far((s) => (s.survival.run = { ...run, forms: [null, null], pilot: "suri", offer: null }));
   await crew.getByRole("button", { name: "Survie" }).click();
-  await check(crew, `${name}, pilots and paints`);
+  await check(crew, `${name}, pilots`);
+  for (const [id, label] of Object.entries({ rites: "rites", shards: "shards", paint: "paints" })) {
+    await crew.locator(`#tab-${id}`).click();
+    await check(crew, `${name}, ${label} of the survival`);
+  }
+  await crew.getByRole("button", { name: "Les règles" }).click();
+  await check(crew, `${name}, rules of the survival`);
   await crew.getByRole("button", { name: /^Continuer/ }).click();
   await crew.locator(".forms").waitFor();
   await check(crew, `${name}, evolution`);

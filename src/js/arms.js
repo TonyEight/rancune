@@ -10,13 +10,21 @@ import { counter, windup } from "./counter.js";
 import { clamp, TAU } from "./math.js";
 import { away, guarded, mark, orbless, relive, say, wound } from "./world.js";
 
-/** Who flies in the survival. arm: weapon, text: how it plays, from: what opens it, in one line. */
+/** Who flies in the survival. arm: weapon, text: how it plays, from: what opens it, in one line, swatch: its own paint in the menu. */
 export const PILOTS = {
-  ilan: { name: "Ilan", arm: "needles", hue: "pale", text: "Des aiguilles, de loin. Il vise tout seul, toi tu esquives.", from: "" },
+  ilan: {
+    name: "Ilan",
+    arm: "needles",
+    hue: "pale",
+    swatch: "#39434f",
+    text: "Des aiguilles, de loin. Il vise tout seul, toi tu esquives.",
+    from: "",
+  },
   nova: {
     name: "Nova",
     arm: "blade",
     hue: "violet",
+    swatch: "#64202a",
     text: "Une lame courte qui coupe aussi les tirs. Va au contact : ses ripostes la soignent.",
     from: "Croise Nova dans l'histoire.",
   },
@@ -24,6 +32,7 @@ export const PILOTS = {
     name: "Suri",
     arm: "thread",
     hue: "bone",
+    swatch: "#ece4d5",
     text: "Un fil accroché à l'ennemi. Tourne autour de lui, le fil tranche ce qu'il balaie.",
     from: "Vole une fois avec Suri dans l'histoire.",
   },
@@ -31,6 +40,7 @@ export const PILOTS = {
     name: "Le Veilleur",
     arm: "beam",
     hue: "jade",
+    swatch: "#4a6b60",
     text: "Un rayon énorme qui brûle aussi les tirs, à rythme fixe. Écoute-le monter, et place-toi.",
     from: "Croise un Veilleur dans l'histoire.",
   },

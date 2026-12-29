@@ -15,7 +15,7 @@ import { nightName } from "./map.js";
 import { nightAt, NIGHTS } from "./nights.js";
 import { newLesson, newTrial } from "./practice.js";
 import { allyOf } from "./limbs.js";
-import { fall, latest, load, win } from "./save.js";
+import { fall, isGreen, latest, load, win } from "./save.js";
 import { closeDaily, dayOf, GUEST, LENGTH, newDaily, today } from "./daily.js";
 import { earn, FEATS } from "./feats.js";
 import { keepRank, rankOf } from "./ranks.js";
@@ -68,12 +68,13 @@ async function start() {
   const director = createDirector(stage, taste);
   const controls = createControls(canvas, () => stage, save.settings.reach);
   const buzz = createBuzz(save.settings);
-  const hud = createHud(controls, save);
+  const hud = createHud(controls, save, () => stage);
   const screens = createScreens({
     save,
     audio,
     taste,
     director,
+    stage,
     pose: (place) => pose(place),
     lesson: () => aside(lesson),
     trial: (id) => aside(() => trial(id)),
@@ -298,6 +299,7 @@ async function start() {
       cycle: save.cycle,
       ally: allyOf(save, name),
       forms: save.hero.forms,
+      green: isGreen(save),
     });
     return fly(w, { star: nightAt(night).star, place: name, over: nightName(night), title, score, heat });
   };

@@ -13,7 +13,9 @@ Une nouvelle partie commence par une scène d'une minute environ, puis Algol t'a
 | Voler et tirer | garder le pouce posé et le déplacer | déplacer la souris | flèches ou ZQSD |
 | Figer le temps | lever le pouce | maintenir le clic | maintenir espace |
 | Frapper | reposer le pouce | relâcher le clic | relâcher espace |
-| Percer, avec moins de trois marques | lever puis reposer le pouce | cliquer | appuyer sur espace |
+| Percer un ennemi cerclé ou une porte | foncer dessus, pouce posé | foncer dessus | foncer dessus |
+| Percer à travers les tirs, avec moins de trois marques | lever puis reposer le pouce | cliquer | appuyer sur espace |
+| Percer à tout moment | - | clic droit | majuscule |
 | Appeler un rite | toucher son bouton | clic du milieu pour le premier | 1 et 2, ou E et R |
 | Quitter un vol sans danger | "Passer" | "Passer" | Entrée |
 | Mettre en pause | bouton en haut à gauche | bouton en haut à gauche | échap |
@@ -61,17 +63,21 @@ Chaque ennemi touché porte une marque pendant huit secondes. Dès trois marques
 - **5 ou 6 marques, la Méduse** : tous les ennemis visibles deviennent pierre, tous les tirs tombent en cendre.
 - **7 marques ou plus, l'éclipse** : pendant cinq secondes et demie, chaque tir trouve sa cible et rien ne peut te toucher.
 
-Avec moins de trois marques, lever le pouce ralentit seulement le temps, et le reposer lance une percée. La barre en bas de l'écran montre la réserve : elle remonte en jouant, en frôlant les tirs et avec chaque frappe juste.
+Avec moins de trois marques, lever le pouce ralentit seulement le temps, et le reposer lance une percée pour s'échapper. La barre en bas de l'écran montre la réserve : elle remonte en jouant, en frôlant les tirs et avec chaque frappe juste.
 
 ## La percée et la riposte
 
-C'est le même geste que pour frapper : lever, reposer. Avec moins de trois marques, le vaisseau s'élance dans le sens de ton mouvement, à travers les tirs et les ennemis. Il revient en une seconde environ, et un petit arc se referme autour du coeur du vaisseau pendant l'attente.
+**Percer**, c'est passer à travers. **Riposter**, c'est percer un ennemi juste avant qu'il attaque.
 
-- **Un ennemi se ramasse avant d'attaquer**, et un cercle clair se resserre autour de lui quand il est à portée. Si tu te diriges vers lui, ou si tu ne bouges pas, la percée va droit sur lui, puis le vaisseau revient sous ton pouce.
-- **La riposte** : toucher un ennemi à ce moment, par une percée ou une constellation, annule son attaque. Il reste ouvert un instant et prend moitié plus de dégâts. La percée revient aussitôt : tu peux enchaîner sur le suivant.
+- **Un ennemi se ramasse avant d'attaquer**, et un cercle clair se resserre autour de lui. Le cercle s'épaissit quand il est à portée.
+- **Fonce dans le cercle**, sans lever le pouce : tout près, le vaisseau s'élance seul et traverse, quel que soit le nombre de marques. Sans cercle, toucher un ennemi te blesse.
+- **La riposte** annule son attaque. Il reste ouvert un instant, cerclé de vert : le toucher est sans danger, et il prend moitié plus de dégâts. La percée revient aussitôt : tu peux enchaîner sur le suivant.
+- **La porte d'un Battant** porte une fente lumineuse. Fonce dedans : elle se brise pour de bon, et tes tirs passent.
+- **Pour t'échapper**, avec moins de trois marques, lève puis repose le pouce : la percée part dans le sens de ton mouvement, à travers les tirs. Celle qui en frôle un au dernier moment ralentit le temps et recharge la réserve.
+- **Sur ordinateur**, le clic droit et la touche majuscule percent à tout moment, même avec trois marques.
 - **Les boss résistent mieux** : ils restent ouverts moins longtemps, prennent un quart de dégâts en plus, et ne peuvent plus être interrompus pendant sept secondes.
-- **Au dernier moment**, une percée qui frôle un tir ralentit le temps et recharge la réserve.
-- **Pour sortir d'un mauvais pas**, va vers l'espace libre en perçant : ta direction passe avant tout.
+
+La percée revient en une seconde environ : un petit arc se referme autour du coeur du vaisseau pendant l'attente. Quand elle rate, un mot le dit à côté du vaisseau : "Trop loin", "Trop tôt" ou "À côté". Tant que tu n'as pas réussi trois ripostes, le temps ralentit au premier cercle de chaque combat.
 
 ## Lire un ennemi
 
@@ -156,9 +162,9 @@ Trois choses à savoir avant d'aller en chercher une :
 | Ennemi | Ce qu'il fait | Comment répondre |
 | --- | --- | --- |
 | Masque | tire en éventail | le marquer en passant |
-| Cornu | vise, puis fonce tout droit | sortir de la ligne rouge, ou le percer pendant qu'il vise |
+| Cornu | vise, puis fonce tout droit | sortir de la ligne rouge, ou foncer dans son cercle pendant qu'il vise |
 | Pèlerin | déroule une spirale de tirs | tourner dans le même sens qu'elle |
-| Battant | avance derrière une porte de navire qui arrête les aiguilles | percer : tu passes par-dessus et il s'ouvre par derrière |
+| Battant | avance derrière une porte de navire qui arrête les tirs, marquée d'une fente lumineuse | foncer dans la porte : elle se brise pour de bon. À défaut, tes tirs la fendent en six secondes environ |
 | Alevins | un banc qui plonge d'un seul bloc | les relier : une constellation les blesse tous. À moins de quatre, ils abandonnent |
 | Lanterne | protège des aiguilles les ennemis proches | frapper pendant ses deux secondes d'ombre |
 | Cloche | envoie des cercles de tirs et presse les autres | passer par l'ouverture du cercle |
@@ -170,7 +176,7 @@ D'autres attendent plus loin dans l'histoire :
 | Ennemi | Ce qu'il fait | Comment répondre |
 | --- | --- | --- |
 | Murène | surgit du bas ou des côtés, après une bande rouge | s'écarter, puis la frapper quand elle reprend son souffle |
-| Passeur | relève les ennemis que tu abats | le percer pendant qu'il appelle |
+| Passeur | relève les ennemis que tu abats | foncer dans son cercle pendant qu'il appelle |
 | Naufrageur | ramasse tes braises et s'enfuit avec | l'abattre avant : il rend tout, et davantage |
 | Amarrés | tendent leur corde en travers de ton chemin | les abattre ensemble. Seul, le survivant enrage |
 | Bouée | éclate quand un tir la touche | la couper avec une frappe, ou passer au large |
@@ -230,7 +236,7 @@ Elles partent seules quand tu voles. Elles changent deux fois dans l'histoire, a
 
 Elle s'ouvre à l'accueil dès ta première étoile vaincue, et ne change rien à l'histoire.
 
-1. **Choisis** un niveau, un pilote, deux rites et trois éclats parmi ceux que tu as trouvés, puis lance-toi. Tes derniers choix sont gardés : deux touches suffisent.
+1. **Prépare ton vaisseau**, toujours visible pendant que tu choisis. Quatre onglets : le pilote, deux rites, trois éclats, la peinture. Tes derniers choix sont gardés : deux touches suffisent pour repartir.
 2. **Tiens** des vagues de plus en plus dures, dans les lieux que tu as déjà vus, contre les ennemis que tu connais. Un chef mène une vague sur cinq, et une étoile déjà vaincue revient toutes les cinq vagues.
 3. **Prends un renfort** sur trois après chaque vague. Il dure jusqu'à la fin de la tentative et se cumule.
 4. **Fais évoluer ton arme** aux vagues 3 et 10 : deux formes, tu en gardes une.
@@ -277,7 +283,7 @@ Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder p
 
 ## Le défi du jour
 
-Dix vagues, les mêmes pour tout le monde : même vaisseau, mêmes rites, mêmes renforts proposés. Il se lance depuis la survie.
+Dix vagues, les mêmes pour tout le monde : même vaisseau, mêmes rites, mêmes renforts proposés. Il se lance depuis la survie, sur la ligne du haut.
 
 - **Seul le premier essai du jour compte.** Quitter en pleine vague le garde pour plus tard dans la journée. Les essais suivants servent à t'entraîner.
 - **Le score** : 400 points par vague tenue, 10 par ennemi abattu, 80 par frappe juste, 50 par riposte, 60 de moins par blessure. Le temps ne compte pas.

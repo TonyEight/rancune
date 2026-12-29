@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 
 import { createDirector } from "../src/js/director.js";
 import { FIGHTS } from "../src/js/fights.js";
+import { PIECES } from "../src/js/gl.js";
 import { THINGS } from "../src/js/shots.js";
 import { newWorld, step } from "../src/js/world.js";
 import { brain } from "./robot.mjs";
@@ -12,7 +13,9 @@ import { brain } from "./robot.mjs";
 /** Names of every body that the page carries. */
 const BODIES = ["models", "forge"].flatMap((file) => {
   const bytes = readFileSync(new URL(`../src/models/${file}.bin`, import.meta.url));
-  return Object.keys(JSON.parse(bytes.subarray(4, 4 + bytes.readUInt32LE(0))));
+  const names = Object.keys(JSON.parse(bytes.subarray(4, 4 + bytes.readUInt32LE(0))));
+  // Those that come apart give two more.
+  return names.flatMap((name) => (PIECES[name] ? [name, PIECES[name][0], `${name}.bare`] : name));
 });
 
 /** A stage that takes every order and draws nothing. */

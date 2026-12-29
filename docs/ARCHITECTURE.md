@@ -171,7 +171,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **La taille des corps** : `KINDS` (`foes.js`), `STARS` (`stars.js`), `BOSSES` (`bosses.js`) et `HULL` (`director.js`). `r` est ce qui se touche, `size` ce qui se dessine : les changer ensemble.
 - **La vitesse du jeu** : `FLOW` (`levels.js`). `main.js` fait moins de pas par seconde, `controls.js` compense pour la souris et le clavier.
 - **Un renfort de survie** : `PERKS` (`survival.js`), son dernier exemplaire dans `surges.js`. Rejouer ensuite la survie avec les robots : `npm run test:survival`.
-- **La percée, la riposte, la rage** : `PIERCE` (`world.js`), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
+- **La percée, la riposte, la rage** : `PIERCE` (`world.js`, dont `near` et `door`, la distance où l'élan part seul), `DOOR` (`crew.js`, le temps que met une porte à céder sous les tirs), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.
 - **La fiche d'un pouvoir** : `cards.js`. Les tests refusent un rite, une dépouille, un éclat ou un serment sans fiche complète, ou sans chiffre.
 - **Le premier vol** : ses étapes dans `practice.js`, ses mots dans `TAUGHT` (`coach.js`).
@@ -197,7 +197,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 | --- | --- | --- |
 | Tout dessiner en direct | une seule main pour toute l'image, et des combats jamais deux fois identiques | la carte graphique travaille en continu |
 | Des règles sans écran | des robots mesurent la difficulté au lieu de la deviner | tout effet visible doit être annoncé par un événement |
-| Un seul geste pour percer et pour frapper | le pouce ne quitte jamais son rôle, et rien n'est à chercher à l'écran | avec trois marques, le joueur ne peut pas percer |
+| L'élan part seul vers un ennemi cerclé ou une porte | le doigt reste posé, et le mouvement est le même au pouce, à la souris et au clavier | dans un ciel chargé, un élan peut partir sans être voulu : il faut voler franchement vers la cible |
 | Apprendre dans un vrai combat sans danger | ce qui est appris est exactement ce qui servira | chaque règle qui blesse ou qui donne doit connaître `drill` |
 | Des chefs et des retournements en données | un lieu nouveau s'écrit en vingt lignes, sans modèle 3D | tout retournement passe par les mêmes nombres |
 | Une survie faite des mêmes règles | rien à réapprendre, et les robots la mesurent aussi | un réglage de combat change aussi la survie |

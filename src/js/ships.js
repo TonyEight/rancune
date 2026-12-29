@@ -55,17 +55,18 @@ const ENGINES = {
 export const FIRE = { ilan: HUE.pale, nova: HUE.red, suri: HUE.bone, watcher: HUE.gold };
 
 /**
- * Paints that the feats open, worn in survival only. look: what is laid on the light and the skin of the ship.
+ * Paints that the feats open, worn in survival only. swatch: its colour in the menu, look: what is laid on the light and
+ * the skin of the ship.
  */
 export const COATS = {
-  ash: { name: "Cendre", look: { dye: [0.42, 0.42, 0.45] } },
-  chalk: { name: "Craie", look: { dye: [1.9, 1.85, 1.75] } },
-  gilt: { name: "Or brossé", look: { dye: [1.75, 1.2, 0.45], glow: [2.6, 1.6, 0.4] } },
-  verdigris: { name: "Vert-de-gris", look: { dye: [0.5, 1.15, 0.95], glow: [0.5, 2.4, 1.6] } },
-  night: { name: "Nuit d'encre", look: { dye: [0.14, 0.15, 0.22], glow: [0.8, 1.4, 3.2], rim: [0.45, 0.7, 1.5] } },
-  plum: { name: "Prune", look: { dye: [0.95, 0.55, 1.35], glow: [1.7, 0.8, 3] } },
-  copper: { name: "Cuivre", look: { dye: [1.5, 0.78, 0.42], glow: [2.5, 1.3, 0.5] } },
-  bone: { name: "Os gravé", look: { dye: [1.6, 1.42, 1.1], glow: [2, 1.8, 1.4], rim: [0.9, 0.85, 0.7] } },
+  ash: { name: "Cendre", swatch: "#5d5d62", look: { dye: [0.42, 0.42, 0.45] } },
+  chalk: { name: "Craie", swatch: "#f3f0e8", look: { dye: [2.3, 2.3, 2.35], glow: [1.5, 1.9, 2.4], rim: [1.1, 1.2, 1.4] } },
+  gilt: { name: "Or brossé", swatch: "#c99b3c", look: { dye: [1.75, 1.2, 0.45], glow: [2.6, 1.6, 0.4] } },
+  verdigris: { name: "Vert-de-gris", swatch: "#4f9f88", look: { dye: [0.5, 1.15, 0.95], glow: [0.5, 2.4, 1.6] } },
+  night: { name: "Nuit d'encre", swatch: "#23263f", look: { dye: [0.14, 0.15, 0.22], glow: [0.8, 1.4, 3.2], rim: [0.45, 0.7, 1.5] } },
+  plum: { name: "Prune", swatch: "#8d5cc4", look: { dye: [0.95, 0.55, 1.35], glow: [1.7, 0.8, 3] } },
+  copper: { name: "Cuivre", swatch: "#c0713d", look: { dye: [1.5, 0.78, 0.42], glow: [2.5, 1.3, 0.5] } },
+  bone: { name: "Os gravé", swatch: "#d9c9a4", look: { dye: [1.6, 1.42, 1.1], glow: [2, 1.8, 1.4], rim: [0.9, 0.85, 0.7] } },
 };
 
 /**

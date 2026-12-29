@@ -9,7 +9,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Un premier écran annonce les éclats lumineux et propose de les réduire, avant toute image rapide. Il prévient aussi que le récit parle de deuil et de culpabilité. Si l'appareil demande déjà moins de mouvement, le jeu commence dans ce mode.
 - Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire.
 - Les secousses se dosent de zéro au maximum. Les vibrations se coupent dans les réglages, et aucune information n'en dépend.
-- Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite.
+- Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite. La riposte se fait pouce posé, en volant vers l'ennemi. Le clic droit et la touche majuscule sont des raccourcis : rien ne les exige.
 - La mort d'une étoile se passe d'une touche. "Réduire les éclats" retire aussi l'air qui tremble, la caméra qui plonge et les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.
 - L'expression d'un visage n'est jamais la seule source d'une information : le texte la porte toujours.
 - Une défaite nomme l'attaque en toutes lettres et donne sa parade : comprendre une erreur ne demande pas d'avoir tout vu.
@@ -19,7 +19,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - La difficulté se règle à tout moment : quatre niveaux, puis la vitesse des tirs, leur nombre et des vies en plus. Aucun réglage ne ferme une partie du jeu.
 - **La vitesse du jeu se règle** de 70 à 100 %, même pendant une pause. Tout le combat ralentit, sauf la main : il reste plus de temps pour réagir. Seul le défi du jour l'ignore, parce que tout le monde y a le même ciel.
 - **L'écran d'un téléphone reste lisible** : les corps et les aiguilles du joueur y occupent 30 % de surface en moins qu'en 4.1.0, et les tirs ennemis gardent leur taille.
-- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle 39 écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
+- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle 43 écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
 - Aucune information n'est donnée par la couleur seule : les tirs ennemis ont une forme et un contour, les dangers des hachures, les marques un dessin d'oeil, les ennemis jurés une auréole. La couleur d'une nuit ne change jamais celle du danger.
 - Les dialogues avancent au rythme du joueur, sur un fond uni. On peut revenir d'une réplique, tout relire, passer, changer la taille du texte (de 85 à 160 %) et sa vitesse, jusqu'à l'affichage immédiat.
 - Chaque pouvoir a une fiche courte de même forme, toujours dans le même ordre, à relire dans le carnet.

@@ -11,6 +11,7 @@ import { horde } from "./horde.js";
 import { FLOW, LEVELS } from "./levels.js";
 import { chance, clamp, newChance } from "./math.js";
 import { NIGHTS } from "./nights.js";
+import { isGreen } from "./save.js";
 import { newWorld } from "./world.js";
 
 /** Where each enemy is surely met: it only comes here once one of these places has been played. */
@@ -415,6 +416,8 @@ export function worldOf(run, save, from = null) {
     pilot: run.pilot,
     forms: run.forms,
     coat: run.day ? null : save.survival.kit?.coat,
+    // The challenge of the day is the same for everyone.
+    green: !run.day && isGreen(save),
     boost: (b) => boost(b, run.perks),
   });
   w.survival = { wave: run.wave, place, star, daily: !!run.day, late: star ? Math.max(0, (run.wave - LATE) / EVERY) : 0 };

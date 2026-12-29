@@ -1,7 +1,7 @@
 /** Robots that play the rules without any screen, to set the difficulty and find dead ends. */
 import { FORMS } from "../src/js/arms.js";
 import { FIGHTS } from "../src/js/fights.js";
-import { guarded, newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
+import { charged, guarded, newWorld, prey as target, step, STEP, RING, inZone } from "../src/js/world.js";
 import { allyOf } from "../src/js/limbs.js";
 import { chance, newChance } from "../src/js/math.js";
 import { SPOILS } from "../src/js/spoils.js";
@@ -35,8 +35,8 @@ export function brain(w, seed, level = "usual") {
   const luck = newChance(seed + 99);
   const hand = HANDS[w.arm?.kind ?? "needles"];
   let [goal, tick, will] = [[0, -5], 0, 0];
-  /** Steps left before the breakthrough, and where it goes: the hand leans that way first. */
-  let [lean, at] = [0, null];
+  /** Steps left before the breakthrough that crosses the shots, then the enemy that the hand flies into, and until when. */
+  let [lean, at, given] = [0, null, 0];
   return () => {
     tick++;
     const input = { dx: 0, dy: 0, hold: true, press: false };
@@ -114,14 +114,17 @@ export function brain(w, seed, level = "usual") {
           const c = cost(x, y);
           if (c < best) [best, goal] = [c, [x, y]];
         }
-        // The same gesture as a player: with three marks the thumb opens a constellation, without them it pierces.
-        const pressed = best > 14 ? chance(luck) < skill.see : chance(luck) < skill.aim && nearest(w);
-        if (pressed && !lean && w.me.dashWait <= 0) {
-          if (marked < 3) [lean, at] = [best > 14 ? 1 : 5, best > 14 ? null : pressed];
-          else if (w.charge > 22 && w.seized <= 0) input.hold = false;
+        // Surrounded, the thumb lifts: with three marks it opens a constellation, without them it crosses the shots.
+        // An enemy that gathers itself, or a door, is flown into, the thumb down, whatever the marks.
+        if (w.me.dashWait <= 0 && !lean && !at) {
+          if (best > 14 && chance(luck) < skill.see) {
+            if (marked < 3) lean = 1;
+            else if (w.charge > 22 && w.seized <= 0) input.hold = false;
+          } else if (chance(luck) < skill.aim && nearest(w)) [at, given] = [nearest(w), tick + 40];
         }
       }
-      if (lean > 0 && !--lean) [input.press, at] = [true, null];
+      if (lean > 0 && !--lean) input.press = true;
+      if (at && (tick > given || w.me.leap || w.oaths.has("still") || !charged(w, at))) at = null;
       const [hx, hy] = w.me.leap?.home ?? [w.me.x, w.me.y];
       const [tx, ty] = at ? [at.x, at.y] : goal;
       const [gx, gy] = [tx - hx, ty - hy];

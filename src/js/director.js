@@ -8,7 +8,7 @@
 import { createActing } from "./acting.js";
 import { airCopy, AIRS, FIGHT_AIR, STAR_AIR } from "./airs.js";
 import { FINGERS, fingertip, STRETCH } from "./bosses.js";
-import { OPEN, windup } from "./counter.js";
+import { OPEN, ready, windup } from "./counter.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
 import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, smooth, TAU } from "./math.js";
@@ -23,7 +23,7 @@ import { createDrowned } from "./drowned.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
-import { constellation, LANDING, prey } from "./world.js";
+import { constellation, LANDING, within } from "./world.js";
 
 /** Colour of each star: its fire, its flares and the light of its edges. The places have their own, in airs.js. */
 export const TINTS = {
@@ -1013,6 +1013,7 @@ export function createDirector(stage, taste) {
     }
     sparks(x, y, n * 2, 9, { hue: made?.matter === MATTER.metal || made?.matter === MATTER.rust ? HUE.gold : HUE.bone });
   };
+  d.chips = chips;
 
   /**
    * The sky as it is now, ship included and without any effect of the camera, for the picture of a fall.
@@ -1199,9 +1200,9 @@ export function createDirector(stage, taste) {
       size: { value: (f.size ?? 1) * (1 + big) },
     });
     if (f.open > 0 && !f.away) {
-      // Open: the guard is down for as long as the arc lasts.
+      // Open: the guard is down for as long as the arc lasts, and touching it is safe. Never the colour of a riposte.
       const r = guard(f);
-      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, f.open / (f.boss ? OPEN.boss : OPEN.foe), HUE.pale, 1, -0.055);
+      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, f.open / (f.boss ? OPEN.boss : OPEN.foe), HUE.jade, 1, -0.055);
     }
     if (m.wound > 0 && !f.star && !w.drill && !d.still) {
       // Whoever is about to attack stands out: an arc fills around it, and is whole when the blow leaves.
@@ -1516,7 +1517,8 @@ export function createDirector(stage, taste) {
     quill: "quill",
     vertebra: "vertebra",
     sting: "sting",
-    bearer: "bearer",
+    bearer: "bearer.bare",
+    door: "door",
     thief: "thief",
     ferrier: "ferrier",
     fry: "fry",
@@ -2137,11 +2139,14 @@ export function createDirector(stage, taste) {
       stage.signs.add(me.x, me.y + 0.1, 0.3, 0.34, 0.34, 0, 0, SIGN.arc, 1 - me.dashWait / all, HUE.pale, 0.7, 0);
       return;
     }
-    const f = prey(w);
-    // With three marks, the same gesture opens a constellation: the circle would lie.
-    if (!f || constellation(w).length > 2) return;
-    const r = guard(f) + 0.7 * (1 - windup(w, f));
-    stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.02);
+    // Whoever is about to attack can be charged, wherever the hand is going. Close enough, the circle thickens.
+    const all = w.foes.filter((f) => !f.dead && !f.away && f.y < 8.4 && ready(w, f));
+    const far = (f) => Math.hypot(f.x - me.x, f.y - me.y);
+    for (const f of all.sort((a, b) => far(a) - far(b) || a.id - b.id).slice(0, 3)) {
+      const r = guard(f) + 0.7 * (1 - windup(w, f));
+      const near = within(w, f);
+      stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.ring, 0, HUE.pale, near ? 1.5 : 0.9, near ? 0.05 : 0.02);
+    }
   };
 
   /** Marks, lines of the constellation and the circle that closes. */

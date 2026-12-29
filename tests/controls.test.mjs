@@ -50,37 +50,44 @@ test("thumb: the first touch takes the controls, the next one pierces", () => {
   send(surface, "pointerup", thumb);
 });
 
-test("mouse: a click pierces, the right button does nothing", () => {
+test("mouse: a click pierces once let go, the right button at once, even while the left one is held", () => {
   const { run } = game();
-  const mouse = { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0 };
+  const mouse = { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0, buttons: 0 };
   send(surface, "pointermove", mouse);
   run(30);
-  send(surface, "pointerdown", { ...mouse, button: 2 });
-  send(surface, "pointerup", { ...mouse, button: 2 });
+  send(surface, "pointerdown", { ...mouse, button: 2, buttons: 2 });
+  assert.equal(run(6), 1);
+  send(surface, "pointerup", { ...mouse, button: 2, buttons: 0 });
+  assert.equal(run(120), 0, "one press, one breakthrough");
+  send(surface, "pointerdown", { ...mouse, buttons: 1 });
   assert.equal(run(6), 0);
-  send(surface, "pointerdown", mouse);
-  assert.equal(run(6), 0);
-  send(surface, "pointerup", mouse);
+  // The browser only tells the second button in a movement.
+  send(surface, "pointermove", { ...mouse, button: 2, buttons: 3 });
+  assert.equal(run(6), 1);
+  send(surface, "pointermove", { ...mouse, button: 2, buttons: 1 });
+  assert.equal(run(120), 0);
+  send(surface, "pointerup", { ...mouse, buttons: 0 });
   assert.equal(run(6), 1);
 });
 
 test("mouse: after a breakthrough toward an enemy, the ship comes back under the pointer", () => {
   const { w, run } = game();
-  const mouse = { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0 };
+  const mouse = { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0, buttons: 0 };
   send(surface, "pointermove", mouse);
   run(60);
   const at = [w.me.x, w.me.y];
-  send(surface, "pointerdown", mouse);
-  send(surface, "pointerup", mouse);
+  send(surface, "pointerdown", { ...mouse, buttons: 1 });
+  send(surface, "pointerup", { ...mouse, buttons: 0 });
   run(40);
   assert.ok(Math.hypot(w.me.x - at[0], w.me.y - at[1]) < 0.3);
 });
 
-test("keyboard: space let go pierces, shift does nothing", () => {
+test("keyboard: space let go pierces, shift pierces at once", () => {
   const { run } = game();
   send(page, "keydown", { code: "ShiftLeft" });
   send(page, "keyup", { code: "ShiftLeft" });
-  assert.equal(run(6), 0);
+  assert.equal(run(6), 1);
+  assert.equal(run(120), 0);
   send(page, "keydown", { code: "Space" });
   assert.equal(run(6), 0);
   send(page, "keyup", { code: "Space" });
@@ -106,9 +113,9 @@ test("keyboard: a short press adjusts, a long one goes faster than before", () =
 
 test("mouse: the ship is under the pointer in less than a quarter of a second", () => {
   const { w, run } = game();
-  send(surface, "pointermove", { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0 });
+  send(surface, "pointermove", { pointerType: "mouse", pointerId: 2, clientX: 200, clientY: 600, button: 0, buttons: 0 });
   run(40);
-  send(surface, "pointermove", { pointerType: "mouse", pointerId: 2, clientX: 330, clientY: 420, button: 0 });
+  send(surface, "pointermove", { pointerType: "mouse", pointerId: 2, clientX: 330, clientY: 420, button: 0, buttons: 0 });
   run(14);
   assert.ok(Math.hypot(w.me.x - 3.25, w.me.y + 0.5) < 0.15, `${w.me.x}, ${w.me.y}`);
 });

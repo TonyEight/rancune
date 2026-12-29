@@ -57,6 +57,12 @@ const GATHERS = {
 };
 
 /**
+ * Whether an enemy has attacks that can be cut.
+ * @param {object} f
+ */
+export const strikes = (f) => f.kind in WINDS || f.kind in STARS;
+
+/**
  * How far the next attack of an enemy has come: 0 when nothing is coming, 1 when it leaves.
  * @param {object} w
  * @param {object} f
@@ -102,6 +108,7 @@ export function counter(w, f) {
   Object.assign(f, { clock: 0, charge: 0 }, f.star ? { state: "rest", clock: 1.1, step: 0, whip: null } : FORGETS[f.kind]);
   w.zones = w.zones.filter((z) => z.by !== f.id);
   loosen(w, f);
+  if (f.guard) breach(w, f);
   f.open = f.boss ? OPEN.boss : OPEN.foe;
   f.cut = true;
   if (f.elite === "clad" && !f.bare) {
@@ -113,7 +120,7 @@ export function counter(w, f) {
   // The breakthrough comes back at once: one riposte calls the next.
   w.me.dashWait = 0;
   w.charge = Math.min(100, w.charge + 10);
-  say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss });
+  say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss, leap: !!w.me.leap });
   cutting(w, f, counter);
   if (w.build.burst)
     for (const o of w.foes)
@@ -123,13 +130,25 @@ export function counter(w, f) {
 }
 
 /**
+ * Breaks the door of a bearer, for good.
+ * @param {object} w
+ * @param {object} f
+ */
+export function breach(w, f) {
+  Object.assign(f, { guard: false, torn: w.t, knock: 0 });
+  say(w, "breach", { x: f.x, y: f.y, id: f.id, turn: f.turn || 0, size: f.size ?? 1 });
+}
+
+/**
  * Forces an enemy open although it was not attacking: the door of a bearer, or any target of a fang. Returns
  * whether it gave way. Its spoil stays an ordinary one.
  * @param {object} w
  * @param {object} f
  */
 export function pry(w, f) {
-  if (f.open > 0 || f.firm > 0 || f.stone > 0 || f.unmarked) return false;
+  const door = !!f.guard;
+  if (door) breach(w, f);
+  if (f.open > 0 || f.firm > 0 || f.stone > 0 || f.unmarked) return door;
   f.open = f.boss ? OPEN.boss : OPEN.foe * 1.2;
   f.cut = false;
   f.firm = f.boss ? OPEN.firm : 0;

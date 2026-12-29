@@ -333,6 +333,12 @@ export function createAudio(levels) {
     left: (e) => play("wire", { gain: 0.3, note: e.strong ? 7 : 0, pan: side(e), wet: 0.8 }),
     clang: (e) => play("metal", { gain: 0.14, note: 4, pan: side(e), wet: 0.2, every: 0.09 }),
     gate: (e) => (play("impact", { gain: 0.7, rate: 0.7, pan: side(e), wet: 0.5 }), play("metal", { gain: 0.45, note: -12, wet: 0.7 })),
+    breach: (e) => (
+      play("break", { gain: 0.9, rate: 0.7, pan: side(e), wet: 0.6 }),
+      play("metal", { gain: 0.7, note: -9, pan: side(e), wet: 0.7 }),
+      play("impact", { gain: 0.8, rate: 0.8, wet: 0.4 })
+    ),
+    first: () => play("breath", { gain: 0.4, rate: 0.6, wet: 0.8 }),
     pry: (e) => (play("metal", { gain: 0.5, note: -5, pan: side(e), wet: 0.6 }), play("slash", { gain: 0.5, rate: 0.9 })),
     steal: (e) => play("tick", { gain: 0.18, rate: 0.7, pan: side(e), wet: 0.1, every: 0.05 }),
     stolen: () => play("breath", { gain: 0.5, rate: 1.5, wet: 0.5 }),
