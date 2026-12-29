@@ -35,8 +35,8 @@ export function wire(ctx, levels) {
   out.hall.buffer = hall(ctx);
   out.hall.connect(out.press);
   out.wet = node(0.5, out.hall);
-  out.hush = node(0.3, out.hall);
-  out.score.connect(out.hush);
+  // Entrance of the hall for the music, that stops with it.
+  out.hush = node(levels.music * SCORE, out.hall);
   return out;
 }
 
@@ -76,7 +76,7 @@ export function createAudio(levels) {
         bank[name] = cook(ctx, recipe);
         await new Promise((done) => setTimeout(done));
       }
-      music = createMusic(ctx, bank, out.score);
+      music = createMusic(ctx, bank, out.score, out.hush);
       music.band(levels.band);
       audio.ready = true;
       if (audio.wanted) music.play(...audio.wanted);
@@ -87,6 +87,7 @@ export function createAudio(levels) {
       if (!ctx) return;
       out.sound.gain.setTargetAtTime(levels.sound, ctx.currentTime, 0.05);
       out.music.gain.setTargetAtTime(levels.music, ctx.currentTime, 0.05);
+      out.hush.gain.setTargetAtTime(levels.music * SCORE, ctx.currentTime, 0.05);
       music?.band(levels.band);
     },
 
@@ -147,6 +148,8 @@ export function createAudio(levels) {
         out.door.frequency.setTargetAtTime(cut, now, held ? 0.02 : 0.09);
         out.score.gain.cancelScheduledValues(now);
         out.score.gain.setTargetAtTime(held ? 0.1 : deep ? 0.25 : SCORE, now, held ? 0.02 : 0.08);
+        out.hush.gain.cancelScheduledValues(now);
+        out.hush.gain.setTargetAtTime((held ? 0.16 : deep ? 0.4 : 1) * levels.music * SCORE, now, held ? 0.02 : 0.08);
       }
       if (held || (w && w.mode === "fight" && w.me.lives === 1))
         audio.play("heart", { gain: held ? 0.95 : 0.5, wet: 0, every: held ? 0.66 : 1.05 });

@@ -396,10 +396,13 @@ const steps = (line) => {
 const degree = (c) => (c === "." ? null : c >= "a" ? c.charCodeAt(0) - 123 : Number(c));
 
 /** Hits of a drum inside one step, by sign: how many, and how strong. */
-const HITS = { X: [1, 1], x: [1, 0.5], r: [2, 0.5], R: [3, 0.6] };
+const HITS = { X: [1, 1], x: [1, 0.5], o: [1, 0.2], r: [2, 0.5], R: [3, 0.6] };
 
 /** Sounds recorded an octave under the melodies. */
 const DEEP = new Set(["bow", "stab", "keys", "reed", "pan"]);
+
+/** Drums that a foot plays: they leave before a new part. */
+const FEET = new Set(["boom", "felt"]);
 
 /** Longest note of the voices that can hold one, in steps. */
 const HELD = { bow: 8, stab: 3, reed: 8 };
@@ -435,6 +438,8 @@ export function writeOut(name, style = "first") {
     const size = p.tunes[tune].length;
     // A part can finish as the other melody does: the same words, another conclusion.
     const pick = (from, i) => (end && i >= size / 2 ? from[end][i] : from[tune][i]);
+    /** The end of a part of a band: kick and bass step back for half a bar, and the next one falls harder. */
+    const falls = (i, k) => !!band && !slow && !quiet && i === size - 1 && k >= 8;
     const bars = Array.from({ length: size }, (_, i) => {
       const root = pick(p.roots, i) + lift;
       const layers = [];
@@ -463,7 +468,7 @@ export function writeOut(name, style = "first") {
           from: 0,
           life: 0,
           notes: signs.map((c, k) => {
-            if (degree(c) === null || Number.isNaN(degree(c))) return null;
+            if (degree(c) === null || Number.isNaN(degree(c)) || falls(i, k)) return null;
             const next = signs.findIndex((s, j) => j > k && degree(s) !== null);
             const to = { "^": 12, _: -7 }[signs[next]] ?? null;
             const after = signs.findIndex((s, j) => j > k && s !== "." && s !== "^" && s !== "_");
@@ -481,13 +486,18 @@ export function writeOut(name, style = "first") {
           gain: d.gain,
           from: d.from,
           life: 0,
-          notes: hits.map((c) => {
-            if (c === ".") return null;
+          drum: true,
+          late: d.late ?? 0,
+          notes: hits.map((c, k) => {
+            if (c === "." || (FEET.has(d.sound) && falls(i, k))) return null;
             const [n, force] = HITS[c];
             return Array.from({ length: n }, (_, j) => [d.note ?? 0, force, 0, null, (j * long) / n]);
           }),
         });
       }
+      // A part opens on a crash.
+      if (band && !slow && !quiet && i === 0)
+        layers.push({ sound: "crash", gain: 0.3, from: 0.15, life: 0, notes: steps("0.......").map((c) => (c === "." ? null : [[0, 1]])) });
       const struck = band?.chop?.bars[slow && !quiet ? "s" : groove];
       if (struck)
         layers.push({
@@ -530,5 +540,5 @@ export function writeOut(name, style = "first") {
     });
     return { quiet, bars };
   });
-  return { name, style, tempo, parts };
+  return { name, style, tempo, swing: band?.swing ?? 0, parts };
 }

@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FIGHTS } from "../src/js/fights.js";
+import { createDesk } from "../src/js/desk.js";
 import { createMusic } from "../src/js/music.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { SCORES, THEMES, writeOut } from "../src/js/scores.js";
@@ -95,6 +96,9 @@ const card = () => {
     gain: param(),
     frequency: param(),
     playbackRate: param(),
+    pan: param(),
+    delayTime: param(),
+    ...Object.fromEntries(["threshold", "knee", "ratio", "attack", "release"].map((k) => [k, param()])),
   });
   const param = () => ({
     value: 1,
@@ -103,12 +107,14 @@ const card = () => {
     linearRampToValueAtTime() {},
     exponentialRampToValueAtTime() {},
   });
-  return { currentTime: 0, createGain: node, createBiquadFilter: node, createBufferSource: node };
+  const createBuffer = (_, length) => ({ getChannelData: () => new Float32Array(length) });
+  const kinds = ["Gain", "BiquadFilter", "BufferSource", "DynamicsCompressor", "Convolver", "StereoPanner", "Delay"];
+  return { currentTime: 0, sampleRate: 8000, createBuffer, ...Object.fromEntries(kinds.map((k) => [`create${k}`, node])) };
 };
 
 test("a wave brings in the next part at the next bar, and never the breath", () => {
   const ctx = card();
-  const music = createMusic(ctx, {}, {});
+  const music = createMusic(ctx, {}, {}, {});
   music.play("hunt", 1);
   const [quiet, bar] = [writeOut("hunt").parts.map((p) => p.quiet), 240 / SCORES.hunt.tempo];
   const pass = (seconds) => {
@@ -131,7 +137,7 @@ test("a wave brings in the next part at the next bar, and never the breath", () 
 
 test("changing the band keeps the theme and starts it again at once", () => {
   const ctx = card();
-  const music = createMusic(ctx, {}, {});
+  const music = createMusic(ctx, {}, {}, {});
   music.band("drill");
   music.play("hunt", 1);
   music.tick();
@@ -139,4 +145,33 @@ test("changing the band keeps the theme and starts it again at once", () => {
   music.band("unknown");
   music.tick();
   assert.equal(music.playing(), "hunt, shatta");
+});
+
+test("each blow of the kick lowers the bass for a moment, and the bass comes back", () => {
+  const moves = [];
+  const ctx = card();
+  const plain = ctx.createGain;
+  ctx.createGain = () => {
+    const g = plain();
+    g.gain.setTargetAtTime = (to, at) => moves.push([to / g.gain.value, at]);
+    return g;
+  };
+  const seats = createDesk(ctx, {}, {}).open(STYLES.shatta, 150);
+  seats.duck("rim", 1, 1);
+  assert.equal(moves.length, 0);
+  seats.duck("boom", 1, 1);
+  const [down, back] = moves;
+  assert.ok(down[0] < 0.6 && down[1] < 1, `${down}`);
+  assert.ok(back[0] === 1 && back[1] > 1 && back[1] < 1.1, `${back}`);
+});
+
+test("before a new part, kick and bass of a band step back for half a bar", () => {
+  for (const [style, band] of Object.entries(STYLES)) {
+    if (!band.drums) continue;
+    for (const { bars, quiet } of writeOut("hunt", style).parts) {
+      if (quiet) continue;
+      const last = bars.at(-1).filter((l) => ["boom", "felt", band.deep].includes(l.sound));
+      assert.ok(last.length && last.every((l) => l.notes.slice(8).every((n) => !n)), style);
+    }
+  }
 });

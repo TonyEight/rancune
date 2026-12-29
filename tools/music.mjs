@@ -22,7 +22,7 @@ window.record = async (name, style) => {
   const ctx = new OfflineAudioContext(2, Math.ceil((long + 3) * 44100), 44100);
   const out = wire(ctx, { music: 0.7, sound: 0 });
   const bank = Object.fromEntries(Object.entries(RECIPES).map(([k, r]) => [k, cook(ctx, r)]));
-  const music = createMusic(ctx, bank, out.score);
+  const music = createMusic(ctx, bank, out.score, out.hush);
   music.band(style);
   music.play(name, 0.75);
   music.tick(long);

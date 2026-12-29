@@ -61,7 +61,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
 | | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
 | | `audio.js`, `sounds.js` | qui sonne et où, recettes des sons |
-| | `scores.js`, `styles.js`, `music.js` | les mélodies écrites, les orchestres au choix, puis le lecteur qui passe d'une partie à l'autre |
+| | `scores.js`, `styles.js`, `music.js`, `desk.js` | les mélodies écrites, les orchestres au choix, le lecteur qui passe d'une partie à l'autre, puis la table de mixage |
 | | `buzz.js` | ce que le téléphone fait sentir à la main |
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
 | | `coach.js` | les consignes du premier vol, puis les conseils des premiers combats, selon la main qui joue |
@@ -124,7 +124,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 1. `scores.js` décrit chaque morceau : ses parties, leur ordre, sa mélodie. Un tambour est une ligne de "X" et de points.
 2. `styles.js` décrit les autres orchestres : tempo, tambours, basse, voix. `writeOut()` marie une mélodie et un orchestre. Un test vérifie que la mélodie reste la même.
 3. `music.js` joue une mesure d'avance. `turn()` demande la partie suivante : elle arrive à la mesure qui suit, sans couper une note.
-4. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
+4. `desk.js` place chaque instrument de gauche à droite et l'envoie dans une petite pièce, un grand hall ou un écho. La grosse caisse et la basse restent au centre, sans réverbération. À chaque coup de grosse caisse, la basse baisse un instant.
+5. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
 
 ## Un vaisseau, une matière, une fumée : de Blender au jeu
 

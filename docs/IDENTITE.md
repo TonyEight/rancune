@@ -157,6 +157,8 @@ Tambours, basse saturée, cordes rapides, choeur sans paroles, métal. Tout est 
 
 **Cinq orchestres** jouent les mêmes mélodies, au choix du joueur. L'originale est celle du récit. La version Shatta Bouyon garde la basse qui glisse du shatta, puis part sur la grosse caisse à chaque temps et la caisse claire en 3-3-2 du bouyon. La version Drill est deux fois plus lente à l'oreille : piano sombre, basse 808, charleston en triolets. La version Reggae pose la caisse sur le troisième temps, la guitare à contretemps et la mélodie au mélodica. La version Soca saute sur chaque temps, avec le fer qui tinte sans arrêt et la mélodie au steel pan.
 
+Le mixage suit quatre règles. Une grosse caisse et une basse ne sonnent jamais au même niveau en même temps. Rien de grave n'entre dans la réverbération. Les tambours sonnent dans une petite pièce, les voix dans une grande. Le reggae traîne, la soca et le shatta balancent un peu, et la fin de chaque partie retire la grosse caisse et la basse pour que la suivante tombe plus fort.
+
 Les caisses claires et les basses de ces quatre orchestres sont accordées sur ré, le ton du jeu. Leurs basses restent entre 49 et 92 Hz, la zone qu'un téléphone laisse encore deviner grâce à leurs harmoniques. Une mélodie ne change jamais d'une note d'un orchestre à l'autre.
 
 Chaque étoile a son thème, avec sa vitesse et son instrument. Un thème de combat tient plus d'une minute sans se répéter : plusieurs parties, une respiration où les tambours se taisent, et une mélodie de huit mesures ou plus. Il passe à la partie suivante quand une vague arrive ou quand l'étoile change de phase.

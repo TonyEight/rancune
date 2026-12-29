@@ -59,24 +59,72 @@ const band = (rate) => {
 };
 
 /**
- * A snare drum: a skin tuned on the key of the music, wires under it, and the air of the blow.
- * @param {number} rate
- * @param {{ life: number, notes: number[], ring: number, wires: number, air: number, body: number, hands?: boolean }} o
- * notes: tones of the skin, in multiples of D3. ring, wires: how fast each one dies. hands: a clap comes with it
+ * Brings the highest peak of a sound to a chosen strength.
+ * @param {Float32Array} out
+ * @param {number} top
  */
-function skin(rate, { life, notes, ring, wires, air, body, hands = false }) {
+function level(out, top) {
+  let peak = 0;
+  for (const v of out) peak = Math.max(peak, Math.abs(v));
+  return out.map((v) => (v * top) / peak);
+}
+
+/** Tones of a round skin, in multiples of the lowest one, with their strength: a drum, and not a whistle. */
+const MODES = [
+  [1, 1],
+  [1.593, 0.5],
+  [2.136, 0.3],
+  [2.653, 0.2],
+];
+
+/**
+ * A snare drum: a stretched skin that gives way under the stick, the wires that answer from below, and the stick itself.
+ * @param {number} rate
+ * @param {{ life: number, note: number, ring: number, wires: number, air: number, body: number, hands?: boolean }} o
+ * note: lowest tone, in multiples of D3. ring, wires: how fast each one dies. hands: a clap comes with it
+ */
+function skin(rate, { life, note, ring, wires, air, body, hands = false }) {
   const n = hiss();
-  const [low, high] = [band(rate), band(rate)];
+  const [low, mid, high] = [band(rate), band(rate), band(rate)];
+  let p = 0;
+  return level(
+    fill(rate, life, (t) => {
+      // The blow stretches the skin: the note starts higher and falls at once.
+      const at = D3 * note * (t + (0.2 / 75) * (1 - Math.exp(-t * 75)));
+      let tone = 0;
+      for (let i = 0; i < MODES.length; i++)
+        tone += Math.sin(TAU * MODES[i][0] * at) * MODES[i][1] * (0.7 * Math.exp(-t * ring * (1 + i * 0.8)) + 0.5 * Math.exp(-t * 95));
+      const x = n();
+      const top = x - p;
+      p = x;
+      const burst = hands ? [0, 0.011, 0.024].reduce((s, b) => s + (t < b ? 0 : Math.exp(-(t - b) * 210)), 0) * 0.55 : 0;
+      // The wires need a moment to jump, then they fall in two steps.
+      const shake = (1 - Math.exp(-t * 900)) * (0.55 * Math.exp(-t * wires) + 0.6 * Math.exp(-t * wires * 3.6)) + burst;
+      const wire = low(x, 1250, 0.9) * 0.45 + mid(x, 3100, 0.8) * 0.7 + high(x, 6400, 0.9) * air + top * air * 0.22;
+      return drive(tone * body * 0.8 + wire * shake * 1.25 + x * Math.exp(-t * 1300) * 0.6, 1.7);
+    }),
+    0.92,
+  );
+}
+
+/**
+ * A cymbal: six squares that do not agree, and noise, without anything low.
+ * @param {number} rate
+ * @param {number} life
+ * @param {number} fade how fast it dies
+ */
+function brass(rate, life, fade) {
+  const n = hiss();
+  let [a, b, p, q] = [0, 0, 0, 0];
   return fill(rate, life, (t) => {
-    const bend = 0.35 * (1 - Math.exp(-t * 90));
-    const tone = notes.reduce(
-      (s, k, i) => s + (Math.sin(TAU * (D3 * k * t + bend)) * Math.exp(-t * ring * (1 + i * 0.7))) / (1 + i * 0.6),
-      0,
-    );
-    const x = n();
-    const burst = hands ? [0, 0.012, 0.025].reduce((s, at) => s + (t < at ? 0 : Math.exp(-(t - at) * 190)), 0) * 0.6 : 0;
-    const wire = (low(x, 1900, 0.8) * 0.8 + high(x, 5600, 0.9) * air) * (Math.exp(-t * wires) + burst + Math.exp(-t * 130) * 0.6);
-    return drive(tone * body * 0.75 + wire + Math.exp(-t * 1000) * 0.4, 1.5) * 0.82;
+    let x = n() * 2.2;
+    for (const f of [205.3, 304.4, 369.6, 522.7, 540, 800]) x += (f * 2.7 * t) % 1 < 0.5 ? 0.5 : -0.5;
+    // Two differences in a row take away what is under the shine.
+    a = x - p;
+    p = x;
+    b = a - q;
+    q = a;
+    return b * (0.7 * Math.exp(-t * fade) + 0.4 * Math.exp(-t * 60));
   });
 }
 
@@ -98,20 +146,33 @@ export const RECIPES = {
     fill(r, 0.5, (t) =>
       drive(Math.sin(TAU * (44 * t + (150 / 38) * (1 - Math.exp(-t * 38)))) * Math.exp(-t * 7.5) + Math.exp(-t * 500) * 0.6, 2.6),
     ),
-  /** Snare drum, dry. */
-  snare(r) {
-    const n = hiss();
-    const b = band(r);
-    return fill(
-      r,
-      0.34,
-      (t) =>
-        drive(
-          b(n(), 2300, 0.8) * Math.exp(-t * 15) * 1.1 + Math.sin(TAU * 196 * t + 5 * Math.exp(-t * 60)) * Math.exp(-t * 24) * 0.8,
-          1.9,
-        ) * 0.8,
+  /** Kick of the shatta, of the drill and of the soca: a hard blow, then a short note on A that leaves the place to the bass. */
+  boom(r) {
+    const [n, b] = [hiss(), band(r)];
+    return level(
+      fill(r, 0.34, (t) => {
+        const p = TAU * (55 * t + (170 / 46) * (1 - Math.exp(-t * 46)) + (900 / 420) * (1 - Math.exp(-t * 420)));
+        return drive(
+          Math.sin(p) * (0.85 * Math.exp(-t * 11) + 0.5 * Math.exp(-t * 40)) + b(n(), 3400, 1.2) * Math.exp(-t * 260) * 0.9,
+          2.2,
+        );
+      }),
+      0.95,
     );
   },
+  /** Kick of the reggae: a pillow in the drum, all weight and no click. */
+  felt(r) {
+    const [n, d] = [hiss(), dull()];
+    return level(
+      fill(r, 0.36, (t) => {
+        const p = TAU * (55 * t + (70 / 34) * (1 - Math.exp(-t * 34)));
+        return drive(Math.sin(p) * Math.exp(-t * 12) + d(n(), 0.1) * Math.exp(-t * 70) * 1.6, 1.6) * Math.min(1, t * 900);
+      }),
+      0.92,
+    );
+  },
+  /** Snare drum of the first band: deep skin, on G. */
+  snare: (r) => skin(r, { life: 0.4, note: 1.3348, ring: 19, wires: 14, air: 0.55, body: 1 }),
   /** Edge of a drum, for the ghost notes. */
   tick(r) {
     const n = hiss();
@@ -128,6 +189,18 @@ export const RECIPES = {
       p = x;
       return y * 0.6 * Math.exp(-t * 80);
     });
+  },
+  /** Open cymbal, cut by the foot. */
+  tss: (r) => level(brass(r, 0.34, 9), 0.5),
+  /** Large cymbal, for the start of a part. */
+  crash: (r) => level(brass(r, 1.9, 2.4), 0.6),
+  /** Seeds in a gourd: they start softly, and stop at once. */
+  shake(r) {
+    const [n, b] = [hiss(), band(r)];
+    return level(
+      fill(r, 0.1, (t) => b(n(), 6200, 1.3) * Math.min(1, t * 55) * Math.exp(-Math.max(0, t - 0.02) * 60)),
+      0.5,
+    );
   },
   /** Struck iron, with overtones that disagree. */
   metal(r) {
@@ -150,7 +223,7 @@ export const RECIPES = {
     return fill(r, 1.2, (t) => {
       const f = D3 / 4;
       const saw = (k) => 2 * ((f * k * t) % 1) - 1;
-      const x = saw(1) + 0.7 * saw(1.007) + 0.8 * Math.sin(TAU * f * t);
+      const x = saw(1) + 0.7 * saw(1.007) + 0.8 * Math.sin(TAU * f * t) + 0.7 * Math.sin(TAU * f * 2 * t) + 0.3 * saw(2.003);
       return drive(d(drive(x, 2.4), 0.07 + 0.3 * Math.exp(-t * 5)), 2) * Math.min(1, t * 200) * Math.exp(-t * 1.5) * 0.8;
     });
   },
@@ -210,43 +283,56 @@ export const RECIPES = {
   },
 
   /**
-   * Long bass of the shatta and of the drill, on D2: the body stays clean, and its overtones carry the note on a phone.
+   * Long bass of the shatta and of the drill, on D2: a clean deep note, and over it a rough one that a phone can give.
    */
-  sub: (r) =>
-    fill(r, 1.9, (t) => {
-      const p = TAU * ((D3 / 2) * t + 0.9 * (1 - Math.exp(-t * 55)));
-      const warm = drive(Math.sin(p) + 0.3 * Math.sin(2 * p), 1.9) * 0.8 + 0.16 * Math.sin(3 * p) * Math.exp(-t * 3);
-      return (warm * Math.exp(-t * 0.95) + Math.exp(-t * 420) * 0.25) * Math.min(1, t * 500) * 0.86;
-    }),
-  /** Round bass of the reggae: a finger on a thick string, nearly no edge. */
+  sub(r) {
+    const [d, e] = [dull(), dull()];
+    return level(
+      fill(r, 2, (t) => {
+        const p = TAU * ((D3 / 2) * t + 0.5 * (1 - Math.exp(-t * 60)));
+        const deep = Math.sin(p) * (0.82 * Math.exp(-t * 0.85) + 0.3 * Math.exp(-t * 14));
+        const rough = e(d(Math.tanh(Math.sin(p + 0.3 * Math.sin(p * 0.5)) * 5), 0.16), 0.2);
+        return drive(deep + rough * (0.2 + 0.4 * Math.exp(-t * 4.5)) * Math.exp(-t * 0.9), 1.35) * Math.min(1, t * 450);
+      }),
+      0.88,
+    );
+  },
+  /** Round bass of the reggae: a finger pulls a thick string, and the wood holds the note. */
   round(r) {
-    const d = dull();
-    return fill(r, 1.6, (t) => {
-      const p = TAU * (D3 / 2) * t;
-      const x = Math.sin(p) + 0.45 * Math.sin(2 * p + 0.4) * Math.exp(-t * 2.4) + 0.2 * Math.sin(3 * p) * Math.exp(-t * 7);
-      return drive(d(x, 0.4) * (0.55 * Math.exp(-t * 1.1) + 0.45 * Math.exp(-t * 6)), 1.25) * Math.min(1, t * 110) * 0.95;
-    });
+    const [d, e, n] = [dull(), dull(), hiss()];
+    return level(
+      fill(r, 1.9, (t) => {
+        const p = TAU * (D3 / 2) * t;
+        const string =
+          Math.sin(p) +
+          0.5 * Math.sin(2 * p + 0.5) * Math.exp(-t * 1.8) +
+          0.26 * Math.sin(3 * p + 1) * Math.exp(-t * 4) +
+          0.12 * Math.sin(5 * p) * Math.exp(-t * 9);
+        const finger = e(n(), 0.06) * Math.exp(-t * 48) * 2.2;
+        return drive((d(string, 0.5) * (0.68 * Math.exp(-t * 0.8) + 0.34 * Math.exp(-t * 9)) + finger) * Math.min(1, t * 140), 1.5);
+      }),
+      0.9,
+    );
   },
-  /** Bouncing bass of the soca: a short keyboard, on a round note. */
+  /** Bouncing bass of the soca: a short keyboard that opens and closes on each note. */
   bounce(r) {
-    const d = dull();
-    return fill(r, 0.7, (t) => {
-      const f = D3 / 2;
-      const saw = 2 * ((f * t) % 1) - 1 + (2 * ((f * 1.005 * t) % 1) - 1);
-      return (
-        drive(d(saw, 0.03 + 0.2 * Math.exp(-t * 16)) * 0.9 + Math.sin(TAU * f * t) * 0.8, 1.5) *
-        Math.min(1, t * 300) *
-        Math.exp(-t * 3.2) *
-        0.8
-      );
-    });
+    const [d, e] = [dull(), dull()];
+    return level(
+      fill(r, 0.8, (t) => {
+        const f = D3 / 2;
+        const saw = 2 * ((f * t) % 1) - 1 + (2 * ((f * 1.006 * t) % 1) - 1);
+        const k = 0.03 + 0.34 * Math.exp(-t * 13);
+        return drive(e(d(saw, k), k * 1.6) * 0.75 + Math.sin(TAU * f * t) * 1.05, 1.5) * Math.min(1, t * 300) * Math.exp(-t * 2.6);
+      }),
+      0.86,
+    );
   },
-  /** Snare of the shatta: small and tight, its skin tuned on D and A. */
-  rim: (r) => skin(r, { life: 0.26, notes: [2, 3], ring: 26, wires: 24, air: 0.75, body: 0.85 }),
+  /** Snare of the shatta: small and tight, on D. */
+  rim: (r) => skin(r, { life: 0.26, note: 2, ring: 34, wires: 24, air: 0.75, body: 0.9 }),
   /** Snare of the drill: a deeper skin on A, and hands on top of it. */
-  crack: (r) => skin(r, { life: 0.42, notes: [1.5, 2], ring: 17, wires: 13, air: 0.8, body: 0.8, hands: true }),
-  /** Snare of the reggae and of the soca: a full skin on D, with the wires that answer. */
-  drum: (r) => skin(r, { life: 0.36, notes: [2, 3.02], ring: 14, wires: 17, air: 0.6, body: 1 }),
+  crack: (r) => skin(r, { life: 0.5, note: 1.5, ring: 21, wires: 11, air: 0.7, body: 0.9, hands: true }),
+  /** Snare of the reggae and of the soca: a full skin on D, longer than the one of the shatta. */
+  drum: (r) => skin(r, { life: 0.42, note: 2, ring: 17, wires: 15, air: 0.5, body: 1.1 }),
   /** Stick laid across the drum: wood, on D and A. */
   cross: (r) =>
     fill(

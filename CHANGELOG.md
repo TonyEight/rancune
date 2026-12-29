@@ -2,6 +2,18 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.5.4, un son remixé
+
+### Évolutions
+
+- **Un mixage en relief** : chaque instrument a sa place de gauche à droite, les tambours sonnent dans une pièce et les mélodies dans un hall, dans les cinq versions.
+- **Des rythmes qui balancent** : léger retard des contretemps, frappes fantômes, shakers et cymbales. La fin d'une partie se vide avant que la suivante tombe, sauf dans l'originale.
+- **Des caisses claires et des basses refaites** : une vraie peau et son timbre pour les unes, une note plus nette et plus présente sur un téléphone pour les autres.
+
+### Corrections
+
+- **La grosse caisse ne couvre plus la basse** : la basse s'écarte un instant à chaque coup.
+
 ## 29/12/2026 - Version 4.5.3, reggae et soca
 
 ### Évolutions
