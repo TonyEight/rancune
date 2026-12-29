@@ -446,7 +446,6 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   // What was brought down in the former waves counts too.
   if (w.build.leech && (w.before + w.tally.kills) % (100 - 18 * w.build.leech) === 0) relive(w);
   w.tally.longest = Math.max(w.tally.longest, w.combo);
-  if (w.build.has("hunger")) w.grip = Math.max(w.build.gripStart, w.grip - 1.5);
   scatter(w, f, how);
   // Threads fall with whoever stretches them.
   if (f.kind === "weaver" || f.kind === "quill") w.zones = w.zones.filter((z) => z.by !== f.id);
@@ -553,7 +552,8 @@ export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
  */
 export function addGrip(w, amount) {
   if (w.seized > 0 || w.drill) return;
-  w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, 100);
+  // A calm hunger stays at the door: the hold is kept for the dark powers.
+  w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, w.build.has("hunger") ? 99 : 100);
   if (w.grip >= 100) {
     w.seized = SEIZED * (w.build.surge.has("leash") ? 1.7 : 1);
     say(w, "seized", { x: w.me.x, y: w.me.y });

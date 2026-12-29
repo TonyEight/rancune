@@ -19,8 +19,22 @@ import { fall, isGreen, latest, load, win } from "./save.js";
 import { closeDaily, dayOf, GUEST, LENGTH, newDaily, today } from "./daily.js";
 import { earn, FEATS } from "./feats.js";
 import { keepRank, rankOf } from "./ranks.js";
-import { depthOf } from "./dark.js";
-import { count as tallyUp, choose, evolve, evolving, finishRun, kitOf, met, newRun, pass, ripe, suspend, worldOf } from "./survival.js";
+import { DEGREES, depthOf } from "./dark.js";
+import {
+  DEEPER,
+  count as tallyUp,
+  choose,
+  evolve,
+  evolving,
+  finishRun,
+  kitOf,
+  met,
+  newRun,
+  pass,
+  ripe,
+  suspend,
+  worldOf,
+} from "./survival.js";
 import { RITES } from "./rites.js";
 import { photo } from "./photo.js";
 import { createScreens } from "./screens.js";
@@ -614,6 +628,8 @@ async function start() {
         screens.keep();
       }
       const w = worldOf(run, guest, from);
+      if (run.wave === DEEPER && !from && !run.day && depthOf(met(save).stars.length) < w.depth)
+        screens.notice(`La nuit s'épaissit : ${DEGREES[w.depth - 1].name} s'ouvre à toi jusqu'à la fin de cette survie.`);
       const { place, star } = w.survival;
       const [n, id] = place.split(".");
       const night = nightAt(Number(n));
@@ -646,7 +662,7 @@ async function start() {
         pose("talk");
         return screens.dayOver(run, closed, ended, feats);
       }
-      const beaten = finishRun(save, run, ended);
+      const beaten = finishRun(save, run, ended, dayOf(new Date()));
       const feats = earn(save, { w: ended, run });
       screens.keep();
       pose("talk");

@@ -14,7 +14,7 @@ import { SPOILS } from "./spoils.js";
 import { GRAFTS, LIMBS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
 import { STYLES } from "./styles.js";
-import { mendRun, noBest, open as openSurvival, pilotsOf } from "./survival.js";
+import { mendLog, mendRun, noBest, open as openSurvival, pilotsOf } from "./survival.js";
 
 /** Place of the save in the browser. */
 const KEY = "rancune";
@@ -116,8 +116,8 @@ export const newSave = () => ({
   },
   /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
   again: null,
-  /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished. */
-  survival: { best: {}, run: null, kit: null, runs: 0, level: null },
+  /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished, the last ones. */
+  survival: { best: {}, run: null, kit: null, runs: 0, level: null, log: [] },
   /** Best rank of each fight, whatever the story: { "1.quay": "B" }. */
   ranks: {},
   /** Feats done, and the challenge of the day. */
@@ -343,6 +343,7 @@ function mendSurvival(s, from) {
       };
   }
   s.survival.runs = whole(from.runs, 0, 1e6, 0);
+  s.survival.log = mendLog(from.log);
   if (Object.hasOwn(LEVELS, from.level ?? "")) s.survival.level = from.level;
   if (from.kit && typeof from.kit === "object")
     s.survival.kit = {

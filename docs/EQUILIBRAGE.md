@@ -287,6 +287,19 @@ Pouvoirs d'un joueur arrivé à la quatrième nuit, niveau Veille, renforts et f
 - **La survie finit toujours** : en 4.1.0, aucune des 592 tentatives n'atteignait la vague 60, contre 37 % de celles de l'expert en 4.0.1. Après la vague 25, plus rien ne soigne et chaque étoile ajoute une attaque au lieu de vie.
 - **Aucune ne se bloque.** Une première série en avait trouvé deux, avec Nova : le dernier ennemi restait en haut du ciel, hors de portée de sa lame. Les deux derniers ennemis d'une vague descendent maintenant vers le joueur.
 
+### Depuis les pouvoirs obscurs
+
+Mesure de la version 4.5.2 : robot habituel, niveau Veille, trois étoiles vaincues, 24 tentatives par pilote. Le tableau du haut date de la 4.2.0, avant la riposte sans lever le pouce et les pouvoirs obscurs.
+
+| Pilote | Vague médiane, 4.2.0 | Vague médiane, 4.5.2 | Durée médiane, 4.5.2 |
+| --- | --- | --- | --- |
+| Ilan | 28 | 30 | 21 min 08 |
+| Nova | 28 | 32 | 22 min 16 |
+| Suri | 23 | 31 | 19 min 45 |
+| Un Veilleur | 20 | 28 | 21 min 55 |
+
+Les quatre pilotes sont plus proches qu'avant, et vont un peu plus loin. Une tentative sur 96, avec Ilan, a atteint la vague 60, où la mesure s'arrête.
+
 ### Quatre façons de se battre
 
 Mesure de la version 4.1.0. Robot habituel, quatre tentatives par pilote, douze premières vagues :

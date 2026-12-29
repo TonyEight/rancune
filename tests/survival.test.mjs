@@ -152,3 +152,33 @@ test("far into the survival, a wave stays short: the danger grows faster than th
   assert.ok(life(50) > life(30) && life(30) > life(10), "they still get stronger");
   assert.ok(life(50) / life(30) < 2.2, "but never endless");
 });
+
+test("the night lends one more degree of dark power from the fifteenth wave, never more than four", () => {
+  assert.deepEqual([S.deepOf(1, 14), S.deepOf(1, 15), S.deepOf(2, 40), S.deepOf(4, 15)], [2, 3, 4, 4]);
+  const s = lived(2);
+  const run = S.newRun(3, "fair", S.kitOf(s));
+  const depth = (wave) => S.worldOf(Object.assign(run, { wave }), s).depth;
+  assert.deepEqual([depth(14), depth(15)], [2, 3]);
+});
+
+test("the notebook keeps the last ten attempts, with what ended them, and mends what was tampered with", () => {
+  const s = lived();
+  for (let wave = 1; wave <= 12; wave++) {
+    s.survival.run = Object.assign(S.newRun(wave, "fair", S.kitOf(s)), { wave, perks: { point: 2 } });
+    const w = S.worldOf(s.survival.run, s);
+    w.fatal = { key: "mask", how: "shot" };
+    Object.assign(w.tally, { counters: 4, dark: 3, deepest: 2 });
+    S.finishRun(s, s.survival.run, w, "2026-12-29");
+  }
+  const [last] = s.survival.log;
+  assert.equal(s.survival.log.length, S.KEPT);
+  assert.deepEqual(
+    [last.wave, last.by, last.counters, last.dark, last.deepest, last.perks, last.day],
+    [12, "L'éventail d'un Masque", 4, 3, 2, { point: 2 }, "2026-12-29"],
+  );
+  const again = (log) => repair(JSON.parse(JSON.stringify({ ...s, survival: { ...s.survival, log } }))).survival.log;
+  assert.deepEqual(again(s.survival.log), s.survival.log);
+  assert.deepEqual(again(undefined), []);
+  const [mended] = again([{ ...last, day: "<b>", perks: { magic: 3 }, deepest: 9, by: 4 }, { pilot: "nobody", wave: 3 }, null]);
+  assert.deepEqual([mended.day, mended.perks, mended.deepest, mended.by], [null, {}, 4, null]);
+});

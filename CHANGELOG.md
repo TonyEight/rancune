@@ -2,6 +2,17 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.5.2, la mémoire des survies
+
+### Évolutions
+
+- **Tes dix dernières survies se relisent** dans le carnet : pilote, vague, renforts, pouvoirs obscurs, et l'attaque qui t'arrête le plus souvent, avec sa parade.
+- **La nuit s'épaissit en survie** : à partir de la vague 15, un degré de pouvoir obscur de plus s'ouvre à toi.
+
+### Corrections
+
+- **Faim calme laisse vivre tes pouvoirs obscurs** : l'éclat empêche Algol de prendre les commandes, sans vider l'emprise. Avant, il la vidait et fermait presque tous ces pouvoirs.
+
 ## 29/12/2026 - Version 4.5.1, trois orchestres
 
 ### Évolutions

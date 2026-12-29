@@ -241,7 +241,7 @@ Un oeil s'ouvre à droite dès qu'un pouvoir répond, avec son nom. Plus l'empri
 | **Suri** | cinq ennemis cousus et marqués | une vie revient, tout ralentit | une blessure est sentie par tous | tout est cousu, puis le fil lâche |
 | **Un Veilleur** | tout est marqué, les tirs proches soufflés | un cercle où aucun tir n'entre | deux faisceaux tournent autour de toi | une lumière où personne n'ose bouger |
 
-En survie, les quatre degrés suivent les étoiles vaincues dans ton histoire.
+En survie, les quatre degrés suivent les étoiles vaincues dans ton histoire. À partir de la vague 15, la nuit t'en prête un de plus jusqu'à la fin de la tentative.
 
 ## Le ciel d'une étoile
 
@@ -326,6 +326,8 @@ Le troisième exemplaire d'un renfort change ta façon de jouer, le deuxième po
 | Coquille | chaque vague commence avec un voile qui prend un coup à ta place | quand le voile casse, il renvoie tous les tirs proches |
 
 Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder pour plus tard" et la pause mettent la tentative de côté, avec ses blessures. À la fin, un bilan nomme l'attaque qui t'a fait tomber, donne sa parade et compare la vague, les abattus et l'enchaînement à ton record du même niveau. "Rejouer" relance aussitôt.
+
+**Tes dix dernières survies** sont dans le carnet : pilote, vague, durée, ripostes, pouvoirs obscurs, renforts, et ce qui t'a arrêté. Quand la même attaque revient, le carnet rappelle sa parade. Tout reste sur ton appareil. Une survie finie avant la version 4.5.2 n'y figure pas.
 
 ## Le défi du jour
 

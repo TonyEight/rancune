@@ -4,6 +4,8 @@ import { answers, cardView } from "./cards.js";
 import { $, h } from "./dom.js";
 import { raise, thread } from "./fate.js";
 import { DEPTHS, NIGHTS_CLOSED, sheets } from "./lore.js";
+import { answerTo } from "./causes.js";
+import { readable } from "./daily.js";
 import { DEGREES } from "./dark.js";
 import { PILOTS } from "./arms.js";
 import { installable, putHome } from "./home.js";
@@ -15,7 +17,7 @@ import { COATS } from "./ships.js";
 import { FEATS } from "./feats.js";
 import { replays } from "./ranks.js";
 import { STYLES } from "./styles.js";
-import { open } from "./survival.js";
+import { open, PERKS } from "./survival.js";
 import { nightAt } from "./nights.js";
 import { ENDINGS, VOICES, VOICES_NEEDED } from "./story.js";
 import { ask, NEWS, state, update, VERSION } from "./updates.js";
@@ -102,6 +104,50 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
         ),
       ),
     );
+
+  /** The last attempts of the survival, and what brings the ship down most often. They stay on this device. */
+  const attempts = () => {
+    const { log } = save.survival;
+    if (!log.length) return false;
+    const falls = {};
+    for (const { by } of log) if (by) falls[by] = (falls[by] ?? 0) + 1;
+    const [worst, times] = Object.entries(falls).sort(([, a], [, b]) => b - a)[0] ?? [];
+    const answer = answerTo(worst);
+    const many = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
+    return h(
+      "details.powers",
+      {},
+      h("summary", { text: `Dernières survies, ${log.length}` }),
+      times > 1 && h("p", {}, strong(`Ce qui t'arrête le plus : ${worst}, ${times} fois sur ${log.length}.`), answer && ` ${answer}`),
+      h(
+        "ul.names",
+        {},
+        log.map((l) =>
+          h(
+            "li",
+            {},
+            strong(`Vague ${l.wave}, ${PILOTS[l.pilot].name}`),
+            h("small", {
+              text: `${l.day ? `${readable(l.day)}, ` : ""}${LEVELS[l.level].name}, ${lasted(l.time)}. ${many(l.kills, "abattu")}, ${many(l.counters, "riposte")}.`,
+            }),
+            h("small", { text: l.by ? `Arrêtée par : ${l.by}.` : "Arrêtée par toi." }),
+            h("small", {
+              text: l.dark
+                ? `Pouvoirs obscurs : ${l.dark}, jusqu'à ${DEGREES[l.deepest - 1]?.name ?? "Murmure"}.`
+                : "Aucun pouvoir obscur appelé.",
+            }),
+            Object.keys(l.perks).length > 0 &&
+              h("small", {
+                text: `Renforts : ${Object.entries(l.perks)
+                  .sort(([, a], [, b]) => b - a)
+                  .map(([k, n]) => `${PERKS[k].name}${n > 1 ? ` x${n}` : ""}`)
+                  .join(", ")}.`,
+              }),
+          ),
+        ),
+      ),
+    );
+  };
 
   return {
     /** How to play. */
@@ -499,6 +545,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
         family("Éclats", "shard", hero.owned),
         family("Serments", "oath", Object.keys(OATHS)),
         fights(),
+        attempts(),
         feats(),
         h("h3", { text: "Ce que tu sais" }),
         list(facts),

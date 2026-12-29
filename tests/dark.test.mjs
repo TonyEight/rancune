@@ -8,7 +8,7 @@ import { DEPTHS, NIGHTS_CLOSED, sheets, SKIES_KEPT } from "../src/js/lore.js";
 import { newSave } from "../src/js/save.js";
 import { shadeAt, SKIES, SKY } from "../src/js/skies.js";
 import { STARS } from "../src/js/stars.js";
-import { hurt, newWorld, orb, spawn, step, wound } from "../src/js/world.js";
+import { addGrip, hurt, newWorld, orb, spawn, step, wound } from "../src/js/world.js";
 
 const REST = { dx: 0, dy: 0, hold: true };
 const PILOTS = Object.keys(POWERS);
@@ -197,4 +197,14 @@ test("the notebook only tells the skies already lived, and never the last one", 
   assert.equal(DEPTHS.length, DEGREES.length);
   assert.deepEqual(Object.keys(NIGHTS_CLOSED), PILOTS);
   assert.equal(cardOf("dark", "ilan3").much, "Dès 64 d'emprise, en reprend 42. Dure 8 secondes.");
+});
+
+test("with a calm hunger the hold rises and stays, and the beast never takes the controls", () => {
+  const seized = (set) => {
+    const w = newWorld({ seed: 4, fight: "quay", hero: { ...newSave().hero, set, owned: set } });
+    for (let i = 0; i < 40; i++) addGrip(w, 10);
+    return [w.grip, w.seized > 0];
+  };
+  assert.deepEqual(seized(["hunger"]), [99, false]);
+  assert.deepEqual(seized([]), [100, true]);
 });

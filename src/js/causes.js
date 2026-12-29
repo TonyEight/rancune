@@ -174,3 +174,9 @@ export function nameOf({ key, how, kind, rush, star }) {
   }
   return lineOf(key) ?? ["Un coup venu de l'ombre", "Garde ta percée pour le prochain."];
 }
+
+/**
+ * Answer to an attack known by its name, or null.
+ * @param {string | null} name
+ */
+export const answerTo = (name) => Object.values(ATTACKS).find(([n]) => n === name)?.[1] ?? null;

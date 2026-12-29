@@ -29,7 +29,11 @@ export const SHARDS = {
   },
   nail: { name: "Clou froid", hue: "pale", text: "Les marques tiennent deux fois plus longtemps." },
   breath: { name: "Souffle long", hue: "pale", text: "Le temps figé s'épuise plus lentement." },
-  hunger: { name: "Faim calme", hue: "red", text: "Chaque ennemi abattu fait baisser l'emprise." },
+  hunger: {
+    name: "Faim calme",
+    hue: "red",
+    text: "Algol ne prend plus jamais les commandes. L'emprise reste entière pour tes pouvoirs obscurs.",
+  },
   thorn: { name: "Épine", hue: "jade", text: "Être touché libère une onde qui blesse tout ce qui t'entoure." },
   kindling: { name: "Petit bois", hue: "gold", text: "Chaque combat commence avec un cran de ferveur." },
   moth: { name: "Phalène", hue: "gold", text: "Les braises viennent à toi de deux fois plus loin." },

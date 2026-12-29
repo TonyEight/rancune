@@ -6,6 +6,7 @@
  * the survival never touch each other: nothing here gives experience, ashes or pages.
  */
 import { EVOLVES, FORMS, PILOTS } from "./arms.js";
+import { nameOf } from "./causes.js";
 import { depthOf } from "./dark.js";
 import { FIGHTS, leader, sent, star as sky } from "./fights.js";
 import { horde } from "./horde.js";
@@ -45,6 +46,19 @@ export const EVERY = 5;
 
 /** Wave after which nothing heals, no veil holds, and stars add attacks instead of life. */
 export const LATE = 25;
+/** Wave from which the night lends one more degree of dark power. */
+export const DEEPER = 15;
+
+/** Attempts kept in the notebook. */
+export const KEPT = 10;
+
+/**
+ * Degrees open in an attempt: those of the stars already beaten, and one more once the night is late.
+ * @param {number} stars
+ * @param {number} wave
+ */
+export const deepOf = (stars, wave) => Math.min(4, depthOf(stars) + (wave >= DEEPER ? 1 : 0));
+
 /** How much faster each wave makes the shots, before and after that one. */
 const QUICKER = { from: 5, step: 0.012, late: 0.05 };
 
@@ -311,6 +325,9 @@ export const newRun = (seed, level, kit) => ({
   perfect: 0,
   counters: 0,
   hurt: 0,
+  /** Dark powers called, and the deepest degree among them. */
+  dark: 0,
+  deepest: 0,
   /** Waves won. */
   held: 0,
   longest: 0,
@@ -416,7 +433,7 @@ export function worldOf(run, save, from = null) {
     hard: hardOf(star ? Math.min(LATE, run.wave) : run.wave, run.level),
     pilot: run.pilot,
     forms: run.forms,
-    depth: depthOf(seen.stars.length),
+    depth: deepOf(seen.stars.length, run.wave),
     coat: run.day ? null : save.survival.kit?.coat,
     // The challenge of the day is the same for everyone.
     green: !run.day && isGreen(save),
@@ -521,7 +538,8 @@ export function choose(run, id) {
  */
 export function count(run, w) {
   run.kills += w.tally.kills;
-  for (const k of ["strikes", "perfect", "counters", "hurt"]) run[k] += w.tally[k];
+  for (const k of ["strikes", "perfect", "counters", "hurt", "dark"]) run[k] += w.tally[k];
+  run.deepest = Math.max(run.deepest, w.tally.deepest);
   run.longest = Math.max(run.longest, w.tally.longest);
   run.time += Math.round(w.t);
   run.flow = Math.min(run.flow, w.slowest);
@@ -541,14 +559,19 @@ export const noBest = () => ({ wave: 0, kills: 0, longest: 0, time: 0 });
  * @param {object} save
  * @param {object} run
  * @param {object | null} w the wave in progress, or null when the player gives up between two waves
+ * @param {string | null} [day] date written in the notebook
  */
-export function finishRun(save, run, w) {
+export function finishRun(save, run, w, day = null) {
   if (w) count(run, w);
   const best = (save.survival.best[run.level] ??= noBest());
   const beaten = Object.keys(noBest()).filter((k) => run[k] > best[k]);
   for (const k of beaten) best[k] = run[k];
   if (beaten.includes("wave")) best.flow = run.flow;
   save.survival.runs++;
+  const { pilot, level, wave, time, kills, counters, dark, deepest, perks } = run;
+  const by = w?.fatal ? nameOf(w.fatal)[0] : null;
+  save.survival.log.unshift({ day, pilot, level, wave, time, kills, counters, dark, deepest, perks: { ...perks }, by });
+  save.survival.log.length = Math.min(KEPT, save.survival.log.length);
   save.survival.run = null;
   return beaten;
 }
@@ -564,6 +587,42 @@ export function kitOf(save) {
 }
 
 /**
+ * Reinforcements read from a saved game.
+ * @param {any} from
+ */
+function mendPerks(from) {
+  const perks = {};
+  for (const [k, v] of Object.entries(from && typeof from === "object" ? from : {}))
+    if (Object.hasOwn(PERKS, k) && Number.isFinite(v) && v >= 1) perks[k] = Math.min(Math.round(v), PERKS[k].most ?? 99);
+  return perks;
+}
+
+/**
+ * The last attempts, checked one by one. What cannot be read is dropped.
+ * @param {any} from
+ */
+export const mendLog = (from) =>
+  (Array.isArray(from) ? from : [])
+    .filter(
+      (l) => l && typeof l === "object" && Object.hasOwn(PILOTS, l.pilot ?? "") && Object.hasOwn(LEVELS, l.level ?? "") && l.wave >= 1,
+    )
+    .slice(0, KEPT)
+    .map((l) => ({
+      day: /^\d{4}-\d\d-\d\d$/.test(l.day) ? l.day : null,
+      pilot: l.pilot,
+      level: l.level,
+      ...Object.fromEntries(
+        ["wave", "time", "kills", "counters", "dark", "deepest"].map((k) => [
+          k,
+          Number.isFinite(l[k]) ? Math.round(clamp(l[k], 0, 1e8)) : 0,
+        ]),
+      ),
+      deepest: Number.isFinite(l.deepest) ? Math.round(clamp(l.deepest, 0, 4)) : 0,
+      perks: mendPerks(l.perks),
+      by: typeof l.by === "string" ? l.by.slice(0, 80) : null,
+    }));
+
+/**
  * What is kept of an attempt that comes from a file: anything wrong ends it.
  * @param {any} from
  * @param {{ rites: string[], shards: string[], pilots?: string[] }} owned powers and pilots that the player really has
@@ -571,9 +630,7 @@ export function kitOf(save) {
 export function mendRun(from, { rites, shards, pilots = ["ilan"] }) {
   if (!from || typeof from !== "object" || !Object.hasOwn(LEVELS, from.level ?? "")) return null;
   const n = (k, low, high) => (Number.isFinite(from[k]) ? clamp(from[k], low, high) : low);
-  const perks = {};
-  for (const [k, v] of Object.entries(from.perks && typeof from.perks === "object" ? from.perks : {}))
-    if (Object.hasOwn(PERKS, k) && Number.isFinite(v) && v >= 1) perks[k] = Math.min(Math.round(v), PERKS[k].most ?? 99);
+  const perks = mendPerks(from.perks);
   const run = {
     ...newRun(Math.round(n("seed", 1, 1e9)), from.level, {
       worn: [0, 1].map((i) => (rites.includes(from.worn?.[i]) ? from.worn[i] : null)),
@@ -593,7 +650,7 @@ export function mendRun(from, { rites, shards, pilots = ["ilan"] }) {
   run.forms = FORMS[PILOTS[run.pilot].arm].map((two, i) => (Object.hasOwn(two, from.forms?.[i] ?? "") ? from.forms[i] : null));
   run.risen = Math.round(n("risen", -1, 1e6));
   run.flow = Number.isFinite(from.flow) ? clamp(from.flow, FLOW.low, FLOW.high) : 1;
-  for (const k of ["kills", "strikes", "perfect", "counters", "hurt", "held", "longest", "time", "stars"])
+  for (const k of ["kills", "strikes", "perfect", "counters", "hurt", "dark", "deepest", "held", "longest", "time", "stars"])
     run[k] = Math.round(n(k, 0, 1e8));
   const offer = Array.isArray(from.offer) ? [...new Set(from.offer)].filter((k) => Object.hasOwn(PERKS, k)) : [];
   run.offer = offer.length === 3 ? offer : null;

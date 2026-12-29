@@ -101,7 +101,7 @@ const CARDS = {
     mirror: ["3 marques d'un coup.", "Pour percer, puis figer le temps aussitôt."],
     nail: ["16 secondes au lieu de 8.", "Contre des ennemis éloignés les uns des autres."],
     breath: ["45 % de temps figé en plus.", "Pour attendre le bon moment sans te presser."],
-    hunger: ["1,5 d'emprise en moins par ennemi.", "Si Algol prend souvent les commandes."],
+    hunger: ["L'emprise s'arrête à 99.", "Pour garder ton pouvoir le plus profond sans craindre la bête."],
     thorn: ["1,5 fois la vie d'un masque, tout près de toi.", "Si tu te bats au contact."],
     kindling: ["14 % de dégâts en plus dès le départ.", "Pour les combats courts."],
     moth: ["2 fois plus loin.", "Pour faire monter la ferveur sans prendre de risque."],
