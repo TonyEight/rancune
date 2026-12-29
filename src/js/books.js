@@ -5,7 +5,7 @@ import { $, h } from "./dom.js";
 import { raise, thread } from "./fate.js";
 import { installable, putHome } from "./home.js";
 import { lasted } from "./keeper.js";
-import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
+import { FINE, FLOW, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
 import { aimOf } from "./map.js";
 import { COATS } from "./ships.js";
@@ -239,6 +239,10 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
         "Réglages",
         levels,
         later() && h("p.note", { text: "La difficulté change au prochain combat." }),
+        range("Vitesse du jeu", s.flow, [FLOW.low, FLOW.high, FLOW.step], (v) => (s.flow = v), share),
+        h("p.note", {
+          text: "Tout le combat ralentit, sauf ta main. Change aussitôt, même pendant une pause. Le défi du jour reste à 100 %.",
+        }),
         h("details", {}, h("summary", { text: "Réglages fins" }), h("p", { text: "Ils s'ajoutent au niveau choisi." }), fine),
         h("h3", { text: "Lecture" }),
         range(

@@ -12,7 +12,7 @@ import { SPOILS } from "./spoils.js";
 const INDEX = Object.fromEntries(Object.keys(GLYPHS).map((k, i) => [k, i]));
 
 /** Vertebrae of an eel, then the distance between two. */
-const SPINE = { count: 8, gap: 0.5 };
+const SPINE = { count: 8, gap: 0.42 };
 
 /**
  * Creates the staging of the crew and of the spoils.
@@ -97,7 +97,7 @@ export function createDrowned(d, stage, aura) {
       if (Math.hypot(f.x - last[0], f.y - last[1]) > 0.12) path.push([f.x, f.y]);
       if (path.length > 60) path.shift();
       // The body goes where the head went, with a swell that never stops.
-      let [i, from, left, n] = [path.length - 1, [f.x, f.y], SPINE.gap + 0.35, 0];
+      let [i, from, left, n] = [path.length - 1, [f.x, f.y], SPINE.gap + 0.29, 0];
       while (i >= 0 && n < SPINE.count) {
         const l = Math.hypot(path[i][0] - from[0], path[i][1] - from[1]);
         if (l < left) {
@@ -109,7 +109,7 @@ export function createDrowned(d, stage, aura) {
         from = [from[0] + Math.cos(a) * left, from[1] + Math.sin(a) * left];
         const sway = Math.sin(f.t * 6 - n * 0.8) * 0.12;
         const at = [from[0] - Math.sin(a) * sway, from[1] + Math.cos(a) * sway, -0.12];
-        stage.model("vertebra", place(at, [sway * 2, 0, a + Math.PI / 2], 0.86 * (1 - n * 0.075)), { ...look, seed: look.seed + n });
+        stage.model("vertebra", place(at, [sway * 2, 0, a + Math.PI / 2], 0.71 * (1 - n * 0.075)), { ...look, seed: look.seed + n });
         left = SPINE.gap * (1 - n * 0.05);
         n++;
       }
@@ -243,7 +243,7 @@ export function createDrowned(d, stage, aura) {
         const { hue: name, life = 14, against } = SPOILS[s.kind];
         const [hue, left] = [HUE[name], 1 - s.t / life];
         const blink = left < 0.3 && Math.floor(d.time * 9) % 2 ? 0.45 : 1;
-        const r = 0.62 * easeOut(clamp(s.t * 4)) * (1 + 0.05 * Math.sin(s.t * 6));
+        const r = 0.51 * easeOut(clamp(s.t * 4)) * (1 + 0.05 * Math.sin(s.t * 6));
         stage.fx.add(s.x, s.y, -0.3, r * 2.4, r * 2.4, 0, 0, FX.glow, 0, hue, 0.8 * blink, 0);
         sign(s.x, s.y, 0.4, r, SIGN.glyph, INDEX[s.kind], hue, blink);
         // A short life shows its time, a stronger one wears two rings, and one that would end an effect is broken.
@@ -260,7 +260,7 @@ export function createDrowned(d, stage, aura) {
         works[k]?.(w, share, me.x, me.y);
         // Each effect turns around the ship as a small drawing, until it goes out.
         const a = d.time * 1.1 + (i++ * TAU) / 3;
-        sign(me.x + Math.cos(a) * 1.15, me.y + Math.sin(a) * 0.95, 0.4, 0.26, SIGN.glyph, INDEX[k], HUE[SPOILS[k].hue], share > 0.2 ? 1 : 0.4 + 0.6 * smooth(-1, 1, Math.sin(d.time * 20))); // prettier-ignore
+        sign(me.x + Math.cos(a) * 0.95, me.y + Math.sin(a) * 0.8, 0.4, 0.22, SIGN.glyph, INDEX[k], HUE[SPOILS[k].hue], share > 0.2 ? 1 : 0.4 + 0.6 * smooth(-1, 1, Math.sin(d.time * 20))); // prettier-ignore
       }
     },
   };

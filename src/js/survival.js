@@ -8,7 +8,7 @@
 import { EVOLVES, FORMS, PILOTS } from "./arms.js";
 import { FIGHTS, leader, sent, star as sky } from "./fights.js";
 import { horde } from "./horde.js";
-import { LEVELS } from "./levels.js";
+import { FLOW, LEVELS } from "./levels.js";
 import { chance, clamp, newChance } from "./math.js";
 import { NIGHTS } from "./nights.js";
 import { newWorld } from "./world.js";
@@ -291,6 +291,8 @@ export const newRun = (seed, level, kit) => ({
   pilot: kit.pilot ?? "ilan",
   /** The two evolutions of the weapon, once chosen. */
   forms: [null, null],
+  /** Slowest speed of the game since the start. */
+  flow: 1,
   /** Star after which the ship has stood up for the last time. */
   risen: -1,
   wave: 1,
@@ -490,6 +492,7 @@ export function pass(run, w) {
 export function suspend(run, w) {
   run.lives = Math.max(1, Math.min(run.lives ?? Infinity, w.me.lives));
   run.grip = Math.min(95, Math.max(run.grip, Math.round(w.grip)));
+  run.flow = Math.min(run.flow, w.slowest);
 }
 
 /**
@@ -516,7 +519,14 @@ export function count(run, w) {
   for (const k of ["strikes", "perfect", "counters", "hurt"]) run[k] += w.tally[k];
   run.longest = Math.max(run.longest, w.tally.longest);
   run.time += Math.round(w.t);
+  run.flow = Math.min(run.flow, w.slowest);
 }
+
+/**
+ * Speed of a record, in words. Nothing at full speed.
+ * @param {number} [flow]
+ */
+export const flowed = (flow = 1) => (flow < 1 ? ` (jeu à ${Math.round(flow * 100)} %)` : "");
 
 /** Records of a level that nobody has played. */
 export const noBest = () => ({ wave: 0, kills: 0, longest: 0, time: 0 });
@@ -530,8 +540,9 @@ export const noBest = () => ({ wave: 0, kills: 0, longest: 0, time: 0 });
 export function finishRun(save, run, w) {
   if (w) count(run, w);
   const best = (save.survival.best[run.level] ??= noBest());
-  const beaten = Object.keys(best).filter((k) => run[k] > best[k]);
+  const beaten = Object.keys(noBest()).filter((k) => run[k] > best[k]);
   for (const k of beaten) best[k] = run[k];
+  if (beaten.includes("wave")) best.flow = run.flow;
   save.survival.runs++;
   save.survival.run = null;
   return beaten;
@@ -576,6 +587,7 @@ export function mendRun(from, { rites, shards, pilots = ["ilan"] }) {
   };
   run.forms = FORMS[PILOTS[run.pilot].arm].map((two, i) => (Object.hasOwn(two, from.forms?.[i] ?? "") ? from.forms[i] : null));
   run.risen = Math.round(n("risen", -1, 1e6));
+  run.flow = Number.isFinite(from.flow) ? clamp(from.flow, FLOW.low, FLOW.high) : 1;
   for (const k of ["kills", "strikes", "perfect", "counters", "hurt", "held", "longest", "time", "stars"])
     run[k] = Math.round(n(k, 0, 1e8));
   const offer = Array.isArray(from.offer) ? [...new Set(from.offer)].filter((k) => Object.hasOwn(PERKS, k)) : [];

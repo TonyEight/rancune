@@ -115,15 +115,15 @@ export function createAnatomy(d, stage, { tints, crusts }) {
     const { rise = 0, grown = 1 } = m;
     const beat = 1 + 0.05 * Math.sin(m.t * 5 + m.i) + 0.14 * rise;
     const hot = 0.35 + 2.4 * rise * (0.75 + 0.25 * Math.sin(d.time * 22));
-    const back = 0.62;
+    const back = 0.51;
     const [x, y] = [m.x - Math.cos(m.turn + Math.PI / 2) * back, m.y - Math.sin(m.turn + Math.PI / 2) * back];
-    if (rise > 0.2) fx.add(m.x, m.y, -0.4, 1.7, 1.7, 0, 0, FX.glow, 0, tints[m.star_], rise * 1.3, 0);
+    if (rise > 0.2) fx.add(m.x, m.y, -0.4, 1.4, 1.4, 0, 0, FX.glow, 0, tints[m.star_], rise * 1.3, 0);
     stage.model(
       `limb.${m.star_}`,
       place(
         [x, y, 0.1],
         [0.35 * Math.sin(m.t * 1.1 + m.i), 0, m.turn + 0.09 * Math.sin(m.t * 1.9 + m.i * 2)],
-        [grown * 1.32, grown * beat * 1.32, grown * 1.32],
+        [grown * 1.08, grown * beat * 1.08, grown * 1.08],
       ),
       {
         ...look,
@@ -141,9 +141,9 @@ export function createAnatomy(d, stage, { tints, crusts }) {
       const hue = HUE[GRAFTS[l.star].hue];
       const left = 1 - l.t / SEVERED.life;
       const blink = left < 0.3 && Math.floor(d.time * 9) % 2 ? 0.4 : 1;
-      fx.add(l.x, l.y, -0.3, 2, 2, 0, 0, FX.glow, 0, hue, 1.1 * blink, 0);
-      signs.add(l.x, l.y, 0.4, 1.05, 1.05, d.time, 0, SIGN.arc, left, hue, 1, -0.03);
-      stage.model(`limb.${l.star}`, place([l.x, l.y, 0], [0.3, l.turn * 0.7, l.turn], 0.72), { ...FLESH[l.star], flash: 0.25 * blink });
+      fx.add(l.x, l.y, -0.3, 1.65, 1.65, 0, 0, FX.glow, 0, hue, 1.1 * blink, 0);
+      signs.add(l.x, l.y, 0.4, 0.9, 0.9, d.time, 0, SIGN.arc, left, hue, 1, -0.03);
+      stage.model(`limb.${l.star}`, place([l.x, l.y, 0], [0.3, l.turn * 0.7, l.turn], 0.6), { ...FLESH[l.star], flash: 0.25 * blink });
     }
     const { graft: g, ally: a } = w;
     if (g?.star === "capella")
@@ -163,12 +163,12 @@ export function createAnatomy(d, stage, { tints, crusts }) {
       a.who,
       at,
       [clamp(a.vy * -0.03, -0.4, 0.4), a.lean, 0],
-      0.74,
+      0.62,
       { ...COAT[a.who], flash: 0.7 * a.lent },
       { time: d.time, rush: a.lent },
     );
-    d.exhaust(a.who, at[0], at[1], 0.74, 0.7 + 0.5 * a.lent, 0, a.lean);
-    if (w.mode === "held") signs.add(a.x, a.y, 0.6, 0.62, 0.62, 0, 0, SIGN.sigil, 0, FIRE[a.who], 1, 0.4);
+    d.exhaust(a.who, at[0], at[1], 0.62, 0.7 + 0.5 * a.lent, 0, a.lean);
+    if (w.mode === "held") signs.add(a.x, a.y, 0.6, 0.55, 0.55, 0, 0, SIGN.sigil, 0, FIRE[a.who], 1, 0.4);
   };
 
   const COAT = {

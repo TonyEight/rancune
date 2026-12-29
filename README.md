@@ -42,7 +42,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
 - **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs dessinées jusque dans l'encre, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
 - **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
 - **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.
-- **Régler la difficulté** : quatre niveaux et trois réglages fins, modifiables à tout moment.
+- **Régler la difficulté** : quatre niveaux, trois réglages fins et la vitesse du jeu, modifiables à tout moment.
 
 <p align="center">
   <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la page de chapitre avec le but et les faits connus, un dialogue où Ilan répond à Josué, vu de dos, la carte de la nuit, une décision et l'accueil.">

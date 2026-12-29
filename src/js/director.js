@@ -7,7 +7,7 @@
  */
 import { createActing } from "./acting.js";
 import { airCopy, AIRS, FIGHT_AIR, STAR_AIR } from "./airs.js";
-import { FINGERS, fingertip } from "./bosses.js";
+import { FINGERS, fingertip, STRETCH } from "./bosses.js";
 import { OPEN, windup } from "./counter.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
@@ -145,8 +145,8 @@ const SCENES = {
 /** Bodies that have no paint of their own: bone, with the light of ashes. */
 const GREY = { hue: HUE.bone, matter: MATTER.bone, tint: [0.8, 0.76, 0.68], stain: [0.42, 0.38, 0.36], ...GLOWS[HUE.bone] };
 
-/** Size of the ship during a fight. Only its heart can be hit. */
-const HULL = 1.18;
+/** Size of the ship during a fight. Only its heart can be hit: a smaller hull hides less and costs nothing. */
+const HULL = 0.97;
 
 /** Light of what holds Nova. */
 const HERS = { glow: [3.2, 0.3, 0.16], rim: [1.1, 0.12, 0.06] };
@@ -1178,7 +1178,7 @@ export function createDirector(stage, taste) {
    * Radius of the circles drawn around a body, wide enough to leave it whole.
    * @param {object} f
    */
-  const guard = (f) => (f.star ? 1.05 * f.r + 0.3 : f.boss ? 1.9 : 1.1 + 0.6 * f.r);
+  const guard = (f) => (f.star ? 1.05 * f.r + 0.25 : f.boss ? 1.55 : 0.88 + 0.6 * f.r);
 
   /**
    * Draws a common enemy or a boss, moved by its own muscles.
@@ -1205,7 +1205,7 @@ export function createDirector(stage, taste) {
     }
     if (m.wound > 0 && !f.star && !w.drill && !d.still) {
       // Whoever is about to attack stands out: an arc fills around it, and is whole when the blow leaves.
-      const r = 0.62 + 1.02 * (f.size ?? 1);
+      const r = 0.52 + 1.02 * (f.size ?? 1);
       stage.signs.add(f.x, f.y, -0.5, r, r, 0, 0, SIGN.arc, clamp(m.wound), HUE.gold, 0.35 + 0.65 * m.wound, 0.02);
       aura(f.x, f.y + 0.1, 0.7 * (f.size ?? 1), 3, HUE.gold, 0.9 * m.wound, d.time * 3 + f.id);
     }
@@ -1249,7 +1249,7 @@ export function createDirector(stage, taste) {
       stage.discs.push({
         x: f.x,
         y: f.y,
-        size: 0.72 * smooth(0, 0.7, t),
+        size: 0.59 * smooth(0, 0.7, t),
         look: { uTint: HUE.gold, uOpen: -1, uReach: 1.3, uHot: 1.2 + f.hit, uCrack: wear },
       });
     } else if (shape === "vertebra" || shape === "sting") {
@@ -1258,7 +1258,7 @@ export function createDirector(stage, taste) {
         place(
           [f.x, f.y, -0.1],
           [Math.sin(t * 2 + f.id) * 0.2, 0, f.turn + (shape === "sting" ? Math.PI / 2 : Math.PI / 2)],
-          shape === "sting" ? 1.15 : 1.55,
+          shape === "sting" ? 0.94 : 1.27,
         ),
         look,
       );
@@ -1267,8 +1267,8 @@ export function createDirector(stage, taste) {
       if (f.away) return;
       if (shape === "echo") {
         // An echo has the ship of Nova, seen through blood.
-        if (!stone) exhaust("nova", f.x, f.y, 0.62, 0.7, Math.PI);
-        ship("nova", [f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI + f.turn], 0.62, {
+        if (!stone) exhaust("nova", f.x, f.y, 0.54, 0.7, Math.PI);
+        ship("nova", [f.x, f.y, 0], [0.2, Math.sin(t * 2 + f.id) * 0.3, Math.PI + f.turn], 0.54, {
           ...look,
           dye: [1.5, 0.45, 0.4],
           rim: HERS.rim,
@@ -1312,14 +1312,14 @@ export function createDirector(stage, taste) {
     else if (f.kind === "nova") {
       if (f.away && f.clock < 0.85) return;
       if (!stone) {
-        exhaust("nova", f.x, f.y, 0.95, 1, f.turn + Math.PI);
+        exhaust("nova", f.x, f.y, f.size, 1, f.turn + Math.PI);
         aura(f.x, f.y, 1.15, 6, HUE.red, 0.8, 0.2);
       }
       ship(
         "nova",
         [f.x, f.y, 0],
         [0.25, clamp(f.turn * 0.8, -0.7, 0.7), Math.PI + f.turn],
-        1.05,
+        f.size,
         { ...HERS, flash: look.flash, stone, seed: 3, coil: look.coil, wear },
         { beat: Math.sin(t * 5) * 0.5 + 0.5, rush: f.state === "cuts" ? 2 : 0 },
       );
@@ -1436,8 +1436,8 @@ export function createDirector(stage, taste) {
       stage.signs.add(f.x, f.y, 0.3, 1.25 - k * 0.35, 1.25 - k * 0.35, 0, 0, SIGN.ring, 0, HUE.bone, k, 0.02);
     },
     watcher(w, f, look) {
-      if (!look.stone) exhaust("watcher", f.x, f.y, 0.86, 0.9, Math.PI + f.turn);
-      ship("watcher", [f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], 0.86, look);
+      if (!look.stone) exhaust("watcher", f.x, f.y, f.size, 0.9, Math.PI + f.turn);
+      ship("watcher", [f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], f.size, look);
     },
     lantern(w, f, look, hue) {
       const sway = Math.sin(f.t * 1.3 + f.id) * 0.16;
@@ -1471,7 +1471,7 @@ export function createDirector(stage, taste) {
    */
   const hand = (h, look) => {
     const root = place([h.x, h.y, 0], [0, 0, Math.PI + h.turn], h.size);
-    aura(h.x, h.y + 1.2, 2.2, 7, PIGMENTS.hand.hue, 0.7, 0.4);
+    aura(h.x, h.y + 1, 1.8, 7, PIGMENTS.hand.hue, 0.7, 0.4);
     stage.model("palm", root, look);
     (h.limbs || []).forEach((f, i) => {
       if (f.dead) return;
@@ -1480,9 +1480,9 @@ export function createDirector(stage, taste) {
       const k = 1 / h.size;
       const from = at(bx * k * 1.02, by * k);
       const tip = fingertip(h, i);
-      const long = 2.65 * FINGERS[i][3];
+      const long = STRETCH * FINGERS[i][3];
       const flat = Math.hypot(tip[0] - from[0], tip[1] - from[1]);
-      const bulge = Math.sqrt(Math.max(0, long * long - flat * flat)) * 0.55 + 0.15 + 0.5 * Math.max(0, look.coil);
+      const bulge = Math.sqrt(Math.max(0, long * long - flat * flat)) * 0.55 + 0.12 + 0.4 * Math.max(0, look.coil);
       const joint = (t) => [mix(from[0], tip[0], t), mix(from[1], tip[1], t), Math.sin(t * Math.PI) * bulge];
       const joints = [joint(0), joint(0.42), joint(0.74), joint(1)];
       const l = {
@@ -1493,9 +1493,9 @@ export function createDirector(stage, taste) {
         wear: clamp(1 - f.life / f.full),
         coil: 0,
       };
-      stage.model("phalanx", along(joints[0], joints[1], 1.35), l);
-      stage.model("phalanx", along(joints[1], joints[2], 1.15), l);
-      stage.model("claw", multiply(along(joints[2], joints[3], 1.15), place([0, 0, 0], [0, 0, 0], [1, 0.78, 1])), l);
+      stage.model("phalanx", along(joints[0], joints[1], 1.11), l);
+      stage.model("phalanx", along(joints[1], joints[2], 0.94), l);
+      stage.model("claw", multiply(along(joints[2], joints[3], 0.94), place([0, 0, 0], [0, 0, 0], [1, 0.78, 1])), l);
     });
   };
 
@@ -1697,7 +1697,7 @@ export function createDirector(stage, taste) {
       }
       for (const z of w.zones) zone(z);
       signs(w);
-      if (w.me.veil) stage.signs.add(me.x, me.y, 0, 1.35, 1.35, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, 0);
+      if (w.me.veil) stage.signs.add(me.x, me.y, 0, 1.12, 1.12, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, 0);
     }
 
     look.heat = null;
@@ -2153,7 +2153,7 @@ export function createDirector(stage, taste) {
       if (!(f.mark > 0) || f.away) continue;
       const k = clamp((d.time - (d.marks.get(f.id) ?? 0)) / 0.22);
       // The outline follows the body: it never covers what it points at.
-      const size = (0.42 + 0.92 * (f.size ?? 1)) * mix(1.7, 1, easeOut(k)) * (f.mark < 1.6 && Math.floor(d.time * 9) % 2 ? 0.88 : 1);
+      const size = (0.35 + 0.92 * (f.size ?? 1)) * mix(1.7, 1, easeOut(k)) * (f.mark < 1.6 && Math.floor(d.time * 9) % 2 ? 0.88 : 1);
       stage.signs.add(f.x, f.y, 0.6, size, size, 0, 0, SIGN.sigil, 0, HUE.pale, Math.min(1, k * 2), f.id * 0.17);
     }
     if (!list.length) return;
@@ -2192,7 +2192,7 @@ export function createDirector(stage, taste) {
         const r = 1.5 * Math.max(0.6, 1 + (1 - ring) * 2.1);
         stage.signs.add(cx, cy, 0.7, r, r, 0, 0, SIGN.ring, 0, near ? HUE.bone : HUE.red, 1, near ? 0.05 : 0.02);
       }
-      stage.signs.add(w.me.x, w.me.y, 0.7, 1.25, 1.25, 0, 0, SIGN.arc, w.charge / 100, HUE.pale, 0.9, 0);
+      stage.signs.add(w.me.x, w.me.y, 0.7, 1.05, 1.05, 0, 0, SIGN.arc, w.charge / 100, HUE.pale, 0.9, 0);
     }
   };
 

@@ -5,7 +5,7 @@ import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
 import { mendDaily, newRecord } from "./daily.js";
 import { SHELF } from "./fate.js";
 import { coatsOf, FEATS } from "./feats.js";
-import { FINE, LEVELS, plainFine, TOUCHY } from "./levels.js";
+import { FINE, FLOW, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
 import { RANKS } from "./ranks.js";
@@ -88,6 +88,8 @@ export const newSave = () => ({
     buzz: true,
     text: 1,
     pace: 1,
+    /** Speed of the fights. */
+    flow: 1,
     /** Sensitivity for each way to play. */
     reach: { touch: 1, mouse: 1, keys: 1 },
     warned: false,
@@ -273,6 +275,7 @@ export function repair(from) {
   s.settings.buzz = settings.buzz !== false;
   if (Number.isFinite(settings.text)) s.settings.text = clamp(settings.text, 0.85, 1.6);
   if (Number.isFinite(settings.pace)) s.settings.pace = clamp(settings.pace, 0, 2);
+  if (Number.isFinite(settings.flow)) s.settings.flow = clamp(settings.flow, FLOW.low, FLOW.high);
   for (const k of Object.keys(s.settings.reach))
     if (Number.isFinite(settings.reach?.[k])) s.settings.reach[k] = clamp(settings.reach[k], TOUCHY.low, TOUCHY.high);
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
@@ -315,7 +318,11 @@ function mendSurvival(s, from) {
   for (const level of Object.keys(LEVELS)) {
     const b = from.best?.[level];
     if (b && typeof b === "object")
-      s.survival.best[level] = Object.fromEntries(Object.keys(noBest()).map((k) => [k, whole(b[k], 0, 1e8, 0)]));
+      s.survival.best[level] = {
+        ...Object.fromEntries(Object.keys(noBest()).map((k) => [k, whole(b[k], 0, 1e8, 0)])),
+        // The records of before the setting were made at full speed.
+        flow: Number.isFinite(b.flow) ? clamp(b.flow, FLOW.low, FLOW.high) : 1,
+      };
   }
   s.survival.runs = whole(from.runs, 0, 1e6, 0);
   if (Object.hasOwn(LEVELS, from.level ?? "")) s.survival.level = from.level;

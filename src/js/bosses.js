@@ -5,20 +5,23 @@ import { between, orb, say, spawn, threat, toward } from "./world.js";
 
 /** Life, radius and experience of the bosses and of their limbs. */
 export const BOSSES = {
-  hand: { life: 1900, r: 1.15, xp: 120, embers: 14, size: 1.5, boss: true, title: "La Main" },
-  finger: { life: 230, r: 0.62, xp: 12, size: 0.9, share: 0.35, limb: true, embers: 3 },
-  nova: { life: 1390, r: 0.8, xp: 160, embers: 14, size: 1.1, boss: true, title: "Nova" },
-  shade: { life: 1950, r: 0.8, xp: 220, embers: 14, size: 1, boss: true, title: "Ton ombre" },
+  hand: { life: 1900, r: 0.94, xp: 120, embers: 14, size: 1.23, boss: true, title: "La Main" },
+  finger: { life: 230, r: 0.52, xp: 12, size: 0.74, share: 0.35, limb: true, embers: 3 },
+  nova: { life: 1390, r: 0.68, xp: 160, embers: 14, size: 0.9, boss: true, title: "Nova" },
+  shade: { life: 1950, r: 0.68, xp: 220, embers: 14, size: 0.82, boss: true, title: "Ton ombre" },
 };
 
 /** Where the fingers leave the palm: position, resting angle, length. Thumb first. */
 export const FINGERS = [
-  [-1.32, -0.2, 0.85, 0.8],
-  [-0.93, 0.85, 0.3, 1],
-  [-0.33, 1.05, 0.08, 1.12],
-  [0.3, 1.0, -0.12, 1.04],
-  [0.9, 0.78, -0.36, 0.84],
+  [-1.08, -0.16, 0.85, 0.8],
+  [-0.76, 0.7, 0.3, 1],
+  [-0.27, 0.86, 0.08, 1.12],
+  [0.25, 0.82, -0.12, 1.04],
+  [0.74, 0.64, -0.36, 0.84],
 ];
+
+/** Length of a stretched finger, for a length of 1. */
+export const STRETCH = 2.17;
 
 /**
  * Tip of a finger of the Hand, in the world. The Hand hangs from the sky: its fingers point down.
@@ -30,7 +33,7 @@ export function fingertip(h, i) {
   const [bx, by, rest, long] = FINGERS[i];
   const open = 1 - 0.55 * h.fist;
   const a = rest * (1 + 0.5 * (1 - h.fist)) + Math.sin(h.t * 1.6 + i) * 0.07;
-  const reach = 2.65 * long * open;
+  const reach = STRETCH * long * open;
   const [lx, ly] = [bx * (1 - 0.25 * h.fist) - Math.sin(a) * reach, by + Math.cos(a) * reach];
   const turn = Math.PI + h.turn;
   const [c, s] = [Math.cos(turn), Math.sin(turn)];

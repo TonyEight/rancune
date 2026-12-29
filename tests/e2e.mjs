@@ -646,6 +646,37 @@ const journeys = {
     await page.locator(".book").waitFor();
   },
 
+  async "the speed of the game changes during a pause, is kept, and is told beside a record"() {
+    const page = await open({
+      save: strong((s) => {
+        Object.assign(s, { night: 2, hours: 5, done: { "1.quay": 0 } });
+        s.best.night = 2;
+        s.survival.level = "fair";
+        s.survival.best = { fair: { wave: 9, kills: 80, longest: 20, time: 200, flow: 0.85 } };
+      }),
+      size: [300, 520],
+    });
+    await click(page, "Survie");
+    assert.match(await reads(page, ".record"), /vague 9 \(jeu à 85 %\)/);
+    await click(page, "Se lancer");
+    await page.locator("#wave", { hasText: "Vague 1" }).waitFor();
+    for (let i = 0; i < 20 && !(await page.locator("#screen.paused").count()); i++) {
+      await page.waitForTimeout(700);
+      await page.keyboard.press("Escape");
+    }
+    await click(page, "Réglages");
+    const speed = page.locator("label.range", { hasText: "Vitesse du jeu" }).locator("input");
+    await speed.fill("0.7");
+    await clean(page);
+    assert.equal((await kept(page)).settings.flow, 0.7);
+    await page.keyboard.press("Escape");
+    await click(page, "Reprendre");
+    await page.waitForTimeout(3000);
+    await page.keyboard.press("Escape");
+    await screen(page, "paused");
+    assert.equal((await kept(page)).survival.run.flow, 0.7, "the attempt remembers it");
+  },
+
   async "points, shards, rites, oaths, difficulty, pause and leaving a fight"() {
     const page = await open({
       save: saved((s) => {

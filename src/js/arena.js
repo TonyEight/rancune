@@ -10,7 +10,7 @@ import { LEVELS } from "./levels.js";
 import { RITES } from "./rites.js";
 import { coatsOf } from "./feats.js";
 import { COATS } from "./ships.js";
-import { evolving, EVERY, fullAt, kitOf, LATE, noBest, PERKS, pilotsOf } from "./survival.js";
+import { evolving, EVERY, flowed, fullAt, kitOf, LATE, noBest, PERKS, pilotsOf } from "./survival.js";
 
 /** Rites worn at once, as in the story. */
 const WORN = 2;
@@ -187,7 +187,7 @@ export function createArena({ save, audio, director }, panels) {
             ),
             h("p.record", {
               text: best.wave
-                ? `Record : vague ${best.wave}, ${best.kills} abattus, ${best.longest} à la suite.`
+                ? `Record : vague ${best.wave}${flowed(best.flow)}, ${best.kills} abattus, ${best.longest} à la suite.`
                 : "Aucun record à ce niveau.",
             }),
             one(
@@ -314,7 +314,7 @@ export function createArena({ save, audio, director }, panels) {
             h("p.kicker", { text: `Survie, ${LEVELS[run.level].name}` }),
             h("h1.small", { text: `Vague ${run.wave}` }),
             h("p.xp-line", {
-              text: beaten.includes("wave") ? "Nouveau record" : `Record : vague ${best.wave}`,
+              text: beaten.includes("wave") ? `Nouveau record${flowed(best.flow)}` : `Record : vague ${best.wave}${flowed(best.flow)}`,
             }),
             autopsy(w),
             featLines(feats),

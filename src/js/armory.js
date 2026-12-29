@@ -50,14 +50,16 @@ export function createArmory(d, stage) {
       const { forms } = w.arm;
       // The barrels breathe with the fire: the ship is felt working even when nothing is touched.
       const pulse = clamp(1 - (d.time - (d.fired ?? -9)) / 0.09);
-      if (pulse > 0) for (const at of muzzles(w)) fx(FX.glow, at.x, at.y + 1.15, 0.75, 0.95, 0, HUE.pale, 0.9 * pulse);
+      if (pulse > 0) for (const at of muzzles(w)) fx(FX.glow, at.x, at.y + 0.95, 0.6, 0.78, 0, HUE.pale, 0.9 * pulse);
       for (const s of w.shots) {
         if (s.arc || s.hook) continue;
         const [x, y, a] = [s.x + s.vx * lead, s.y + s.vy * lead, Math.atan2(s.vy, s.vx)];
         const hue = s.sent ? HUE.violet : s.back ? HUE.violet : s.bounce === 0 && forms.has("bounce") && s.last ? HUE.jade : HUE.pale;
-        // A long body, then a white point: the eye follows the point.
-        fx(FX.trail, x - Math.cos(a) * 0.5, y - Math.sin(a) * 0.5, 1.05, 0.15, a, hue, 1.25, s.x);
-        fx(FX.trail, x, y, 0.42, 0.13, a, HUE.bone, 1.5, s.x);
+        // A long body, then a white point: the eye follows the point. Both fade on their way, because sixty needles
+        // in a small sky hid more than the enemies did: what comes has to be seen before what leaves.
+        const near = 1 - 0.62 * smooth(1.5, 7, Math.hypot(x - me.x, y - me.y));
+        fx(FX.trail, x - Math.cos(a) * 0.42, y - Math.sin(a) * 0.42, 0.86, 0.095, a, hue, 1.15 * near, s.x);
+        fx(FX.trail, x, y, 0.34, 0.085, a, HUE.bone, 1.4 * near, s.x);
       }
     },
 
@@ -197,7 +199,7 @@ export function createArmory(d, stage) {
     }
     ways[w.arm.kind](w, me, lead);
     if (w.rush > 0)
-      for (const s of [-0.7, 0.7]) fx(FX.trail, me.x + s, me.y - 0.4, 1.1, 0.1, TAU / 4, HUE.gold, 1.4 * Math.min(1, w.rush), s + d.time);
+      for (const s of [-0.58, 0.58]) fx(FX.trail, me.x + s, me.y - 0.3, 0.9, 0.1, TAU / 4, HUE.gold, 1.4 * Math.min(1, w.rush), s + d.time);
   };
 
   /** The ship is pushed by its own weapon. */

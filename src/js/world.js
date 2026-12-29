@@ -117,6 +117,8 @@ export function newWorld({
     dark: 0,
     mute: false,
     tempo: 1,
+    /** Slowest speed chosen by the player since the start. The rules never read it: it is told beside the record. */
+    slowest: 1,
     /** A life that falls between two acts. */
     gift: null,
     /** Enemies brought down before this fight, in the same attempt of the survival. */

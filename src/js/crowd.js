@@ -7,7 +7,7 @@
 import { clamp } from "./math.js";
 
 /** Room asked around a body, in share of its size. push: units per second at full overlap. */
-const ROOM = { apart: 1.22, boss: 1.05, push: 7 };
+const ROOM = { apart: 1.42, boss: 1.27, push: 7 };
 
 /** Where an enemy may be sent, wider than where it comes to by itself. */
 const SKY = { side: 4.3, low: 1.6, high: 7.8 };

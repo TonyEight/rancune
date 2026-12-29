@@ -54,5 +54,11 @@ export const plainFine = () => Object.fromEntries(Object.entries(FINE).map(([k, 
  */
 export const easier = (level) => Object.keys(LEVELS)[Object.keys(LEVELS).indexOf(level) - 1] ?? null;
 
+/**
+ * Speed of the whole fight, chosen by the player. The hand keeps its own: slower means more time to answer.
+ * The challenge of the day ignores it, because everybody must have the same sky.
+ */
+export const FLOW = { low: 0.7, high: 1, step: 0.05 };
+
 /** Least and most of each sensitivity: how far the ship goes for the same gesture. 1 is the ordinary one. */
 export const TOUCHY = { low: 0.5, high: 1.8, step: 0.1 };

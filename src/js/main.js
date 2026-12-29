@@ -125,9 +125,14 @@ async function start() {
     if (real < 0.2) adapt(real, now);
     if (save.started && real < 1 && now - touched < IDLE)
       for (const k of world?.survival ? ["all"] : ["story", "all"]) save.time[k] += real;
+    let flow = 1;
     if (world && running) {
       const waiting = director.flight || !controls.ready;
-      if (!waiting) spare += dt;
+      // The rules keep their step: a slower fight only makes fewer of them. The slowest speed goes with the record.
+      flow = world.survival?.daily ? 1 : save.settings.flow;
+      controls.flow = flow;
+      world.slowest = Math.min(world.slowest, flow);
+      if (!waiting) spare += dt * flow;
       while (spare >= STEP) {
         spare -= STEP;
         if (director.stop > 0) {
@@ -150,7 +155,7 @@ async function start() {
       hud.draw(world);
     }
     audio.follow(world && running ? world : null);
-    director.frame(world, dt, spare);
+    director.frame(world, director.flight ? dt : dt * flow, spare);
   };
   let paused = false;
 

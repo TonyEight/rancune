@@ -81,7 +81,7 @@ export function leave(w, x, y, kind, strong = false) {
   [x, y] = [clamp(x, -4, 4), clamp(y, -7, 6.4)];
   // Two spoils never cover each other: the second one falls beside.
   const way = x > 0 ? -1.4 : 1.4;
-  for (let i = 0; i < 5 && w.spoils.some((o) => Math.hypot(o.x - x, o.y - y) < 1.3); i++) x += way;
+  for (let i = 0; i < 5 && w.spoils.some((o) => Math.hypot(o.x - x, o.y - y) < 1.1); i++) x += way;
   w.spoils.push({ x, y, t: 0, kind, strong });
   w.tally.dropped++;
   say(w, "left", { kind, strong, x, y });

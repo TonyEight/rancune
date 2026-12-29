@@ -168,6 +168,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **Le nom et la parade d'une attaque** : `ATTACKS` (`causes.js`). Un test joue tous les combats et refuse une attaque sans nom.
 - **Un rang** : ses seuils dans `STEPS` (`ranks.js`). **Un exploit** : `FEATS` (`feats.js`). **Le score du défi** : `WORTH` (`daily.js`).
 - **La place entre les ennemis** : `ROOM` (`crowd.js`), puis `npm run test:crowd`.
+- **La taille des corps** : `KINDS` (`foes.js`), `STARS` (`stars.js`), `BOSSES` (`bosses.js`) et `HULL` (`director.js`). `r` est ce qui se touche, `size` ce qui se dessine : les changer ensemble.
+- **La vitesse du jeu** : `FLOW` (`levels.js`). `main.js` fait moins de pas par seconde, `controls.js` compense pour la souris et le clavier.
 - **Un renfort de survie** : `PERKS` (`survival.js`), son dernier exemplaire dans `surges.js`. Rejouer ensuite la survie avec les robots : `npm run test:survival`.
 - **La percée, la riposte, la rage** : `PIERCE` (`world.js`), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.

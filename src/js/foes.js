@@ -8,26 +8,29 @@ import { chase, clamp, TAU } from "./math.js";
 import { actStar, STARS } from "./stars.js";
 import { between, orb, relive, say, threat, toward } from "./world.js";
 
-/** Life, radius and experience of each kind. */
+/**
+ * Life, radius and experience of each kind. size: of the drawing. The two go together, or a needle would hit the air.
+ * A phone only shows ten units across: the big ones are kept small, and the smallest ones stay big enough to be seen.
+ */
 export const KINDS = {
-  mask: { life: 38, r: 0.72, xp: 6, size: 0.8, embers: 2 },
-  horned: { life: 70, r: 0.75, xp: 10, size: 0.85, embers: 3 },
-  pilgrim: { life: 210, r: 0.95, xp: 22, size: 1.05, embers: 6 },
-  echo: { life: 60, r: 0.7, xp: 4, size: 0.8, embers: 1 },
-  watcher: { life: 105, r: 0.75, xp: 14, size: 0.8, embers: 4 },
-  lantern: { life: 120, r: 0.8, xp: 18, size: 0.95, embers: 5 },
-  bell: { life: 260, r: 0.95, xp: 24, size: 1, embers: 7 },
-  weaver: { life: 150, r: 0.8, xp: 20, size: 0.95, embers: 5 },
-  buoy: { life: 46, r: 0.7, xp: 8, size: 0.85, embers: 2 },
-  wagon: { life: 170, r: 0.85, xp: 12, size: 1, embers: 3 },
-  mistress: { life: 520, r: 0.95, xp: 40, size: 1.15, embers: 9 },
-  quill: { life: 130, r: 0.7, xp: 16, size: 0.95, embers: 4 },
-  bearer: { life: 115, r: 0.95, xp: 18, size: 1, embers: 5, guard: true },
-  thief: { life: 90, r: 0.8, xp: 15, size: 0.92, embers: 3 },
-  ferrier: { life: 140, r: 0.85, xp: 20, size: 1.05, embers: 5 },
+  mask: { life: 38, r: 0.63, xp: 6, size: 0.7, embers: 2 },
+  horned: { life: 70, r: 0.65, xp: 10, size: 0.74, embers: 3 },
+  pilgrim: { life: 210, r: 0.78, xp: 22, size: 0.86, embers: 6 },
+  echo: { life: 60, r: 0.61, xp: 4, size: 0.7, embers: 1 },
+  watcher: { life: 105, r: 0.65, xp: 14, size: 0.7, embers: 4 },
+  lantern: { life: 120, r: 0.7, xp: 18, size: 0.83, embers: 5 },
+  bell: { life: 260, r: 0.78, xp: 24, size: 0.82, embers: 7 },
+  weaver: { life: 150, r: 0.7, xp: 20, size: 0.83, embers: 5 },
+  buoy: { life: 46, r: 0.61, xp: 8, size: 0.74, embers: 2 },
+  wagon: { life: 170, r: 0.7, xp: 12, size: 0.82, embers: 3 },
+  mistress: { life: 520, r: 0.78, xp: 40, size: 0.94, embers: 9 },
+  quill: { life: 130, r: 0.61, xp: 16, size: 0.83, embers: 4 },
+  bearer: { life: 115, r: 0.78, xp: 18, size: 0.82, embers: 5, guard: true },
+  thief: { life: 90, r: 0.7, xp: 15, size: 0.8, embers: 3 },
+  ferrier: { life: 140, r: 0.7, xp: 20, size: 0.86, embers: 5 },
   fry: { life: 20, r: 0.5, xp: 3, size: 0.72, embers: 1 },
-  eel: { life: 150, r: 0.75, xp: 18, size: 1, embers: 5, away: true },
-  moored: { life: 115, r: 0.8, xp: 14, size: 0.95, embers: 4 },
+  eel: { life: 150, r: 0.61, xp: 18, size: 0.82, embers: 5, away: true },
+  moored: { life: 115, r: 0.7, xp: 14, size: 0.83, embers: 4 },
   husk: { life: 5, r: 0.5, xp: 1, size: 0.62, embers: 0.5 },
   soul: { life: 1e9, r: 0.6, xp: 0, size: 0.8, embers: 0, unmarked: true, limb: true, touch: false },
 };

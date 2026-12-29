@@ -327,6 +327,8 @@ Tu choisis un niveau au départ et tu peux en changer à tout moment dans les r�
 
 Trois réglages fins s'ajoutent à n'importe quel niveau : vitesse des tirs, nombre de tirs, vies en plus. Aucun ne ferme une fin ou un rite.
 
+**La vitesse du jeu** se règle à part, de 70 à 100 %. Elle ralentit tout le combat, mais ton vaisseau suit toujours ta main aussi vite. Le réglage agit aussitôt : tu peux l'essayer pendant une pause. Le défi du jour reste à 100 %, et un record de survie indique la vitesse la plus lente de la tentative.
+
 ## Ma partie
 
 La partie s'enregistre toute seule après chaque lieu et chaque choix, à deux endroits du navigateur : si l'un est vidé, l'autre la rend. Si tu joues dans deux onglets, l'ancien s'arrête et te le dit.

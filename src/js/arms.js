@@ -90,8 +90,8 @@ const PACE = 0.098;
 export const EDGE_OF = {
   needles: { force: 2.7, speed: 25 },
   blade: { force: 25, every: 0.34, reach: 2.5, wide: 1.25, lasts: 0.13, heals: 9 },
-  thread: { force: 9.4, every: 0.3, tick: 0.1, reach: 13, dart: 5 },
-  beam: { force: 19.5, charge: 0.85, lasts: 0.55, wide: 0.8, tick: 0.05 },
+  thread: { force: 10.6, every: 0.3, tick: 0.1, reach: 13, dart: 5 },
+  beam: { force: 21.5, charge: 0.85, lasts: 0.55, wide: 0.8, tick: 0.05 },
 };
 
 /**

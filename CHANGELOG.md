@@ -2,6 +2,16 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.2.0, un ciel allégé
+
+### Évolutions
+
+- **Un écran moins chargé** : le vaisseau, les étoiles et les gros ennemis perdent 18 % de leur taille, les autres 13 %. Les plus petits et les tirs ennemis ne changent pas.
+- **Des aiguilles plus discrètes** : plus fines, elles s'effacent en s'éloignant du vaisseau. Leur force est la même.
+- **Une vitesse du jeu à régler**, de 70 à 100 %, même pendant une pause. Tout ralentit sauf ta main. Le défi du jour reste à 100 %, et un record de survie dit la vitesse à laquelle il a été fait.
+- Les dépouilles et les cercles de visée sont réduits dans la même proportion.
+- En survie, le fil de Suri et le rayon du Veilleur frappent un peu plus fort, pour des cibles plus petites.
+
 ## 28/12/2026 - Version 4.1.0, quatre pilotes, quatre armes
 
 ### Évolutions

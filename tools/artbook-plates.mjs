@@ -623,9 +623,16 @@ export const PLATES = {
               166 + (i > 4 ? 508 : 0),
               325,
               494,
-              S.fight(650, 988, fight, seed, (w) => w.turn && w.turn.t > at && w.stop !== 1 && w.foes.some((f) => !f.away && !f.dead), {
-                act: 1,
-              }),
+              S.fight(
+                650,
+                988,
+                fight,
+                seed,
+                (w, d) => w.turn && w.turn.t > at && !d.impact.length && w.foes.some((f) => !f.away && !f.dead),
+                {
+                  act: 1,
+                },
+              ),
               name,
             ),
           )

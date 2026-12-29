@@ -47,6 +47,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - A new attack needs its name and its answer in `causes.js`, and its danger or shot must carry `from`: the screen of the defeat reads them.
 - A rule about needles must hold for the four weapons (`arms.js`). `w.shots` is empty for three pilots out of four: ask `wound()` or the marks, never the needles.
 - Whoever stays out of reach of a short blade locks the survival of Nova. After any change of the places of the enemies, play `npm run test:survival -- 20 pilots nova`.
+- A phone held upright shows ten units across. After a change of size, of weapon or of effect, look at a crowded fight at phone size: the needles of the player once hid more than the enemies did. `r` (what is hit) and `size` (what is drawn) of an enemy change together.
 - The challenge of the day reads `GUEST` in `daily.js`, never the save: one value of the player in it, and two players no longer have the same sky.
 - `windup()` in `counter.js` is the only source of the moment before an attack: the drawing and the counter both read it. A new enemy needs its line in `WINDS`, and a danger it announces needs `by: its id`, or the counter leaves the danger behind. It also needs its spoil in `LEFT` (`spoils.js`) with a drawing in `glyphs.js`, and its first night: a new enemy comes alone the first time (`alone` in `fights.js`), then among others.
 - An enemy sent again and again by a turn of the place needs `stray: true`, or the beat waits for ever for an empty sky.
@@ -86,6 +87,8 @@ Reopen one only for a new fact, and name that fact.
 - Fights, 28/12/2026: two thirds of a game, 1 min 45 for a place and 2 min 15 for a star. The length comes from what happens, never from the life of ordinary enemies. The owner wants fights that make you want another one.
 - Survival, 28/12/2026: no dialogue, two touches to start, only what the game has already shown, and nothing that goes to the story or comes from it except the powers. No measurement leaves the device: records stay in the save.
 - Pilots, 28/12/2026: four weapons that fire by themselves, one gesture for all. Nova, Suri and the Watcher only fly in survival, once met in the story. In the story the hull of Ilan carries his decisions and never a paint.
+- Sizes, 29/12/2026: the owner played on a phone and found the sky too full. Hull, stars and big enemies lost 18 %, the others 13 %, and the needles fade on their way. Enemy shots keep their size.
+- Speed of the game, 29/12/2026: one setting, 70 to 100 %, that makes fewer steps and never changes the rules. The hand keeps its speed, the challenge of the day ignores it, a record of survival tells it.
 - Ranks, 28/12/2026: ripostes, true strikes and wounds, never the time. In front of a star the rank waits in the notebook, because the story speaks first. A fight played again changes its rank and nothing else.
 - Challenge of the day, 28/12/2026: no server and no ranking. The date of the device chooses the sky, and the picture leaves only if the player shares it.
 - The art book never shows the last two nights: no `ash` nor `noon` air, no spoil of an enemy that only lives there.

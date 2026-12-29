@@ -14,10 +14,10 @@ import { RITES } from "./rites.js";
 import { between, orb, say, spawn, threat, toward } from "./world.js";
 
 /** A limb: its life, the part of each blow that the star feels, and how much faster she acts for each one she has lost. */
-export const LIMB = { life: 300, r: 0.62, size: 1, share: 0.25, xp: 20, embers: 2, haste: 0.14 };
+export const LIMB = { life: 300, r: 0.51, size: 0.82, share: 0.25, xp: 20, embers: 2, haste: 0.14 };
 
 /** What the stars have in common. */
-const STAR = { r: 1.95, size: 2.4, boss: true, star: true, xp: 400, embers: 14 };
+const STAR = { r: 1.6, size: 1.97, boss: true, star: true, xp: 400, embers: 14 };
 
 /**
  * The stars and what turns around them. acts: gestures of each phase, in order. bound: how many bodies turn
@@ -40,8 +40,8 @@ export const STARS = {
     ...STAR,
     title: "Antarès",
     life: 5900,
-    r: 1.6,
-    size: 2,
+    r: 1.31,
+    size: 1.64,
     bound: 7,
     look: "vertebra",
     acts: [
@@ -54,8 +54,8 @@ export const STARS = {
     ...STAR,
     title: "Mira",
     life: 6600,
-    r: 1.75,
-    size: 2.2,
+    r: 1.43,
+    size: 1.8,
     bound: 5,
     look: "mask",
     acts: [
@@ -68,8 +68,8 @@ export const STARS = {
     ...STAR,
     title: "Capella",
     life: 6000,
-    r: 1.5,
-    size: 1.9,
+    r: 1.23,
+    size: 1.56,
     bound: 3,
     look: "sun",
     acts: [
@@ -108,8 +108,8 @@ export const STARS = {
     ...STAR,
     title: "Vesper",
     life: 8300,
-    r: 1.6,
-    size: 2.05,
+    r: 1.31,
+    size: 1.68,
     bound: 6,
     look: "echo",
     xp: 900,
@@ -122,7 +122,7 @@ export const STARS = {
   /** One of the three limbs of a star. It carries an attack: see limbs.js. */
   limb: { ...LIMB, limb: true },
   /** A body bound to a star: mask, vertebra, sting, sun or echo. */
-  moon: { life: 125, r: 0.7, xp: 6, size: 0.85, share: 0.24, limb: true, embers: 2 },
+  moon: { life: 125, r: 0.57, xp: 6, size: 0.7, share: 0.24, limb: true, embers: 2 },
 };
 
 /**

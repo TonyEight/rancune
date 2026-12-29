@@ -48,6 +48,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     /** Slot of the rite asked for, or null. */
     rite: null,
     drag: [0, 0],
+    /** Speed of the fight, from 0.7 to 1: the keys and the mouse make up for it. */
+    flow: 1,
     aim: null,
     keys: new Set(),
   };
@@ -144,14 +146,16 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
       [input.dx, input.dy] = c.drag;
     } else if (c.mode === "mouse") {
       input.hold = !c.down;
-      const [share, most] = [Math.min(0.95, FOLLOW.share * reach.mouse), FOLLOW.most * reach.mouse];
+      // Fewer steps per second when the fight is slowed down: each one goes further, and the hand feels no difference.
+      const share = 1 - (1 - Math.min(0.95, FOLLOW.share * reach.mouse)) ** (1 / c.flow);
+      const most = (FOLLOW.most * reach.mouse) / c.flow;
       if (c.aim) [input.dx, input.dy] = [c.aim[0] - x, c.aim[1] - y].map((v) => clamp(v * share, -most, most));
     } else {
       input.hold = !c.keys.has("Space");
       // A short press adjusts, a long one crosses the sky.
       const way = arrows();
-      held = way[0] || way[1] ? held + STEP : 0;
-      const speed = mix(PACE.short, PACE.long, clamp(held / PACE.rise)) * reach.keys;
+      held = way[0] || way[1] ? held + STEP / c.flow : 0;
+      const speed = mix(PACE.short, PACE.long, clamp(held / PACE.rise)) * (reach.keys / c.flow);
       [input.dx, input.dy] = way.map((v) => v * speed * STEP);
     }
     c.drag = [0, 0];

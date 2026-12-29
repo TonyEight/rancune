@@ -88,7 +88,7 @@ export function hold(w, s, dt) {
     m.rise = chase(m.rise ?? 0, s.state === m.act ? 1 : 0, 7, dt);
     const grown = clamp((s.t - 0.35 - m.i * 0.18) / 0.7);
     const a = ROOTS[m.i] + Math.sin(s.t * 1.3 + m.i * 2.1) * 0.12 + (m.i ? 1 : -1) * m.rise * 0.22 * (m.i === 2 ? 0 : 1);
-    const far = s.r * 0.78 + (0.85 + 0.25 * m.rise) * grown;
+    const far = s.r * 0.78 + (0.7 + 0.2 * m.rise) * grown;
     Object.assign(m, {
       x: s.x + Math.cos(a) * far,
       y: s.y + Math.sin(a) * far,
