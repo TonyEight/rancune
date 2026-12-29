@@ -93,6 +93,7 @@ Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, e
 | [Tests et livraison](docs/LIVRAISON.md) | contrôler, numéroter et livrer une version |
 | [Accessibilité et sobriété](docs/ACCESSIBILITE_SOBRIETE.md) | ce qui est en place et ce qui manque |
 | [Journal des modifications](CHANGELOG.md) | ce qui a changé, et quand |
+| [Releases](https://github.com/TonyEight/rancune/releases) | les versions marquantes, à télécharger |
 
 ## Modifier le jeu
 
@@ -104,6 +105,10 @@ npm test           # règles, récit, sauvegarde, page livrée, documentation
 ```
 
 `index.html` est un fichier produit : une modification faite directement dedans disparaît à l'assemblage suivant. Les tests dans un navigateur et les robots sont décrits dans [Tests et livraison](docs/LIVRAISON.md).
+
+## Contribuer
+
+Un défaut, une idée ou une correction : les étapes sont dans [Contribuer](.github/CONTRIBUTING.md). Une faille de sécurité se signale en privé, selon la [politique de sécurité](.github/SECURITY.md).
 
 ## Licence
 

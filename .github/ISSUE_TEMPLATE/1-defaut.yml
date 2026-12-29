@@ -1,0 +1,52 @@
+name: Signaler un défaut
+description: Quelque chose ne marche pas comme prévu dans le jeu.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ?
+      description: Ce que tu as vu, et ce que tu attendais. Une capture aide beaucoup.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: |
+        1. Nuit 2, le tunnel, niveau Veille
+        2. Percer la porte du Battant
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version du jeu
+      description: Elle est affichée dans les réglages.
+      placeholder: 4.5.5
+    validations:
+      required: true
+  - type: dropdown
+    id: hand
+    attributes:
+      label: Façon de jouer
+      options:
+        - Au pouce
+        - À la souris
+        - Au clavier
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Appareil et navigateur
+      placeholder: Pixel 9, Chrome 143
+    validations:
+      required: true
+  - type: textarea
+    id: save
+    attributes:
+      label: Texte de sauvegarde
+      description: Facultatif. Réglages, "Sauvegarde", "Copier le texte". Il contient ta partie et tes réglages.
+      render: text

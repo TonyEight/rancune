@@ -1,0 +1,17 @@
+name: Proposer une idée
+description: Une envie, un réglage, un moment à améliorer.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: À quel moment du jeu ?
+      description: Ce que tu faisais, et ce qui t'a manqué ou gêné.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qu'est-ce que tu proposes ?
+    validations:
+      required: true

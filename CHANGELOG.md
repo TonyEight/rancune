@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.5.5, un dépôt mieux présenté
+
+### Évolutions
+
+- Des modèles pour signaler un défaut, proposer une idée ou une modification, avec un guide de contribution et une politique de sécurité.
+- GitHub reconnaît le langage du jeu : les fichiers assemblés ne comptent plus. La description et les mots-clés du projet sont à jour.
+
 ## 29/12/2026 - Version 4.5.4, un son remixé
 
 ### Évolutions

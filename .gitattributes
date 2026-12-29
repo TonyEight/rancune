@@ -1,2 +1,11 @@
-# Auto detect text files and perform LF normalization
+# Text files keep the same line ends everywhere
 * text=auto
+
+# Written by a tool: folded in reviews and left out of the languages of the repository
+index.html linguist-generated
+docs/SCRIPT.md linguist-generated
+src/js/lettering.js linguist-generated
+package-lock.json linguist-generated
+
+# Models, matters and simulations
+*.bin binary

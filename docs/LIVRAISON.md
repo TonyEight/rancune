@@ -47,5 +47,5 @@ Ouvert comme un simple fichier, le jeu ne demande rien à personne, ne s'install
 2. `npm run build`, puis les trois suites de tests. Les robots aussi si une règle ou un nombre a changé.
 3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone. Si le dessin a changé, refaire l'art book et les images du README (`node tools/artbook.mjs`, une à deux minutes), puis regarder chaque planche.
 4. Faire le commit et envoyer `main`.
-5. Poser l'étiquette du numéro (`v` puis le numéro) et créer la release GitHub avec le texte du journal.
+5. Pour une version majeure ou une étape marquante, créer la release sur le site de GitHub : étiquette `v` puis le numéro, posée sur le commit de cette version, titre et texte du journal. Une version rattrapée après coup ne prend pas le badge "Latest". Les autres versions restent dans le journal.
 6. Attendre que le site se mette à jour ([Mise en ligne](MISE_EN_LIGNE.md)), puis vérifier le numéro affiché dans les réglages.

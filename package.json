@@ -1,10 +1,36 @@
 {
   "name": "rancune",
-  "version": "4.5.4",
+  "version": "4.5.5",
   "major": 4,
-  "description": "R4NCūN3 : jeu de tir vertical et de rôle sauvegardé, dans un manga gravé où les étoiles meurent et tombent",
+  "description": "Jeu de tir et de rôle dans une seule page web, dessiné en direct comme un manga gravé. Cinq étoiles à arrêter, dix fins et une survie à quatre pilotes.",
+  "keywords": [
+    "game",
+    "browser-game",
+    "html5-game",
+    "shoot-em-up",
+    "shmup",
+    "rpg",
+    "manga",
+    "javascript",
+    "vanilla-js",
+    "webgl",
+    "webgl2",
+    "web-audio",
+    "procedural-audio",
+    "pwa",
+    "offline-first",
+    "single-file",
+    "accessibility",
+    "french"
+  ],
   "private": true,
   "license": "GPL-3.0-only",
+  "homepage": "https://github.com/TonyEight/rancune#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TonyEight/rancune.git"
+  },
+  "bugs": "https://github.com/TonyEight/rancune/issues",
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath hooks || exit 0",
