@@ -57,7 +57,7 @@ test("every band plays the same melodies, with its own drums, bass and voice", (
         for (const [note, force, , to] of layer.notes.flat().filter(Boolean))
           assert.ok(Number.isFinite(note) && force > 0 && (to === null || to === undefined || Number.isFinite(to)), `${name}, ${style}`);
       }
-      assert.ok(writeOut(name, style).parts[0].bars[0].some((l) => l.sound === "sub"));
+      assert.ok(writeOut(name, style).parts[0].bars[0].some((l) => l.sound === band.deep));
     }
   }
 });

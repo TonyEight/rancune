@@ -2,6 +2,17 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 29/12/2026 - Version 4.5.3, reggae et soca
+
+### Évolutions
+
+- **Deux orchestres de plus** : Reggae, avec basse ronde et mélodica, et Soca, avec steel pan et rythme de carnaval. Les mélodies restent les mêmes.
+
+### Corrections
+
+- **Des caisses claires accordées** : dans les versions Shatta Bouyon et Drill, elles sonnent maintenant dans le ton de la musique, avec plus de corps.
+- **Des basses qui s'entendent** : elles montent d'une octave là où un téléphone ne rendait presque rien, et leur note est plus nette.
+
 ## 29/12/2026 - Version 4.5.2, la mémoire des survies
 
 ### Évolutions

@@ -351,7 +351,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
               h("span", {}, strong(l.name), h("small", { text: l.text })),
             ),
           ),
-          h("p.note", { text: "Les mêmes mélodies, trois orchestres. Le changement s'entend aussitôt." }),
+          h("p.note", { text: "Les mêmes mélodies, cinq orchestres. Le changement s'entend aussitôt." }),
         ),
         h("h3", { text: "Son, image et toucher" }),
         mix("Volume de la musique", "music", () => audio.mix()),

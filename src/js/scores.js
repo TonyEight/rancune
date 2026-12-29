@@ -399,10 +399,23 @@ const degree = (c) => (c === "." ? null : c >= "a" ? c.charCodeAt(0) - 123 : Num
 const HITS = { X: [1, 1], x: [1, 0.5], r: [2, 0.5], R: [3, 0.6] };
 
 /** Sounds recorded an octave under the melodies. */
-const DEEP = new Set(["bow", "stab", "keys"]);
+const DEEP = new Set(["bow", "stab", "keys", "reed", "pan"]);
 
 /** Longest note of the voices that can hold one, in steps. */
-const HELD = { bow: 8, stab: 3 };
+const HELD = { bow: 8, stab: 3, reed: 8 };
+
+/**
+ * Same note, in the octave where a small speaker still gives the bass: 49 to 92 Hz.
+ * @param {number} n semitones from D
+ */
+const warm = (n) => ((((n + 7) % 12) + 12) % 12) - 7;
+
+/**
+ * Third of the chord on a root: the one that the scale holds, or the minor one.
+ * @param {number} root
+ * @param {number[]} scale
+ */
+const third = (root, scale) => (scale.includes((((root + 4) % 12) + 12) % 12) ? 4 : 3);
 
 /**
  * Writes a theme out in full: parts, bars, then layers. Each layer is a sound with, for each of the sixteen steps,
@@ -445,17 +458,17 @@ export function writeOut(name, style = "first") {
       const slide = (line) => {
         const signs = steps(line);
         layers.push({
-          sound: "sub",
+          sound: band.deep,
           gain: slow || quiet ? 0.36 : 0.5,
           from: 0,
           life: 0,
           notes: signs.map((c, k) => {
             if (degree(c) === null || Number.isNaN(degree(c))) return null;
             const next = signs.findIndex((s, j) => j > k && degree(s) !== null);
-            const to = { "^": 12, _: -12 }[signs[next]] ?? null;
+            const to = { "^": 12, _: -7 }[signs[next]] ?? null;
             const after = signs.findIndex((s, j) => j > k && s !== "." && s !== "^" && s !== "_");
             const span = Math.min(to ? 12 : band.held, (after < 0 ? 16 : after) - k) * long * 0.96;
-            const from = tone(degree(c)) + root;
+            const from = tone(degree(c)) + warm(root);
             return [[from, 1, span, to && from + to, 0, to && (next - k) * long]];
           }),
         });
@@ -475,6 +488,19 @@ export function writeOut(name, style = "first") {
           }),
         });
       }
+      const struck = band?.chop?.bars[slow && !quiet ? "s" : groove];
+      if (struck)
+        layers.push({
+          sound: band.chop.sound,
+          gain: band.chop.gain,
+          from: 0,
+          life: 0,
+          notes: steps(struck[i % struck.length]).map((c) => {
+            if (c === ".") return null;
+            const base = warm(root) + 12;
+            return [base, base + third(root, scale), base + 7].map((n) => [n, c === "X" ? 1 : 0.5, long * 1.6]);
+          }),
+        });
       const lines = band ? band.bass : BASS[p.beat];
       const low = (band && slow && !quiet && lines.s) || (lines[groove] ?? lines.d);
       if (band) slide(low[i % low.length]);

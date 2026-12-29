@@ -385,7 +385,7 @@ Trois réglages fins s'ajoutent à n'importe quel niveau : vitesse des tirs, nom
 
 ## La musique
 
-Réglages, puis "Musique" : la version originale, Shatta Bouyon ou Drill. Les mélodies sont les mêmes, l'orchestre change aussitôt, même pendant une pause.
+Réglages, puis "Musique" : la version originale, Shatta Bouyon, Drill, Reggae ou Soca. Les mélodies sont les mêmes, l'orchestre change aussitôt, même pendant une pause.
 
 ## Ma partie
 
