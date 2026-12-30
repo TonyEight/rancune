@@ -40,7 +40,7 @@ in vec3 vAt,vWorld,vNormal,vRaw;in vec2 vShade,vSkin;in float vKind;
 uniform sampler2DArray uSkins,uMatters,uHides,uReliefs;uniform mat4 uModel;
 uniform vec3 uCloth,uLacquer,uEye,uTint,uStain,uSky,uTop,uLow,uCloud,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
-uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear,uMatter,uSkin,uHide,uBleach,uFog,uLite;
+uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear,uMatter,uSkin,uHide,uBleach,uLimb,uFog,uLite;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 /* How much each matter gives back: bone, porcelain, copper, rust, metal, cloth, glass, concrete. */
 const float GLOSS[8]=float[](.30,.90,.62,.16,.85,.04,1.,.45);
@@ -73,14 +73,14 @@ void main(){
     gloss=GLOSS[int(layer+.5)]*(1.-.7*t.b);rough=t.r;
   }
   vec3 v=normalize(uEye-vWorld),mirror=reflect(-v,n);
-  float facing=max(dot(n,v),0.),rim=pow(1.-facing,3.);
-  vec3 l=uKeyLight*pow(max(dot(n,uKeyWay),0.),1.5)*1.15+uFillLight*max(dot(n,uFillWay),0.),hot=vec3(0.);
+  float facing=max(dot(n,v),0.),rim=pow(1.-facing,3.),fine_=max(step(0.,uSkin),uLimb),raw=dot(n,uKeyWay);
+  vec3 l=mix(uKeyLight*pow(max(raw,0.),1.5)*1.15,mix(uKeyLight,vec3(dot(uKeyLight,vec3(.33))),.35)*pow(clamp(raw*.80+.20,0.,1.),1.6)*1.9,fine_)+uFillLight*max(dot(n,uFillWay),0.),hot=vec3(0.);
   float sharp=mix(9.,80.,gloss);
   for(int i=0;i<4;i++){if(uLamp[i].w<=0.)continue;vec3 d=uLamp[i].xyz-vWorld;float k=dot(d,d);vec3 to=normalize(d),lamp=uLampLight[i]*uLamp[i].w/(1.+k*.35);l+=lamp*max(dot(n,to)*.8+.2,0.);hot+=lamp*pow(max(dot(mirror,to),0.),sharp)*gloss;}
   l+=uSky*(.30+.35*n.y);
   /* The ships keep a cold light of their own: black glass would drown in the colour of the place. */
-  if(uSkin>=0.){l=mix(l,dot(l,vec3(.33))*vec3(.92,1.18,1.42),.62)*1.35;hot=mix(hot,dot(hot,vec3(.33))*vec3(.85,1.12,1.38),.75)*1.25;}
-  hot+=uKeyLight*pow(max(dot(mirror,uKeyWay),0.),sharp)*(.15+2.6*gloss*gloss);
+  if(uSkin>=0.){l=mix(l,dot(l,vec3(.33))*vec3(.95,1.10,1.25),.42)*1.25;hot=mix(hot,dot(hot,vec3(.33))*vec3(.85,1.12,1.38),.75)*1.25;}
+  hot+=uKeyLight*pow(max(dot(mirror,uKeyWay),0.),sharp)*(.15+2.6*gloss*gloss)+fine_*uKeyLight*pow(max(dot(mirror,uKeyWay),0.),14.)*gloss*.35;
   /* The sky of the place, seen in whatever shines: dark above, glowing at the horizon, banks of clouds between. */
   if(uLite<.5){float up=mirror.y*.75+mirror.z*.35+(rough-.5)*.25;vec3 sky=mix(uLow*1.1,uTop*1.6,smoothstep(-.35,.75,up))+uCloud*1.2*smoothstep(.50,.62,N(mirror.xy*.42+vAt.xy*.05+uSeed*.1).r);
     if(uSkin>=0.)sky=mix(sky,dot(sky,vec3(.33))*vec3(.55,.95,1.45),.85)*.8;
@@ -88,8 +88,8 @@ void main(){
     float strip=smoothstep(.10,.02,abs(mirror.x+.34+.16*mirror.y))*.9+smoothstep(.05,.01,abs(mirror.x-.42+.10*mirror.y))*.55;
     hot+=sky*gloss*(.05+.95*pow(1.-facing,2.2)+.10*gloss)+(uKeyLight*.85+uRim*.5)*strip*gloss*gloss*(.45+.55*rough)*(uSkin>=0.?vec3(.9,1.5,2.2):vec3(1.));}
   else hot+=uSky*gloss*(.2+rim);
-  vec3 c=base*(l*(.25+.75*ao)*1.75+uSky*.45*(.3+.7*ao)+.05)+hot*(.25+.75*ao)*mix(vec3(1.),base*2.2+.25,.35)+uRim*smoothstep(.10,.40,rim)*(.35+.65*ao)*(uSkin>=0.?2.6:1.);
-  c+=uGlow*vShade.y*(uSkin>=0.?3.4:2.2)+(uRim*.55+uKeyLight*.12)*ridge_*(.3+.7*ao);
+  vec3 c=base*(l*(.25+.75*ao)*1.75+uSky*.45*(.3+.7*ao)+.05)+hot*(.25+.75*ao)*mix(vec3(1.),base*2.2+.25,.35)+uRim*mix(smoothstep(.10,.40,rim),rim*.9,fine_)*(.35+.65*ao)*(uSkin>=0.?1.5:1.);
+  c+=uGlow*vShade.y*(uSkin>=0.?3.4:2.2)+(uRim*.55+uKeyLight*.12)*ridge_*(.3+.7*ao)*(1.-.72*fine_);
   if(uWear>0.||uStone>0.){
     float rift=ridge(q.xy*1.3+q.z);
     /* Wounds: black cracks that widen as life goes, with the fire of the body at the bottom of them, and soot around. */
@@ -101,12 +101,14 @@ void main(){
   c=mix(c,uLow*.55,uFog);
   color=vec4(c*uGhost,uGhost);
   /* Shape kept apart for the pen: direction of the surface, distance, presence. */
-  vec3 s=normalize(vNormal);form=vec4(s.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),1.-step(.01,uFog));
+  vec3 s=normalize(vNormal);form=vec4(s.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),(1.-step(.01,uFog))*mix(1.,.86,fine_));
 }`,
 };
 
 /** The star and its eye, reused by the sky, the boss and the strike of the Medusa. */
 const STAR = `
+/* Relief of the crust: height, then two stains to break its colour. */
+vec4 crust(vec2 m){vec4 a=N(m*.9),b=N(m*2.6+.2);float cell_=ridge(m*1.15+.4);return vec4(clamp(a.r*.45+b.g*.22+(1.-pow(cell_,3.))*.42,0.,1.),b.r,a.g,0.);}
 vec4 star(vec2 p,float seed,float time,float reach,float hot,float open,vec2 look,float pupil,float tint){
   float r=length(p)+1e-5,a=atan(p.y,p.x)/TAU;
   float w=N(vec2(a+seed,r*.06)).r-.5,tt=a+.05*w*clamp(r-1.,0.,3.)+.018*log(r);
@@ -116,16 +118,23 @@ vec4 star(vec2 p,float seed,float time,float reach,float hot,float open,vec2 loo
   float cor=(exp(-d/len)*(.10+1.6*fil)+1.5*exp(-d/.022)+.22*exp(-d/.35))*smoothstep(.985,1.004,r)*hot;
   vec3 c=hue(tint,cor*1.35);
   float inside=1.-smoothstep(.975,.99,r);
-  vec2 s=p*.23+seed;
-  float crack_=pow(smoothstep(.80,1.,ridge(s)),2.),rimlight=pow(smoothstep(.72,1.,r),3.);
-  c+=hue(tint,(crack_*.55*(.35+.65*smoothstep(.2,1.,r))+.55*rimlight)*inside*hot);
-  #ifdef CRUST
-  /* A ball of cooled crust: cells that turn with it, plates in relief, embers in the joints. */
-  if(r<1.){float z=sqrt(max(1.-r*r,0.));vec3 b=vec3(p,z);vec2 m=vec2(atan(b.x,b.z)/TAU*2.+time*.008,p.y*.42);vec3 k=texture(uMatters,vec3(m,uCrust)).rgb,k2=texture(uMatters,vec3(m+vec2(-.012,.014),uCrust)).rgb;
-    float slope=clamp((k.g-k2.g)*3.5+.5,0.,1.4),lit=pow(max(dot(b,normalize(vec3(-.55,.62,.55))),0.),1.2);
-    vec3 skin=(uSkinTone*(.25+.9*k.r)*(.10+1.5*lit*slope)+hue(tint,.05+.30*pow(1.-z,2.)*k.r));
-    skin+=hue(tint,(smoothstep(.40,.12,k.g)*.75+k.b*.25)*(.25+.75*pow(1.-z,1.5))*hot);c+=skin*inside*uCrusted;}
-  #endif
+  if(r<1.){
+    /* A ball of cooled crust that turns: real relief, light that goes round it, embers in the joints. */
+    float z=sqrt(max(1.-r*r,0.));vec3 b=vec3(p,z);vec2 m=vec2(atan(b.x,b.z)/TAU*2.+time*.008+seed,asin(clamp(p.y,-1.,1.))*.32);
+    vec3 rock=vec3(.085,.075,.080)+hue(tint,.035);vec4 q=crust(m),qx=crust(m+vec2(.010,0.)),qy=crust(m+vec2(0.,.010));float wax=.35,own=0.;
+    #ifdef CRUST
+    if(uCrusted>.5){vec3 k=texture(uMatters,vec3(m,uCrust)).rgb;float kx=texture(uMatters,vec3(m+vec2(.010,0.),uCrust)).g,ky=texture(uMatters,vec3(m+vec2(0.,.010),uCrust)).g;
+      q.x=q.x*.35+k.g*.65;qx.x=qx.x*.35+kx*.65;qy.x=qy.x*.35+ky*.65;rock=uSkinTone*(.30+.95*k.r);wax=.25+.5*k.r;own=k.b;}
+    #endif
+    vec3 nb=normalize(b+(vec3(1.,0.,-b.x)*(q.x-qx.x)+vec3(0.,1.,-b.y)*(q.x-qy.x))*3.4),way=normalize(vec3(-.50,.62,.60));
+    float raw=dot(nb,way),lit=pow(clamp((raw+.22)/1.22,0.,1.),1.6),hole=smoothstep(.18,.55,q.x),edge_=pow(1.-z,2.2);
+    vec3 skin=rock*(.10+2.3*lit)*(.30+.70*hole)*(.8+.4*q.y);
+    skin+=vec3(.9,.86,.80)*pow(max(dot(nb,normalize(way+vec3(0.,0.,1.))),0.),26.)*wax*.55*hole;
+    /* The corona lights the ball from behind, all the way round. */
+    skin+=hue(tint,(.10+1.15*max(dot(nb.xy,p),0.))*edge_*(.35+.65*hole)*min(hot,1.3));
+    float joint=smoothstep(.40,.14,q.x)*(.45+.9*q.z)+own*.22+pow(smoothstep(.84,1.,ridge(p*.23+seed)),2.)*.9;
+    skin+=hue(tint,joint*(.40+.75*edge_)*hot);c+=skin*inside;
+  }
   if(r<1.&&open>-.5){
     vec2 e=p/.70;float ax=abs(e.x),wob=(N(e*.14+seed).b-.5)*.05,o=max(open,0.);
     float up=.50*o*max(1.-pow(ax,2.1),0.)*1.25+wob*o,low=-.40*o*max(1.-pow(ax,1.7),0.)+wob*o;
@@ -137,7 +146,11 @@ vec4 star(vec2 p,float seed,float time,float reach,float hot,float open,vec2 loo
     ir+=1.5*exp(-(pow((i.x+.13)/.035,2.)+pow((i.y-.13)/.05,2.)));
     float vein=pow(smoothstep(.86,1.,ridge(e*vec2(.30,.42)+seed)),1.5);
     float scl=(.21-.13*vein)*(1.-smoothstep(.45,1.,ax))*step(R*.97,ri),shade=smoothstep(0.,.22,up-e.y)*.75+.25;
-    vec3 eye=bone((ir*.52+scl*.62)*shade)*vec3(.95,.98,1.05);
+    float fib2=N(vec2(ta*9.,ri*.35+seed)).a,deep_=smoothstep(R,pupil,ri);
+    vec3 iris=mix(bone(1.),hue(tint,1.)*1.15+.10,.50)*ir*(.62+.75*fib2)*(.75+.5*deep_);
+    vec3 white=mix(vec3(.80,.76,.72),vec3(.62,.20,.16),vein*.75+.35*smoothstep(.45,1.,ax))*scl*3.1*sqrt(max(1.-dot(e,e)*.75,0.));
+    vec3 eye=(iris*.60+white*.62)*shade*shade+vec3(1.2)*smoothstep(.075,.055,length((i-vec2(-.13,.13))*vec2(1.,.8)))*shade+vec3(.35)*smoothstep(.045,.02,length(i-vec2(.15,-.12)))
+      +vec3(.55,.5,.5)*smoothstep(.030,.008,abs(e.y-low-.022))*step(ax,.85)*.5;
     float lid=.20*exp(-max(low-e.y,0.)/.03)*step(e.y,low)*step(ax,.92)+.13*exp(-pow((e.y-up*1.35-.06)/.025,2.))*(1.-ax*ax)*step(ax,.95);
     float shut=(1.-smoothstep(0.,.06,o))*exp(-pow((e.y+.10*(1.-ax*ax))/.018,2.))*step(ax,.95)*.5;
     c=c*(1.-m)+eye*m+hue(tint,(lid+shut)*(.4+.9*N(e*.5).b))*hot;
@@ -539,7 +552,7 @@ void main(){
   if(flesh>0.){float deep=0.;for(int i=0;i<4;i++){float a=float(i)*TAU/8.;vec2 d=vec2(cos(a),sin(a))*one;vec4 g=texture(uForm,uv+d),l=texture(uForm,uv-d);deep=max(deep,smoothstep(.030,.070,abs(g.z+l.z-2.*f.z))*step(.7,min(g.a,l.a)));}fold=mix(fold,max(deep,fold*.30),flesh);}
   /* Painted first, then inked. The paint keeps its colour in the dark: only the pen is black. */
   float M=max(c.r,max(c.g,c.b)),g0=dot(c,vec3(.32,.5,.18));vec3 paint=max(mix(vec3(g0),c,1.16),0.);
-  float steps=mix(6.,9.,body),q0=M*steps,q1=(floor(q0)+smoothstep(.25,.75,fract(q0)))/steps;paint*=mix(1.,q1/(M+.001),mix(.40,.16,body));
+  float steps=mix(6.,9.,body),q0=M*steps,q1=(floor(q0)+smoothstep(.25,.75,fract(q0)))/steps;paint*=mix(1.,q1/(M+.001),mix(.40,.16,body)*(1.-max(flesh,uFocus)));
   /* The scenery steps back: less light, less colour, cold shadows. What can be hit stays in front. */
   float rear=(1.-body)*uRear;paint=mix(paint,max(mix(vec3(g0),paint,1.14),0.)*(.46+.62*smoothstep(.10,.75,M))+vec3(.004,.008,.020)*(1.-M),rear);
   float paper=N(px/uPitch*.021).a*.6+N(px/uPitch*.0061+.3).g*.4;paint*=mix(.95+.10*paper,.97+.06*paper,flesh);paint=mix(paint,paint*paint*(3.-2.*paint),.45);
@@ -547,8 +560,8 @@ void main(){
   float v=hatch(px,k,pitch,mix(.9,1.15,step(.5,body)),uBoil);
   float cross_=hatch(px+31.,clamp(k*1.5,0.,1.),pitch*1.02,-.55,uBoil+3.);v=mix(v,min(v,cross_),smoothstep(.40,.05,k)*.7);
   /* On a body the hatching only closes the shadows: the matter speaks everywhere else. */
-  float pen_=(1.-v)*mix(.34,.50*smoothstep(.42,.10,k),body)*(1.-.75*uFocus*(1.-body));pen_*=mix(1.,.62*smoothstep(.62,.22,k),flesh);
-  pen_=max(pen_,fold*mix(.62,1.,flesh)*(1.-.35*smoothstep(.8,1.,L)));pen_=max(pen_,halo*.94);
+  float pen_=(1.-v)*mix(.15,.50*smoothstep(.42,.10,k),body)*(1.-.75*uFocus*(1.-body));pen_*=(1.-flesh)*(1.-.9*uFocus);
+  pen_=max(pen_,fold*mix(.62,.22,flesh)*(1.-.75*uFocus)*(1.-.35*smoothstep(.8,1.,L)));pen_=max(pen_,halo*mix(.94,.45,uFocus));
   vec3 o=mix(paint,INK,pen_);
   /* The place turns over: walls that close, water that rises, light that goes out. */
   if(uWalls+uFlood+uDark>0.){vec2 q=mat2(uField.xy,uField.zw)*(vUv-uFieldAt);float n=N(q*.045+uTime*.004).g-.5;

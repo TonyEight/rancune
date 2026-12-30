@@ -128,6 +128,10 @@ export function createAnatomy(d, stage, { tints, crusts }) {
       {
         ...look,
         ...flesh,
+        // The colours that Blender engraved on it, except on the night of ashes.
+        dye: [1, 1, 1],
+        bleach: d.tint === HUE.bone ? 1 : 0,
+        limb: 1,
         glow: flesh.glow.map((v) => v * hot),
         wear: look.wear,
         skin: -1,

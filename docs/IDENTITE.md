@@ -90,7 +90,8 @@ Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir
 
 ### Les matières
 
-- **La peau** : un grain fin, plus marqué avec l'âge, presque absent chez l'enfant. Un aplat clair, puis des ombres franches et vraies : celle du nez sur la joue, d'une mèche sur le front, d'une paire de lunettes sur la tempe. Un peu de rouge aux joues et au nez, des cernes, des rides selon l'âge.
+- **La peau** : elle laisse passer la lumière, comme une vraie peau. Les ombres sont douces et tièdes à leur bord, les pores et les reflets se voient de près, plus marqués avec l'âge et presque absents chez l'enfant. L'encre n'y pose que les émotions.
+- **Les étoiles, leurs membres et les vaisseaux** suivent la même règle : une lumière douce, un relief réel, presque pas de traits. L'encre reste aux tirs, aux contours et aux impacts.
 - **Les cheveux** : des brins dans le sens où ils poussent ou tombent, avec un reflet cassé.
 - **Les vêtements** : une trame tissée, et deux rangs de points le long des bordures.
 - **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel.

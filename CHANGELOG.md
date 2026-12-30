@@ -9,13 +9,15 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 - **Des ennemis, des vaisseaux et une ville resculptés** dans Blender : os, bronze, porcelaine, tissu, façades avec balcons, tuyaux et linge. Les silhouettes et les règles ne changent pas.
 - **Une légende en cinq images** ouvre l'histoire : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix.
 - **Un fil plus facile à suivre** : chaque nuit rappelle la veille et présente l'étoile qui monte, chaque lieu dit où tu es et pourquoi tu y vas, et la carte redit ce que tu viens d'apprendre.
-- Les visages ont un grain de peau, des cheveux en brins et des vêtements tissés. Les traits sont les mêmes.
+- **Des visages réalistes** : une peau qui laisse passer la lumière, des ombres douces, des pores, des cheveux éclairés par mèches. Les traits, les couleurs de peau et les marques sont les mêmes.
+- Chaque étoile est une vraie boule de matière en relief, avec un oeil qui prend sa couleur. Le vaisseau et les membres des étoiles ont une lumière plus douce et moins de traits d'encre.
 - Les débuts des nuits 2 à 5 s'enchaînent sans saut.
 - Le README raconte d'abord l'histoire, puis une nuit pas à pas. Le lore explique les étoiles et le pacte. L'art book gagne deux planches : la légende et les matières de près.
 - La page passe de 4,8 à 7 Mo, avec une limite relevée à 7,5 Mo par le propriétaire.
 
 ### Corrections
 
+- Les membres des étoiles étaient dessinés en gris : ils retrouvent leurs couleurs.
 - Les tests dans un navigateur ferment leurs pages après chaque parcours : ils remplissaient la mémoire de la machine.
 
 ## 30/12/2026 - Version 4.5.7, la fin reste à découvrir
