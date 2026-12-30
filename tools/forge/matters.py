@@ -1,8 +1,9 @@
-"""Eight matters computed in Blender, each on a tile that repeats without a seam.
+"""Ten matters computed in Blender, each on a tile that repeats without a seam.
 
 In a tile: red is the tone of the paint, green the height, blue how much time has changed it (rust that ran,
 copper that turned green, bare bone). The game lights them, colours them and breaks them.
-Usage: python tools/forge/matters.py <folder>
+Skin and strands are for people: the pores of a face, and hair combed along the height of the tile.
+Usage: python tools/forge/matters.py <folder> [name...]
 """
 import os
 import sys
@@ -12,7 +13,7 @@ import bpy
 SIDE = 256
 
 #: In the order of the layers in the game: see MATTER in src/js/render.js.
-MATTERS = ["bone", "porcelain", "copper", "rust", "metal", "cloth", "glass", "concrete"]
+MATTERS = ["bone", "porcelain", "copper", "rust", "metal", "cloth", "glass", "concrete", "skin", "strands"]
 
 
 class Board:
@@ -162,7 +163,25 @@ def concrete(b):
     return b.mix(tone, b.m("MULTIPLY", tone, 1.25), bare), b.m("MULTIPLY", b.m("ADD", b.m("MULTIPLY", grit, 0.35), b.mix(0.6, 0.2, bare)), seam), b.m("MULTIPLY", run, 1.0)
 
 
-def main(out):
+def skin(b):
+    # Pores between the plates of the skin, finer plates inside them, then a tone that is never even.
+    plates, small = b.step(b.cells(34, seed=1.0), 0.0, 0.055), b.step(b.cells(62, 74, seed=5.0), 0.0, 0.050)
+    pore = b.step(b.cells(30, seed=9.0, feature="F1"), 0.05, 0.26)
+    soft = b.noise(5, detail=6, rough=0.6, seed=3)
+    height = b.m("MULTIPLY", b.m("ADD", b.m("MULTIPLY", plates, 0.45), b.m("MULTIPLY", small, 0.35)), b.mix(0.15, 1.0, pore))
+    return b.m("ADD", b.m("MULTIPLY", soft, 0.7), b.m("MULTIPLY", pore, 0.3)), b.m("ADD", height, b.m("MULTIPLY", soft, 0.2)), b.step(b.noise(9, detail=5, seed=11), 0.55, 0.75)
+
+
+def strands(b):
+    # Hair by hair, then by locks: each lock is a little higher than the next one.
+    hair, fine = b.noise(64, 1.1, 2, 0.5, 2), b.noise(110, 2.2, 2, 0.6, 7)
+    lock = b.noise(13, 0.9, 3, 0.5, 4)
+    stray = b.step(b.noise(38, 3.0, 2, 0.5, 13), 0.62, 0.68)
+    height = b.m("ADD", b.m("MULTIPLY", b.step(hair, 0.30, 0.70), 0.55), b.m("MULTIPLY", b.step(lock, 0.30, 0.70), 0.45))
+    return b.m("ADD", b.m("MULTIPLY", b.step(b.m("ADD", b.m("MULTIPLY", hair, 0.6), b.m("MULTIPLY", fine, 0.4)), 0.32, 0.68), 0.8), b.m("MULTIPLY", stray, 0.2)), height, b.step(lock, 0.28, 0.72)
+
+
+def main(out, names):
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -178,7 +197,7 @@ def main(out):
     bpy.ops.object.camera_add(location=(0, 0, 1))
     s.camera = bpy.context.object
     s.camera.data.type, s.camera.data.ortho_scale = "ORTHO", 1
-    for name in MATTERS:
+    for name in names or MATTERS:
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         mat.node_tree.nodes.clear()
@@ -198,4 +217,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(os.path.abspath(sys.argv[1]))
+    main(os.path.abspath(sys.argv[1]), sys.argv[2:])

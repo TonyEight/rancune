@@ -145,7 +145,15 @@ const SCENES = {
 };
 
 /** Bodies that have no paint of their own: bone, with the light of ashes. */
-const GREY = { hue: HUE.bone, matter: MATTER.bone, tint: [0.8, 0.76, 0.68], stain: [0.42, 0.38, 0.36], ...GLOWS[HUE.bone] };
+const GREY = {
+  dye: [1, 1, 1],
+  bleach: 1,
+  hue: HUE.bone,
+  matter: MATTER.bone,
+  tint: [0.8, 0.76, 0.68],
+  stain: [0.42, 0.38, 0.36],
+  ...GLOWS[HUE.bone],
+};
 
 /** Size of the ship during a fight. Only its heart can be hit: a smaller hull hides less and costs nothing. */
 const HULL = 0.97;
@@ -1244,6 +1252,8 @@ export function createDirector(stage, taste) {
       seed: f.id * 0.137,
       tint: coat.tint,
       stain: coat.stain,
+      dye: coat.dye,
+      bleach: coat.bleach,
       matter: coat.matter ?? MATTER.bone,
       glow: own.glow.map((v) => v * heat),
       rim: own.rim,
@@ -1440,7 +1450,7 @@ export function createDirector(stage, taste) {
         ...look,
         glow: [1.7, 1.55, 1.3],
         rim: [0.8, 0.74, 0.62],
-        flash: 0.12,
+        flash: 0.03,
       });
       // A slow ring says "take me", where a shot says "avoid me".
       const k = (f.t * 0.7) % 1;
@@ -1546,9 +1556,9 @@ export function createDirector(stage, taste) {
 
   /** Paint kept by the pieces of a body. */
   const painted = (kind) => {
-    const { tint, stain, glow, rim, matter } = (d.tint !== HUE.bone && PIGMENTS[kind]) || GREY;
+    const { tint, stain, glow, rim, matter, dye, bleach } = (d.tint !== HUE.bone && PIGMENTS[kind]) || GREY;
     const skin = { echo: SKIN.nova, watcher: SKIN.watcher }[kind];
-    return { tint: skin === undefined ? tint : [1, 1, 1], stain, glow, rim, matter: matter ?? MATTER.bone, skin: skin ?? -1 };
+    return { tint: skin === undefined ? tint : [1, 1, 1], stain, glow, rim, dye, bleach, matter: matter ?? MATTER.bone, skin: skin ?? -1 };
   };
 
   // --- One picture --------------------------------------------------------------------------------

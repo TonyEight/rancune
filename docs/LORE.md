@@ -1,9 +1,33 @@
-# Les pouvoirs obscurs
+# Lore : les étoiles, le pacte, la rancune
 
 > [!WARNING]
 > **Ce document dévoile toute l'histoire, les fins comprises.** Joue d'abord : [ouvrir le jeu](https://tonyeight.github.io/rancune/).
 
-Ce document dit d'où vient la rancune, ce qu'un pilote peut en faire, et quelle nuit chaque étoile garde. Il complète le [scénario](SCENARIO.md), qui raconte l'histoire. Les nombres sont dans `src/js/dark.js` et `src/js/skies.js`, les fiches lues dans le jeu dans `src/js/lore.js`.
+Ce document explique le monde du jeu dans l'ordre où on le découvre : ce qu'est une étoile, comment on l'arrête, ce que coûte un pacte, d'où vient la rancune et ce qu'un pilote peut en faire. Il complète le [scénario](SCENARIO.md), qui raconte l'histoire. Les nombres sont dans `src/js/dark.js` et `src/js/skies.js`, les fiches lues dans le jeu dans `src/js/lore.js`.
+
+## Les étoiles
+
+Une étoile est vivante. Elle brûle très longtemps, puis elle s'épuise et elle tombe. Quand elle touche la mer, une vague se lève et il ne reste rien de la côte.
+
+| Étoile | Qui elle est | Ce qu'on voit d'elle |
+| --- | --- | --- |
+| **Bételgeuse**, première nuit | une géante rouge, si gonflée qu'elle a touché ses propres planètes | elle bat lentement, comme un coeur trop gros |
+| **Antarès**, deuxième nuit | le coeur du Scorpion ; elle a mordu tout ce qui l'entourait | il ne lui reste que ses dards |
+| **Mira**, troisième nuit | elle s'éteint, on l'oublie, puis elle se rallume ailleurs | une lueur au large, qui n'est jamais là où on la cherche |
+| **Capella**, quatrième nuit | l'étoile de Dorn, qui a signé avec elle il y a trente ans et porte son nom | elle pèse tout le monde, et elle condamne |
+| **Algol**, cinquième nuit | deux étoiles en une : la petite a vidé la grande | un oeil qui cligne ; c'est le vaisseau d'Ilan |
+| **Véga** | la petite étoile qui a signé avec Suri | l'hydravion de secours et sa lampe |
+
+Les quatre premières sont annoncées dès le premier soir. La cinquième ne l'est pas : personne ne l'a vue se lever, et le jeu ne la nomme que devant elle. Deux autres astres viennent après, le soleil peint et Vesper. Ils ne sont pas tombés du ciel : l'un est un décor dans l'oeil d'Algol, l'autre est la haine d'Ilan contre lui-même.
+
+## Le pacte
+
+Une petite étoile encore en vie peut porter quelqu'un. Elle devient son vaisseau, et elle se fait payer d'avance. Ceux qui signent s'appellent les Veilleurs.
+
+- **Le prix se choisit.** Ilan donne un oeil, ce soir. Il a déjà donné autre chose, deux ans plus tôt, et c'est justement ce qu'il a oublié.
+- **Un pacte mange la mémoire.** Celui qui signe peut ne plus savoir qu'il a signé.
+- **Lui seul entend son étoile.** Algol ne ment jamais : elle tait ce qu'on ne lui demande pas.
+- **Il existe un autre moyen d'arrêter une étoile** : lui donner un nom entier. Elle s'arrête, tout le monde oublie la personne, et la personne disparaît. C'est ce que Dorn a fait aux quarante et un.
 
 ## La rancune
 
@@ -106,6 +130,8 @@ Une étoile garde toujours une nuit : celle où elle a commencé à mourir. Bles
 
 | Moment | Ce qui est dit |
 | --- | --- |
+| avant la première scène | ce qu'est une étoile qui tombe, ce que fait un Veilleur, ce que coûte un pacte |
+| au début de chaque nuit | qui est l'étoile qui monte, sauf la cinquième |
 | premier vol | l'oeil s'ouvre au bord de l'écran, le Murmure répond |
 | première nuit, devant Bételgeuse | une étoile peut refermer son ciel |
 | début de la deuxième nuit | l'emprise se dépense ; le Revers |

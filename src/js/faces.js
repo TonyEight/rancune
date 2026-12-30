@@ -61,7 +61,7 @@ export const FACE = {
   attributes: PLACES,
   vertex: MOVE,
   fragment: `${LIGHT}
-precision highp sampler2DShadow;
+precision highp sampler2DShadow;precision mediump sampler2DArray;uniform sampler2DArray uMatters;
 in vec3 vRest,vWorld,vNormal,vRound,vSun;in vec2 vShade;in float vKind;
 uniform vec3 uEye,uKeyWay,uKeyLight,uFillWay,uFillLight,uRimLight;uniform float uTime;
 uniform vec3 uSkin,uHair,uTips,uCloth,uTrim,uIris,uIris2,uLips,uBrowInk;
@@ -74,6 +74,10 @@ float hatch(float a,float w){float f=fwidth(a);return smoothstep(w+f*.7,w-f*.7,a
 float veil(){vec3 q=vSun*.5+.5;if(any(lessThan(q,vec3(.01)))||any(greaterThan(q,vec3(.99))))return 0.;q.x=(q.x+uSlot)*.5;q.z-=.0065;float s=0.;
   for(int i=0;i<4;i++)s+=texture(uShade,q+vec3(float(i&1)-.5,float(i>>1)-.5,0.)*vec3(.0007,.0014,0.));return 1.-s*.25;}
 void main(){
+  /* What Blender has made for people: pores on skin, hair by hair on hair, threads on clothes. Read first, where every point still counts. */
+  float layer=uHead>.5?vKind<.5&&vRest.y>.30?9.:8.:vKind>.5?9.:5.;vec2 skull_=vec2(atan(vRest.x,vRest.y+.25)*2.6,vRest.z*.55),beard=vec2(atan(vRest.x,vRest.z+.25)*2.6,vRest.y*.55),ribbon_=vec2(vShade.y*.20+floor(vRest.x*7.)*.13,(vKind-.6)*1.6);
+  vec3 grain=texture(uMatters,vec3(uHead<.5&&vKind>.585?ribbon_:layer>8.5?mix(beard,skull_,step(-.05,vRest.y)):layer<5.5?vRest.xy*3.1+vRest.z*vec2(1.3,.7):vec2(vRest.x+vRest.z*.45,vRest.y+vRest.z*.15)*3.2,layer)).rgb;
+  vec3 pores=layer>8.5&&uHead>.5?texture(uMatters,vec3(vec2(vRest.x+vRest.z*.45,vRest.y+vRest.z*.15)*3.2,8.)).rgb:grain;
   if(cut(vRest,vKind))discard;
   vec3 r=vRest,n=normalize(vNormal),v=normalize(uEye-vWorld);float way=r.x<0.?-1.:1.,x=abs(r.x),ao=vShade.x;
   vec3 e=vec3(x,r.y,r.z)-vec3(.216,.018,.405);float R=length(e);
@@ -108,12 +112,15 @@ void main(){
     /* A ribbon knows its own way: across it, and along it. */
     bool ribbon=!head&&vKind>.585;float along=(vKind-.6)/.4,across=vShade.y-.5;
     vec2 lock=head||!ribbon?vec2(r.x*2.2,r.z*.10+r.y*.12):vec2(across*.42+r.x*.35,along*.14+r.z*.05);
-    float s=N(lock).a*.6+N(lock*vec2(2.4,1.6)+.3).b*.4;if(uMarks.w>.5)s=.5+.28*sin((r.y*60.+r.x*14.)+g.r*5.)*.35+.35*(fine-.5);
-    base=mix(uHair,uTips,uMarks.w>.5?smoothstep(.52,.6,N(r.xy*.8+r.z*.3).r)*.8:smoothstep(-.1,-.75,r.y)*.9)*(.55+.95*s);if(ribbon)base*=mix(.62,1.08,smoothstep(.5,.30,abs(across)))*(.74+.26*smoothstep(0.,.3,along));shadow=base*vec3(.20,.22,.32);
+    float s=mix(N(lock).a*.6+N(lock*vec2(2.4,1.6)+.3).b*.4,.30+.42*grain.r+.12*grain.b,ribbon?.55:.92);if(uMarks.w>.5)s=.5+.28*sin((r.y*60.+r.x*14.)+g.r*5.)*.35+.35*(fine-.5);
+    base=mix(uHair,uTips,uMarks.w>.5?smoothstep(.52,.6,N(r.xy*.8+r.z*.3).r)*.8:smoothstep(-.1,-.75,r.y)*.9)*(.55+.95*s)*(uMarks.w>.5?1.:.72+.42*grain.g);if(ribbon)base*=mix(.62,1.08,smoothstep(.5,.30,abs(across)))*(.74+.26*smoothstep(0.,.3,along));shadow=base*vec3(.20,.22,.32);
     float band=dot(n,normalize(uKeyWay+v));gloss_=s;gloss=(uMarks.w>.5?.10:ribbon?.85:.35)*smoothstep(.50,.60,s*.90+g.a*.10-.10*abs(across))*(.6+.8*s);sharp=ribbon?9.:14.;add=uFillLight*pow(max(dot(n,normalize(uFillWay+v)),0.),12.)*s*.5;soft=.16;wrap=.12+.0*band;
   }else if(cloth){
-    float weave=.86+.14*sin(r.x*230.)*sin(r.y*230.);base=mix(uCloth,uTrim,abs(uPaint.z)*smoothstep(.012,.0,abs(x-.30-.10*(r.y+1.2))-.010)*step(r.y,-1.06)*step(0.,r.z));
+    float weave=.62+.62*grain.r;base=mix(uCloth,uTrim,abs(uPaint.z)*smoothstep(.012,.0,abs(x-.30-.10*(r.y+1.2))-.010)*step(r.y,-1.06)*step(0.,r.z));
     base*=weave*(.65+.6*g.g)*(1.-.25*smoothstep(.55,.75,g.b));shadow=base*vec3(.13,.14,.22);gloss=.10;sharp=9.;soft=.05;
+    /* Two rows of stitches along the trim. */
+    float hem=x-.30-.10*(r.y+1.2),sewn=max(stroke(hem-.030,.0045),stroke(hem+.030,.0045))*step(r.y,-1.06)*step(0.,r.z),dash=smoothstep(.36,.30,abs(fract((r.y+x*.8)*26.)-.5));
+    base*=1.-.35*sewn;base=mix(base,uTrim*.55+uCloth*.5,sewn*dash*.85);
     if(vShade.y>.5){base=uTrim;gloss=.9;}
   }else if(!head){base=uTrim;shadow=base*.35;gloss=1.4;sharp=40.;}
   else if(vKind>.5){
@@ -127,7 +134,7 @@ void main(){
     base=mix(base,base*vec3(1.10,.70,.64),blood*uPaint.x);
     /* Three bands, as painters see a face: golden on the brow, red in the middle, cold around the mouth. */
     base*=mix(vec3(1.),vec3(1.03,1.01,.90),smoothstep(.20,.42,r.y));base*=mix(vec3(1.),vec3(.92,.965,1.02),smoothstep(-.34,-.52,r.y)*(1.-smoothstep(-.70,-.80,r.y)));
-    float pore=N(r.xy*4.6+r.z*.7).a,mottle=N(r.xy*.9+.6).g;base*=.965+.03*pore+.035*mottle;
+    float worn_=clamp(1.-.55*uLash-.8*uChild,0.,1.),pore=N(r.xy*4.6+r.z*.7).a,mottle=N(r.xy*.9+.6).g;base*=(.93+.05*pore+.035*mottle)*mix(1.,.72+.44*pores.r,.45+.55*worn_);base=mix(base,base*vec3(1.05,.84,.78),.40*pores.b);
     /* The first hairs come out of the skin one by one. */
     float need=mix(.18,.82,clamp(roots/.095,0.,1.)),tuft=smoothstep(need,need+.12,N(vec2(r.x*7.+r.z*5.,r.y*.55)).a)*step(roots,.12)*step(-.02,roots);base=mix(base,uHair*.75,tuft*(1.-uMarks.w));
     float dots=smoothstep(.70,.78,N(r.xy*1.7+.3).a)*exp(-(pow((x-.20)/.20,2.)+pow((r.y+.13)/.10,2.)));base*=1.-.35*dots*uMarks.z;
@@ -139,7 +146,7 @@ void main(){
     base=mix(base,uLips*(lipU>.0?.72:1.06)*(.9+.2*N(vec2(x*5.,r.y*.8)).a),lips*.80);
     /* Skin shines where it is stretched: ridge and tip of the nose, cheekbones, brow, lower lip. */
     float tight=exp(-(x*x/.0012+pow((r.y+.10)/.15,2.)))+.8*exp(-(pow((x-.30)/.10,2.)+pow((r.y+.09)/.05,2.)))+.5*exp(-(x*x/.030+pow((r.y-.36)/.10,2.)));
-    gloss=(.05+.36*tight)*(.65+.6*pore)*(1.-lips)+.50*lipL*lips*smoothstep(.35,.6,N(vec2(x*5.,r.y*.8)).a);sharp=20.;
+    gloss=(.05+.42*tight)*(.25+1.15*pores.g)*(1.-lips)+.50*lipL*lips*smoothstep(.35,.6,N(vec2(x*5.,r.y*.8)).a);sharp=20.;
     /* Under the nose and under the lower lip, a drawn shadow. */
     float pit=smoothstep(1.,.35,length(vec3(x-.068,r.y+.283,r.z-.60)/vec3(.034,.024,.060)));base*=1.-.80*pit;
     base*=1.-.30*exp(-(x*x/.0075+pow((ly+.100)/.018,2.)))*step(.40,r.z);
@@ -180,7 +187,7 @@ void main(){
   }
   /* A drawn face has simple shadows: its relief is mixed with the one of an egg. */
   n=normalize(mix(n,normalize(vRound),round_));
-  float h=mix((g.b-.5)*.006,(N(r.xy*4.6+r.z*.7).a-.5)*.0011,flesh);vec3 dX=dFdx(vWorld),dY=dFdy(vWorld),r1=cross(dY,n),r2=cross(n,dX);float det=dot(dX,r1);
+  float h=hair?(grain.g-.5)*.011*(1.-step(.5,uMarks.w)):cloth?(g.b-.5)*.006+(grain.g-.5)*.0035:mix((g.b-.5)*.006,(pores.g-.5)*.011*(1.-.45*max(uLash,uChild)),flesh);vec3 dX=dFdx(vWorld),dY=dFdy(vWorld),r1=cross(dY,n),r2=cross(n,dX);float det=dot(dX,r1);
   n=normalize(abs(det)*n-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)+1e-6);
   /* Skin stays skin: it takes only a part of the colour of the light. */
   vec3 key=mix(uKeyLight,vec3(max(uKeyLight.r,max(uKeyLight.g,uKeyLight.b))*.94),.42*flesh);

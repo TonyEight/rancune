@@ -1,4 +1,5 @@
 /** Opens the game in a browser with a chosen save, and gathers everything that goes wrong. */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { newSave } from "../src/js/save.js";
@@ -22,6 +23,22 @@ const browser = await chromium.launch({
 
 /** Address of the game. */
 export const address = site.url;
+
+/** Pages opened by the journey under way: several of them go on at the same time. */
+const journey = new AsyncLocalStorage();
+
+/**
+ * Runs a journey, then closes what it has opened: thirty games left open fill the memory of a machine.
+ * @param {() => Promise<void>} act
+ */
+export async function alone(act) {
+  const opened = [];
+  try {
+    await journey.run(opened, act);
+  } finally {
+    await Promise.all(opened.map((context) => context.close().catch(() => {})));
+  }
+}
 
 /** Problems met on any page. */
 export const problems = [];
@@ -59,6 +76,7 @@ export async function open({
   friends = () => false,
 } = {}) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, ...options });
+  journey.getStore()?.push(context);
   context.setDefaultTimeout(20000);
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`exception: ${e.stack}`));

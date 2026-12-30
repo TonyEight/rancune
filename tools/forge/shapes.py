@@ -307,20 +307,26 @@ def bake(name, parts, paints, side):
     return {k: np.array(v) for k, v in corners.items()}, pictures["EMIT"], relief
 
 
-def pack(models, path):
-    """Writes the models of the game: 16 bytes per corner. See loadModels in src/js/gl.js."""
+def pack(models, path, hides=None, dressed=()):
+    """Writes the models of the game: 16 bytes per corner. See loadModels in src/js/gl.js. hides: layer of the picture of an enemy.
+    dressed: the other models that wear a picture. What faces the light is read there: the model only says which side it is on."""
     head, body = {}, b""
     for name, c in models.items():
         scale = float(np.abs(c[:, :3]).max()) * 1.0001
         raw = np.zeros(len(c), [("p", "<i2", 3), ("s", "u1", 2), ("n", "i1", 4), ("u", "<u2", 2)])
         raw["p"] = np.round(c[:, :3] / scale * 32767)
         raw["s"][:, 0], raw["s"][:, 1] = 255, np.round(np.clip(c[:, 9], 0, 1) * 255)
+        if name in dressed or hides and name in hides:
+            c = c.copy()
+            c[:, 3:5], c[:, 5] = 0, np.round(c[:, 5] * 7) / 7
         raw["n"][:, :3], raw["n"][:, 3] = np.round(c[:, 3:6] * 127), np.round(np.clip(c[:, 8], 0, 1) * 127)
         raw["u"] = np.round(np.clip(np.stack([c[:, 6], 1 - c[:, 7]], 1), 0, 1) * 65535)
         only, index = np.unique(raw, return_inverse=True)
         if len(only) > 65535:
             raise ValueError(f"{name} has too many points")
         head[name] = [round(scale, 5), len(body), len(only), len(index) // 3, 16]
+        if hides and name in hides:
+            head[name].append(hides[name])
         body += only.tobytes() + index.astype("<u2").tobytes()
         body += b"\0" * (-len(body) % 4)
     text = json.dumps(head, separators=(",", ":")).encode()

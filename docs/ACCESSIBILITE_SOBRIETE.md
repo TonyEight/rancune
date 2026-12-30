@@ -36,12 +36,12 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 ### Le budget de poids
 
-La page ne peut pas dépasser 6 Mo, contrôle fait à chaque assemblage. Le propriétaire a relevé cette limite trois fois : de 310 Ko (Heure de perm) à 4 Mo pour un jeu en 3D, à 5 Mo pour les matières et les effets fabriqués dans Blender, puis à 6 Mo pour la version 4. La version livrée pèse environ 4,7 Mo, soit 3,3 Mo transférés après compression. Les modèles voyagent rangés et compressés dans la page. Les têtes voyagent avec peu de points, et l'appareil les lisse une fois au démarrage.
+La page ne peut pas dépasser 7,5 Mo, contrôle fait à chaque assemblage. Le propriétaire a relevé cette limite plusieurs fois : de 310 Ko (Heure de perm) à 4 Mo pour un jeu en 3D, à 5 Mo pour les matières et les effets fabriqués dans Blender, à 6 Mo pour la version 4, puis à 7,5 Mo pour des corps et une ville plus réalistes. La version livrée pèse environ 7 Mo, soit 5,8 Mo transférés après compression, contre 4,8 et 3,3 Mo pour la version 4.5.7. **C'est un recul de sobriété, choisi pour le dessin.** Le jeu se télécharge une fois, puis se rejoue sans réseau.
 
 | Contenu | Poids approximatif |
 | --- | --- |
-| Modèles, vaisseaux et visages, rangés et compressés | 2,7 Mo |
-| Matières, fumée, feu et eau, en images compressées | 1,4 Mo |
+| Corps, vaisseaux et visages, rangés et compressés | 3 Mo |
+| Images : corps, murs, matières, fumée, feu et eau | 3,5 Mo |
 | Programme, récit, dessin et musique compris | 420 Ko |
 | Polices | 60 Ko |
 
@@ -54,6 +54,8 @@ La page ne peut pas dépasser 6 Mo, contrôle fait à chaque assemblage. Le prop
 - L'art book et les captures restent dans le dépôt : le joueur ne les télécharge jamais avec le jeu, à part les deux images de la fiche d'installation.
 
 ### Le coût d'une image
+
+Le coût de dessin de la version livrée n'a pas été mesuré en détail. Sur l'écran d'accueil, une machine sans carte graphique est passée de 5,5 à 4 images par seconde. Le tableau qui suit date de la version 4.
 
 Neuf scènes de combat, comparées à la version 3.8.0 sur une machine sans carte graphique. Ces chiffres comparent deux versions et ne disent rien de la fluidité sur un téléphone.
 

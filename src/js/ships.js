@@ -8,15 +8,15 @@ import { clamp, multiply, place, TAU } from "./math.js";
 import { HUE } from "./render.js";
 import { MATTER, SKIN } from "./textures.js";
 
-/** Matter and light of the limb of each star. The same ones serve on her body and on the hull that takes it. */
+/** Light of the limb of each star, on her body and on the hull that takes it. Its colours are in its own picture. */
 export const FLESH = {
-  betelgeuse: { matter: MATTER.bone, tint: [0.86, 0.72, 0.6], stain: [0.4, 0.14, 0.1], glow: [2.6, 0.7, 0.2] },
-  antares: { matter: MATTER.copper, tint: [0.72, 0.36, 0.2], stain: [0.16, 0.42, 0.34], glow: [0.5, 2.2, 1.2] },
-  mira: { matter: MATTER.porcelain, tint: [0.86, 0.9, 0.98], stain: [0.3, 0.36, 0.5], lacquer: [0.1, 0.16, 0.26], glow: [0.9, 1.5, 2.4] },
-  capella: { matter: MATTER.metal, tint: [1.05, 0.74, 0.3], stain: [0.42, 0.24, 0.1], glow: [2.6, 1.6, 0.4] },
-  algol: { matter: MATTER.glass, tint: [0.3, 0.36, 0.46], stain: [0.1, 0.1, 0.16], lacquer: [0.05, 0.07, 0.13], glow: [0.7, 1.7, 2.8] },
-  sol: { matter: MATTER.metal, tint: [1.1, 0.78, 0.28], stain: [0.5, 0.1, 0.06], glow: [2.8, 1.7, 0.5] },
-  vesper: { matter: MATTER.metal, tint: [0.8, 0.8, 0.92], stain: [0.3, 0.22, 0.46], glow: [1.6, 0.8, 2.8] },
+  betelgeuse: { glow: [2.6, 0.7, 0.2] },
+  antares: { glow: [0.5, 2.2, 1.2] },
+  mira: { glow: [0.9, 1.5, 2.4] },
+  capella: { glow: [2.6, 1.6, 0.4] },
+  algol: { glow: [0.7, 1.7, 2.8] },
+  sol: { glow: [2.8, 1.7, 0.5] },
+  vesper: { glow: [1.6, 0.8, 2.8] },
 };
 
 /** Gold of the mended bowls. */

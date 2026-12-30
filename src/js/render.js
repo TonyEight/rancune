@@ -8,9 +8,10 @@ import { airCopy } from "./airs.js";
 import { GLYPHS } from "./glyphs.js";
 import { FACE, FACE_DEPTH } from "./faces.js";
 import { loadPeople } from "./people.js";
-import { batch, glyphTexture, loadModels, shadowTarget, noiseTexture, open, program, set, target } from "./gl.js";
+import { batch, glyphTexture, loadModels, shadowTarget, noiseTexture, open, program, set, target, WHOLE } from "./gl.js";
 import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, REALM, SIGNS, SKY, WATER } from "./shaders.js";
 import { loadTextures, MATTER } from "./textures.js";
+import { POINT, towerFor, TOWERS } from "./towers.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
 
 /** Half width of the battlefield, in units of the world. */
@@ -51,6 +52,9 @@ const PLAIN = {
   /** What the body is made of, or the skin it wears when it has one. */
   matter: MATTER.bone,
   skin: -1,
+  /** Colour laid on a body that has its own picture, and how much of that picture turns grey. */
+  dye: [1, 1, 1],
+  bleach: 0,
   /** From 0 to 1: how far behind, lost in the mist. */
   fog: 0,
 };
@@ -102,30 +106,8 @@ export const restingLook = () => ({
 /** Corners of a square, for the copies of effects and signs. */
 const SQUARE = [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0];
 
-/** The thirty six corners of a box standing on the ground. */
-function box() {
-  const out = [];
-  for (const [u, v, w, s] of [
-    [0, 1, 2, 1],
-    [0, 1, 2, -1],
-    [2, 1, 0, 1],
-    [2, 1, 0, -1],
-    [0, 2, 1, 1],
-  ])
-    for (const [a, b] of [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, -1],
-      [1, 1],
-      [-1, 1],
-    ]) {
-      const p = [0, 0, 0];
-      [p[u], p[v], p[w]] = [a, b, s];
-      out.push(p[0] / 2, p[1] / 2 + 0.5, p[2] / 2);
-    }
-  return out;
-}
+/** From this distance, a tower is drawn without its railings, its chimneys and its masts. */
+const DISTANT = 105;
 
 /** Side of the picture of the shadows of one face, in points. */
 const SHADE = 1024;
@@ -168,7 +150,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
   const luck = newChance(7);
   const noise = { unit: 0, texture: noiseTexture(gl, () => chance(luck)) };
   const models = { ...loadModels(gl, modelData), ...loadModels(gl, forgeData) };
-  const { skins, matters, books, ready } = loadTextures(gl, textureData);
+  const { skins, matters, books, hides, reliefs, walls, ready } = loadTextures(gl, textureData);
   const people = loadPeople(gl, peopleData);
   people.fasten(models.josue, "josue");
   const glyphs = { unit: 6, texture: glyphTexture(gl, Object.values(GLYPHS)) };
@@ -191,16 +173,20 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
   const faceDepth = make(FACE_DEPTH);
   const empty = gl.createVertexArray();
 
-  const towers = batch(gl, box(), [4, 3], 420, gl.TRIANGLES);
+  const towers = TOWERS.map(({ points, far }) => ({
+    near: batch(gl, points, [4, 4], 160, gl.TRIANGLES, POINT),
+    far: batch(gl, far, [4, 4], 400, gl.TRIANGLES, POINT),
+  }));
   const plan = Array.from({ length: 400 }, (_, i) => {
     const [row, col] = [Math.floor(i / 16), i % 16];
-    const tall = chance(luck) ** 2.4;
+    const h = 2.5 + chance(luck) ** 2.4 * 21;
     return {
+      kind: towerFor(h, chance(luck)),
       x: (col - 7.5) * 9.5 + (chance(luck) - 0.5) * 3 + (row % 2) * 3,
       z: row * 10.5 + (chance(luck) - 0.5) * 3,
       w: 3.4 + chance(luck) * 3.6,
       d: 3.4 + chance(luck) * 3.6,
-      h: 2.5 + tall * 21,
+      h,
       seed: chance(luck) * 0.999,
       /** Windows blown out by the fight, from 0 to 7, and the lap where it happened. */
       blown: 0,
@@ -240,12 +226,12 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
     // The ink is drawn at the size of the screen, up to a limit; the light can be coarser.
     const top = Math.min(1, Math.sqrt((3.4e6 * Math.min(1, stage.quality * 1.25)) / (w * h)));
     const [W, H] = [Math.round(w * top), Math.round(h * top)];
-    const inner = Math.min(1, Math.sqrt((1.15e6 * stage.quality) / (W * H)));
+    const inner = Math.min(1, Math.sqrt(((stage.quality < 0.9 ? 1.25e6 : 1.7e6) * stage.quality) / (W * H)));
     const [sw, sh] = [Math.max(2, Math.round(W * inner)), Math.max(2, Math.round(H * inner))];
     if (W === stage.width && H === stage.height && targets[0]?.w === sw) return;
     [canvas.width, canvas.height] = [W, H];
     targets.forEach((t) => t.drop());
-    targets = [target(gl, sw, sh, true, true)];
+    targets = [target(gl, sw, sh, true, true, stage.quality < 0.7 ? 0 : 4)];
     for (const k of [4, 4, 16, 16]) targets.push(target(gl, Math.max(2, Math.ceil(sw / k)), Math.max(2, Math.ceil(sh / k))));
     Object.assign(stage, { width: W, height: H, aspect: W / H, pitch: clamp(Math.min(W / 120, H / 190), 3.6, 11) });
   }
@@ -301,7 +287,9 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
    * @param {Float32Array} matrix
    * @param {Partial<typeof PLAIN>} look
    */
-  stage.model = (name, matrix, look = {}) => stage.models.push([name, matrix, look]);
+  stage.model = (name, matrix, look = {}) => {
+    for (const piece of WHOLE[name] ?? [name]) stage.models.push([piece, matrix, look]);
+  };
 
   /**
    * Draws a head, then what the person wears.
@@ -429,7 +417,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         uKey: air.key,
         uFill: air.fill,
         uDay: look.day,
-        uMatters: matters,
+        uWalls: walls,
         uLite: lite,
       });
       const blows = stage.smashes.map(([x, y, force]) => [...stage.seen(x, y), force]);
@@ -443,9 +431,11 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
           const near = 1 - Math.hypot((a * 0.5 + 0.5 - bx) * stage.aspect, b * 0.5 + 0.5 - by) / (0.1 + 0.05 * force);
           if (near > 0 && z > 20) t.blown = Math.min(7, t.blown + Math.ceil(near * 2.5 * force));
         }
-        towers.add(t.x, 0, 14 - z, t.seed + t.blown, t.w, t.h, t.d);
+        // What stands outside the picture is not sent, and a distant tower keeps its great lines only.
+        if (Math.abs(t.x - town.x) > (z + 40) * stage.aspect * 0.55 + 14) continue;
+        towers[t.kind][z < DISTANT ? "near" : "far"].add(t.x, 0, 14 - z, t.seed + t.blown, t.w, t.h, t.d, TOWERS[t.kind].wall);
       }
-      towers.draw();
+      for (const { near, far } of towers) (near.draw(), far.draw());
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(water.p);
@@ -540,6 +530,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
       gl.useProgram(face.p);
       set(gl, face.u, {
         uNoise: noise,
+        uMatters: matters,
         uView: stage.view,
         uTime: time,
         uEye: stage.eye,
@@ -578,6 +569,8 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
       uLow: air.low,
       uCloud: air.cloud,
       uSkins: skins,
+      uHides: hides,
+      uReliefs: reliefs,
       uMatters: matters,
       uLite: lite,
     });
@@ -596,7 +589,9 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         set(gl, mesh.u, {
           uModel: matrix,
           uScale: models[name].scale,
-          uTint: m.tint,
+          uTint: models[name].hide < 0 ? m.tint : m.dye,
+          uHide: models[name].hide,
+          uBleach: m.bleach,
           uMatter: m.matter,
           uSkin: m.skin,
           uFog: m.fog,
@@ -617,7 +612,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
           uWear: m.wear,
         });
         gl.bindVertexArray(models[name].vao);
-        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, models[name].from);
+        gl.drawElements(gl.TRIANGLES, models[name].count, gl.UNSIGNED_SHORT, 0);
       }
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -631,6 +626,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
 
+    main.settle();
     gl.useProgram(blur.p);
     soften(main, near2, 1, 0);
     soften(near2, near, 0, 1);

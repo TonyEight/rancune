@@ -3,6 +3,8 @@
  * returns HTML. It can use nothing from this file, except what HELP gives it.
  */
 
+import { LEGEND } from "../src/js/links.js";
+
 /** Small tools written once and pasted in front of every plate. */
 const HELP = `
 const img=(src,style="")=>'<img src="'+src+'" style="'+style+'">';
@@ -809,6 +811,50 @@ export const PLATES = {
           })
           .join("") +
         folio("22")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "23-legende": {
+    tone: "ink",
+    draw: `(S)=>{${HELP}
+      const shots=${JSON.stringify(LEGEND.shots)};
+      return shots.map(({star,air,size,at},i)=>img(S.shoot(720,1720,(t)=>{t.air(air);Object.assign(t.look.city,{shown:1,height:26,pitch:.02,x:i*13});t.star(star,0,at*.9-.1,size*.72,star==="algol"?1:.4)}),"position:absolute;left:"+i*360+"px;top:0;width:360px;height:860px;object-fit:cover")).join("")
+        +shots.map(({text},i)=>'<div class="abs" style="left:'+i*360+'px;top:860px;width:360px;height:340px;padding:30px 30px;background:#0a090b;border-left:3px solid #0a090b"><p class="lead" style="font-size:27px;line-height:1.38">'+text+'</p></div>').join("")
+        +'<div class="abs" style="left:0;top:0;width:100%;height:210px;background:linear-gradient(#0a090bdd 45%,transparent)"></div><div class="abs" style="left:60px;top:40px"><p class="kicker">Avant la première scène</p><h1 style="margin-top:10px">La légende</h1></div>'
+        +folio("23")}`,
+  },
+  "24-de-pres": plate(
+    (S) => {
+      const all = [
+        ["weaver", "Fileuse : porcelaine et corset", "ember", 1.35, [0, -0.95], [0.1, 0.3, 0]],
+        ["bell", "Cloche : bronze verdi", "brass", 0.95, [0, 0.1], [0.12, -0.25, 0]],
+        ["ferrier", "Passeur : laine et os", "tide", 1.15, [0, -0.85], [0.1, 0.35, 0]],
+        ["horned", "Cornu : corne et os brûlé", "iris", 0.72, [0, -0.05], [0.12, 0.3, 0]],
+        ["mistress", "Maîtresse : tissu usé", "sodium", 1.0, [0, -0.75], [0.1, -0.35, 0]],
+        ["thief", "Naufrageur : carapace et filet", "verdigris", 1.05, [0, 0], [0.15, 0.3, 0]],
+        ["lantern", "Lanterne : laiton", "neon", 0.95, [0, 0], [0.15, 0.35, 0]],
+        ["buoy", "Bouée : fer mangé par le sel", "storm", 0.95, [0, 0.1], [0.12, -0.3, 0]],
+      ];
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Matières</p><h1 style="margin-top:10px">De près</h1><p class="small" style="position:absolute;right:0;top:6px;width:760px">Chaque corps est d\'abord sculpté dans Blender avec plus de cent mille points, puis gravé sur une forme légère : la couleur, le relief et l\'ombre des plis. Le jeu pose ensuite sa lumière et son encre.</p></div>' +
+        all
+          .map(([k, cap, air, z, [x, y], turn], i) =>
+            box(
+              60 + (i % 4) * 424,
+              180 + Math.floor(i / 4) * 494,
+              408,
+              480,
+              S.shoot(816, 960, (t) => {
+                t.air(air, { way: [-0.55, 0.6, 0.55], key: 1.15 });
+                t.back("city", 0.2);
+                t.body(k, x * z, y * z, z, turn, { seed: i });
+              }),
+              cap,
+            ),
+          )
+          .join("") +
+        folio("24")
       );
     },
     { tone: "ink" },

@@ -9,7 +9,7 @@ import { comeBack } from "./drive.js";
 import { listen } from "./home.js";
 import { createHud } from "./hud.js";
 import { createStage } from "./render.js";
-import { apply, asks, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest } from "./fate.js";
+import { apply, asks, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest, thread } from "./fate.js";
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
 import { nightAt, NIGHTS } from "./nights.js";
@@ -38,11 +38,12 @@ import {
 import { RITES } from "./rites.js";
 import { photo } from "./photo.js";
 import { createScreens } from "./screens.js";
+import { LEGEND, PORTRAITS, WAYS } from "./links.js";
 import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { lasting, reflection } from "./vault.js";
 import { airOfHour, airOfPlace, TOUR } from "./airs.js";
-import { inflate, rows } from "./squeeze.js";
+import { bytesOf, inflate, rows } from "./squeeze.js";
 import { newWorld, step, STEP } from "./world.js";
 
 /** Longest slice of time handled at once: after a slow picture, the fight slows down instead of jumping. */
@@ -68,7 +69,13 @@ async function start() {
   const canvas = $("canvas");
   let stage;
   try {
-    stage = createStage(canvas, rows(unfold($("#models"))), unfold($("#people")), rows(unfold($("#forge"))), raw($("#textures")));
+    stage = createStage(
+      canvas,
+      rows(unfold($("#models"))),
+      unfold($("#people")),
+      rows(unfold($("#forge"))),
+      bytesOf($("#textures").textContent),
+    );
     if (!stage) throw new Error("WebGL 2 is missing");
   } catch (error) {
     console.error(error);
@@ -462,12 +469,40 @@ async function start() {
    * @param {Array<[string | null, string]>} lines
    * @param {string} [air]
    * @param {string} [recap] what is shown to whoever skips it
+   * @param {{ head?: string, seen?: (i: number) => void }} [more] see talk.js
    */
-  const talk = async (lines, air, recap) => {
+  const talk = async (lines, air, recap, more) => {
     if (!lines.length) return;
     pose("talk");
     if (air) director.enter(air);
-    await screens.talk(lines, recap);
+    await screens.talk(lines, recap, more);
+  };
+
+  /** Before anybody speaks: what a falling star is, who stops it, and which city waits for five of them. */
+  const legend = async () => {
+    const seen = (i) => {
+      const { star, air, size, at } = LEGEND.shots[i];
+      open(star, star);
+      director.enter(air);
+      Object.assign(director, { starSize: size, starAt: at, starOpen: star === "algol" ? 1 : 0.4 });
+    };
+    await talk(
+      LEGEND.shots.map(({ text }) => [null, text]),
+      undefined,
+      LEGEND.recap,
+      { seen },
+    );
+    open(nightAt(1).star);
+  };
+
+  /**
+   * Where and when a scene takes place, written above its first line.
+   * @param {string} name
+   */
+  const headOf = (name) => {
+    const { name: star, day } = nightAt(save.night);
+    if (day || !save.hours) return name;
+    return `${name}, ${save.hours > 1 ? `${save.hours} heures` : "une heure"} avant ${star}`;
   };
 
   /**
@@ -535,14 +570,20 @@ async function start() {
     told = "";
   };
 
+  /** What the last place has taught, reminded once on the map. */
+  let learned;
+
   /** What happens once a place is reached or won: words, gifts, question, consequence. Written at the end only. */
   const settle = async () => {
     const id = save.place;
+    const known = new Set(thread(save).facts);
     const { lines, gives, ask: question, answers } = encounter(save, id);
     const { star, places } = nightAt(save.night);
     const air = airOfPlace(star, id, places[id].fight);
     if (id === "quay") await recount(3, air);
-    await talk(lines, air);
+    // A place without a fight begins here: the way that leads to it comes first.
+    if (places[id].fight) await talk(lines, air);
+    else await talk([[null, WAYS[`${save.night}.${id}`]], ...lines], air, undefined, { head: headOf(places[id].name) });
     const first = apply(save, gives);
     if (first.length) (pose("map"), await screens.gains(first));
     let answer = null;
@@ -554,6 +595,7 @@ async function start() {
       if (got.length) (pose("map"), await screens.gains(got));
     }
     leavePlace(save, id, answer?.i);
+    learned = thread(save).facts.findLast((text) => !known.has(text));
     if (answer?.do?.end) return close(answer.do.end);
     screens.keep();
     screens.whisper();
@@ -566,7 +608,13 @@ async function start() {
     const { star, name } = nightAt(save.night);
     rest(save);
     screens.keep();
-    if (told !== star) await talk(heard(save, STARS_SAY[star].before), undefined, STARS_SAY[star].recap);
+    if (told !== star) {
+      // Who she is, before the voices of her fire.
+      const way = WAYS[`${save.night}.star`];
+      const about = PORTRAITS[star];
+      const first = [[null, way], ...(about ? [[null, about.text]] : [])];
+      await talk([...first, ...heard(save, STARS_SAY[star].before)], undefined, STARS_SAY[star].recap, { head: `Devant ${name}` });
+    }
     told = star;
     await beat(star, name, null);
   };
@@ -731,6 +779,7 @@ async function start() {
   let recall = away && save.step === "map";
 
   if (!save.started) {
+    if (!save.told) await legend();
     // He gives his eye by taking off: until then, both are his.
     director.taken = PROLOGUE[0].lines.length;
     await recount(1, "sodium");
@@ -776,7 +825,8 @@ async function start() {
       continue;
     }
     pose("map");
-    const id = await screens.map();
+    const id = await screens.map(learned);
+    learned = undefined;
     if (id === "home") {
       await welcome(falling());
       continue;
@@ -787,33 +837,24 @@ async function start() {
       continue;
     }
     const place = nightAt(save.night).places[id];
-    await talk(heard(save, place.intro), airOfPlace(nightAt(save.night).star, id, place.fight));
-    if (place.fight) await beat(place.fight, place.name, id);
-    else save.place = id;
+    if (!place.fight) {
+      save.place = id;
+      continue;
+    }
+    const intro = [[null, WAYS[`${save.night}.${id}`]], ...heard(save, place.intro)];
+    await talk(intro, airOfPlace(nightAt(save.night).star, id, place.fight), undefined, { head: headOf(place.name) });
+    await beat(place.fight, place.name, id);
   }
 }
 
 /**
- * Turns the bodies written in the page back into bytes.
+ * Turns the bodies written in the page back into bytes: their size, a space, then what Deflate made of them.
  * @param {HTMLElement} box
  */
 function unfold(box) {
-  const [size, words] = box.textContent.trim().split(" ");
-  return inflate(letters(words), Number(size));
-}
-
-/**
- * Bytes written as letters in the page.
- * @param {Element} box
- */
-const raw = (box) => letters(box.textContent.trim());
-
-/** @param {string} words */
-function letters(words) {
-  const text = atob(words);
-  const bytes = new Uint8Array(text.length);
-  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
-  return bytes;
+  const text = box.textContent;
+  const at = text.indexOf(" ");
+  return inflate(bytesOf(text.slice(at + 1)), Number(text.slice(0, at)));
 }
 
 start();

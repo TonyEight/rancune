@@ -148,6 +148,46 @@ export function rows(bytes) {
   return whole.buffer;
 }
 
+/** Letters that a page of the web would change or read as a tag: the end of a text, a return, an opening bracket. */
+const FORBIDDEN = new Set([0, 13, 60]);
+
+/**
+ * Bytes as letters of a page, seven bits in each. A forbidden letter takes the same place 128 steps further, and two
+ * bytes instead of one: the whole weighs 17 % more than the bytes, where the usual base 64 weighs 33 % more.
+ * @param {Uint8Array} bytes
+ */
+export function letters(bytes) {
+  const out = [];
+  let [hold, have] = [0, 0];
+  const write = (v) => out.push(FORBIDDEN.has(v) ? v | 128 : v);
+  for (const b of bytes) {
+    hold = (hold << 8) | b;
+    have += 8;
+    while (have >= 7) write((hold >> (have -= 7)) & 127);
+    hold &= 127;
+  }
+  if (have) write((hold << (7 - have)) & 127);
+  const parts = [];
+  for (let i = 0; i < out.length; i += 8192) parts.push(String.fromCharCode(...out.slice(i, i + 8192)));
+  return parts.join("");
+}
+
+/**
+ * The way back.
+ * @param {string} text
+ * @returns {Uint8Array}
+ */
+export function bytesOf(text) {
+  const out = new Uint8Array(Math.floor((text.length * 7) / 8));
+  let [hold, have, to] = [0, 0, 0];
+  for (let i = 0; i < text.length; i++) {
+    hold = ((hold & 127) << 7) | (text.charCodeAt(i) & 127);
+    have += 7;
+    if (have >= 8) out[to++] = hold >> (have -= 8);
+  }
+  return out;
+}
+
 /**
  * First value of each code of Deflate, from the extra bits of the previous ones.
  * @param {number[]} bits

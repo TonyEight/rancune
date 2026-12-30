@@ -1,7 +1,8 @@
 /**
  * Paint of the bodies: what each one is made of, and the colour that burns inside it.
  *
- * tint is the colour of the matter, stain what time did to it (rust, moss, salt), glow the light of its cracks and
+ * The enemies carry their own picture, engraved in Blender: tint, stain and matter are for their pieces, their sparks
+ * and the bodies without a picture. tint is the colour of the matter, stain what time did to it (rust, moss, salt), glow the light of its cracks and
  * rim the one that draws its edge. The matter itself, its relief and its wear come from Blender. Everything that can hurt the player is a shot, and shots stay red.
  */
 import { HUE } from "./render.js";
@@ -16,16 +17,24 @@ export const FIRES = {
   [HUE.bone]: { glow: [2.1, 1.95, 1.7], rim: [0.4, 0.38, 0.33] },
 };
 
-/** One paint. @param {number} hue @param {number[]} tint @param {number[]} stain @param {number} matter */
-const paint = (hue, tint, stain, matter) => ({ hue, tint, stain, matter, ...FIRES[hue] });
+/**
+ * One paint.
+ * @param {number} hue
+ * @param {number[]} tint
+ * @param {number[]} stain
+ * @param {number} matter
+ * @param {number[]} dye colour laid over the picture of an enemy
+ * @param {number} bleach how much of that picture turns grey, from 0 to 1
+ */
+const paint = (hue, tint, stain, matter, dye = [1, 1, 1], bleach = 0) => ({ hue, tint, stain, matter, dye, bleach, ...FIRES[hue] });
 
 /** Paint of each body, whatever the star of the night. */
 export const PIGMENTS = {
   // Porcelain and its violet lacquer.
   mask: paint(HUE.violet, [0.86, 0.8, 0.76], [0.3, 0.2, 0.42], MATTER.porcelain),
   // What is left of a mask once nobody wears it: pale, and it breaks at once.
-  husk: paint(HUE.bone, [0.42, 0.42, 0.45], [0.2, 0.26, 0.34], MATTER.porcelain),
-  moon: paint(HUE.violet, [0.7, 0.68, 0.82], [0.26, 0.2, 0.44], MATTER.porcelain),
+  husk: paint(HUE.bone, [0.42, 0.42, 0.45], [0.2, 0.26, 0.34], MATTER.porcelain, [0.7, 0.74, 0.84], 0.9),
+  moon: paint(HUE.violet, [0.7, 0.68, 0.82], [0.26, 0.2, 0.44], MATTER.porcelain, [0.86, 0.84, 1.1], 0.3),
   // Old ivory, mossy joints.
   vertebra: paint(HUE.jade, [0.82, 0.76, 0.58], [0.24, 0.38, 0.27], MATTER.bone),
   sting: paint(HUE.jade, [0.66, 0.72, 0.5], [0.16, 0.34, 0.26], MATTER.bone),

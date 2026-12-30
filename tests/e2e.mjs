@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { NIGHTS } from "../src/js/nights.js";
 import { fromCode } from "../src/js/save.js";
 import { EDGE } from "../src/js/world.js";
-import { address, close, open, problems, saved, screen, skipTo } from "./browser.mjs";
+import { address, alone, close, open, problems, saved, screen, skipTo } from "./browser.mjs";
 import { serve } from "./serve.mjs";
 
 const photo = async (page, name) => process.env.PHOTOS && page.screenshot({ path: `${process.env.PHOTOS}/${name}.png` });
@@ -148,6 +148,11 @@ async function beginning(mode) {
   await click(page, "Fermer");
   await click(page, "Signer");
   await screen(page, "dialogue");
+  // The legend first: what a falling star is, who stops it, and where the five of this week will fall.
+  assert.match(await page.locator(".words .sr").textContent(), /Une étoile brûle très longtemps/);
+  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "5", "five images before the first scene");
+  for (let i = 0; i < 40 && !/La ville est vide/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
+    await click(page, "Suite");
   assert.match(await page.locator(".words .sr").textContent(), /La ville est vide depuis deux ans/);
   // One touch shows the whole line, the next one goes on.
   for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
@@ -200,7 +205,10 @@ async function beginning(mode) {
   await skipTo(page, "choice");
   await click(page, /^Récit/);
   await screen(page, "chapter");
-  assert.match(await page.locator("#screen").innerText(), /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*Où est Nova/);
+  assert.match(
+    await page.locator("#screen").innerText(),
+    /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*La première étoile : Bételgeuse/,
+  );
   await skipTo(page, "night");
   assert.match(await reads(page, "h1"), /Première nuit/);
   assert.match(await reads(page, ".aim"), /Ce soir : retrouver ta soeur/);
@@ -228,6 +236,9 @@ const journeys = {
     await screen(page, "warning");
     await click(page, "Réduire les éclats");
     await click(page, "Signer");
+    await click(page, "Passer");
+    assert.match(await page.locator(".recap").innerText(), /Les Veilleurs l'arrêtent en plein ciel/);
+    await click(page, "Continuer");
     await click(page, "Passer");
     assert.match(await page.locator(".recap").innerText(), /sa soeur Nova/);
     await click(page, "Continuer");
@@ -1033,7 +1044,7 @@ async function walk() {
     const [name, act] = next;
     const from = Date.now();
     try {
-      await act();
+      await alone(act);
       console.log(`ok   ${name} (${Math.round((Date.now() - from) / 1000)} s)`);
       results.push(true);
     } catch (e) {

@@ -1,7 +1,9 @@
 """Everything Blender makes for the game, from nothing to src/models/forge.bin and textures.bin.
 
-Usage: npm run forge, with bpy, numpy, scipy and pillow installed in the python that runs it.
-Another python: PYTHON=path/to/python npm run forge. About ten minutes on four cores without a graphics card.
+Usage: npm run forge, with bpy, numpy, scipy, scikit-image, fast-simplification and pillow installed in the python
+that runs it, and MAKEHUMAN=folder of a clone of MakeHuman, whose bodies are the start of several enemies. Only its data
+are read, never its code. Another python: PYTHON=path/to/python npm run forge.
+About three quarters of an hour on four cores without a graphics card.
 """
 import os
 import subprocess
@@ -23,6 +25,8 @@ if __name__ == "__main__":
     run("matters", folder)
     run("ships", folder)
     run("limbs", folder)
+    run("foes", folder)
+    run("city", folder)
     # A simulation leaves Blender in no state to start another one: one process for each.
     for book in BOOKS:
         run("books", folder, book)

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 import { createDirector } from "../src/js/director.js";
 import { FIGHTS } from "../src/js/fights.js";
-import { PIECES } from "../src/js/gl.js";
+import { WHOLE } from "../src/js/gl.js";
 import { THINGS } from "../src/js/shots.js";
 import { newWorld, step } from "../src/js/world.js";
 import { brain } from "./robot.mjs";
@@ -13,9 +13,7 @@ import { brain } from "./robot.mjs";
 /** Names of every body that the page carries. */
 const BODIES = ["models", "forge"].flatMap((file) => {
   const bytes = readFileSync(new URL(`../src/models/${file}.bin`, import.meta.url));
-  const names = Object.keys(JSON.parse(bytes.subarray(4, 4 + bytes.readUInt32LE(0))));
-  // Those that come apart give two more.
-  return names.flatMap((name) => (PIECES[name] ? [name, PIECES[name][0], `${name}.bare`] : name));
+  return Object.keys(JSON.parse(bytes.subarray(4, 4 + bytes.readUInt32LE(0))));
 });
 
 /** A stage that takes every order and draws nothing. */
@@ -31,7 +29,7 @@ const blank = () => {
     quality: 1,
     view: { half: 9, high: 16, span: [9, 16] },
   };
-  kept.model = (name) => assert.ok(BODIES.includes(name), `no body is called ${name}`);
+  kept.model = (name) => (WHOLE[name] ?? [name]).forEach((n) => assert.ok(BODIES.includes(n), `no body is called ${n}`));
   return new Proxy(kept, { get: (o, k) => (k in o ? o[k] : () => [0, 0, 0]), set: (o, k, v) => ((o[k] = v), true) });
 };
 

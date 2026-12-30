@@ -9,6 +9,7 @@ import { nightAt } from "./nights.js";
 import { PAGES, STAR_PAGES } from "./pages.js";
 import { newSave } from "./save.js";
 import { cast } from "./shots.js";
+import { PORTRAITS, WAYS } from "./links.js";
 import { ENDINGS, PROLOGUE, SIGNATURE, STARS_SAY, VOICES } from "./story.js";
 
 /** How each voice is introduced once a line has been said: asked, called out, or simply said. */
@@ -105,7 +106,7 @@ export function tell(from) {
       const [arrival, passages] = PAGES[key];
       // The end of the beginning is told where the player heard it: on the quay, then on the way to the next place.
       const early = n === 1 && i === 1 ? novel(PROLOGUE[3].lines) : [];
-      const parts = [...early, tale(arrival), ...novel(heard(s, place.intro))];
+      const parts = [...early, tale(WAYS[key]), tale(arrival), ...novel(heard(s, place.intro))];
       if (fallen(`${n}.${place.fight}`)) parts.push(tale(fallen(`${n}.${place.fight}`)));
       const { lines: after, gives } = encounter(s, id);
       if (key === "1.quay") parts.push(...novel(PROLOGUE[2].lines));
@@ -129,6 +130,8 @@ export function tell(from) {
       const words = STARS_SAY[night.star];
       const parts = [
         ...(n === 1 && seen.length === 1 ? novel(PROLOGUE[3].lines) : []),
+        tale(WAYS[`${n}.star`]),
+        ...(PORTRAITS[night.star] ? [tale(PORTRAITS[night.star].text)] : []),
         ...novel(heard(s, words.before)),
         tale(STAR_PAGES[night.star]),
       ];

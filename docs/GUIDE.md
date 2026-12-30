@@ -2,7 +2,7 @@
 
 ## Le premier vol
 
-Une nouvelle partie commence par une scène d'une minute environ, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
+Une nouvelle partie commence par une légende en cinq images : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix. Une scène d'une minute environ suit, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
 
 "Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
 
@@ -27,9 +27,9 @@ Au clavier, un appui court ajuste la position, un appui long prend de la vitesse
 
 ## Une nuit
 
-L'histoire t'oppose à cinq étoiles, une par nuit. Chaque nuit s'ouvre sur une page de chapitre : ce que tu cherches ce soir, ce que tu sais déjà, ce que tu ne sais pas encore. Le but reste écrit en haut de la carte, et le carnet garde tout le fil.
+L'histoire t'oppose à cinq étoiles, une par nuit. Chaque nuit s'ouvre sur une page de chapitre : ce que tu cherches ce soir, ce qui s'est passé hier, et l'étoile qui monte. Le but reste écrit en haut de la carte. En revenant d'un lieu, la carte rappelle ce que tu viens d'apprendre. Le carnet garde tout le fil, avec ce qui reste à comprendre.
 
-Chaque nuit donne quelques heures et propose plus de lieux que tu ne peux en voir. Un lieu coûte une ou deux heures. Certains se gagnent en combattant, d'autres se passent en paroles.
+Chaque nuit donne quelques heures et propose plus de lieux que tu ne peux en voir. Un lieu coûte une ou deux heures. Certains se gagnent en combattant, d'autres se passent en paroles. La première ligne dit où tu es, à quelle heure, et pourquoi tu y vas.
 
 Quand tu appelles l'étoile, les lieux qui restent sont perdus pour cette partie. Les heures gardées te rendent chacune une vie.
 

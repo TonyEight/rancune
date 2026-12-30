@@ -6,7 +6,8 @@ import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
 import { answers } from "./cards.js";
 import { slashes } from "./cuts.js";
 import { h } from "./dom.js";
-import { asks, hoursOf, LIFE_COST, mend, placesOf, thread, waysOut } from "./fate.js";
+import { asks, hoursOf, LIFE_COST, mend, placesOf, waysOut } from "./fate.js";
+import { rising, VEILED, YESTERDAY } from "./links.js";
 import { nightAt } from "./nights.js";
 import { icon, ICONS } from "./panels.js";
 import { RITES } from "./rites.js";
@@ -70,21 +71,13 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
 
   const map = {
     /**
-     * Opens a night, or a game left for a long time: chapter, aim, what is known, what remains to be understood.
+     * Opens a night, or a game left for a long time: chapter, aim, what happened the night before, who the star is.
      */
     chapter: () =>
       new Promise((done) => {
-        const { title, day } = nightAt(save.night);
-        const { facts, questions } = thread(save);
-        const list = (name, all) =>
-          all.length > 0 && [
-            h("h2", { text: name }),
-            h(
-              "ul",
-              {},
-              all.map((text) => h("li", { text })),
-            ),
-          ];
+        const { title, day, star } = nightAt(save.night);
+        const before = YESTERDAY[save.night - 1];
+        const sky = rising(star);
         show(
           "chapter",
           // The day has not been cut yet.
@@ -95,16 +88,19 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
             h("p.kicker", { text: nightName(save.night) }),
             h("h1.small", { text: title }),
             h("p.aim", { text: aimOf(save.night) }),
-            // The day pretends that nothing remains to be understood.
-            !day && list("Jusqu'ici", facts.slice(-4)),
-            !day && list("Ce que tu ne sais pas encore", questions.slice(0, 3)),
+            // The day pretends that nothing happened before it.
+            before && [h("h2", { text: save.night > 1 && save.night < 7 ? "Hier" : "Jusqu'ici" }), h("p", { text: before })],
+            sky && [h("h2", { text: VEILED[star] ? sky.rank : `${sky.rank} : ${nightAt(save.night).name}` }), h("p", { text: sky.text })],
             main("Continuer", () => (hide(), done())),
           ),
         );
       }),
 
-    /** Map of the night. Resolves with the name of a place, null for the star, or "home" for the title. */
-    map: () =>
+    /**
+     * Map of the night. Resolves with the name of a place, null for the star, or "home" for the title.
+     * @param {string} [learned] what the last place has just taught
+     */
+    map: (learned) =>
       new Promise((done) => {
         const night = nightAt(save.night);
         const star = night.name[0].toUpperCase() + night.name.slice(1);
@@ -154,6 +150,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
               {},
               h("h1.small", { text: nightName(save.night) + (save.cycle > 1 ? `, ${save.cycle}e histoire` : "") }),
               h("p.aim", { text: aimOf(save.night) }),
+              learned && h("p.learned", {}, strong("Tu sais maintenant : "), learned),
               h(
                 "p.hours",
                 {},

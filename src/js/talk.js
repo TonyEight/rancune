@@ -43,8 +43,10 @@ export function createTalk({ save, audio, director }, panels) {
      * Plays a dialogue.
      * @param {Array<[string | null, string]>} lines
      * @param {string} [recap] two sentences for whoever skips it
+     * @param {{ head?: string, seen?: (i: number) => void }} [more] head: where and when, written above the first line;
+     *   seen: called at each line, for whoever changes the picture
      */
-    talk: (lines, recap) =>
+    talk: (lines, recap, { head, seen } = {}) =>
       new Promise((done) => {
         if (!lines.length) return done();
         let [i, letters, timer, furthest] = [-1, 0, 0, -1];
@@ -66,8 +68,11 @@ export function createTalk({ save, audio, director }, panels) {
           const speaker = cast(lines[i][0]).name;
           director.speak(lines, i, sheet.offsetHeight / (innerHeight || 1));
           sheet.dataset.who = speaker || "none";
-          who.textContent = speaker ? NAMES[speaker] : "";
-          who.hidden = !speaker;
+          const above = i === 0 && head;
+          who.textContent = above || (speaker ? NAMES[speaker] : "");
+          who.hidden = !who.textContent;
+          sheet.classList.toggle("headed", Boolean(above));
+          seen?.(i);
           const last = lines[i - 1];
           const previous = last && cast(last[0]).name;
           before.textContent = last ? `${previous && previous !== speaker ? `${NAMES[previous]} : ` : ""}${last[1]}` : "";

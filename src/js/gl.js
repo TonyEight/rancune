@@ -73,14 +73,65 @@ export function set(gl, u, values) {
 }
 
 /**
+ * The same surface with several points in each pixel. Null when the graphics card refuses.
+ * @param {WebGL2RenderingContext} gl
+ * @param {number} w
+ * @param {number} h
+ * @param {number} samples
+ * @param {WebGLFramebuffer} to surface that receives the mixed points, colour then shape
+ */
+function sampled(gl, w, h, samples, to) {
+  const frame = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  const buffers = [
+    [gl.COLOR_ATTACHMENT0, gl.deep ? gl.RGBA16F : gl.RGBA8],
+    [gl.COLOR_ATTACHMENT1, gl.RGBA8],
+    [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24],
+  ].map(([at, format]) => {
+    const buffer = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+    const most = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES)?.[0] ?? 0;
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(samples, most), format, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, buffer);
+    return buffer;
+  });
+  const drop = () => {
+    gl.deleteFramebuffer(frame);
+    buffers.forEach((b) => gl.deleteRenderbuffer(b));
+  };
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    drop();
+    return null;
+  }
+  return {
+    frame,
+    drop,
+    settle() {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
+      const both = [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1];
+      both.forEach((at, i) => {
+        gl.readBuffer(at);
+        gl.drawBuffers(both.map((b, k) => (k === i ? b : gl.NONE)));
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      });
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [...both, gl.DEPTH_ATTACHMENT]);
+      gl.drawBuffers(both);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    },
+  };
+}
+
+/**
  * A surface to draw into, readable afterwards as a texture.
  * @param {WebGL2RenderingContext} gl
  * @param {number} w
  * @param {number} h
  * @param {boolean} depth
  * @param {boolean} shape adds a second texture where bodies write their direction and distance
+ * @param {number} samples points measured in each pixel, so that the edge of a body is not a staircase. 0: only one
  */
-export function target(gl, w, h, depth = false, shape = false) {
+export function target(gl, w, h, depth = false, shape = false, samples = 0) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   if (gl.deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
@@ -113,18 +164,23 @@ export function target(gl, w, h, depth = false, shape = false) {
   }
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && gl.deep) {
     gl.deep = false;
-    return target(gl, w, h, depth, shape);
+    return target(gl, w, h, depth, shape, samples);
   }
+  const fine = samples > 0 ? sampled(gl, w, h, samples, frame) : null;
   return {
     texture,
     form,
-    frame,
+    /** Where to draw. */
+    frame: fine?.frame ?? frame,
+    /** Mixes the points of each pixel, once everything is drawn. */
+    settle: () => fine?.settle(),
     w,
     h,
     drop() {
       gl.deleteTexture(texture);
       if (form) gl.deleteTexture(form);
       gl.deleteFramebuffer(frame);
+      fine?.drop();
       if (buffer) gl.deleteRenderbuffer(buffer);
     },
   };
@@ -212,38 +268,8 @@ export function glyphTexture(gl, paths) {
   return texture;
 }
 
-/**
- * Whether a point of the bearer belongs to its door. The numbers are those of bearer() in tools/sculpt.py.
- * @param {number} x
- * @param {number} y
- * @param {number} z
- */
-const onDoor = (x, y, z) => {
-  const [c, s] = [Math.cos(0.92), Math.sin(0.92)];
-  const [up, out] = [(y + 0.62) * c + (z - 0.22) * s, (z - 0.22) * c - (y + 0.62) * s + 0.16 * x * x];
-  return (x / 1.36) ** 4 + (up / 0.8) ** 4 < 1.12 ** 4 && out > -0.1 && out < 0.26;
-};
-
-/** Models that come apart: name of the piece, and what belongs to it. The rest is called "name.bare". */
-export const PIECES = { bearer: ["door", onDoor] };
-
-/**
- * Sorts the triangles of a model, those of its piece first. Returns the indices and how many belong to the piece.
- * @param {DataView} rows
- * @param {Uint16Array} indices
- * @param {number} wide
- * @param {number} scale
- * @param {(x: number, y: number, z: number) => boolean} inside
- */
-function apart(rows, indices, wide, scale, inside) {
-  const at = (i) => inside(...[0, 2, 4].map((o) => (rows.getInt16(i * wide + o, true) / 32767) * scale));
-  const [piece, rest] = [[], []];
-  for (let i = 0; i < indices.length; i += 3) {
-    const face = indices.slice(i, i + 3);
-    (face.every(at) ? piece : rest).push(...face);
-  }
-  return [new Uint16Array([...piece, ...rest]), piece.length];
-}
+/** Bodies made of several models, that a blow can take apart. */
+export const WHOLE = { bearer: ["bearer.bare", "door"] };
 
 /**
  * Sends the sculpted models to the graphics card. The layout is the one written by tools/sculpt.py.
@@ -254,17 +280,11 @@ export function loadModels(gl, data) {
   const size = new DataView(data).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)));
   const models = {};
-  for (const [name, [scale, start, vertices, triangles, wide = 12]] of Object.entries(head)) {
+  for (const [name, [scale, start, vertices, triangles, wide = 12, hide = -1]] of Object.entries(head)) {
     const at = 4 + size + start;
     const rows = new DataView(data, at, vertices * wide);
-    let faces = new Uint8Array(data, at + vertices * wide, triangles * 6);
-    let split = 0;
-    if (PIECES[name]) [faces, split] = apart(rows, new Uint16Array(faces.slice().buffer), wide, scale, PIECES[name][1]);
-    const model = { ...mesh(gl, new Uint8Array(data, at, vertices * wide), faces, wide), scale, from: 0, count: triangles * 3, rows };
-    models[name] = model;
-    if (!split) continue;
-    models[PIECES[name][0]] = { ...model, count: split };
-    models[`${name}.bare`] = { ...model, from: split * 2, count: model.count - split };
+    const faces = new Uint8Array(data, at + vertices * wide, triangles * 6);
+    models[name] = { ...mesh(gl, new Uint8Array(data, at, vertices * wide), faces, wide), scale, count: triangles * 3, rows, hide };
   }
   return models;
 }
@@ -295,28 +315,33 @@ function mesh(gl, vertices, indices, wide) {
 /**
  * Many copies of one small shape, each one described by a few numbers rewritten at every frame.
  * @param {WebGL2RenderingContext} gl
- * @param {number[]} shape corners, three numbers each
+ * @param {number[]} shape corners, three numbers each unless told otherwise
  * @param {number[]} sizes how many numbers each attribute takes
  * @param {number} max
  * @param {number} mode
+ * @param {number[]} parts how many numbers each attribute of a corner takes
  */
-export function batch(gl, shape, sizes, max, mode = gl.TRIANGLE_STRIP) {
+export function batch(gl, shape, sizes, max, mode = gl.TRIANGLE_STRIP, parts = [3]) {
   const stride = sizes.reduce((a, b) => a + b, 0);
   const data = new Float32Array(max * stride);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(shape), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const wide = parts.reduce((a, b) => a + b, 0);
+  parts.reduce((from, n, i) => {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, n, gl.FLOAT, false, wide * 4, from * 4);
+    return from + n;
+  }, 0);
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
   let offset = 0;
   sizes.forEach((n, i) => {
-    gl.enableVertexAttribArray(i + 1);
-    gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, stride * 4, offset * 4);
-    gl.vertexAttribDivisor(i + 1, 1);
+    gl.enableVertexAttribArray(i + parts.length);
+    gl.vertexAttribPointer(i + parts.length, n, gl.FLOAT, false, stride * 4, offset * 4);
+    gl.vertexAttribDivisor(i + parts.length, 1);
     offset += n;
   });
   gl.bindVertexArray(null);
@@ -332,7 +357,7 @@ export function batch(gl, shape, sizes, max, mode = gl.TRIANGLE_STRIP) {
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, this.count * stride);
-      gl.drawArraysInstanced(mode, 0, shape.length / 3, this.count);
+      gl.drawArraysInstanced(mode, 0, shape.length / wide, this.count);
       if (!keep) this.count = 0;
     },
   };

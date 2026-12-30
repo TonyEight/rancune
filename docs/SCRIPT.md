@@ -7,6 +7,14 @@ Ce document est écrit par `npm run script` depuis le code : on l'annote ici, on
 
 Entre crochets, la condition d'une réplique. Entre parenthèses, l'humeur jouée. "Récit" est la voix qui dit "tu".
 
+## Avant que quelqu'un parle
+
+1. Une étoile brûle très longtemps. Puis elle s'épuise, et elle tombe.
+2. Quand elle touche la mer, une vague se lève. Il ne reste rien de la côte.
+3. On peut l'arrêter avant. Il faut monter jusqu'à elle, et se battre. Ceux qui le font s'appellent les Veilleurs.
+4. Un Veilleur ne vole pas seul. Il signe avec une petite étoile encore en vie : elle le porte, et il la paie.
+5. Cette semaine, cinq étoiles vont tomber sur la même ville. Elle s'appelle Port-Sel.
+
 ## Prologue
 
 ### Avant le premier vol
@@ -64,6 +72,8 @@ Pour qui passe : Personne n'a revu les quarante et un du quai, et personne ne le
 
 But affiché : Retrouver ta soeur Nova, restée quelque part dans Port-Sel.
 
+Rappel : Tu as donné un oeil à Algol, et tu voles. Quelque part dans cette ville vide, il y a ta soeur Nova.
+
 ### Début de la nuit
 
 - **Capella Dorn** (dur) : Vous voilà Veilleur. Si une seule étoile touche la rade, la vague emporte aussi l'autre rive. Neuf mille personnes y dorment.
@@ -74,6 +84,8 @@ But affiché : Retrouver ta soeur Nova, restée quelque part dans Port-Sel.
 - **Algol** : Tu comptes bien. D'ici là, chaque endroit te prendra une heure. Commence par le quai.
 
 ### L'embarcadère (scène principale, obligatoire)
+
+En chemin : Tu commences par l'endroit où tout s'est arrêté, il y a deux ans : le quai du dernier bac.
 
 Avant le combat
 
@@ -114,6 +126,8 @@ Après le combat
 
 ### La halle
 
+En chemin : Si quelqu'un vit encore ici, il vient se servir sous la halle. Nova, peut-être.
+
 Avant le combat
 
 - **Suri Kanté** : Je faisais mes courses ici. Méfie-toi des lanternes : tant que l'une brille, elle protège les autres.
@@ -144,6 +158,8 @@ Après le combat
 
 ### La clinique
 
+En chemin : Si Nova a été blessée, c'est ici qu'on l'a amenée. Suri connaît les couloirs.
+
 Avant le combat
 
 - **Suri Kanté** : Je travaillais là. Regarde en haut : des gens tombent du toit, tout doucement, depuis deux ans.
@@ -171,6 +187,8 @@ Après le combat
 - **Algol** : C'est ce que tu te disais aussi, sur le quai ?
 
 ### Le phare
+
+En chemin : Du phare, on voyait tout le port. Le gardien a peut-être noté où Nova est partie.
 
 - *Récit* : Le registre du gardien est resté ouvert à la nuit du bac.
 - **Ilan Vesper** : '23 h 40, radio de la commandante Dorn : pas de second bac. Vesper confirme.' Vesper, c'est moi.
@@ -203,6 +221,8 @@ Après le combat
 
 ### La jetée
 
+En chemin : C'est sur cette jetée qu'on a vu ta soeur pour la dernière fois.
+
 Avant le combat
 
 - **Capella Dorn** : Il y a une Main sur la jetée. Les plus grosses rancunes ont cette forme : elles serrent un objet et ne le lâchent plus.
@@ -218,6 +238,8 @@ Après le combat
 - **Ilan Vesper** (dur) : Paul Arnoux. Paul Arnoux. Ça y est, c'est noté.
 
 ### La billetterie
+
+En chemin : Combien étaient-ils vraiment, ce soir-là ? Le guichetier gardait un talon par personne.
 
 - *Récit* : Le guichetier gardait un talon par personne, avec ou sans place. Tu comptes ceux de cette nuit-là.
 - **Ilan Vesper** (dubitatif) : Cent deux. On était cent un. J'ai compté les gens moi-même, trois fois.
@@ -240,6 +262,8 @@ Après le combat
 - **Algol** : Alors garde ton chiffre.
 
 ### Ta voiture
+
+En chemin : Tu as laissé ta voiture au port, il y a deux ans. Elle y est encore, et la portière est ouverte.
 
 - **Suri Kanté** (souriant) : C'est ta voiture ? Il y a un siège d'enfant, derrière. Avec des miettes de biscuit.
 - **Ilan Vesper** (dubitatif) : Ça ne doit pas être à moi.
@@ -266,6 +290,8 @@ Après le combat
 - **Suri Kanté** : D'accord. On ne parle plus de la voiture.
 
 ### Le château d'eau
+
+En chemin : D'en haut, on voit toute la ville. Si Nova a allumé une lampe, vous la verrez.
 
 Avant le combat
 
@@ -295,6 +321,10 @@ Après le combat
 - **Algol** : Ça continue de clignoter, tu sais.
 
 ### Devant Bételgeuse (scène principale, obligatoire)
+
+En chemin : Les heures sont passées. Le ciel rougit au-dessus de la rade, et vous montez à sa rencontre.
+
+Portrait : Une géante rouge, si gonflée qu'elle a touché ses propres planètes. Elle bat lentement, comme un coeur trop gros.
 
 - **Capella Dorn** (dur) : Bételgeuse est dans l'axe. Une étoile qui tombe avale les rancunes sur son passage. C'est ce qui la fait grossir.
 - *Récit* : Dans le feu, des gens parlent. Ils ne crient pas. Ils se demandent l'heure.
@@ -333,19 +363,24 @@ Après le combat
 
 But affiché : Découvrir qui a effacé les quarante et un du quai, et pourquoi.
 
+Rappel : Sur le quai, Suri et toi avez trouvé quarante et une valises. Leurs propriétaires parlaient dans le feu de Bételgeuse. Ils ne sont jamais partis, et toute la ville les a oubliés.
+
 ### Début de la nuit
 
 - **Suri Kanté** (dur) : Je vole avec toi, mais je n'ai pas digéré ce que tu m'as dit. *[si avoué à Suri le premier soir]*
-- **Algol** : Tu me sens monter, quand tu te bats. Dorn appelle ça l'emprise. Tu la crains, et tu as raison.
-- **Ilan Vesper** (curieux) : Et si je m'en sers ?
-- **Algol** : Alors je redescends. Hier, tu me laissais murmurer. Ce soir, je peux me retourner : ce qui vient sur toi, c'est moi qui le mords.
 - **Suri Kanté** : J'ai passé la journée en face, à demander. Quarante et un morts : pas un avis, pas une tombe, pas un souvenir.
 - **Ilan Vesper** (dur) : Commandante, vous tenez les registres. Qui a effacé ces gens ?
 - **Capella Dorn** : Antarès se lève dans quelques heures. Treize pilotes refusent de décoller.
 - **Suri Kanté** (en colère) : Ce n'est pas une réponse.
 - **Capella Dorn** (fatigué) : Non. Ma porte est ouverte, Vesper. Venez seul.
+- *Récit* : La radio se tait. Suri s'éloigne un peu. Algol attendait ce moment.
+- **Algol** : Tu me sens monter, quand tu te bats. Dorn appelle ça l'emprise. Tu la crains, et tu as raison.
+- **Ilan Vesper** (curieux) : Et si je m'en sers ?
+- **Algol** : Alors je redescends. Hier, tu me laissais murmurer. Ce soir, je peux me retourner : ce qui vient sur toi, c'est moi qui le mords.
 
 ### Le tunnel
+
+En chemin : Les gens du quai venaient bien de quelque part. Une seule route mène au port, et la voici.
 
 Avant le combat
 
@@ -373,6 +408,8 @@ Après le combat
 - **Ilan Vesper** (fatigué) : Ne me donne pas raison.
 
 ### Les grues
+
+En chemin : Des fils barrent le port. Quelqu'un les tend toutes les nuits, et Suri veut savoir qui.
 
 Avant le combat
 
@@ -402,6 +439,8 @@ Après le combat
 
 ### La salle des signatures
 
+En chemin : Dorn note tout ce qu'elle décide dans un livre. Vous allez le lire sans lui demander.
+
 Avant le combat
 
 - **Suri Kanté** : On cambriole notre propre commandante. Qu'est-ce qu'on cherche ?
@@ -430,6 +469,8 @@ Après le combat
 - **Ilan Vesper** (dur) : C'est bien ce qui m'inquiète.
 
 ### La tour (scène principale)
+
+En chemin : Dorn t'a dit de venir seul. Tu montes avec une question : qui a effacé ces gens ?
 
 - **Capella Dorn** (fatigué) : Asseyez-vous, Vesper. Vous venez pour les quarante et un.
 - **Ilan Vesper** (dur) : J'ai vu votre livre. 'Réglé', quarante et une fois. *[si La salle des signatures (nuit 2) : vu]*
@@ -466,6 +507,8 @@ Après le combat
 
 ### Chez Suri (si confiance de Suri : 0 ou plus)
 
+En chemin : Suri t'invite à manger. Elle dit que c'est pour toi. Elle n'aime pas être seule à table.
+
 - **Suri Kanté** : Assieds-toi. C'est du riz, ne t'emballe pas.
 - *Récit* : Elle pose deux assiettes. Puis elle en sort une troisième, et elle la regarde.
 - **Ilan Vesper** (curieux) : On attend quelqu'un ?
@@ -493,6 +536,8 @@ Après le combat
 - **Algol** : Tu mens doucement, toi. Ça donne envie de te croire.
 
 ### L'usine des eaux
+
+En chemin : Algol insiste pour passer par ici. Elle a quelque chose à te montrer.
 
 Avant le combat
 
@@ -524,6 +569,8 @@ Après le combat
 
 ### Le dortoir
 
+En chemin : Les autres pilotes savent peut-être qui efface les gens. C'est ici qu'ils dormaient.
+
 - **Suri Kanté** : Un pacte mange aussi la mémoire. Alors avant de dormir, on écrit au mur ce qu'on ne veut pas perdre.
 - **Ilan Vesper** : 'J'ai un frère.' 'Je n'aime pas le lait.' Et là, près de l'interrupteur ?
 - **Suri Kanté** (dubitatif) : 'Demande à Algol ce que tu lui as vraiment donné.' Algol, c'est ton étoile, non ?
@@ -552,6 +599,8 @@ Après le combat
 - **Algol** : Non.
 
 ### Le revendeur
+
+En chemin : Quelqu'un, en ville, vend des noms. Il sait forcément d'où ils viennent.
 
 - *Récit* : Le revendeur pèse des bouts de papier sur une balance de cuisine. Sur chacun, il y a un nom.
 - **Ilan Vesper** (dur) : Vous vendez des gens.
@@ -583,6 +632,10 @@ Après le combat
 - **Ilan Vesper** (dur) : N'y retourne pas.
 
 ### Devant Antarès (scène principale, obligatoire)
+
+En chemin : Les heures sont passées. Antarès descend sur la ville, et Dorn vous parle depuis la tour.
+
+Portrait : Le coeur du Scorpion. Elle a mordu tout ce qui l'entourait, et il ne lui reste que ses dards.
 
 - *Récit* : Dans le feu d'Antarès, on entend des pas et des coups d'épaule. Une femme tombe. Quelqu'un passe par-dessus.
 - **Suri Kanté** (inquiet) : Ceux-là se sont battus pour monter. Ils étaient au quai, eux aussi.
@@ -623,21 +676,26 @@ Après le combat
 
 But affiché : Retrouver ta soeur Nova, et savoir pourquoi elle n'est jamais rentrée.
 
+Rappel : Dorn a avoué. Quand elle n'a plus de pilote, elle donne un nom à l'étoile : l'étoile s'arrête, et tout le monde oublie la personne. Elle l'a fait aux quarante et un du quai. Suri se demande qui on lui a pris, à elle.
+
 ### Début de la nuit
 
-- **Ilan Vesper** (fatigué) : Hier, Antarès a refermé un désert sur moi. En plein ciel, au-dessus de la ville.
-- **Algol** : Une étoile garde toujours une nuit. Quand elle a mal, elle t'enferme dedans, et c'est sa loi qui compte.
-- **Ilan Vesper** (curieux) : Et toi, tu gardes laquelle ?
-- **Algol** : La tienne. Elle est prête. Tu n'as qu'à l'ouvrir.
-- **Capella Dorn** : Un vaisseau rouge tourne autour du bac échoué, depuis deux nuits. Il est immatriculé au nom de Vesper.
-- **Ilan Vesper** (stupéfait) : Nova. Elle est vivante. *[si pas "la page du phare a été lue à Nova"]*
-- **Ilan Vesper** (dur) : C'est bien elle. Je l'ai entendue, au phare. *[si la page du phare a été lue à Nova]*
-- **Capella Dorn** (fatigué) : Je n'en sais rien. Elle ne répond qu'aux tirs. Et Mira se lève dans quelques heures.
 - **Suri Kanté** (fatigué) : Hier soir, j'ai encore sorti deux assiettes. Je vis seule. Maintenant, je sais ce que ça veut dire.
 - **Ilan Vesper** (doux) : On t'a pris quelqu'un.
 - **Suri Kanté** (dur) : Oui. J'ai pris la clé des archives de Dorn, comme promis. Trouve-moi qui, Ilan.
+- **Capella Dorn** : Vesper, autre chose. Un vaisseau rouge tourne autour du bac échoué, depuis deux nuits. Il est à votre nom.
+- **Ilan Vesper** (stupéfait) : Nova. Elle est vivante. *[si pas "la page du phare a été lue à Nova"]*
+- **Ilan Vesper** (dur) : C'est bien elle. Je l'ai entendue, au phare. *[si la page du phare a été lue à Nova]*
+- **Capella Dorn** (fatigué) : Je n'en sais rien. Elle ne répond qu'aux tirs. Et Mira se lève dans quelques heures.
+- *Récit* : Tu restes seul avec Algol. Tu n'as pas dormi : tu penses encore au combat d'hier.
+- **Ilan Vesper** (fatigué) : Antarès a refermé un désert sur moi. En plein ciel, au-dessus de la ville.
+- **Algol** : Une étoile garde toujours une nuit. Quand elle a mal, elle t'enferme dedans, et c'est sa loi qui compte.
+- **Ilan Vesper** (curieux) : Et toi, tu gardes laquelle ?
+- **Algol** : La tienne. Elle est prête. Tu n'as qu'à l'ouvrir.
 
 ### L'école
+
+En chemin : Une classe entière devait prendre le bac. Vous venez voir qui manquait à l'appel.
 
 Avant le combat
 
@@ -666,6 +724,8 @@ Après le combat
 - **Algol** : Ça soulage, d'effacer. Dorn a commencé comme ça.
 
 ### Les archives (scène principale)
+
+En chemin : Suri a pris la clé, mais elle n'ose pas entrer. C'est toi qui cherches. Elle attend à la radio.
 
 - *Récit* : Des milliers de fiches, par ordre alphabétique. Celles qu'on a données aux étoiles sont blanches.
 - **Suri Kanté** (curieux) : Tu y es ? Cherche à K, comme Kanté. On ne sait jamais.
@@ -702,6 +762,8 @@ Après le combat
 
 ### La fenêtre de Josué (si la halle a été rallumée)
 
+En chemin : Josué était sur le quai, et il a nagé. Il a demandé à te voir, sans Suri.
+
 - **Josué** : Entrez, monsieur Vesper. Je vous ai reconnu à votre façon de compter les gens.
 - **Ilan Vesper** (inquiet) : Vous étiez sur le quai.
 - **Josué** : Derrière une dame en manteau bleu. Vous lui avez dit : 'Le suivant arrive, gardez bien votre place.'
@@ -724,6 +786,8 @@ Après le combat
 - **Josué** (dur) : La dernière fois, vous aviez dit dix minutes.
 
 ### Le bac (scène principale)
+
+En chemin : Le vaisseau rouge est là, au-dessus du bac échoué. C'est celui de ta soeur.
 
 Avant le combat
 
@@ -761,6 +825,8 @@ Après le combat
 
 ### Le stade
 
+En chemin : La nuit du bac, les blessés étaient ici. Suri ne veut pas passer devant sans s'arrêter.
+
 Avant le combat
 
 - **Suri Kanté** : Le stade a servi d'hôpital. Ils sont beaucoup, cette fois. Tu ne les auras pas tous. *[si pas "Suri sait qui était sa mère"]*
@@ -777,6 +843,8 @@ Après le combat
 - **Suri Kanté** (inquiet) : Et si quelqu'un m'avait attendue au mauvais endroit ? *[si pas "Suri sait qui était sa mère"]*
 
 ### L'aire de jeux
+
+En chemin : Vous cherchez de rue en rue. Dans le parc, quelque chose bouge encore.
 
 - *Récit* : Une balançoire bouge toute seule. Sous le toboggan, un dessin, protégé par du plastique.
 - **Suri Kanté** (dubitatif) : Un grand en gilet orange, une petite, et une femme aux cheveux d'un seul côté. On dirait toi.
@@ -799,6 +867,8 @@ Après le combat
 - **Algol** : Si.
 
 ### La chapelle des marins
+
+En chemin : Il y a de la lumière dans la chapelle. Quelqu'un d'autre se souvient donc des quarante et un.
 
 Avant le combat
 
@@ -827,6 +897,8 @@ Après le combat
 
 ### L'îlot
 
+En chemin : Au large, une bouée sonne depuis la nuit du bac. Personne n'est jamais allé voir pourquoi.
+
 Avant le combat
 
 - **Capella Dorn** : Encore une Main, Vesper. Celle-ci serre une bouée qui sonne depuis deux ans. *[si La jetée (nuit 1) : vu]*
@@ -844,6 +916,10 @@ Après le combat
 - **Algol** : Entre les deux, il manque une minute.
 
 ### Devant Mira (scène principale, obligatoire)
+
+En chemin : Une lueur s'allume au large, s'éteint, se rallume. C'est Mira, et quelqu'un d'autre l'attendait.
+
+Portrait : Elle s'éteint, on l'oublie, puis elle se rallume ailleurs. Aucun marin n'a jamais su où la chercher.
 
 - **Nova Vesper** : Je me mets à ta droite. Ne t'y habitue pas. *[si Le bac (nuit 3) : vu]*
 - **Suri Kanté** (souriant) : C'est elle, ta soeur ? Elle vole comme une folle. *[si Le bac (nuit 3) : vu, et pas "Suri sait qui était sa mère"]*
@@ -887,9 +963,12 @@ Après le combat
 
 But affiché : Comprendre ce qui s'est passé sur le quai à quatre heures onze.
 
+Rappel : Tu as retrouvé Nova. Elle t'a appris que le second bac était venu pour de vrai, devant un quai vide. Et elle t'a demandé pourquoi toi, tu te souviens des quarante et un.
+
 ### Début de la nuit
 
-- **Nova Vesper** : J'ai le journal du bac sous les yeux. À 4 h 10, Sofiane, le pilote, voit les gens du quai. À 4 h 12, il n'y a plus personne.
+- *Récit* : La nuit tombe. Nova n'a pas dormi : elle a passé la journée sur le journal du second bac.
+- **Nova Vesper** : Écoute ça. À 4 h 10, Sofiane, le pilote, voit les gens du quai. À 4 h 12, il n'y a plus personne.
 - **Ilan Vesper** (dur) : Entre les deux, Dorn a ouvert son livre.
 - **Nova Vesper** (en colère) : À 4 h 11, pendant que le bac arrivait. Je veux savoir si elle le savait.
 - **Ilan Vesper** (curieux) : Commandante, qu'est-ce qui s'est passé à 4 h 11 ?
@@ -913,6 +992,8 @@ But affiché : Comprendre ce qui s'est passé sur le quai à quatre heures onze.
 - **Suri Kanté** (fatigué) : Ça ne veut pas dire que je te pardonne. Ça veut dire que j'ai mangé.
 
 ### Le bureau de Dorn
+
+En chemin : Dorn t'invite dans son bureau. Avant de répondre, elle a quelque chose à te proposer.
 
 - **Capella Dorn** (fatigué) : Entrez. J'ai sorti deux verres, je ne sais plus quand.
 - **Capella Dorn** : Si vous abattez mon étoile, je perds mon pacte. Il faudra quelqu'un pour tenir le livre.
@@ -943,6 +1024,8 @@ But affiché : Comprendre ce qui s'est passé sur le quai à quatre heures onze.
 
 ### Le hangar
 
+En chemin : La vérité sur cette nuit-là est dans la tour. Ses derniers pilotes en gardent l'entrée.
+
 Avant le combat
 
 - **Suri Kanté** : Les derniers pilotes de Dorn. Ils ont l'ordre de ne laisser personne approcher de la tour.
@@ -971,6 +1054,8 @@ Après le combat
 
 ### Sous la tour
 
+En chemin : Les noms que Dorn a donnés sont rangés sous la tour. Ceux du quai y sont peut-être.
+
 Avant le combat
 
 - **Ilan Vesper** : C'est ici qu'elle garde les noms qu'elle a donnés.
@@ -997,6 +1082,8 @@ Après le combat
 - **Ilan Vesper** (fatigué) : Je sais. Moi aussi, j'aurais aimé.
 
 ### Le quai, encore
+
+En chemin : Suri ne répond plus à la radio. Tu la retrouves là où tout a commencé.
 
 - **Suri Kanté** (fatigué) : J'ai numéroté les valises. Quarante et une.
 - **Ilan Vesper** (curieux) : Pourquoi tu les comptes ?
@@ -1029,6 +1116,8 @@ Après le combat
 
 ### Une fréquence (si confiance de Nova : 1 ou plus)
 
+En chemin : Une voix t'appelle sur votre vieille fréquence, à Nova et à toi. Elle parle bas.
+
 - **Nova Vesper** : C'est moi. J'ai cherché ce qu'est Algol, vraiment. Tu veux savoir ?
 - **Ilan Vesper** : Dis.
 - **Nova Vesper** : Deux étoiles, collées l'une à l'autre. La petite a vidé la grande, un peu chaque jour. C'est elle qui brille, maintenant.
@@ -1050,6 +1139,8 @@ Après le combat
 - **Nova Vesper** (dur) : Tu ne décides plus qui monte dans le bac.
 
 ### La salle des bandes (scène principale)
+
+En chemin : Nova t'a donné rendez-vous dans la tour. S'il reste une trace de cette minute, elle est là.
 
 - **Nova Vesper** : La tour enregistre toutes les radios. J'ai trouvé la bande du port. Quatre heures dix. Mets le casque.
 - *Récit* : 'Ici Sofiane Bel, sur le bac. Je reviens les chercher ! Je suis à deux cents mètres, je les vois !'
@@ -1084,6 +1175,8 @@ Après le combat
 
 ### Les soixante
 
+En chemin : Les passagers du premier bac vivent en face. Ils étaient là, cette nuit-là. Tu veux les entendre.
+
 - *Récit* : 'C'est vous, le monsieur du quai ! Vous nous avez sauvé la vie !' On te serre la main, on t'offre du café.
 - **Ilan Vesper** (fatigué) : Vous étiez combien, à bord ?
 - *Récit* : 'Soixante, d'après vous. On s'est comptés trois fois en arrivant : cinquante-neuf.'
@@ -1109,6 +1202,8 @@ Après le combat
 - *Récit* : Une femme se lève et te tend une liste. 'On a gardé leurs sacs. Il y a des étiquettes dessus.'
 
 ### Le viaduc
+
+En chemin : Nova a suivi un train qui part de la tour. Elle veut savoir ce que Dorn fait sortir de la ville.
 
 Avant le combat
 
@@ -1137,6 +1232,10 @@ Après le combat
 - **Capella Dorn** (triste) : Vous apprenez vite. J'aurais préféré que non.
 
 ### Devant Capella (scène principale, obligatoire)
+
+En chemin : Dorn avait promis de répondre ici, devant son étoile. Elle est venue.
+
+Portrait : C'est l'étoile de Dorn. Elles ont signé il y a trente ans, et la commandante porte son nom. Elle pèse tout le monde, et elle condamne.
 
 - **Capella Dorn** (fatigué) : Voilà Capella. Elle tient mes comptes : un trait de lumière pour chaque nom que j'ai donné.
 - **Ilan Vesper** (dur) : Quatre heures onze, commandante. Vous m'avez promis une réponse. *[si pas "La salle des bandes (nuit 4) : vu"]*
@@ -1176,8 +1275,11 @@ Après le combat
 
 But affiché : Savoir ce que tu as donné à Algol, et arrêter la dernière étoile.
 
+Rappel : Le second bac arrivait quand Dorn a donné les noms, et elle ne le savait pas. Son dernier pilote venait de tomber dans la rade : c'était toi. Tu avais déjà signé avec Algol, et tu l'avais oublié.
+
 ### Début de la nuit
 
+- *Récit* : Personne ne parle à la radio. Tu voles au-dessus de la ville, et tu cherches la cinquième étoile.
 - **Ilan Vesper** : Cinq étoiles annoncées, quatre tombées. Et ce soir, le ciel est vide.
 - **Algol** : Compte mieux. Il en reste une. Tu es assis dedans.
 - **Ilan Vesper** (stupéfait) : La cinquième, c'est toi. *[si pas "Une fréquence (nuit 4) : vu"]*
@@ -1195,6 +1297,8 @@ But affiché : Savoir ce que tu as donné à Algol, et arrêter la dernière ét
 - **Suri Kanté** (fatigué) : Je vole ce soir, parce qu'il y a des gens en face. Pour le reste, on verra.
 
 ### La maison Vesper
+
+En chemin : Algol a dit que la réponse était restée dans ta maison. Vous y avez grandi, Nova et toi.
 
 Avant le combat
 
@@ -1223,6 +1327,8 @@ Après le combat
 
 ### L'eau
 
+En chemin : Avant le dernier combat, Suri veut voir où sont ceux du quai. Pas leurs voix. Eux.
+
 Avant le combat
 
 - **Suri Kanté** : Leurs voix étaient dans les étoiles. Eux, ils sont restés là, au fond. Les gens des valises.
@@ -1238,6 +1344,8 @@ Après le combat
 - *Récit* : 'On l'avait compris. Vous aviez l'air tellement fatigué.'
 
 ### Le micro du port
+
+En chemin : Si tu tombes ce soir, plus personne ne parlera des quarante et un. Le micro du port marche encore.
 
 - *Récit* : Le micro est resté branché. Sur l'autre rive, neuf mille personnes peuvent t'entendre.
 - **Ilan Vesper** : Elles dorment.
@@ -1266,6 +1374,8 @@ Après le combat
 - **Ilan Vesper** (fatigué) : Pas ce soir.
 
 ### La porte du fond (scène principale, si le talon soixante a été gardé ou le siège d'enfant a été vu ou la petite main a été vue dans l'eau ou il a demandé à Algol ce qu'il lui a donné ou il a demandé au revendeur ce qu'il a de plus cher ou le dessin a été gardé ou la quarante-deuxième bougie a été allumée ou l'enfant a laissé un mot ou il a répondu aux trois coups de lumière)
+
+En chemin : Dans ta maison, un pan de mur sonne creux. Algol, pour une fois, ne dit rien.
 
 - *Récit* : Sous le papier peint du couloir, il y a une porte. Derrière, une chambre d'enfant. Le lit est fait.
 - **Ilan Vesper** (inquiet) : Il n'y a jamais eu d'enfant dans cette maison.
@@ -1302,6 +1412,8 @@ Après le combat
 
 ### Le toit de la clinique
 
+En chemin : Suri veut te parler avant le dernier combat. Elle a choisi le toit de la clinique.
+
 Avant le combat
 
 - **Suri Kanté** : Il en vient encore. Après, il faut que je te dise quelque chose.
@@ -1331,6 +1443,8 @@ Après le combat
 
 ### La fosse
 
+En chemin : Nova veut descendre sous le quai. Quelque chose y garde un souvenir qu'elle n'a plus.
+
 Avant le combat
 
 - **Nova Vesper** : Il y a une Main là-dessous, une rancune qui ne lâche plus ce qu'elle tient. Je n'ai jamais pu l'ouvrir.
@@ -1347,6 +1461,10 @@ Après le combat
 - **Ilan Vesper** (dubitatif) : À quelqu'un qui est arrivé de l'autre côté. *[si pas "le prénom de Lou est retrouvé"]*
 
 ### Devant Algol (scène principale, obligatoire)
+
+En chemin : Tu coupes les moteurs au milieu de la rade. Il n'y a plus rien à attendre du ciel : elle est là, autour de toi.
+
+Portrait : Deux étoiles en une : la petite a vidé la grande. Les marins l'appellent l'oeil, parce qu'elle cligne. C'est ton vaisseau.
 
 - **Algol** : On y est. Tu vas te battre contre moi, dans un vaisseau qui est aussi moi. Je ne tricherai pas.
 - **Ilan Vesper** (bouleversé) : Ma fille s'appelle Lou. Tu me l'as prise pendant deux ans. *[si le prénom de Lou est retrouvé]*
@@ -1387,6 +1505,8 @@ But affiché : Il fait beau. Profiter de la journée.
 
 ### À table (scène principale, obligatoire)
 
+En chemin : On t'attend pour manger. Tout le monde a l'air de trouver ça normal.
+
 - **Awa Kanté** (souriant) : Asseyez-vous, monsieur Vesper. Je le disais à tout le monde, sur le quai : ce monsieur ne ment pas.
 - **Ilan Vesper** (stupéfait) : Madame. Vous aviez un manteau bleu.
 - **Awa Kanté** : Je l'ai toujours ! Le suivant est arrivé dix minutes après. On était tous rentrés avant l'aube.
@@ -1411,6 +1531,8 @@ But affiché : Il fait beau. Profiter de la journée.
 
 ### Le quai, à midi
 
+En chemin : Tout le monde descend au port. Il paraît que c'est jour de sortie.
+
 - *Récit* : Ils sont tous sur le quai, avec leurs valises. Ils te serrent la main, l'un après l'autre.
 - **Ilan Vesper** (curieux) : Vous allez bien ? Tous ?
 - *Récit* : 'Grâce à vous, monsieur.' Ils le disent ensemble, sur le même ton.
@@ -1431,6 +1553,8 @@ But affiché : Il fait beau. Profiter de la journée.
 
 ### La plage
 
+En chemin : Il fait trop beau pour rester enfermé. Tu marches jusqu'à la mer.
+
 Avant le combat
 
 - **Ilan Vesper** (dubitatif) : Il est midi. Les gens n'ont pas d'ombre. Moi, si.
@@ -1444,6 +1568,8 @@ Après le combat
 - **Ilan Vesper** (fatigué) : Son oeil. Elle me l'a dit, et je suis encore là. *[si il a appelé Algol]*
 
 ### La clinique, ouverte
+
+En chemin : Suri veut regarder ton oeil. Elle dit que c'est juste pour être tranquille.
 
 - **Suri Kanté** (souriant) : Ton oeil va très bien. Les deux, même. Tu vois ? Il n'y a jamais rien eu.
 - **Ilan Vesper** (curieux) : Et Algol ?
@@ -1469,6 +1595,8 @@ Après le combat
 - *Récit* : Dans la salle d'attente, le même homme tourne la même page.
 
 ### La sortie à la mer
+
+En chemin : Des enfants passent en rang, avec des seaux. La dernière se retourne vers toi.
 
 Avant le combat
 
@@ -1501,6 +1629,8 @@ Après le combat
 
 ### La sortie de la ville
 
+En chemin : Tu veux voir ce qu'il y a après la ville. Personne ne comprend pourquoi.
+
 Avant le combat
 
 - **Ilan Vesper** (dubitatif) : Cette route sort de la ville, elle monte, elle tourne, et elle revient au port.
@@ -1515,6 +1645,8 @@ Après le combat
 - *Récit* : Bonne question.
 
 ### La septième chaise (si il a demandé pour qui est la septième assiette ou il a mangé ou l'enfant a été rencontrée ou il a recompté)
+
+En chemin : Le soir devrait tomber. Il ne tombe pas, et la table est toujours mise.
 
 - **Awa Kanté** (triste) : Vous n'allez pas repartir déjà ? Il reste de tout.
 - **Ilan Vesper** (dubitatif) : Vous savez que ce n'est pas vrai.
@@ -1533,6 +1665,8 @@ Après le combat
 **Réponse : T'asseoir, et rester.** Une fin. Tu ne verras pas la suite.
 
 ### Devant le coucher du soleil (scène principale, obligatoire)
+
+En chemin : La journée ne finit pas. Tu marches droit vers le soleil.
 
 - **Algol** : Tu cherches la sortie. J'espérais que tu te plairais ici.
 - **Ilan Vesper** (dubitatif) : Ce soleil n'a pas bougé de la journée.
@@ -1557,6 +1691,8 @@ Après le combat
 
 But affiché : Revivre la nuit du bac, et la finir autrement.
 
+Rappel : Cette journée n'existait pas. Algol te gardait endormi dans son oeil. Tu en es sorti par la seule porte qu'elle avait : la nuit du bac, il y a deux ans.
+
 ### Début de la nuit
 
 - *Récit* : Vingt-trois heures quarante. Il pleut un peu. C'est le quai, il y a deux ans.
@@ -1567,6 +1703,8 @@ But affiché : Revivre la nuit du bac, et la finir autrement.
 - **Algol** : Je sais. C'est ça qui tient cette nuit fermée.
 
 ### La file d'attente (scène principale, obligatoire)
+
+En chemin : Tu es revenu deux ans en arrière. Ils sont tous là, vivants, et ils font la queue.
 
 Avant le combat
 
@@ -1605,6 +1743,8 @@ Après le combat
 
 ### La passerelle
 
+En chemin : Le premier bac va partir. Sur la passerelle, un homme en gilet orange tient une petite main.
+
 - *Récit* : Cinquante-neuf personnes à bord. Nova, celle de cette nuit-là, met son billet dans la main d'une enfant de sept ans.
 - **Nova Vesper** (doux) : Tiens, puce. Moi, j'ai le mal de mer.
 - **Une enfant** (curieux) : Et papa, il monte ?
@@ -1633,6 +1773,8 @@ Après le combat
 - **Ilan Vesper** (triste) : Pour que quelqu'un l'ait vue partir.
 
 ### Quatre heures dix
+
+En chemin : Quatre heures dix. Cette fois, tu sais que le second bac arrive. Il faut qu'il voie le quai.
 
 Avant le combat
 
@@ -1665,6 +1807,8 @@ Après le combat
 - *Récit* : 'Il nous a vus, non ?' demande le garçon. 'Il nous a forcément vus.'
 
 ### La tour, quatre heures onze
+
+En chemin : Quatre heures onze. Dorn est seule devant son livre, et tu sais ce qu'elle va écrire.
 
 Avant le combat
 
@@ -1700,6 +1844,8 @@ Après le combat
 - *Récit* : Quarante et un noms. Vous mettez toute la minute.
 
 ### Devant Vesper (scène principale, obligatoire)
+
+En chemin : Tu as fait tout ce que tu pouvais sur ce quai. Il ne reste qu'à lever les yeux.
 
 - *Récit* : Une lumière se lève sur la mer, avant toutes les autres. Très blanche, très calme.
 - **Ilan Vesper** (dubitatif) : Il devait y en avoir cinq.

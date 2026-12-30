@@ -14,8 +14,8 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Icon: `node tools/icons.mjs` after a change of `src/js/mark.js`. Letters of the title: `python3 tools/lettering.py` (needs shapely), never `src/js/lettering.js` by hand.
 - Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
 - Music: `node tools/music.mjs folder [name]` writes each theme of `src/js/scores.js` as an mp3 and counts the clipped samples (`CHROMIUM_PATH` when the browser of Playwright is missing).
-- Ships, limbs, matters, smoke, fire and water: `PYTHON=python npm run forge -- [work folder]` with `bpy` (Blender 5) rebuilds `forge.bin` and `textures.bin`, about twenty minutes. Mantaflow is broken in the module of Blender until `tools/forge/fluid.py` repairs it: import it first.
-- Models of the enemies: `npm run sculpt` rebuilds `src/models/models.bin` (Python with numpy, scipy, scikit-image and fast-simplification). People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (same modules plus `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
+- Enemies, ships, limbs, walls, matters, smoke, fire and water: `MAKEHUMAN=folder PYTHON=python npm run forge -- [work folder]` with `bpy` (Blender 5) rebuilds `forge.bin` and `textures.bin`, about three quarters of an hour. One body alone: `python tools/forge/foes.py folder bell`, then `python tools/forge/pack.py folder`, which keeps the rest. Mantaflow is broken in the module of Blender until `tools/forge/fluid.py` repairs it: import it first.
+- People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (Python with numpy, scipy, scikit-image, fast-simplification and `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
 
 ## Done means
 
@@ -55,12 +55,14 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - A key that leaves a flight without danger must be stopped (`preventDefault`): the same press would reach the button that started it, once back.
 - A rule that hurts, pays or drops something must know `w.drill`, the flight without danger.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
+- A body that wears a picture has no normals in `forge.bin`: only the sign of their depth is kept. A new body needs its name in `FOES` or `SMALL` of `pack.py`.
+- `brick()` of `tools/forge/flesh.py` takes one centre and one size: to bend a shape, bend the point instead.
 - `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
 - Ink strokes on skin are straight and all go the same way: bent or level, they read as wrinkles and age the face.
 - Blending is off while faces are drawn: the alpha of their colour carries the matter for the ink.
 - The site serves only the files named in `_config.yml`: a new file that the game loads must be added there, or it answers 404 online while it works here.
-- The build refuses a page over 6 MB. Make room first; raising the limit is the owner's decision.
+- The build refuses a page over 7.5 MB. Make room first; raising the limit is the owner's decision. Finer reliefs cost much and show little: spend the weight on the outline of the bodies.
 - Prettier breaks `src/index.html`: format with `npx prettier@3 --write` on scripts and styles only.
 
 ## Settled decisions
@@ -68,6 +70,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 Reopen one only for a new fact, and name that fact.
 
 - The name is written R4NCūN3, exact case. The repository, the files and the key of the save keep `rancune`: renaming the key would lose every game.
+- Links between scenes, 30/12/2026: the owner still found the story hard to follow, because scenes were abrupt and the stars arrived without an introduction. `links.js` holds a legend in five pictures, what happened the night before, who each star is and why one goes to each place. It repeats, it never carries a new fact. The fifth star stays unnamed.
 - Story, 27/12/2026: the plot must be clear first. One new fact per scene, in plain words, then the emotion. The owner found the former version confusing.
 - The last two nights and the false end are a surprise: README, manifest and announcements never mention them.
 - The world of the game is its own: names, characters and drawings are ours. The manga that inspired it gives a tone, never an element.
@@ -86,6 +89,7 @@ Reopen one only for a new fact, and name that fact.
 - Calm hunger, 29/12/2026: the hold is the fuel of the dark powers, so no shard, relic or oath empties it by itself. The shard of the owner did, and closed those powers.
 - Bands, 29/12/2026: the player chooses who plays, first version, Shatta Bouyon, Drill, Reggae or Soca, at the request of the owner. Snares and basses of the other bands are tuned on D, and their bass stays between 49 and 92 Hz: lower, a phone gives nothing. Mix, 29/12/2026: kick and bass stay dry and in the middle, the kick ducks the bass, nothing low enters the rooms. The seats are in `desk.js`. The notes and the rhythm of the first version do not change. The melodies stay the same to the note, and the first version is the one of the story.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act. The owner found the former picture monotonous and the bone ship soft.
+- Bodies, 30/12/2026: the owner asked for sharper and more realistic enemies, ships, people and cities, made with Blender. Fine sculptures are engraved on light ones, and the page may weigh 7.5 MB for it. The silhouettes, the names and the faces do not change.
 - Ships, 28/12/2026: each one is built on what its pilot has lost, and the hull of Ilan carries every decision of the player. Recognisable by its black shape alone.
 - Limbs, 28/12/2026: three per star, one attack each. Cutting removes the attack, flying through grafts it until the next wound. One graft at a time, no new gesture. An ally cannot be hurt.
 - Dark powers, 29/12/2026: the hold is a fuel. The higher it is, the deeper the power, and calling it empties it: the player waits for enough, never for a hundred. Four degrees for each pilot (murmur, reverse, closed sky, bare sky), learnt with the stars beaten. The owner missed the feeling of a power that goes further than its limit.

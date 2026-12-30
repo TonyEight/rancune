@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { apply, asks, decide, dusk, encounter, heard, LAST_NIGHT, leavePlace, openNight, placesOf, rest, thread } from "../src/js/fate.js";
 import { chance, newChance } from "../src/js/math.js";
+import { LEGEND, PORTRAITS, WAYS, YESTERDAY } from "../src/js/links.js";
 import { NIGHTS, nightAt } from "../src/js/nights.js";
 import { newSave } from "../src/js/save.js";
 import { ENDINGS, PROLOGUE, STARS_SAY } from "../src/js/story.js";
@@ -28,12 +29,18 @@ function listen(seed) {
     save.told = n + 1;
   };
   openNight(save);
+  say(
+    "legend",
+    "way",
+    LEGEND.shots.map(({ text }) => [null, text]),
+  );
   tell(0);
   tell(1);
   for (;;) {
     const night = nightAt(save.night);
     const n = save.night;
     const { lines, event } = dusk(save);
+    if (YESTERDAY[n - 1]) say(`${n} before`, "way", [[null, YESTERDAY[n - 1]]]);
     say(`${n} opening`, "opening", lines);
     apply(save, event);
     save.step = "map";
@@ -47,6 +54,7 @@ function listen(seed) {
       const intro = heard(save, place.intro);
       const { lines: after, gives, answers } = encounter(save, id);
       if (id === "quay") tell(2);
+      say(`${n}.${id} way`, "way", [[null, WAYS[`${n}.${id}`]]]);
       say(`${n}.${id}`, "place", [...intro, ...after], { main: place.main });
       apply(save, gives);
       const answer = answers.length ? pick(answers.filter((a) => !a.do?.end)) : null;
@@ -59,6 +67,7 @@ function listen(seed) {
     tell(3);
     rest(save);
     const words = STARS_SAY[night.star];
+    say(`${n} way`, "way", [[null, WAYS[`${n}.star`]], ...(PORTRAITS[night.star] ? [[null, PORTRAITS[night.star].text]] : [])]);
     say(`${n} star`, "star", heard(save, words.before), { main: true });
     say(`${n} beaten`, "beaten", heard(save, words.beaten));
     if (n === LAST_NIGHT) return scenes;
@@ -186,6 +195,7 @@ test("a main scene has eight to fourteen lines, another one four to eight, and p
   for (const g of GAMES)
     for (const { at, kind, main, lines } of g) {
       const [least, most] = main ? [8, 14] : kind === "place" ? [4, 8] : ["opening", "piece"].includes(kind) ? [4, 14] : [1, 8];
+      if (kind === "way") continue;
       if (lines.length < least || lines.length > most) bad.add(`${at}: ${lines.length} lines`);
       if (kind !== "place" && kind !== "star") continue;
       const voices = lines.map(([who]) => who?.split(" ")[0] ?? "tale");
@@ -209,9 +219,9 @@ test("the one who tells says a fifth of the lines at most", () => {
   ];
   const share = all.filter(([who]) => !who).length / all.length;
   assert.ok(share <= 0.2, `${(share * 100).toFixed(1)} %`);
-  // Nobody hears more of it either, whatever the places.
+  // Nobody hears more of it either, whatever the places. What leads from one scene to the next is counted apart.
   for (const g of GAMES) {
-    const lines = g.flatMap((s) => s.lines);
+    const lines = g.filter((s) => s.kind !== "way").flatMap((s) => s.lines);
     assert.ok(lines.filter(([who]) => !who).length / lines.length <= 0.2);
   }
 });
@@ -224,6 +234,22 @@ test("the notebook says nothing before the scenes do", () => {
       if (n < 5) assert.doesNotMatch(told, /prénom de ta fille|déjà signé avec Algol/, s.at);
       if (n < 7 && !g.some((x) => x.at === "6.beach" || x.at === "6.checkup > 0")) assert.doesNotMatch(told, /endormi/, s.at);
     }
+});
+
+test("what ties the scenes says nothing new: the night before only repeats what every player heard", () => {
+  // The words that carry a fact, and the last night when a link must not use them.
+  const kept = [
+    [/ta fille/, 7],
+    [/déjà signé avec Algol/, 4],
+    [/second bac/, 3],
+    [/donne un nom à l'étoile/, 2],
+    [/dans son oeil/, 6],
+  ];
+  for (const g of GAMES.slice(0, 300))
+    for (const { at, kind, lines } of g)
+      if (kind === "way")
+        for (const [word, last] of kept)
+          for (const [, text] of lines) if ((Number(at[0]) || 0) <= last) assert.doesNotMatch(text, word, at);
 });
 
 test("the script to read is the one of the game", () => {

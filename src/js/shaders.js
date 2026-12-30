@@ -37,10 +37,10 @@ void main(){
 }`,
   fragment: `${LIGHT}
 in vec3 vAt,vWorld,vNormal,vRaw;in vec2 vShade,vSkin;in float vKind;
-uniform sampler2DArray uSkins,uMatters;uniform mat4 uModel;
+uniform sampler2DArray uSkins,uMatters,uHides,uReliefs;uniform mat4 uModel;
 uniform vec3 uCloth,uLacquer,uEye,uTint,uStain,uSky,uTop,uLow,uCloud,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
-uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear,uMatter,uSkin,uFog,uLite;
+uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear,uMatter,uSkin,uHide,uBleach,uFog,uLite;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 /* How much each matter gives back: bone, porcelain, copper, rust, metal, cloth, glass, concrete. */
 const float GLOSS[8]=float[](.30,.90,.62,.16,.85,.04,1.,.45);
@@ -57,6 +57,10 @@ void main(){
   if(uSkin>=0.){
     base=texture(uSkins,vec3(vSkin,uSkin)).rgb;base*=base*uTint;vec3 k=texture(uSkins,vec3(vSkin,uSkin+4.)).rgb;
     vec2 e=k.rg*2.-1.;n=normalize(mat3(uModel)*vec3(e,sqrt(max(1.-dot(e,e),0.))*(vRaw.z<0.?-1.:1.)));ao=k.b;gloss=vKind;rough=base.g;ridge_=smoothstep(.22,.75,length(e));
+  }else if(uHide>=0.){
+    /* An enemy: colour, relief and light engraved in Blender from a mesh a hundred times finer. */
+    base=texture(uHides,vec3(vSkin,uHide)).rgb;base*=base;base=mix(base,vec3(dot(base,vec3(.32,.5,.18))),uBleach)*uTint;vec3 k=texture(uReliefs,vec3(vSkin,uHide)).rgb;
+    vec2 e=k.rg*2.-1.;n=normalize(mat3(uModel)*vec3(e,sqrt(max(1.-dot(e,e),0.))*(vRaw.z<0.?-1.:1.)));ao=k.b;gloss=vKind;rough=dot(base,vec3(.4));
   }else{
     float layer=vKind>.5?6.:vKind<-.5?5.:uMatter;
     vec3 w=abs(vRaw);w*=w*w;w/=w.x+w.y+w.z;
@@ -222,52 +226,56 @@ void main(){
 }`,
 };
 
-/** Emptied city: broken towers seen from above, drowned in burning haze. */
+/** Emptied city seen from above, drowned in burning haze. Its walls were photographed in Blender: see towers.js. */
 export const CITY = {
-  attributes: ["aAt", "aPlace", "aSize"],
+  attributes: ["aAt", "aMore", "aMatter", "aPlace", "aSize"],
   vertex: `
-in vec3 aAt;in vec4 aPlace;in vec3 aSize;uniform mat4 uView;uniform float uRise;
-out vec3 vWorld,vLocal;out vec4 vSeed;out float vDepth;flat out float vBlown;
+in vec3 aAt,aMore;in float aMatter;in vec4 aPlace,aSize;uniform mat4 uView;uniform float uRise;
+out vec3 vWorld,vLocal;out float vDepth;flat out vec4 vSeed;flat out float vBlown,vMatter,vWall;
 void main(){
-  vec3 p=aAt;float s=fract(aPlace.w);
-  if(aAt.y>.5){vec3 c=fract(sin(vec3(s,s+aAt.x*3.1,s+aAt.z*5.7))*vec3(437.5,913.1,277.3));p.y-=c.y*c.y*.30*step(.45,c.x+.2*c.z);}
-  vec3 w=vec3(aPlace.x+p.x*aSize.x,p.y*aSize.y,aPlace.z+p.z*aSize.z);
-  w.y+=uRise*(4.+18.*fract(s*7.7))*(1.+.4*sin(s*40.));
-  vWorld=w;vBlown=floor(aPlace.w)/8.;vLocal=p*aSize;vSeed=vec4(s,aSize);gl_Position=uView*vec4(w,1.);vDepth=gl_Position.w;
+  float s=fract(aPlace.w);bool turned=fract(s*9.7)>.5;
+  /* The same building, turned or seen in a mirror, is another building. */
+  vec3 p=aAt*(turned?aSize.zyx:aSize.xyz)+aMore;if(turned)p=p.zyx;if(fract(s*5.3)>.5)p.x=-p.x;
+  vec3 w=vec3(aPlace.x,0.,aPlace.z)+p;w.y+=uRise*(4.+18.*fract(s*7.7))*(1.+.4*sin(s*40.));
+  vWorld=w;vLocal=p;vBlown=floor(aPlace.w)/8.;vMatter=aMatter;vWall=aSize.w;vSeed=vec4(s,aSize.xyz);gl_Position=uView*vec4(w,1.);vDepth=gl_Position.w;
 }`,
   fragment: `${LIGHT}
-in vec3 vWorld,vLocal;in vec4 vSeed;in float vDepth;flat in float vBlown;out vec4 color;uniform sampler2DArray uMatters;uniform float uLite;
+in vec3 vWorld,vLocal;in float vDepth;flat in vec4 vSeed;flat in float vBlown,vMatter,vWall;out vec4 color;uniform sampler2DArray uWalls;uniform float uLite;
 uniform float uTime,uHaze,uTint,uFar,uHot,uDay;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
+/* Size of each picture in the world: four windows across, four floors. */
+const vec2 TILE[6]=vec2[6](vec2(3.17,2.8),vec2(2.1,2.8),vec2(2.43,2.8),vec2(2.99,2.99),vec2(2.8,3.5),vec2(2.8,2.8));
 void main(){
   vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));float s=vSeed.x,wallX=abs(n.x),roof=smoothstep(.6,.8,abs(n.y));
-  float top=vSeed.z-vLocal.y;vec4 g=N((vLocal.xy+vLocal.z)*.11+s);
-  if(top<1.6&&g.b<.52-top*.25)discard;
-  vec2 q=vec2(wallX>.5?vLocal.z:vLocal.x,vLocal.y);float k1=fract(s*13.7),k2=fract(s*37.1),k3=fract(s*71.9);
-  /* Concrete: each tower has its own paint, darker where the rain ran, bare where it peeled. */
-  vec3 paint=uWall*(.72+.65*k2);paint=mix(paint,uWall.gbr*1.05,.30*step(.7,k3));paint=mix(paint,uWall*uLamp*1.1,.45*step(.82,k1));
-  vec2 big=q*.115+vec2(s*7.,s*3.);vec3 t=texture(uMatters,vec3(big,7.)).rgb,t2=uLite>.5?t:texture(uMatters,vec3(big+vec2(-.006,.007),7.)).rgb;
-  float slope=clamp((t.g-t2.g)*2.6+1.,.35,1.7),run=N(vec2(q.x*.62+s*3.,q.y*.035+s)).a,wet=smoothstep(.40,.66,run)*(1.-roof);
-  paint*=(.34+1.0*t.r)*slope;paint*=1.-.45*wet;
-  paint=mix(paint,vec3(.42,.17,.07)*(.3+dot(uKey,vec3(.25))),.55*t.b*step(.45,k2));
-  /* Windows, floors, balconies. */
-  vec2 grid=k1<.5?vec2(1.9,1.4):vec2(1.15,1.75),u=vec2(q.x*grid.x,q.y*grid.y),id=floor(u),cell=fract(u);vec4 r=N((id+s*91.)*.0831+.5/256.);
-  float pane=step(.20,cell.x)*step(cell.x,.86)*step(.30,cell.y)*step(cell.y,.88)*step(.9,top)*(1.-roof),sill=step(cell.y,.11)*(1.-roof),blind=step(cell.y,.30+.58*r.r);
-  float shot=step(r.b,vBlown*1.15)*pane;float on=step(.735,r.a)*pane*(1.-uDay)*(1.-shot),flick=step(.12,N(vec2(uTime*.4+r.g*7.,.3)).g);
-  vec3 glass=mix(uTop*1.2,uCloud*.55,smoothstep(.2,1.,cell.y)*(.4+.8*r.b));
+  float k1=fract(s*13.7),k2=fract(s*37.1),k3=fract(s*71.9),face=step(vMatter,.5),metal=step(.5,vMatter)*step(vMatter,1.5),lamp=step(2.5,vMatter);
+  vec2 q=roof>.5?vLocal.xz+s*17.:vec2(wallX>abs(n.z)?vLocal.z:vLocal.x,vLocal.y);int wall=roof>.5||face<.5?5:int(vWall+.5);
+  vec2 uv=q/TILE[wall]*(face>.5?1.:.37);vec3 t=texture(uWalls,vec3(uv.x,1.-uv.y,float(wall))).rgb;
+  float tone=pow(t.r,1.67),sun=t.g*2.*face+1.-face,glass=smoothstep(.62,.85,t.b)*face,cloth_=smoothstep(.30,.46,t.b)*(1.-glass)*face;
+  /* Each tower has its own paint, darker where the rain ran. */
+  vec3 paint=uWall*(.72+.65*k2);paint=mix(paint,uWall.gbr*1.05,.34*step(.68,k3));paint=mix(paint,uWall*uLamp*1.15,.50*step(.80,k1));paint=mix(paint,vec3(dot(paint,vec3(.33))),.30*roof);
+  float run=uLite>.5?.4:N(vec2(q.x*.31+s*3.,q.y*.03+s)).a,wet=smoothstep(.40,.66,run)*(1.-roof);
+  paint*=1.-.32*wet;paint=mix(paint,vec3(.42,.17,.07)*(.3+dot(uKey,vec3(.25))),metal*.45+.25*step(.45,k2)*smoothstep(.62,.75,run)*face);
+  vec2 cell=fract(uv*4.),id=floor(uv*4.);vec4 r=N((id+s*91.)*.0831+.5/256.);
+  /* What people hung at their windows still has its colours. */
+  paint=mix(paint,mix(uLamp,uNeon,step(.55,r.b))*(.25+.55*r.g)+uWall*.3,cloth_*.72);
   /* Light: one side takes the sky, the other the street. */
-  float day=roof*.95+(1.-roof)*mix(.42,.95,smoothstep(.4,.6,wallX)*step(0.,n.x*1.)+.5*step(.5,abs(n.z)));
-  vec3 light=uKey*day*.95+uFill*.62*(1.-.6*day)+uLow*.30;
-  vec3 c=paint*light*(1.05-.45*sill);c=mix(c,glass*(.55+.4*r.b),pane*.88);c=mix(c,vec3(.010,.009,.012)+uFlash*.5,shot*.94);
-  /* Wet walls give the horizon back. */
-  c+=(uLow*.55+uCloud*.25)*wet*(1.-pane)*(.10+.5*t.g*t.g)*(.5+.5*day);
-  vec3 bulb=mix(uLamp,uNeon,step(.80,r.g));c=mix(c,bulb*(.55+.55*r.r)*mix(.45,1.,blind)*(.8+.2*flick),on*.95);
-  c+=bulb*.10*exp(-abs(cell.y-.6)*3.)*step(.735,r.a)*(1.-roof)*(1.-uDay);
-  c+=(1.-roof)*exp(-max(top,0.)*1.7)*(.25+g.a)*uCloud*.42*uHot;c+=roof*uCloud*.10*g.g;
-  /* A sign down some façades, a fire at the foot of others, and the street that glows. */
-  float sign_=step(.80,k3)*step(abs(q.x+.8*(k2-.5)),.30)*step(.35,fract(q.y*.55))*step(vSeed.z*.35,q.y)*step(q.y,vSeed.z*.82)*(1.-roof);
-  c=mix(c,mix(uNeon,uLamp,step(.5,k2))*(.8+.3*step(.3,N(vec2(uTime*.7,s)).b)),sign_*.92*(1.-uDay*.6));
-  c+=step(.84,k1)*exp(-vWorld.y*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay);
-  c+=uLamp*.24*exp(-vWorld.y*.34)*(.4+.9*g.r)*(1.-uDay);
+  float day=roof*.95+(1.-roof)*mix(.42,.95,smoothstep(.4,.6,wallX)*step(0.,n.x)+.5*step(.5,abs(n.z)));
+  vec3 light=uKey*day*(.30+.92*sun)+uFill*.62*(1.-.6*day)+uLow*.30;
+  vec3 c=paint*tone*2.5*light;
+  /* Panes: the sky in them, a room behind one out of four, a hole where a shell went through. */
+  float shot=step(r.b,vBlown*1.15)*glass*(1.-roof),on=step(.735,r.a)*(1.-uDay)*(1.-roof),blind=step(cell.y,.40+.55*r.r),flick=step(.12,N(vec2(uTime*.4+r.g*7.,.3)).g);
+  vec3 pane=mix(uTop*1.2,uCloud*.62,smoothstep(.15,.95,cell.y+.35*(cell.x-.5))*(.35+.8*r.b))*(.45+.55*sun);pane=mix(pane,(uTop+uCloud)*.42,roof);
+  vec3 bulb=mix(uLamp,uNeon,step(.80,r.g));pane=mix(pane,bulb*(.55+.6*r.r)*mix(.42,1.,blind)*(.55+.75*smoothstep(.1,.8,cell.y))*(.8+.2*flick),on*.95);
+  c=mix(c,pane*(.45+1.5*tone),glass*.94);c=mix(c,vec3(.010,.009,.012)+uFlash*.5,shot*.94);
+  /* Wet walls give the horizon back, and a lit window warms the wall around it. */
+  c+=(uLow*.55+uCloud*.25)*wet*(1.-glass)*(.08+.4*tone)*(.5+.5*day);
+  c+=bulb*paint*.9*exp(-dot(cell-.5,cell-.5)*7.)*on*face*(1.-glass);
+  float top=vSeed.z-vLocal.y;c+=(1.-roof)*exp(-max(top,0.)*1.7)*(.25+run)*uCloud*.36*uHot*tone*2.;
+  /* Lamps, skylights and the signs that nobody reads any more. */
+  vec2 g=q*vec2(3.1,2.6);vec4 h=N(floor(g)*.0831+s);float mark=step(.42,h.r)*step(.14,fract(g.x))*step(.16,fract(g.y));
+  c=mix(c,mix(uNeon,uLamp,step(.5,k2))*(.35+.75*mark)*(.75+.25*step(.3,N(vec2(uTime*.7,s)).b))*(1.-uDay*.6),lamp);
+  /* A fire at the foot of some, and the street that glows. */
+  c+=step(.84,k1)*exp(-vWorld.y*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay)*(.4+tone);
+  c+=uLamp*.30*exp(-vWorld.y*.34)*(.3+1.4*tone)*(1.-uDay);
   c+=uFlash*(.25+.75*day)*.8;
   float smoke=N(vWorld.xz*.016+vec2(0.,uTime*.004)).r,haze=1.-exp(-pow(vDepth/uFar,1.9)*(1.+1.5*uHaze));
   haze=clamp(haze+exp(-vWorld.y*.13)*(smoke*1.3-.35)*(.35+.6*uHaze),0.,1.);

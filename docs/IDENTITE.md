@@ -90,10 +90,11 @@ Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir
 
 ### Les matières
 
-- **La peau** : un aplat clair, puis des ombres franches et vraies : celle du nez sur la joue, d'une mèche sur le front, d'une paire de lunettes sur la tempe. Un peu de rouge aux joues et au nez, des cernes, des rides selon l'âge.
-- **Les cheveux** : des mèches peintes dans le sens où elles tombent, avec un reflet cassé.
-- **Les ennemis** : une matière chacun, et ce que le temps en a fait. Porcelaine tachée, corne brûlée, cuivre verdi, métal mangé par le sel.
-- **La ville** : béton strié par le coffrage, rouille aux angles, quelques fenêtres allumées, des enseignes pour personne.
+- **La peau** : un grain fin, plus marqué avec l'âge, presque absent chez l'enfant. Un aplat clair, puis des ombres franches et vraies : celle du nez sur la joue, d'une mèche sur le front, d'une paire de lunettes sur la tempe. Un peu de rouge aux joues et au nez, des cernes, des rides selon l'âge.
+- **Les cheveux** : des brins dans le sens où ils poussent ou tombent, avec un reflet cassé.
+- **Les vêtements** : une trame tissée, et deux rangs de points le long des bordures.
+- **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel.
+- **La ville** : cinq sortes de façades, avec balcons, tuyaux, volets et linge oublié. Des réservoirs et des antennes sur les toits, quelques fenêtres allumées, des enseignes pour personne.
 - **Le ciel** : des nuages peints à bords nets.
 
 ### Le vaisseau

@@ -7,7 +7,7 @@
 import { program } from "./gl.js";
 
 /** Layers of each kind of matter, in the order of tools/forge/matters.py. */
-export const MATTER = { bone: 0, porcelain: 1, copper: 2, rust: 3, metal: 4, cloth: 5, glass: 6, concrete: 7 };
+export const MATTER = { bone: 0, porcelain: 1, copper: 2, rust: 3, metal: 4, cloth: 5, glass: 6, concrete: 7, skin: 8, strands: 9 };
 
 /** Layers of the books, in the order of tools/forge/pack.py. */
 export const BOOK = { burst: 0, ink: 1, flame: 2, water: 3 };
@@ -15,8 +15,26 @@ export const BOOK = { burst: 0, ink: 1, flame: 2, water: 3 };
 /** Skins: one layer of colour and one of relief for each ship. */
 export const SKIN = { ilan: 0, nova: 1, suri: 2, watcher: 3 };
 
-/** Side and number of layers of each stack. */
-const STACKS = { skins: [512, 8], matters: [256, 8], books: [768, 4] };
+/** Walls and roof of the city, in the order of tools/forge/pack.py. */
+export const WALL = { flats: 0, offices: 1, tenement: 2, works: 3, stone: 4, roof: 5 };
+
+/**
+ * Side and number of layers of each stack. Hides and reliefs belong to the enemies, one layer for each, or one for four
+ * small ones: how many there are is read in the file.
+ */
+const STACKS = { skins: [512, 8], matters: [256, 10], books: [768, 4], hides: [512, 0], reliefs: [384, 0], walls: [384, 6] };
+
+/** What a layer holds until its picture is there. */
+const BLANK = {
+  books: [0, 0, 0, 1],
+  matters: [0.8, 0.5, 0, 1],
+  hides: [0.6, 0.6, 0.6, 1],
+  reliefs: [0.5, 0.5, 1, 1],
+  walls: [0.5, 0.4, 0, 1],
+};
+
+/** Unit of the graphics card where a picture waits before it joins its stack. */
+const FREE = 13;
 
 /** Program that lays one picture on one layer, and joins its three grey parts when it has them. */
 const COPY = {
@@ -43,22 +61,22 @@ export function loadTextures(gl, data) {
   const stacks = {};
   const [frame, empty] = [gl.createFramebuffer(), gl.createVertexArray()];
   let unit = 7;
-  for (const [name, [side, layers]] of Object.entries(STACKS)) {
+  for (const [name, [side, known]] of Object.entries(STACKS)) {
+    const layers = known || 1 + Math.max(0, ...head.filter(([k]) => k === name).map(([, i]) => i));
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
-    const levels = name === "books" ? 1 : Math.log2(side) + 1;
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, side, side, layers);
+    const levels = name === "books" ? 1 : Math.floor(Math.log2(side)) + 1;
+    // Colours of the enemies are painted under ink: five bits are enough for them, and spare half of the memory.
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, name === "hides" ? gl.RGB565 : gl.RGBA8, side, side, layers);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const wrap = name === "matters" ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    const wrap = name === "matters" || name === "walls" ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, wrap);
     stacks[name] = { unit: unit++, texture, stack: true };
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     for (let i = 0; i < layers; i++) {
       gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, texture, 0, i);
-      gl.clearColor(
-        ...(name === "books" ? [0, 0, 0, 1] : name === "matters" ? [0.8, 0.5, 0, 1] : i < 4 ? [0.4, 0.4, 0.42, 1] : [0.5, 0.5, 1, 1]),
-      );
+      gl.clearColor(...(BLANK[name] ?? (i < 4 ? [0.4, 0.4, 0.42, 1] : BLANK.reliefs)));
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
     if (levels > 1) gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
@@ -70,7 +88,7 @@ export function loadTextures(gl, data) {
     const image = await decode(data.subarray(4 + size + start, 4 + size + start + length));
     if (gl.isContextLost()) return;
     const from = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + 10);
+    gl.activeTexture(gl.TEXTURE0 + FREE);
     gl.bindTexture(gl.TEXTURE_2D, from);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
@@ -83,7 +101,7 @@ export function loadTextures(gl, data) {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(copy.p);
-    gl.uniform1i(copy.u.uFrom, 10);
+    gl.uniform1i(copy.u.uFrom, FREE);
     gl.uniform1f(copy.u.uRows, planes);
     gl.bindVertexArray(empty);
     for (let i = 0; i < planes; i++) {
@@ -99,7 +117,7 @@ export function loadTextures(gl, data) {
   // One after the other: decoding everything at once would hold the first picture of the game.
   const ready = (async () => {
     for (const entry of head) await put(entry);
-    for (const { stack, texture, unit: at } of [stacks.skins, stacks.matters]) {
+    for (const { stack, texture, unit: at } of [stacks.skins, stacks.matters, stacks.hides, stacks.reliefs, stacks.walls]) {
       if (!stack) continue;
       gl.activeTexture(gl.TEXTURE0 + at);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);

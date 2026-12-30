@@ -5,6 +5,7 @@
  * src/js/nights.js and src/js/story.js, then run "npm run script".
  */
 import { writeFileSync } from "node:fs";
+import { LEGEND, PORTRAITS, WAYS, YESTERDAY } from "../src/js/links.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { ENDINGS, NAMES, PROLOGUE, STARS_SAY } from "../src/js/story.js";
 
@@ -110,16 +111,25 @@ export function script() {
     "> [!WARNING]\n> **Ce document dévoile toute l'histoire, les fins comprises.** Joue d'abord : [ouvrir le jeu](https://tonyeight.github.io/rancune/).",
     "Ce document est écrit par `npm run script` depuis le code : on l'annote ici, on corrige dans `src/js/nights.js` et `src/js/story.js`. La structure et les personnages sont dans [SCENARIO.md](SCENARIO.md).",
     'Entre crochets, la condition d\'une réplique. Entre parenthèses, l\'humeur jouée. "Récit" est la voix qui dit "tu".',
+    "## Avant que quelqu'un parle",
+    LEGEND.shots.map((s, i) => `${i + 1}. ${s.text}`).join("\n"),
     "## Prologue",
   ];
   const when = ["Avant le premier vol", "Après le premier vol", "Sur le quai, une fois le combat gagné", "En route vers le lieu suivant"];
   PROLOGUE.forEach((p, i) => out.push(`### ${when[i]}`, talk(p.lines), `Pour qui passe : ${p.recap}`));
   NIGHTS.forEach((n, i) => {
-    out.push(`## Nuit ${i + 1}. ${n.title}`, `But affiché : ${n.aim}`, "### Début de la nuit", talk(n.opening));
+    out.push(
+      `## Nuit ${i + 1}. ${n.title}`,
+      `But affiché : ${n.aim}`,
+      YESTERDAY[i] && `Rappel : ${YESTERDAY[i]}`,
+      "### Début de la nuit",
+      talk(n.opening),
+    );
     for (const e of n.events || []) out.push(`#### En plus, si ${means(e.when)}`, talk(e.lines));
-    for (const p of Object.values(n.places)) {
+    for (const [id, p] of Object.entries(n.places)) {
       const marks = [p.main && "scène principale", p.first && "obligatoire", p.when && `si ${means(p.when)}`].filter(Boolean);
       out.push(`### ${p.name}${marks.length ? ` (${marks.join(", ")})` : ""}`);
+      out.push(`En chemin : ${WAYS[`${i + 1}.${id}`]}`);
       if (p.fight) out.push("Avant le combat", talk(p.intro), "Après le combat");
       out.push(talk(p.after));
       if (p.ask) out.push(`> ${p.ask}`);
@@ -129,7 +139,14 @@ export function script() {
       }
     }
     const s = STARS_SAY[n.star];
-    out.push(`### Devant ${n.name} (scène principale, obligatoire)`, talk(s.before), "### L'étoile est vaincue", talk(s.beaten));
+    out.push(
+      `### Devant ${n.name} (scène principale, obligatoire)`,
+      `En chemin : ${WAYS[`${i + 1}.star`]}`,
+      PORTRAITS[n.star] && `Portrait : ${PORTRAITS[n.star].text}`,
+      talk(s.before),
+      "### L'étoile est vaincue",
+      talk(s.beaten),
+    );
     if (s.devour) out.push("**Réponse : Dévorer.**", talk(s.devour), "**Réponse : Apaiser.**", talk(s.soothe));
   });
   out.push("## Les fins");

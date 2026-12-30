@@ -853,6 +853,10 @@ button:active {
   border-left: 3px solid var(--ash);
   font-weight: 400;
 }
+/* Where and when a scene takes place: written like a title, above the first line. */
+.headed .who {
+  color: var(--gold);
+}
 .rest {
   opacity: 0;
 }
@@ -934,14 +938,12 @@ button:active {
   margin-top: 8px;
   font-size: 1.25rem;
 }
-.chapter ul,
 .thread {
   list-style: none;
   padding: 0;
   display: grid;
   gap: 8px;
 }
-.chapter li,
 .thread li {
   padding-left: 14px;
   border-left: 3px solid var(--ash);
@@ -965,6 +967,16 @@ button:active {
 .closing .main {
   padding-inline: 34px;
   justify-self: center;
+}
+.learned {
+  max-width: 40em;
+  padding-left: 12px;
+  border-left: 3px solid var(--gold);
+  font-size: calc(var(--text) * 0.9375rem);
+  text-wrap: pretty;
+}
+.learned strong {
+  color: var(--gold);
 }
 dialog .aim strong {
   display: block;

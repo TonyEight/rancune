@@ -375,17 +375,18 @@ export const NIGHTS = [
     hours: 7,
     opening: [
       ["suri hard", "Je vole avec toi, mais je n'ai pas digéré ce que tu m'as dit.", "early"],
+      ["suri", "J'ai passé la journée en face, à demander. Quarante et un morts : pas un avis, pas une tombe, pas un souvenir."],
+      ["ilan hard", "Commandante, vous tenez les registres. Qui a effacé ces gens ?"],
+      ["dorn", "Antarès se lève dans quelques heures. Treize pilotes refusent de décoller."],
+      ["suri angry", "Ce n'est pas une réponse."],
+      ["dorn tired", "Non. Ma porte est ouverte, Vesper. Venez seul."],
+      [null, "La radio se tait. Suri s'éloigne un peu. Algol attendait ce moment."],
       ["algol", "Tu me sens monter, quand tu te bats. Dorn appelle ça l'emprise. Tu la crains, et tu as raison."],
       ["ilan ask", "Et si je m'en sers ?"],
       [
         "algol",
         "Alors je redescends. Hier, tu me laissais murmurer. Ce soir, je peux me retourner : ce qui vient sur toi, c'est moi qui le mords.",
       ],
-      ["suri", "J'ai passé la journée en face, à demander. Quarante et un morts : pas un avis, pas une tombe, pas un souvenir."],
-      ["ilan hard", "Commandante, vous tenez les registres. Qui a effacé ces gens ?"],
-      ["dorn", "Antarès se lève dans quelques heures. Treize pilotes refusent de décoller."],
-      ["suri angry", "Ce n'est pas une réponse."],
-      ["dorn tired", "Non. Ma porte est ouverte, Vesper. Venez seul."],
     ],
     places: {
       tunnel: {
@@ -761,17 +762,18 @@ export const NIGHTS = [
     aim: "Retrouver ta soeur Nova, et savoir pourquoi elle n'est jamais rentrée.",
     hours: 7,
     opening: [
-      ["ilan tired", "Hier, Antarès a refermé un désert sur moi. En plein ciel, au-dessus de la ville."],
-      ["algol", "Une étoile garde toujours une nuit. Quand elle a mal, elle t'enferme dedans, et c'est sa loi qui compte."],
-      ["ilan ask", "Et toi, tu gardes laquelle ?"],
-      ["algol", "La tienne. Elle est prête. Tu n'as qu'à l'ouvrir."],
-      ["dorn", "Un vaisseau rouge tourne autour du bac échoué, depuis deux nuits. Il est immatriculé au nom de Vesper."],
-      ["ilan shock", "Nova. Elle est vivante.", "!novaHeard"],
-      ["ilan hard", "C'est bien elle. Je l'ai entendue, au phare.", "novaHeard"],
-      ["dorn tired", "Je n'en sais rien. Elle ne répond qu'aux tirs. Et Mira se lève dans quelques heures."],
       ["suri tired", "Hier soir, j'ai encore sorti deux assiettes. Je vis seule. Maintenant, je sais ce que ça veut dire."],
       ["ilan tender", "On t'a pris quelqu'un."],
       ["suri hard", "Oui. J'ai pris la clé des archives de Dorn, comme promis. Trouve-moi qui, Ilan."],
+      ["dorn", "Vesper, autre chose. Un vaisseau rouge tourne autour du bac échoué, depuis deux nuits. Il est à votre nom."],
+      ["ilan shock", "Nova. Elle est vivante.", "!novaHeard"],
+      ["ilan hard", "C'est bien elle. Je l'ai entendue, au phare.", "novaHeard"],
+      ["dorn tired", "Je n'en sais rien. Elle ne répond qu'aux tirs. Et Mira se lève dans quelques heures."],
+      [null, "Tu restes seul avec Algol. Tu n'as pas dormi : tu penses encore au combat d'hier."],
+      ["ilan tired", "Antarès a refermé un désert sur moi. En plein ciel, au-dessus de la ville."],
+      ["algol", "Une étoile garde toujours une nuit. Quand elle a mal, elle t'enferme dedans, et c'est sa loi qui compte."],
+      ["ilan ask", "Et toi, tu gardes laquelle ?"],
+      ["algol", "La tienne. Elle est prête. Tu n'as qu'à l'ouvrir."],
     ],
     places: {
       school: {
@@ -1084,10 +1086,8 @@ export const NIGHTS = [
     aim: "Comprendre ce qui s'est passé sur le quai à quatre heures onze.",
     hours: 7,
     opening: [
-      [
-        "nova",
-        "J'ai le journal du bac sous les yeux. À 4 h 10, Sofiane, le pilote, voit les gens du quai. À 4 h 12, il n'y a plus personne.",
-      ],
+      [null, "La nuit tombe. Nova n'a pas dormi : elle a passé la journée sur le journal du second bac."],
+      ["nova", "Écoute ça. À 4 h 10, Sofiane, le pilote, voit les gens du quai. À 4 h 12, il n'y a plus personne."],
       ["ilan hard", "Entre les deux, Dorn a ouvert son livre."],
       ["nova angry", "À 4 h 11, pendant que le bac arrivait. Je veux savoir si elle le savait."],
       ["ilan ask", "Commandante, qu'est-ce qui s'est passé à 4 h 11 ?"],
@@ -1480,6 +1480,7 @@ export const NIGHTS = [
     aim: "Savoir ce que tu as donné à Algol, et arrêter la dernière étoile.",
     hours: 5,
     opening: [
+      [null, "Personne ne parle à la radio. Tu voles au-dessus de la ville, et tu cherches la cinquième étoile."],
       ["ilan", "Cinq étoiles annoncées, quatre tombées. Et ce soir, le ciel est vide."],
       ["algol", "Compte mieux. Il en reste une. Tu es assis dedans."],
       ["ilan shock", "La cinquième, c'est toi.", "!4.radio"],

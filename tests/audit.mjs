@@ -62,6 +62,11 @@ for (const [name, how] of Object.entries({
   await first.locator("button.main").click();
   await first.getByRole("button", { name: "Signer" }).click();
   await screen(first, "dialogue");
+  await check(first, `${name}, legend`);
+  await first.locator(".skip").click();
+  await first.locator(".recap").waitFor();
+  await check(first, `${name}, legend in short`);
+  await first.locator(".recap .main").click();
   await first.locator(".skip").click();
   await first.locator(".recap").waitFor();
   await check(first, `${name}, beginning in short`);

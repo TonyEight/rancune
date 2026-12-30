@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
-import { columns, inflate, rows } from "../src/js/squeeze.js";
+import { bytesOf, columns, inflate, letters, rows } from "../src/js/squeeze.js";
 
 const FILES = ["models", "forge"];
 
@@ -13,6 +13,15 @@ test("Deflate is read back to the last byte, whatever the kind of block", () => 
   );
   for (const options of [{ level: 9 }, { level: 0 }, { strategy: 4 }])
     assert.deepEqual(inflate(new Uint8Array(deflateRawSync(text, options)), text.length), text);
+});
+
+test("bytes written as letters come back whole, without a letter that a page would change", () => {
+  for (const size of [0, 1, 6, 7, 8, 20_000]) {
+    const bytes = Uint8Array.from({ length: size }, (_, i) => (i * i * 31 + i * 7) & 255);
+    const text = letters(bytes);
+    assert.ok(!/[\0\r<]/.test(text));
+    assert.deepEqual(bytesOf(text), bytes);
+  }
 });
 
 for (const name of FILES)

@@ -14,45 +14,56 @@
 
 ## L'histoire
 
-Quand une étoile meurt, elle tombe, et là où elle tombe il ne reste rien. On peut l'arrêter en plein ciel, à condition de signer un pacte avec une autre étoile.
+Une étoile brûle très longtemps, puis elle s'épuise et elle tombe. Quand elle touche la mer, une vague se lève et il ne reste rien de la côte. On peut l'arrêter avant, en plein ciel. Ceux qui le font s'appellent les **Veilleurs**. Aucun ne vole seul : chacun signe avec une petite étoile encore en vie. Elle le porte, et il la paie.
 
-Il y a deux ans, la ville de Port-Sel a été évacuée. Cent une personnes sur le quai, un bac, soixante places. Aux quarante et une autres, le secouriste Ilan Vesper a dit que le suivant arrivait. Il était sûr que non. On ne les a jamais retrouvées, et sa soeur Nova a disparu la même nuit.
+**Il y a deux ans**, on a vidé la ville de Port-Sel. Il y avait cent une personnes sur le quai, un seul bac et soixante places. Aux quarante et une autres, le secouriste Ilan Vesper a dit que le suivant arrivait. Il était sûr que non. On ne les a jamais retrouvées, et sa soeur Nova a disparu la même nuit.
 
-Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe avec Algol : elle devient son vaisseau, il lui cède un morceau de lui. Avant chaque étoile, il lui reste quelques heures pour chercher.
+**Cette semaine**, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe avec Algol. Elle lui prend un oeil et devient son vaisseau.
 
-## Ce qu'on y fait
+Chaque nuit pose une question, et sa réponse ouvre la suivante :
 
-- **Apprendre en volant** : une courte scène, puis le premier vol. Cinq gestes à réussir, sans rien à perdre, avec les mots du pouce, de la souris ou du clavier.
-- **Figer le temps** : lever le pouce relie les ennemis marqués en constellation, le reposer à l'instant juste la fait tomber.
-- **Percer et riposter** : une fente dorée s'ouvre sur l'ennemi qui va attaquer. Fonce dedans : le vaisseau s'élance seul et l'attaque est annulée. Le mouvement est le même au pouce, à la souris et au clavier.
-- **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se greffe à ton vaisseau et se bat pour toi.
-- **Voler avec ses décisions** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
-- **Voler à deux** : quand l'histoire met Suri ou Nova à tes côtés, elle devient un point de ta constellation.
-- **Tenir trois temps** : chaque lieu se prépare, se retourne, puis finit sur un chef ou un assaut. Une grue tombe, la lumière se coupe, l'eau monte : 27 retournements, un par lieu.
-- **Faucher les hordes** : une constellation ou un rite les fait éclater en chaîne. Plus tu enchaînes, plus l'image et la musique s'emballent.
-- **Accorder ses pouvoirs** : un rite et une dépouille de la même couleur se renforcent, et cela s'entend.
-- **Lire les corps** : chaque ennemi annonce son attaque par un geste, se fend à mesure qu'il faiblit et accélère quand il est presque vaincu.
-- **Collectionner quinze rites** : des pouvoirs occultes, deux à porter à la fois, à lancer seuls ou à mêler à une constellation. Chacun s'essaie dix secondes, sans danger, dès qu'on le trouve.
-- **Changer de réponse à chaque ennemi** : une porte de navire à contourner, un banc à relier d'un seul trait, un voleur à rattraper, un passeur à interrompre avant qu'il relève les morts.
-- **Prendre les dépouilles** : chaque sorte d'ennemi laisse la sienne, selon la façon de l'abattre. Elles agissent tout de suite, trois à la fois, et certaines s'annulent.
-- **Prendre des risques** : braises à ramasser sous les tirs, ennemis jurés plus durs et plus généreux, serments prêtés avant un combat.
-- **Voir venir** : les ennemis gardent leurs distances et celui qui va attaquer se repère d'abord. Une défaite nomme l'attaque et donne sa parade.
-- **Survivre** : depuis l'accueil, des vagues de plus en plus dures, une étoile toutes les cinq vagues, un renfort sur trois à chaque pause et des records par niveau. Le troisième exemplaire d'un renfort change ta façon de jouer.
-- **Appeler un pouvoir obscur** : l'emprise d'Algol est ton carburant. Chaque pilote a quatre degrés, du simple murmure au ciel sans bord, où sa propre nuit devient la loi. Attends assez, sans atteindre cent.
-- **Sortir du ciel d'une étoile** : blessée, elle t'enferme dans sa nuit et impose sa règle. Suis-la, coupe le noeud qui la retient, ou réponds avec ton propre ciel.
-- **Changer d'arme** : les aiguilles d'Ilan, la lame de Nova, le fil de Suri, le rayon d'un Veilleur. Même geste, quatre façons de se battre, et chaque arme évolue deux fois.
-- **Revenir** : un rang de C à S pour chaque combat, à améliorer depuis le carnet, un défi par jour, le même pour tous, et huit exploits qui débloquent des peintures.
-- **Choisir sa nuit** : 49 lieux, trop peu d'heures pour tous les voir, des réponses dont certaines ne se paient que cinq nuits plus tard.
-- **Suivre le fil** : chaque nuit rappelle ce que tu cherches, ce que tu sais et ce qui reste à comprendre. Les dialogues se relisent, à ta vitesse et à ta taille.
-- **Écouter la nuit** : chaque étoile a son thème, et chaque combat change de musique à mesure qu'il avance. Cinq orchestres au choix pour les mêmes mélodies : originale, Shatta Bouyon, Drill, Reggae ou Soca.
-- **Lire les visages** : sept personnages aux traits réalistes, quatorze humeurs dessinées jusque dans l'encre, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
-- **Décider du sort des étoiles** : dévorer ou apaiser, sans retour. Dix fins.
-- **Relire sa partie** : à la fin, tes décisions deviennent un livre, à lire dans le jeu ou à garder.
-- **Régler la difficulté** : quatre niveaux, trois réglages fins et la vitesse du jeu, modifiables à tout moment.
+| Nuit | L'étoile qui tombe | La question |
+| --- | --- | --- |
+| 1 | **Bételgeuse**, une géante rouge qui bat comme un coeur trop gros | à qui sont les valises du quai ? |
+| 2 | **Antarès**, le coeur du Scorpion | qui a effacé ces gens ? |
+| 3 | **Mira**, qui s'éteint et se rallume ailleurs | où est Nova ? |
+| 4 | **Capella**, qui juge et qui condamne | que s'est-il passé à quatre heures onze ? |
+| 5 | personne ne l'a vue se lever | à toi de le découvrir |
+
+## Une nuit, pas à pas
+
+1. **Le chapitre** : ce que tu cherches ce soir, ce qui s'est passé hier, et l'étoile qui monte.
+2. **La carte** : quelques heures, et plus de lieux que tu ne peux en voir. Chacun dit pourquoi tu y vas.
+3. **Un lieu** : un combat en trois temps, ou une rencontre. Puis une décision, dont certaines ne se paient que cinq nuits plus tard.
+4. **L'étoile** : elle t'enferme dans son ciel et impose sa loi. Une fois vaincue, tu la dévores ou tu l'apaises, sans retour.
+5. **Le carnet** : il garde le fil, les dialogues et tes pouvoirs. À la fin, tes décisions deviennent un livre.
+
+Il y a 49 lieux et dix fins. Une partie dure environ une heure et quart, dont les deux tiers en combat.
 
 <p align="center">
-  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la page de chapitre avec le but et les faits connus, un dialogue où Ilan répond à Josué, vu de dos, la carte de la nuit, une décision et l'accueil.">
+  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la légende du début, la page de chapitre avec le rappel de la veille et l'étoile qui monte, la carte de la nuit, l'arrivée dans un lieu et l'accueil.">
 </p>
+
+## Se battre
+
+Cinq gestes suffisent, et un premier vol sans danger te les apprend.
+
+- **Figer le temps** : lève le pouce, les ennemis marqués se relient en constellation. Repose-le à l'instant juste, elle tombe.
+- **Riposter** : une fente dorée s'ouvre sur l'ennemi qui va attaquer. Fonce dedans, l'attaque est annulée.
+- **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se bat pour toi.
+- **Prendre les dépouilles** : chaque ennemi laisse son pouvoir, selon la façon de l'abattre.
+- **Lancer des rites** : quinze pouvoirs occultes, deux à porter à la fois.
+- **Appeler un pouvoir obscur** : l'emprise d'Algol est ton carburant. Plus tu attends, plus il va loin. À cent, elle prend les commandes.
+
+Chaque lieu se retourne à mi-combat : une grue tombe, la lumière se coupe, l'eau monte. Une défaite nomme l'attaque et donne sa parade. Quatre niveaux et trois réglages fins changent la difficulté à tout moment, sans fermer aucune fin. Tout est détaillé dans le [guide du joueur](docs/GUIDE.md).
+
+## Ce qu'on voit, ce qu'on entend
+
+- **Des corps sculptés un par un** dans Blender : os, bronze, porcelaine, tissu. Vingt-deux corps d'ennemis, quatre vaisseaux, sept visages, et une ville avec ses balcons, ses tuyaux et son linge.
+- **Une planche encrée en direct** : le moteur pose les ombres, le trait et la couleur sur ces volumes, douze fois par seconde.
+- **Un vaisseau qui se souvient** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
+- **Des visages qui jouent** : quatorze humeurs, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
+- **Un thème par étoile**, qui change à mesure que le combat avance, et cinq orchestres au choix : original, Shatta Bouyon, Drill, Reggae ou Soca.
 
 ## L'art book
 
@@ -61,7 +72,7 @@ Ce soir, cinq étoiles vont tomber sur la ville vide, une par nuit. Ilan signe a
   <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
 </p>
 
-Vingt et une planches sur les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
+Vingt-cinq planches sur la légende, les lettres, les visages, les vaisseaux, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
@@ -69,7 +80,7 @@ Vingt et une planches sur les lettres, les visages, les vaisseaux, les ennemis, 
 - **Installé**, comme une application : ouvre le lien, puis Réglages, "Installer le jeu sur cet appareil". Le jeu montre les étapes de ton appareil, se pose sur l'écran d'accueil et s'ouvre en plein écran. L'accueil le propose aussi après ton premier lieu. Sur iPhone, [ta partie se copie d'abord](docs/GUIDE.md#installer-le-jeu).
 - **Avec un fichier**, sur ordinateur : télécharge [`index.html`](index.html) et ouvre-le. Tout est dedans. Ce fichier ne s'installe pas et n'annonce pas les nouvelles versions.
 
-Il faut un navigateur récent : Chrome 111, Firefox 115, Safari 16.4 ou plus. Une histoire dure environ une heure et quart, dont les deux tiers en combat, et il en faut plusieurs pour voir les dix fins.
+Il faut un navigateur récent : Chrome 111, Firefox 115, Safari 16.4 ou plus.
 
 La partie s'enregistre toute seule. Elle passe d'un appareil à l'autre par un fichier, un texte à copier, ou le Google Drive du joueur quand le site l'a ouvert.
 
@@ -81,7 +92,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
   <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : le vaisseau de Nova et ses quatre onglets, sa lame, l'évolution de l'arme de Suri, son fil, le choix d'un renfort et le bilan du défi du jour.">
 </p>
 
-Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
+Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés : les aiguilles d'Ilan, la lame de Nova, le fil de Suri ou le rayon d'un Veilleur. Chaque combat de l'histoire a aussi son rang, de C à S, à améliorer depuis le carnet. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
 
 ## Documentation
 
@@ -89,7 +100,7 @@ Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, e
 | --- | --- |
 | [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la survie, la difficulté |
 | [Scénario](docs/SCENARIO.md) | l'histoire entière, les personnages, le plan de chaque scène et ce que change chaque choix (dévoile tout) |
-| [Lore](docs/LORE.md) | la rancune, les quatre degrés, la nuit de chaque pilote et le ciel de chaque étoile (dévoile tout) |
+| [Lore](docs/LORE.md) | ce qu'est une étoile, le pacte, la rancune, la nuit de chaque pilote et le ciel de chaque étoile (dévoile tout) |
 | [Script](docs/SCRIPT.md) | tous les dialogues dans l'ordre du jeu, à lire et à annoter (dévoile tout) |
 | [Équilibrage](docs/EQUILIBRAGE.md) | comment la difficulté est réglée et mesurée |
 | [Art book](docs/artbook/README.md) | à quoi ressemble le jeu, planche par planche |
@@ -118,4 +129,4 @@ Un défaut, une idée ou une correction : les étapes sont dans [Contribuer](.gi
 
 ## Licence
 
-Le code et les dessins sont sous [licence GNU GPL 3](LICENSE). Les polices Shippori Mincho B1 et Barlow gardent leur licence SIL Open Font, dans `src/fonts/`. Les têtes des personnages partent des données de [MakeHuman](https://github.com/makehumancommunity/makehuman), dans le domaine public (CC0), et sont préparées avec Blender. Les vaisseaux, les matières, la fumée, le feu et l'eau sont les nôtres, fabriqués avec Blender.
+Le code et les dessins sont sous [licence GNU GPL 3](LICENSE). Les polices Shippori Mincho B1 et Barlow gardent leur licence SIL Open Font, dans `src/fonts/`. Les têtes des personnages partent des données de [MakeHuman](https://github.com/makehumancommunity/makehuman), dans le domaine public (CC0), et sont préparées avec Blender. Plusieurs ennemis partent des mêmes données. Tout le reste est à nous, fabriqué avec Blender : ennemis, vaisseaux, ville, matières, fumée, feu et eau.

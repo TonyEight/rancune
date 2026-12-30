@@ -95,6 +95,20 @@ Les quatre degrés, la nuit de chaque pilote et le ciel de chaque étoile sont d
 | 6 | une copie heureuse | une copie heureuse | elle rit | elle tient la paupière fermée |
 | 7 | elle revoit sa mère | celle d'il y a deux ans | celle d'il y a deux ans | elle ouvre la seule porte qu'elle ait |
 
+## Ce qui relie les scènes
+
+Le propriétaire trouvait l'histoire difficile à suivre : les scènes s'enchaînaient sans transition et les étoiles arrivaient sans être présentées. Ces textes sont dans `src/js/links.js`. Aucun n'apporte un fait nouveau : ils redisent simplement ce que tout joueur a déjà entendu, ou la raison d'un déplacement.
+
+| Texte | Quand | À quoi il sert |
+| --- | --- | --- |
+| **La légende** (`LEGEND`) | avant la première scène, cinq images | dire ce qu'est une étoile qui tombe, un Veilleur, un pacte, et où l'on est |
+| **Hier** (`YESTERDAY`) | sur la page de chapitre | rappeler la réponse de la nuit d'avant, en trois phrases |
+| **L'étoile qui monte** (`PORTRAITS`) | sur la page de chapitre, puis devant elle | dire qui elle est avant de la combattre ; la cinquième reste sans nom (`VEILED`) |
+| **Le chemin** (`WAYS`) | première ligne de chaque lieu | dire pourquoi l'on y va, sous un titre qui donne le lieu et l'heure |
+| **Tu sais maintenant** | sur la carte, en revenant d'un lieu | redire le fait appris, une seule fois |
+
+`tests/links.test.mjs` refuse un lieu sans chemin, une étoile annoncée sans présentation, et une phrase trop longue.
+
 ## Le fil principal
 
 Tout joueur voit ces scènes, dans cet ordre, quels que soient les lieux choisis. Une scène en **gras** donne la réponse de la nuit.
@@ -265,7 +279,7 @@ Une porte fermée dit ce qui manque, sans dire où le trouver. Trois fins resten
 
 À la fin, `book.js` réécrit la partie comme un roman : prologue, un chapitre par nuit, la phrase de chaque lieu vu, les dialogues entendus et la conséquence de chaque réponse. Lou le signe si son prénom a été retrouvé. Le joueur peut l'enregistrer en une page qui s'ouvre partout et s'imprime. Le carnet garde les douze derniers.
 
-- Un lieu nouveau demande sa page dans `src/js/pages.js` : une phrase d'arrivée, puis une phrase par réponse.
+- Un lieu nouveau demande sa page dans `src/js/pages.js` : une phrase d'arrivée, puis une phrase par réponse. Il demande aussi son chemin dans `WAYS` (`src/js/links.js`).
 - Le livre dit "tu". C'est un indice, pas une habitude.
 
 ## Les fils qui traversent plusieurs nuits

@@ -2,14 +2,15 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-trois planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-cinq planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
 | **Le nom** | [Sept lettres taillées à la lame](#1-le-nom) |
+| **Le récit** | [La légende](#23-la-légende) |
 | **Les gens** | [Ilan](#2-ilan-vesper), [Nova](#3-nova-vesper), [Suri](#4-suri-kanté), [Dorn](#5-capella-dorn), [ceux du quai](#6-ceux-du-quai), [les humeurs](#7-quatorze-humeurs) |
 | **Les machines** | [Le vaisseau](#8-le-vaisseau), [ses détails](#9-lisible-à-60-pixels) |
-| **La rancune** | [Le bestiaire](#10-le-bestiaire), [l'équipage noyé](#15-léquipage-noyé), [les dépouilles](#16-ce-quils-laissent), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
+| **La rancune** | [Le bestiaire](#10-le-bestiaire), [l'équipage noyé](#15-léquipage-noyé), [les matières de près](#24-de-près), [les dépouilles](#16-ce-quils-laissent), [les étoiles](#11-cinq-nuits-cinq-couleurs) |
 | **La ville** | [Les ambiances](#12-douze-ambiances), [Port-Sel](#13-port-sel) |
 | **Le mouvement** | [Le combat](#14-la-planche-en-mouvement), [les membres et les greffes](#18-trancher-puis-porter), [les retournements](#19-le-lieu-se-retourne), [les armes](#20-quatre-armes), [les ciels des étoiles](#21-les-ciels-des-étoiles), [les pouvoirs obscurs](#22-les-pouvoirs-obscurs) |
 
@@ -61,7 +62,7 @@ Elle commande les Veilleurs et ne hausse pas la voix. Son visage bouge moins que
 
 Trois visages de Port-Sel, trois tissus. Awa porte le foulard de son atelier. Josué garde le col qu'il avait dans l'eau. L'enfant a un gilet orange trop grand, le même orange que les deux bandes du vaisseau.
 
-**D'où viennent ces visages.** Les sept têtes partent du corps humain de MakeHuman, un modèle libre, puis chacune reçoit son âge, son ossature et ses traits. Les cheveux, le foulard, la barbe et les manteaux sont sculptés sur ce crâne avec Blender. Le jeu fait le reste : la peau, les ombres, l'encre et les expressions.
+**D'où viennent ces visages.** Les sept têtes partent du corps humain de MakeHuman, un modèle libre, puis chacune reçoit son âge, son ossature et ses traits. Les cheveux, le foulard, la barbe et les manteaux sont sculptés sur ce crâne avec Blender. Le jeu fait le reste : le grain de la peau, les brins des cheveux, la trame des tissus, les ombres, l'encre et les expressions.
 
 ## 7. Quatorze humeurs
 
@@ -91,13 +92,19 @@ Les deux bouées orange viennent du bac d'Ilan. C'est la seule partie du vaissea
 
 ![Douze ennemis, chacun sur sa couleur](10-ennemis.webp)
 
-La rancune habite ce qu'on a laissé : un masque, une cloche, une lanterne, une bouée, un wagon. Chacun se reconnaît à sa forme avant de tirer. Chacun a aussi sa matière et ce que le temps en a fait, porcelaine tachée, corne brûlée ou métal mangé par le sel.
+La rancune habite ce qu'on a laissé : un masque, une cloche, une lanterne, une bouée, un wagon. Chacun se reconnaît à sa forme avant de tirer. Chacun est fait de plusieurs pièces, et chaque pièce a sa matière et ce que le temps en a fait : porcelaine fendue, corne brûlée, métal mangé par le sel.
 
 ## 11. Cinq nuits, cinq couleurs
 
 ![Cinq étoiles noires côte à côte : rouge, verte, violette, dorée et blanche](11-etoiles.webp)
 
-Une étoile morte est un trou noir avec un oeil dedans. Sa couronne donne la couleur de la nuit, jusque dans les flammes des ennemis.
+Une étoile qui meurt est un trou noir avec un oeil dedans. Sa couronne donne la couleur de la nuit, jusque dans les flammes des ennemis.
+
+- **Bételgeuse** : une géante rouge, si gonflée qu'elle a touché ses propres planètes. Elle bat lentement.
+- **Antarès** : le coeur du Scorpion. Elle a mordu tout ce qui l'entourait, et il ne lui reste que ses dards.
+- **Mira** : elle s'éteint, on l'oublie, puis elle se rallume ailleurs.
+- **Capella** : l'étoile de Dorn, qui porte son nom. Elle pèse tout le monde, et elle condamne.
+- **Algol** : l'oeil qui cligne. Celle qui porte Ilan.
 
 ## 12. Douze ambiances
 
@@ -109,7 +116,7 @@ L'étoile dit qui regarde, l'ambiance dit où l'on est. Une nuit traverse plusie
 
 ![La ville à l'aube, une rue sous les lampadaires, la ville vue de haut](13-port-sel.webp)
 
-Personne n'a éteint. Quelques fenêtres restent allumées et les enseignes clignotent encore. Le béton porte les stries du coffrage et la rouille des angles.
+Personne n'a éteint. Quelques fenêtres restent allumées et les enseignes clignotent encore. Les façades sont construites au mètre près, avec leurs balcons, leurs tuyaux, leurs volets et le linge qu'on n'a pas rentré. Sur les toits, des réservoirs, des antennes et des flaques.
 
 ## 14. La planche en mouvement
 
@@ -165,12 +172,24 @@ Une étoile garde la nuit où elle a commencé à mourir. Blessée, elle s'y ré
 
 En haut, un ciel fermé : la nuit qui a fait signer le pilote. En bas, le même sans bord : l'encre et le papier s'échangent, et il n'y a plus nulle part où se cacher. Un fil sur cinq est bleu chez Suri. Elle ne sait pas pourquoi.
 
+## 23. La légende
+
+![Cinq images côte à côte : une étoile rouge, une étoile immense au ras des toits, une lueur au large, l'oeil d'Algol, une étoile qui descend sur la ville](23-legende.webp)
+
+Les cinq premières images du jeu, avant que quelqu'un parle. Une étoile brûle, elle tombe, on peut l'arrêter, et cela se paie. Une image, une idée : la ville et les personnages ne viennent qu'après.
+
+## 24. De près
+
+![Huit détails : le visage de la Fileuse, le bronze de la Cloche, la capuche du Passeur, le front du Cornu, le tissu de la Maîtresse, la carapace du Naufrageur, le laiton de la Lanterne, le fer de la Bouée](24-de-pres.webp)
+
+Rien n'est plaqué au hasard : la rouille part des soudures, le bronze verdit là où l'eau s'arrête, l'os est poli sur les arêtes et brun dans les creux. L'encre du jeu passe par-dessus, avec le même trait pour tout le monde.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les vingt-trois planches et quatre images du README
+node tools/artbook.mjs            # les vingt-cinq planches et quatre images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 
