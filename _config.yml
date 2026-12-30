@@ -1,0 +1,19 @@
+# What GitHub Pages serves: the game, and nothing else of the repository.
+# Everything is left out, then each file of the game is let in by its name. A new file therefore stays off the site
+# until it is named here. tests/site.test.mjs checks the list.
+theme: null
+exclude: ["*"]
+include:
+  - index.html
+  - sw.js
+  - rancune.webmanifest
+  - icone.svg
+  - icone-192.png
+  - icone-512.png
+  - icone-ronde-512.png
+  - icone-apple-180.png
+  # The two pictures of the installation card, and the folders that lead to them.
+  - docs
+  - images
+  - accueil.jpg
+  - combat.jpg

@@ -1,6 +1,9 @@
 # Script
 
-**Ce document dévoile toute l'histoire.** Il est écrit par `npm run script` depuis le code : on l'annote ici, on corrige dans `src/js/nights.js` et `src/js/story.js`. La structure et les personnages sont dans [SCENARIO.md](SCENARIO.md).
+> [!WARNING]
+> **Ce document dévoile toute l'histoire, les fins comprises.** Joue d'abord : [ouvrir le jeu](https://tonyeight.github.io/rancune/).
+
+Ce document est écrit par `npm run script` depuis le code : on l'annote ici, on corrige dans `src/js/nights.js` et `src/js/story.js`. La structure et les personnages sont dans [SCENARIO.md](SCENARIO.md).
 
 Entre crochets, la condition d'une réplique. Entre parenthèses, l'humeur jouée. "Récit" est la voix qui dit "tu".
 

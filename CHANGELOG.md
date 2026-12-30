@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 30/12/2026 - Version 4.5.7, la fin reste à découvrir
+
+### Corrections
+
+- Le site ne sert plus que les dix fichiers du jeu : le scénario, le script, les sources et les outils ne s'y lisent plus. Ils restent dans le dépôt.
+- Le scénario, le lore et le script s'ouvrent sur le même avertissement, avec un lien vers le jeu.
+
 ## 30/12/2026 - Version 4.5.6, un bouton pour jouer
 
 ### Évolutions

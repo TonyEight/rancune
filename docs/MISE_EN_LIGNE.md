@@ -5,7 +5,7 @@ Le jeu est servi tel quel : une page, un service hors réseau, des icônes. Le d
 ## Avant de partager l'adresse
 
 - [ ] Vérifier le nom **R4NCūN3** à l'INPI. Une recherche rapide du 27/12/2026 n'a trouvé aucun jeu qui le porte : elle ne vaut pas une recherche d'antériorité.
-- [x] Relire l'historique du dépôt : il ne contient aucune clé connue, et l'adresse mail des commits est masquée. `docs/SCENARIO.md` dévoile l'histoire, et se lit par tous.
+- [x] Relire l'historique du dépôt : il ne contient aucune clé connue, et l'adresse mail des commits est masquée. `docs/SCENARIO.md` dévoile l'histoire et reste lisible sur GitHub, avec un avertissement en tête.
 - [ ] Jouer la première nuit sur un vrai téléphone, sur iPhone et sur Android.
 - [ ] Écouter le jeu au casque.
 
@@ -26,6 +26,12 @@ La licence GPL 3 demande de donner accès au code à ceux qui reçoivent le jeu 
 4. Vérifier que "Enforce HTTPS" est coché : l'installation et le jeu hors réseau en dépendent.
 
 Chaque envoi sur `main` met ensuite le site à jour. Les joueurs voient la nouvelle version sur l'écran d'accueil et décident du moment.
+
+### Ce que le site montre
+
+Le site ne sert que les dix fichiers du jeu, nommés un par un dans `_config.yml`. Le scénario, le script, les sources et les outils n'y sont pas : ils se lisent seulement dans le dépôt. Un nouveau fichier reste hors du site tant qu'il n'est pas nommé, et `npm test` vérifie la liste.
+
+Cela évite de tomber sur la fin par hasard. Cela ne la cache pas à qui la cherche : les dialogues voyagent dans la page du jeu, et le dépôt est public.
 
 Pour un autre hébergeur, copier à la racine du site : `index.html`, `sw.js`, `rancune.webmanifest`, `icone.svg`, les quatre fichiers `icone-*.png` et les deux images `docs/images/accueil.jpg` et `docs/images/combat.jpg`.
 

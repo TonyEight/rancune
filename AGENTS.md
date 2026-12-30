@@ -59,6 +59,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
 - Ink strokes on skin are straight and all go the same way: bent or level, they read as wrinkles and age the face.
 - Blending is off while faces are drawn: the alpha of their colour carries the matter for the ink.
+- The site serves only the files named in `_config.yml`: a new file that the game loads must be added there, or it answers 404 online while it works here.
 - The build refuses a page over 6 MB. Make room first; raising the limit is the owner's decision.
 - Prettier breaks `src/index.html`: format with `npx prettier@3 --write` on scripts and styles only.
 

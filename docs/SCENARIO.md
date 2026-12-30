@@ -1,6 +1,9 @@
 # Scénario
 
-**Ce document dévoile toute l'histoire, retournements compris.** Il sert à écrire la suite sans se contredire. Joue d'abord. Le texte complet des dialogues est dans [SCRIPT.md](SCRIPT.md).
+> [!WARNING]
+> **Ce document dévoile toute l'histoire, les fins comprises.** Joue d'abord : [ouvrir le jeu](https://tonyeight.github.io/rancune/).
+
+Ce document sert à écrire la suite sans se contredire. Le texte complet des dialogues est dans [SCRIPT.md](SCRIPT.md).
 
 ## L'histoire en une page
 

@@ -1,8 +1,9 @@
 # Les pouvoirs obscurs
 
-**Ce document dévoile tout, les deux dernières nuits comprises.** Joue d'abord.
+> [!WARNING]
+> **Ce document dévoile toute l'histoire, les fins comprises.** Joue d'abord : [ouvrir le jeu](https://tonyeight.github.io/rancune/).
 
-Il dit d'où vient la rancune, ce qu'un pilote peut en faire, et quelle nuit chaque étoile garde. Il complète le [scénario](SCENARIO.md), qui raconte l'histoire. Les nombres sont dans `src/js/dark.js` et `src/js/skies.js`, les fiches lues dans le jeu dans `src/js/lore.js`.
+Ce document dit d'où vient la rancune, ce qu'un pilote peut en faire, et quelle nuit chaque étoile garde. Il complète le [scénario](SCENARIO.md), qui raconte l'histoire. Les nombres sont dans `src/js/dark.js` et `src/js/skies.js`, les fiches lues dans le jeu dans `src/js/lore.js`.
 
 ## La rancune
 
