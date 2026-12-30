@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 31/12/2026 - Version 4.6.1, des ennemis qui sortent du décor
+
+### Évolutions
+
+- **Des ennemis plus réalistes** : une lumière douce, des ombres creusées et presque plus de hachures. L'os, le bronze, la porcelaine et le tissu gardent leur couleur au lieu de prendre celle du lieu.
+- Ils se détachent mieux du ciel en combat. Leur taille, leur contour noir, les tirs rouges et les règles ne changent pas.
+
 ## 30/12/2026 - Version 4.6.0, des corps sculptés et une histoire qui se suit
 
 ### Évolutions

@@ -55,8 +55,6 @@ const PLAIN = {
   /** Colour laid on a body that has its own picture, and how much of that picture turns grey. */
   dye: [1, 1, 1],
   bleach: 0,
-  /* 1: a limb of a star, drawn with less ink, like the ships. */
-  limb: 0,
   /** From 0 to 1: how far behind, lost in the mist. */
   fog: 0,
 };
@@ -594,7 +592,6 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
           uTint: models[name].hide < 0 ? m.tint : m.dye,
           uHide: models[name].hide,
           uBleach: m.bleach,
-          uLimb: m.limb,
           uMatter: m.matter,
           uSkin: m.skin,
           uFog: m.fog,

@@ -68,7 +68,7 @@ Un dessin plein, lisible à vingt pixels, sur un disque d'encre cerclé de sa co
 
 ## Le dessin
 
-Une planche peinte, puis encrée. Les visages, les étoiles, leurs membres et les vaisseaux ont une lumière douce et un relief réel. Les ennemis et la ville gardent des ombres franches, qui tirent vers le noir. Le contour est à l'encre et la trame reste discrète.
+Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les vaisseaux ont une lumière douce et un relief réel. La ville garde des ombres franches, qui tirent vers le noir. Le contour est à l'encre et la trame reste discrète.
 
 ### Les couleurs
 
@@ -91,7 +91,7 @@ Une planche peinte, puis encrée. Les visages, les étoiles, leurs membres et le
 ### Les matières
 
 - **La peau** : elle laisse passer la lumière, comme une vraie peau. Les ombres sont douces et tièdes à leur bord, les pores et les reflets se voient de près, plus marqués avec l'âge et presque absents chez l'enfant. L'encre n'y pose que les émotions.
-- **Les étoiles, leurs membres et les vaisseaux** suivent la même règle : une lumière douce, un relief réel, presque pas de traits. L'encre reste aux tirs, aux contours et aux impacts.
+- **Les étoiles, leurs membres, les ennemis et les vaisseaux** suivent la même règle : une lumière douce, un relief réel, presque pas de traits. Un ennemi garde la couleur de sa matière dans tous les lieux, pour se détacher du ciel. L'encre reste aux tirs, aux contours et aux impacts.
 - **Les cheveux** : des brins dans le sens où ils poussent ou tombent, avec un reflet cassé.
 - **Les vêtements** : une trame tissée, et deux rangs de points le long des bordures.
 - **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel.

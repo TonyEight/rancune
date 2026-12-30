@@ -88,7 +88,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 1. Le ciel, la ville et l'étoile se dessinent avec les couleurs du lieu (`airs.js`).
 2. Les visages et les modèles s'éclairent. Un visage projette d'abord ses ombres sur lui-même : nez, mèches, lunettes. Ennemis, vaisseaux et membres portent chacun une image calculée dans Blender : couleur, relief, lumière cachée dans les plis. Les étoiles et quelques petits corps gardent une matière commune.
 3. Les effets s'ajoutent : flammes, fumée, coupures.
-4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Elle s'allège sur la peau, les vaisseaux et les membres des étoiles. Un impact ne garde que deux tons.
+4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Elle s'allège sur la peau, les vaisseaux et tous les corps gravés dans Blender. Un impact ne garde que deux tons.
 5. Les signes utiles au jeu (tirs ennemis, marques, dangers) se posent après l'encre pour rester lisibles.
 
 Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Aux paliers bas, les programmes de dessin passent au rendu allégé (`uLite`) : matière sans relief, moins de fumée. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.

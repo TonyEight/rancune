@@ -40,7 +40,7 @@ in vec3 vAt,vWorld,vNormal,vRaw;in vec2 vShade,vSkin;in float vKind;
 uniform sampler2DArray uSkins,uMatters,uHides,uReliefs;uniform mat4 uModel;
 uniform vec3 uCloth,uLacquer,uEye,uTint,uStain,uSky,uTop,uLow,uCloud,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
-uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear,uMatter,uSkin,uHide,uBleach,uLimb,uFog,uLite;
+uniform vec4 uCut;uniform float uFlash,uStone,uBurn,uGhost,uSeed,uBump,uWear,uMatter,uSkin,uHide,uBleach,uFog,uLite;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 /* How much each matter gives back: bone, porcelain, copper, rust, metal, cloth, glass, concrete. */
 const float GLOSS[8]=float[](.30,.90,.62,.16,.85,.04,1.,.45);
@@ -73,13 +73,15 @@ void main(){
     gloss=GLOSS[int(layer+.5)]*(1.-.7*t.b);rough=t.r;
   }
   vec3 v=normalize(uEye-vWorld),mirror=reflect(-v,n);
-  float facing=max(dot(n,v),0.),rim=pow(1.-facing,3.),fine_=max(step(0.,uSkin),uLimb),raw=dot(n,uKeyWay);
+  float facing=max(dot(n,v),0.),rim=pow(1.-facing,3.),fine_=step(0.,max(uSkin,uHide)),raw=dot(n,uKeyWay);
   vec3 l=mix(uKeyLight*pow(max(raw,0.),1.5)*1.15,mix(uKeyLight,vec3(dot(uKeyLight,vec3(.33))),.35)*pow(clamp(raw*.80+.20,0.,1.),1.6)*1.9,fine_)+uFillLight*max(dot(n,uFillWay),0.),hot=vec3(0.);
   float sharp=mix(9.,80.,gloss);
   for(int i=0;i<4;i++){if(uLamp[i].w<=0.)continue;vec3 d=uLamp[i].xyz-vWorld;float k=dot(d,d);vec3 to=normalize(d),lamp=uLampLight[i]*uLamp[i].w/(1.+k*.35);l+=lamp*max(dot(n,to)*.8+.2,0.);hot+=lamp*pow(max(dot(mirror,to),0.),sharp)*gloss;}
   l+=uSky*(.30+.35*n.y);
   /* The ships keep a cold light of their own: black glass would drown in the colour of the place. */
   if(uSkin>=0.){l=mix(l,dot(l,vec3(.33))*vec3(.95,1.10,1.25),.42)*1.25;hot=mix(hot,dot(hot,vec3(.33))*vec3(.85,1.12,1.38),.75)*1.25;}
+  /* So do the bodies, a little: a bronze stays a bronze and a bone a bone, whatever the lamp of the street. */
+  if(uHide>=0.){l=mix(l,dot(l,vec3(.33))*vec3(1.08,1.02,.96),.42)*mix(.42,1.22,smoothstep(-.35,.65,raw));ao*=mix(ao,1.,.35);}
   hot+=uKeyLight*pow(max(dot(mirror,uKeyWay),0.),sharp)*(.15+2.6*gloss*gloss)+fine_*uKeyLight*pow(max(dot(mirror,uKeyWay),0.),14.)*gloss*.35;
   /* The sky of the place, seen in whatever shines: dark above, glowing at the horizon, banks of clouds between. */
   if(uLite<.5){float up=mirror.y*.75+mirror.z*.35+(rough-.5)*.25;vec3 sky=mix(uLow*1.1,uTop*1.6,smoothstep(-.35,.75,up))+uCloud*1.2*smoothstep(.50,.62,N(mirror.xy*.42+vAt.xy*.05+uSeed*.1).r);
