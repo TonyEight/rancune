@@ -68,7 +68,7 @@ Un dessin plein, lisible à vingt pixels, sur un disque d'encre cerclé de sa co
 
 ## Le dessin
 
-Une planche peinte, puis encrée. Une ombre a un bord franc et tire vers le noir, la couleur vit dans la lumière. Le contour est à l'encre et la trame reste discrète.
+Une planche peinte, puis encrée. Les visages, les étoiles, leurs membres et les vaisseaux ont une lumière douce et un relief réel. Les ennemis et la ville gardent des ombres franches, qui tirent vers le noir. Le contour est à l'encre et la trame reste discrète.
 
 ### Les couleurs
 
