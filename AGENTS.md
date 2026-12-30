@@ -108,7 +108,7 @@ Reopen one only for a new fact, and name that fact.
 
 - Small change: commit on `main`. Larger subject: a branch named after it, such as `feat/antares`, merged then deleted.
 - No branch named after a tool, a model or a session, even as a backup.
-- Author and committer are the owner. No `Co-Authored-By`, no session link, no mention of an AI, in commits, pull requests or releases.
+- Author and committer are the owner, with the masked address of GitHub (`4404049+TonyEight@users.noreply.github.com`), never another one: the repository is public. No `Co-Authored-By`, no session link, no mention of an AI, in commits, pull requests or releases.
 - Message in English: `type(scope): summary`, a blank line, then `-` bullets separated by blank lines that explain what changes and why.
 - Push to `main` when the owner has asked for the result, after saying so. If a push is refused, stop and report it. No pull request unless asked.
 - No amend, no force push, no history rewrite.

@@ -1,11 +1,11 @@
 # Mise en ligne
 
-Le jeu est prêt à être servi tel quel : une page, un service hors réseau, des icônes. Rien n'est en ligne tant que l'étape 2 n'est pas faite. Les étapes 1 à 4 demandent un compte GitHub ou Google : seul le propriétaire peut les faire.
+Le jeu est servi tel quel : une page, un service hors réseau, des icônes. Le dépôt est public et GitHub Pages est activé depuis le 30/12/2026, à l'adresse [tonyeight.github.io/rancune](https://tonyeight.github.io/rancune/). Le bouton "Jouer maintenant" du README y mène. Les étapes 1 à 4 demandent un compte GitHub ou Google : seul le propriétaire peut les faire.
 
-## Avant d'ouvrir
+## Avant de partager l'adresse
 
 - [ ] Vérifier le nom **R4NCūN3** à l'INPI. Une recherche rapide du 27/12/2026 n'a trouvé aucun jeu qui le porte : elle ne vaut pas une recherche d'antériorité.
-- [ ] Relire l'historique du dépôt : le rendre public montre tous ses commits, et `docs/SCENARIO.md` dévoile l'histoire.
+- [x] Relire l'historique du dépôt : il ne contient aucune clé connue, et l'adresse mail des commits est masquée. `docs/SCENARIO.md` dévoile l'histoire, et se lit par tous.
 - [ ] Jouer la première nuit sur un vrai téléphone, sur iPhone et sur Android.
 - [ ] Écouter le jeu au casque.
 

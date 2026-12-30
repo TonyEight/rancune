@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 30/12/2026 - Version 4.5.6, un bouton pour jouer
+
+### Évolutions
+
+- Le README porte un bouton "Jouer maintenant", qui ouvre le jeu en ligne, et explique comment l'installer sur un téléphone ou un ordinateur.
+- Le guide du joueur et la page de mise en ligne donnent l'adresse du jeu.
+
 ## 29/12/2026 - Version 4.5.5, un dépôt mieux présenté
 
 ### Évolutions

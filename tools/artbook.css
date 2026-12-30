@@ -18,6 +18,14 @@ main.ink {
   background: #0a090b;
   color: #ece4d5;
 }
+main.clear,
+body:has(main.clear) {
+  background: none;
+}
+/* The blade shape of the buttons of the game, .way in src/styles.css. */
+.play {
+  clip-path: polygon(28px 0, calc(100% - 8px) 0, calc(100% - 36px) calc(100% - 10px), 0 calc(100% - 10px));
+}
 img {
   display: block;
 }

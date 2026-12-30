@@ -407,7 +407,7 @@ Une partie de la version 2 garde tout ce qu'elle a : niveaux, rites, décisions 
 
 ## Installer le jeu
 
-Sur un site, l'écran d'accueil propose "Installer le jeu". Une fois installé, il s'ouvre en plein écran et marche sans réseau. Sur iPhone, le jeu installé ne voit pas la partie du navigateur : les étapes te font d'abord copier ta partie, puis la reprendre avec "J'ai déjà une partie".
+Ouvre [le jeu en ligne](https://tonyeight.github.io/rancune/), puis Réglages, "Installer le jeu sur cet appareil". L'écran d'accueil le propose aussi, une fois ton premier lieu terminé. Une fois installé, il s'ouvre en plein écran et marche sans réseau. Sur iPhone, le jeu installé ne voit pas la partie du navigateur : les étapes te font d'abord copier ta partie, puis la reprendre avec "J'ai déjà une partie".
 
 ## Une nouvelle version
 

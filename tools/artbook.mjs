@@ -63,7 +63,7 @@ for (const [name, plate] of Object.entries(PLATES)) {
     `document.querySelector("main").className=${JSON.stringify(plate.tone ?? "paper")};document.querySelector("main").innerHTML=(${plate.draw})(window.studio)`,
   );
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
-  const shot = (await page.screenshot({ type: "png" })).toString("base64");
+  const shot = (await page.screenshot({ type: "png", omitBackground: plate.tone === "clear" })).toString("base64");
   const made = await page.evaluate(
     async ([shot, quality, type]) => {
       const img = new Image();

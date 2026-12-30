@@ -2,6 +2,10 @@
   <img src="docs/images/banniere.webp" width="100%" alt="R4NCūN3. Les étoiles meurent. Leur haine arrive avant la nuit. Ilan et Nova, un oeil bleu et un oeil rouge, de part et d'autre d'un vaisseau de verre noir, sous une étoile dont l'oeil est ouvert.">
 </p>
 
+<p align="center">
+  <a href="https://tonyeight.github.io/rancune/"><img src="docs/images/jouer.webp" width="260" alt="Jouer maintenant"></a>
+</p>
+
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie à quatre pilotes pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
@@ -61,9 +65,11 @@ Vingt et une planches sur les lettres, les visages, les vaisseaux, les ennemis, 
 
 ## Jouer
 
-Télécharge [`index.html`](index.html), puis ouvre-le dans un navigateur récent (Chrome 111, Firefox 115, Safari 16.4 ou plus). Une histoire dure environ une heure et quart, dont les deux tiers en combat, et il en faut plusieurs pour voir les dix fins.
+- **En ligne**, sur téléphone ou ordinateur : [tonyeight.github.io/rancune](https://tonyeight.github.io/rancune/). Après une première visite, le jeu marche aussi sans réseau, et il annonce ses nouvelles versions.
+- **Installé**, comme une application : ouvre le lien, puis Réglages, "Installer le jeu sur cet appareil". Le jeu montre les étapes de ton appareil, se pose sur l'écran d'accueil et s'ouvre en plein écran. L'accueil le propose aussi après ton premier lieu. Sur iPhone, [ta partie se copie d'abord](docs/GUIDE.md#installer-le-jeu).
+- **Avec un fichier**, sur ordinateur : télécharge [`index.html`](index.html) et ouvre-le. Tout est dedans. Ce fichier ne s'installe pas et n'annonce pas les nouvelles versions.
 
-Servi par un site en https, le jeu s'installe sur un téléphone ou un ordinateur, marche sans réseau et annonce ses nouvelles versions : voir [Mise en ligne](docs/MISE_EN_LIGNE.md).
+Il faut un navigateur récent : Chrome 111, Firefox 115, Safari 16.4 ou plus. Une histoire dure environ une heure et quart, dont les deux tiers en combat, et il en faut plusieurs pour voir les dix fins.
 
 La partie s'enregistre toute seule. Elle passe d'un appareil à l'autre par un fichier, un texte à copier, ou le Google Drive du joueur quand le site l'a ouvert.
 

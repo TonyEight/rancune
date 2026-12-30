@@ -664,6 +664,13 @@ export const PLATES = {
     },
     { tone: "ink", size: [1800, 760], file: "../images/banniere.webp" },
   ),
+  // Twice the size it is shown at. Its corners are empty: GitHub shows it on white or on black.
+  jouer: plate(
+    () =>
+      '<div class="abs play" style="inset:0;background:#7e0b0e;transform:translate(6px,8px)"></div>' +
+      '<div class="abs play" style="inset:0;display:grid;place-items:center;background:#cc1213;color:#ece4d5;font:800 50px/1 Shippori;padding-bottom:10px">Jouer maintenant</div>',
+    { tone: "clear", size: [560, 132], file: "../images/jouer.webp", quality: 0.92 },
+  ),
   combat: plate(
     (S) =>
       [
