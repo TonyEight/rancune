@@ -1365,9 +1365,16 @@ dialog .close {
   min-height: 52px;
   border-bottom: 1px solid var(--line);
 }
+/* The name and the value above, the whole width for the finger below. */
 .range {
-  grid-template-columns: 9em 1fr;
+  gap: 0;
+  padding: 10px 0 2px;
   font-weight: 600;
+}
+.range span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 .toggle {
   grid-template-columns: 26px 1fr;
@@ -2180,7 +2187,14 @@ dialog h3 {
 
 /* Difficulty */
 .levels {
+  margin: 0;
   border: 0;
+  padding: 0;
+}
+.levels:not(:first-child) {
+  margin-top: 20px;
+}
+.levels legend {
   padding: 0;
 }
 .levels legend {
@@ -2444,6 +2458,27 @@ output {
   display: grid;
   gap: 6px;
 }
+/* A dialog cut into tabs keeps its size from one to the next, and their names stay in sight. */
+dialog:has(.parts) {
+  height: min(100dvh - 32px, 760px);
+}
+.parts {
+  position: sticky;
+  top: 65px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  margin: -12px -20px 12px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--line);
+}
+dialog .parts button {
+  flex: 1 1 auto;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 4px;
+  text-decoration: none;
+}
 .tabs {
   grid-area: tabs;
   display: grid;
@@ -2456,18 +2491,18 @@ output {
   padding: 4px 2px;
   white-space: nowrap;
 }
-.tabs [aria-selected="true"] {
+:is(.tabs, .parts) [aria-selected="true"] {
   background: var(--bone);
   color: var(--ink);
   font-weight: 600;
 }
-.tabs button:focus-visible,
+:is(.tabs, .parts) button:focus-visible,
 .day-line:focus-visible,
 .drawer:focus-visible,
 .launch .steps button:focus-visible {
   outline-offset: -4px;
 }
-.tabs [aria-selected="true"]:focus-visible {
+:is(.tabs, .parts) [aria-selected="true"]:focus-visible {
   outline-color: var(--blood);
 }
 .drawer {

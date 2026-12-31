@@ -38,6 +38,17 @@ async function check(page, where) {
   for (const x of [...found, ...more]) issues.push(`${where}: ${x}`);
 }
 
+/** Checks a window, tab by tab when it has some, with everything unfolded. */
+async function tabs(page, where) {
+  const all = await page.getByRole("tab").all();
+  if (!all.length) return check(page, where);
+  for (const tab of all) {
+    await tab.click();
+    for (const s of await page.locator("dialog section:not([hidden]) summary").all()) await s.click();
+    await check(page, `${where}, ${await tab.innerText()}`);
+  }
+}
+
 const rich = () =>
   saved((s) => {
     Object.assign(s, { step: "map", hours: 3, ashes: 60, lives: 3, voices: ["serac"], endings: ["pay"], done: { "1.quay": 0 } });
@@ -81,8 +92,7 @@ for (const [name, how] of Object.entries({
   await check(page, `${name}, title`);
   for (const label of ["Comment jouer", "Réglages", "Installer le jeu"]) {
     await page.getByRole("button", { name: label }).click();
-    for (const s of await page.locator("dialog summary").all()) await s.click();
-    await check(page, `${name}, ${label}`);
+    await tabs(page, `${name}, ${label}`);
     await page.keyboard.press("Escape");
   }
   await page.getByRole("button", { name: "Survie" }).click();
@@ -95,11 +105,12 @@ for (const [name, how] of Object.entries({
   await check(page, `${name}, map`);
   for (const label of ["Rites", "Carnet", "Prêter serment"]) {
     await page.getByRole("button", { name: label }).click();
-    await check(page, `${name}, ${label}`);
+    await tabs(page, `${name}, ${label}`);
     await page.keyboard.press("Escape");
   }
   await page.getByRole("button", { name: "Carnet" }).click();
-  for (const s of await page.locator("dialog details.powers summary").all()) await s.click();
+  await page.getByRole("tab", { name: "Pouvoirs" }).click();
+  for (const s of await page.locator("dialog section:not([hidden]) summary").all()) await s.click();
   await check(page, `${name}, cards of the powers`);
   await page
     .getByRole("button", { name: /^Essayer/ })

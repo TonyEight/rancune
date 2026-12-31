@@ -53,6 +53,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - An enemy sent again and again by a turn of the place needs `stray: true`, or the beat waits for ever for an empty sky.
 - Each place has three acts (`place` in `fights.js`): a turn in the second one, a breath between them, and a new enemy alone the first time. `tests/battle.test.mjs` plays all of them.
 - During the scene of a power the director holds back the events of the rules (`withhold`) and lets them out at the blow. Whatever listens to the fight reads what `watch()` gives back, never `w.events`, or it speaks before the picture does. `tests/cinema.test.mjs` checks that each one comes out once.
+- A screen that has a way back marks its button with `data-back`: the gesture of the phone and the escape key press it (`back.js`). Without the mark, a gesture made twice leaves the game.
 - A key that leaves a flight without danger must be stopped (`preventDefault`): the same press would reach the button that started it, once back.
 - A rule that hurts, pays or drops something must know `w.drill`, the flight without danger.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
@@ -104,6 +105,7 @@ Reopen one only for a new fact, and name that fact.
 - Survival, 28/12/2026: no dialogue, two touches to start, only what the game has already shown, and nothing that goes to the story or comes from it except the powers. No measurement leaves the device: records stay in the save.
 - Points, 31/12/2026: the owner asked for a multiplier. It counts different gestures, eight seconds each, and lives in `interest.js`. Only the survival and the challenge of the day have points, and points never change a fight. The story keeps its ranks. A new gesture that counts needs its line in `GESTURES`.
 - Preparation of the survival, 29/12/2026: the ship is never covered, because it is what the player chooses. One tab at a time (pilot, rites, shards, paint), and what does not change the ship stays on the last lines. The rules open by themselves once.
+- Menus, 31/12/2026: settings, notebook and "how to play" are cut into tabs (`tabbed()` in `panels.js`) that hold on about one phone screen each, five names at most so that they fit in 320 pixels. The settings only show the hands that the device has.
 - Pilots, 28/12/2026: four weapons that fire by themselves, one gesture for all. Nova, Suri and the Watcher only fly in survival, once met in the story. In the story the hull of Ilan carries his decisions and never a paint.
 - Sizes, 29/12/2026: the owner played on a phone and found the sky too full. Hull, stars and big enemies lost 18 %, the others 13 %, and the needles fade on their way. Enemy shots keep their size.
 - Speed of the game, 29/12/2026: one setting, 70 to 100 %, that makes fewer steps and never changes the rules. The hand keeps its speed, the challenge of the day ignores it, a record of survival tells it.

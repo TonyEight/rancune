@@ -428,7 +428,7 @@ export function createScreens(game) {
           h(
             "div.choices",
             {},
-            main("Reprendre", go("play")),
+            main("Reprendre", go("play"), { "data-back": true }),
             button("Comment jouer", books.rules),
             button("Carnet", books.notebook),
             button("Réglages", books.settings),

@@ -36,6 +36,15 @@ const SIDES = {
   right: ["À droite", "Tu pilotes du pouce gauche, ou tu joues d'une seule main, la droite."],
 };
 
+/** Names of the ways to fly, in the settings. */
+const HANDS = { touch: "Au pouce", mouse: "À la souris", keys: "Au clavier" };
+
+/** The ways to fly that this device has: a phone is not asked about a mouse. An unknown device gets everything. */
+const handsHere = () => {
+  const [thumb, mouse] = ["coarse", "fine"].map((kind) => matchMedia(`(any-pointer: ${kind})`).matches);
+  return Object.keys(HANDS).filter((k) => (k === "touch" ? thumb || !mouse : mouse || !thumb));
+};
+
 /** Words for the speed of the text, from the slowest to the immediate one. */
 const PACES = ["Lente", "Posée", "Normale", "Rapide", "Immédiate"];
 
@@ -56,7 +65,7 @@ export const dressed = ({ text, side }) => {
  * @param {object} reader
  */
 export function createBooks({ save, audio, taste, lesson, trial, replay }, panels, keeper, reader) {
-  const { button, dialog, keep, redraw } = panels;
+  const { button, dialog, keep, redraw, tabbed } = panels;
   const strong = (text) => h("strong", { text });
 
   /** Fight in progress: a level chosen now waits for the next one. */
@@ -160,104 +169,122 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
   };
 
   return {
-    /** How to play. */
+    /** How to play: what the hand does, what it calls, what the sky holds, how a night goes. */
     rules: () =>
-      dialog(
-        "Comment jouer",
-        !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
-        h(
-          "ol.rules",
-          {},
-          h("li", {}, strong("Vole."), " Pouce posé, le vaisseau suit ton geste et tire seul. Chaque ennemi touché reçoit une marque."),
-          h("li", {}, strong("Fige."), " Dès trois marques, lève le pouce : le temps s'arrête et les marques se relient."),
+      tabbed("Comment jouer", {
+        Gestes: [
           h(
-            "li",
+            "ol.rules",
             {},
-            strong("Frappe."),
-            " Un cercle rouge se referme. Repose le pouce quand il touche le cercle clair : c'est la syzygie, tes dégâts sont multipliés par deux et demi.",
+            h("li", {}, strong("Vole."), " Pouce posé, le vaisseau suit ton geste et tire seul. Chaque ennemi touché reçoit une marque."),
+            h("li", {}, strong("Fige."), " Dès trois marques, lève le pouce : le temps s'arrête et les marques se relient."),
+            h(
+              "li",
+              {},
+              strong("Frappe."),
+              " Un cercle rouge se referme. Repose le pouce quand il touche le cercle clair : c'est la syzygie, tes dégâts sont multipliés par deux et demi.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Perce."),
+              " Une fente de lumière montre où foncer. Quand les crochets se referment, tu es à bonne distance : le vaisseau s'élance seul et passe à travers. Blanche, la fente brise une porte. Sans fente, le choc te blesse.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Riposte."),
+              " La fente est dorée quand un ennemi se ramasse avant d'attaquer. Le percer ou le frapper à cet instant annule son attaque : il reste ouvert, et tu peux percer de nouveau aussitôt.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Échappe-toi."),
+              " Avec moins de trois marques, lève et repose le pouce : la percée part dans la direction de ton geste et traverse les tirs. Au dernier moment, elle recharge le temps figé.",
+            ),
           ),
+          handsHere().includes("mouse") &&
+            h("p", {
+              text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clic droit pour percer à tout moment, touches 1 et 2 pour les rites, molette ou touche F pour le pouvoir obscur. Au clavier : flèches, espace à la place du clic, majuscule pour percer à tout moment, 1 et 2.",
+            }),
+          !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
+        ],
+        Pouvoirs: [
           h(
-            "li",
+            "ul.rules",
             {},
-            strong("Perce."),
-            " Une fente de lumière montre où foncer. Quand les crochets se referment, tu es à bonne distance : le vaisseau s'élance seul et passe à travers. Blanche, la fente brise une porte. Sans fente, le choc te blesse.",
+            h(
+              "li",
+              {},
+              strong("Appelle un rite."),
+              " Touche l'un des deux rites en bas de l'écran. Seul, il coûte de la réserve. Touché pendant que le temps est figé, il se mêle à ta frappe et tombe deux fois plus fort. Garde le pouce dessus : il part sans frapper, et tu voles depuis là.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Appelle Algol."),
+              " L'emprise monte à droite, et l'oeil s'ouvre au-dessus du second rite. Touche-le pour la dépenser : un Murmure à vingt, un Revers à quarante-deux, puis ton propre ciel. Chaque étoile vaincue t'apprend un degré plus profond.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Sors de leur ciel."),
+              " Une étoile blessée referme son ciel sur toi. Suis sa loi, écrite en bas de l'écran, coupe le noeud qui brille, ou réponds par ton Revers ou ton propre ciel. Un ciel brisé laisse l'étoile ouverte.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Accorde."),
+              " Un rite et une dépouille de la même couleur se répondent : le rite tombe plus fort et l'effet dure plus longtemps.",
+            ),
           ),
-          h(
-            "li",
-            {},
-            strong("Riposte."),
-            " La fente est dorée quand un ennemi se ramasse avant d'attaquer. Le percer ou le frapper à cet instant annule son attaque : il reste ouvert, et tu peux percer de nouveau aussitôt.",
-          ),
-          h(
-            "li",
-            {},
-            strong("Échappe-toi."),
-            " Avec moins de trois marques, lève et repose le pouce : la percée part dans la direction de ton geste et traverse les tirs. Au dernier moment, elle recharge le temps figé.",
-          ),
-          h(
-            "li",
-            {},
-            strong("Appelle un rite."),
-            " Touche l'un des deux rites en bas de l'écran. Seul, il coûte de la réserve. Touché pendant que le temps est figé, il se mêle à ta frappe et tombe deux fois plus fort. Garde le pouce dessus : il part sans frapper, et tu voles depuis là.",
-          ),
-          h(
-            "li",
-            {},
-            strong("Appelle Algol."),
-            " L'emprise monte à droite, et l'oeil s'ouvre au-dessus du second rite. Touche-le pour la dépenser : un Murmure à vingt, un Revers à quarante-deux, puis ton propre ciel. Chaque étoile vaincue t'apprend un degré plus profond.",
-          ),
-          h(
-            "li",
-            {},
-            strong("Sors de leur ciel."),
-            " Une étoile blessée referme son ciel sur toi. Suis sa loi, écrite en bas de l'écran, coupe le noeud qui brille, ou réponds par ton Revers ou ton propre ciel. Un ciel brisé laisse l'étoile ouverte.",
-          ),
-          h("li", {}, strong("Ramasse."), " Les braises dorées font monter ta ferveur : plus de dégâts, jusqu'à ce qu'un tir te touche."),
-          h(
-            "li",
-            {},
-            strong("Fauche."),
-            " Les hordes sont fragiles : une constellation ou un rite les fait éclater en chaîne, et chacun qui éclate te rend de la réserve.",
-          ),
-          h(
-            "li",
-            {},
-            strong("Accorde."),
-            " Un rite et une dépouille de la même couleur se répondent : le rite tombe plus fort et l'effet dure plus longtemps.",
-          ),
-        ),
-        h(
-          "dl.blows",
-          {},
-          BLOWS.flatMap(([dt, dd]) => [h("dt", { text: dt }), h("dd", { text: dd })]),
-        ),
-        h("p", {
-          text: "Chaque frappe nourrit l'emprise d'Algol. À cent, la bête prend les commandes pendant sept secondes. Elle est invincible, et elle te coûte une vie. Les frappes justes la nourrissent moins. Un rite sans réserve la nourrit beaucoup.",
-        }),
-        h("p", {
-          text: "Un lieu se joue en trois temps. Au deuxième, il change ta façon de voler. Entre deux temps, une vie tombe du ciel : va la chercher. Si tu perds, tu reprends au dernier temps atteint.",
-        }),
-        open(save) &&
           h("p", {
-            text: "La survie, depuis l'accueil, enchaîne des vagues de plus en plus dures avec les pouvoirs que tu as trouvés. Tu choisis ton pilote parmi ceux que tu as croisés : chacun a son arme. Entre deux vagues, tu prends un renfort sur trois, et le troisième exemplaire d'un même renfort change ta façon de jouer. Aux vagues 3 et 10, l'arme change de forme. Le défi du jour s'y trouve aussi. Rien de tout cela ne touche à ton histoire.",
+            text: "Chaque frappe nourrit l'emprise d'Algol. À cent, la bête prend les commandes pendant sept secondes. Elle est invincible, et elle te coûte une vie. Les frappes justes la nourrissent moins. Un rite sans réserve la nourrit beaucoup.",
           }),
-        h("p", {
-          text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
-        }),
-        h("p", {
-          text: "À la souris : déplace-la pour voler, maintiens le clic pour figer, relâche pour frapper, clic droit pour percer à tout moment, touches 1 et 2 pour les rites, molette ou touche F pour le pouvoir obscur. Au clavier : flèches, espace à la place du clic, majuscule pour percer à tout moment, 1 et 2.",
-        }),
-      ),
+        ],
+        Combat: [
+          h(
+            "ul.rules",
+            {},
+            h("li", {}, strong("Ramasse."), " Les braises dorées font monter ta ferveur : plus de dégâts, jusqu'à ce qu'un tir te touche."),
+            h(
+              "li",
+              {},
+              strong("Fauche."),
+              " Les hordes sont fragiles : une constellation ou un rite les fait éclater en chaîne, et chacun qui éclate te rend de la réserve.",
+            ),
+          ),
+          h("h3", { text: "Plus de marques, plus d'effet" }),
+          h(
+            "dl.blows",
+            {},
+            BLOWS.flatMap(([dt, dd]) => [h("dt", { text: dt }), h("dd", { text: dd })]),
+          ),
+          h("p", {
+            text: "Un lieu se joue en trois temps. Au deuxième, il change ta façon de voler. Entre deux temps, une vie tombe du ciel : va la chercher. Si tu perds, tu reprends au dernier temps atteint.",
+          }),
+        ],
+        Parties: [
+          h("p", {
+            text: "Entre les combats, chaque lieu prend une heure ou deux. La nuit ne suffit pas pour tout voir : ce que tu laisses est perdu pour cette histoire. Tes réponses aussi comptent, parfois plusieurs nuits plus tard.",
+          }),
+          open(save) &&
+            h("p", {
+              text: "La survie, depuis l'accueil, enchaîne des vagues de plus en plus dures avec les pouvoirs que tu as trouvés. Tu choisis ton pilote parmi ceux que tu as croisés : chacun a son arme. Entre deux vagues, tu prends un renfort sur trois, et le troisième exemplaire d'un même renfort change ta façon de jouer. Aux vagues 3 et 10, l'arme change de forme. Le défi du jour s'y trouve aussi. Rien de tout cela ne touche à ton histoire.",
+            }),
+        ],
+      }),
 
     /** Settings. */
     settings() {
       const s = save.settings;
-      const range = (label, value, [min, max, step], act, words) => {
-        const out = words && h("output", { text: words(value) });
+      const share = (v) => `${Math.round(v * 100)} %`;
+      const range = (label, value, [min, max, step], act, words = share, after) => {
+        const out = h("output", { text: words(value) });
         return h(
           "label.range",
           {},
-          h("span", {}, label, out && [" ", out]),
+          h("span", {}, label, " ", out),
           h("input", {
             type: "range",
             min,
@@ -266,16 +293,17 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             value,
             oninput: (e) => {
               act(Number(e.target.value));
-              if (out) out.textContent = words(Number(e.target.value));
+              out.textContent = words(Number(e.target.value));
               keep();
             },
+            // Heard or seen once the finger has chosen.
+            onchange: after,
           }),
         );
       };
-      const mix = (label, key, act) => range(label, s[key], [0, 1, 0.05], (v) => ((s[key] = v), act()));
+      const mix = (label, key, act, after) => range(label, s[key], [0, 1, 0.05], (v) => ((s[key] = v), act()), share, after);
 
       const fine = h("div");
-      const share = (v) => `${Math.round(v * 100)} %`;
       const drawFine = () =>
         fine.replaceChildren(
           ...Object.entries(FINE).map(([k, f]) =>
@@ -313,110 +341,122 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
               }),
         );
       drawVersion();
-      return dialog(
-        "Réglages",
-        levels,
-        later() && h("p.note", { text: "La difficulté change au prochain combat." }),
-        range("Vitesse du jeu", s.flow, [FLOW.low, FLOW.high, FLOW.step], (v) => (s.flow = v), share),
-        h("p.note", {
-          text: "Tout le combat ralentit, sauf ta main. Change aussitôt, même pendant une pause. Le défi du jour reste à 100 %.",
-        }),
-        h("details", {}, h("summary", { text: "Réglages fins" }), h("p", { text: "Ils s'ajoutent au niveau choisi." }), fine),
-        h("h3", { text: "Lecture" }),
-        range(
-          "Taille du texte",
-          s.text,
-          [0.85, 1.6, 0.05],
-          (v) => ((s.text = v), dressed(s)),
-          (v) => `${Math.round(v * 100)} %`,
-        ),
-        range(
-          "Vitesse du texte",
-          2 - s.pace,
-          [0, 2, 0.5],
-          (v) => (s.pace = 2 - v),
-          (v) => PACES[v * 2],
-        ),
-        h("h3", { text: "Déplacements" }),
-        h("p", { text: "Plus la sensibilité est haute, plus le vaisseau va loin pour le même geste." }),
-        Object.entries({ touch: "Au pouce", mouse: "À la souris", keys: "Au clavier" }).map(([k, name]) =>
-          range(name, s.reach[k], [TOUCHY.low, TOUCHY.high, TOUCHY.step], (v) => (s.reach[k] = v), share),
-        ),
-        h(
-          "fieldset.levels",
-          {},
-          h("legend", { text: "Rites et oeil, sur un écran tactile" }),
-          Object.entries(SIDES).map(([k, [name, text]]) =>
-            h(
-              "label",
-              {},
-              h("input", {
-                type: "radio",
-                name: "side",
-                value: k,
-                checked: s.side === k,
-                onchange: () => ((s.side = k), dressed(s), keep()),
-              }),
-              h("span", {}, strong(name), h("small", { text })),
-            ),
-          ),
-        ),
-        !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
-        h(
-          "fieldset.levels",
-          {},
-          h("legend", { text: "Musique" }),
-          Object.entries(STYLES).map(([k, l]) =>
-            h(
-              "label",
-              {},
-              h("input", {
-                type: "radio",
-                name: "band",
-                value: k,
-                checked: s.band === k,
-                onchange: () => ((s.band = k), audio.mix(), keep()),
-              }),
-              h("span", {}, strong(l.name), h("small", { text: l.text })),
-            ),
-          ),
-          h("p.note", { text: "Les mêmes mélodies, cinq orchestres. Le changement s'entend aussitôt." }),
-        ),
-        h("h3", { text: "Son, image et toucher" }),
-        mix("Volume de la musique", "music", () => audio.mix()),
-        mix("Volume des effets", "sound", () => audio.mix()),
-        mix("Secousses", "shake", () => (taste.shake = s.shake)),
-        h(
-          "label.toggle",
-          {},
-          h("input", { type: "checkbox", checked: s.calm, onchange: (e) => ((s.calm = taste.calm = e.target.checked), keep()) }),
-          h("span", {}, strong("Réduire les éclats"), h("small", { text: "Retire les images d'impact et adoucit les lignes de vitesse." })),
-        ),
-        h(
-          "label.toggle",
-          {},
-          h("input", { type: "checkbox", checked: s.buzz, onchange: (e) => ((s.buzz = e.target.checked), keep()) }),
-          h(
-            "span",
-            {},
-            strong("Vibrations"),
-            h("small", { text: "Pour les frappes, les ripostes et les blessures. Sans effet si ton appareil ne les gère pas." }),
-          ),
-        ),
-        keeper.section(),
-        installable() && button("Installer le jeu sur cet appareil", () => putHome(save, panels)),
-        h("details", {}, h("summary", { text: "Version du jeu" }), version),
-        h(
-          "details",
-          {},
-          h("summary", { text: "Effacer ma partie" }),
-          h("p", {
-            text: "Le personnage, les rites, les choix et les livres sont effacés de cet appareil. Il n'y a pas de retour en arrière.",
+      const hands = handsHere();
+      return tabbed("Réglages", {
+        Combat: [
+          levels,
+          later() && h("p.note", { text: "La difficulté change au prochain combat." }),
+          range("Vitesse du jeu", s.flow, [FLOW.low, FLOW.high, FLOW.step], (v) => (s.flow = v), share),
+          h("p.note", {
+            text: "Tout le combat ralentit, sauf ta main. Change aussitôt, même pendant une pause. Le défi du jour reste à 100 %.",
           }),
-          button("Effacer pour de bon", keeper.wipe, { class: "danger" }),
-        ),
-        h("p.note", { text: "Rien ne quitte cet appareil, sauf ta partie si tu la relies toi-même à ton Drive." }),
-      );
+          h("details", {}, h("summary", { text: "Réglages fins" }), h("p", { text: "Ils s'ajoutent au niveau choisi." }), fine),
+        ],
+        Gestes: [
+          hands.includes("touch") &&
+            h(
+              "fieldset.levels",
+              {},
+              h("legend", { text: "Côté des rites et de l'oeil" }),
+              Object.entries(SIDES).map(([k, [name, text]]) =>
+                h(
+                  "label",
+                  {},
+                  h("input", {
+                    type: "radio",
+                    name: "side",
+                    value: k,
+                    checked: s.side === k,
+                    onchange: () => ((s.side = k), dressed(s), keep()),
+                  }),
+                  h("span", {}, strong(name), h("small", { text })),
+                ),
+              ),
+            ),
+          h("h3", { text: "Sensibilité" }),
+          h("p", { text: "Plus elle est haute, plus le vaisseau va loin pour le même geste." }),
+          hands.map((k) => range(HANDS[k], s.reach[k], [TOUCHY.low, TOUCHY.high, TOUCHY.step], (v) => (s.reach[k] = v), share)),
+          hands.includes("touch") &&
+            h(
+              "label.toggle",
+              {},
+              h("input", { type: "checkbox", checked: s.buzz, onchange: (e) => ((s.buzz = e.target.checked), keep()) }),
+              h(
+                "span",
+                {},
+                strong("Vibrations"),
+                h("small", { text: "Pour les frappes, les ripostes et les blessures. Sans effet si ton appareil ne les gère pas." }),
+              ),
+            ),
+          !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
+        ],
+        Son: [
+          mix("Volume de la musique", "music", () => audio.mix()),
+          mix(
+            "Volume des effets",
+            "sound",
+            () => audio.mix(),
+            () => audio.cue("touch"),
+          ),
+          h(
+            "fieldset.levels",
+            {},
+            h("legend", { text: "Musique" }),
+            Object.entries(STYLES).map(([k, l]) =>
+              h(
+                "label",
+                {},
+                h("input", {
+                  type: "radio",
+                  name: "band",
+                  value: k,
+                  checked: s.band === k,
+                  onchange: () => ((s.band = k), audio.mix(), keep()),
+                }),
+                h("span", {}, strong(l.name), h("small", { text: l.text })),
+              ),
+            ),
+            h("p.note", { text: "Les mêmes mélodies, cinq orchestres. Le changement s'entend aussitôt." }),
+          ),
+        ],
+        Image: [
+          range("Taille du texte", s.text, [0.85, 1.6, 0.05], (v) => ((s.text = v), dressed(s))),
+          range(
+            "Vitesse du texte",
+            2 - s.pace,
+            [0, 2, 0.5],
+            (v) => (s.pace = 2 - v),
+            (v) => PACES[v * 2],
+          ),
+          mix("Secousses", "shake", () => (taste.shake = s.shake)),
+          h(
+            "label.toggle",
+            {},
+            h("input", { type: "checkbox", checked: s.calm, onchange: (e) => ((s.calm = taste.calm = e.target.checked), keep()) }),
+            h(
+              "span",
+              {},
+              strong("Réduire les éclats"),
+              h("small", { text: "Retire les images d'impact et adoucit les lignes de vitesse." }),
+            ),
+          ),
+        ],
+        Partie: [
+          installable() && button("Installer le jeu sur cet appareil", () => putHome(save, panels)),
+          keeper.section(),
+          h("details", {}, h("summary", { text: "Version du jeu" }), version),
+          h(
+            "details",
+            {},
+            h("summary", { text: "Effacer ma partie" }),
+            h("p", {
+              text: "Le personnage, les rites, les choix et les livres sont effacés de cet appareil. Il n'y a pas de retour en arrière.",
+            }),
+            button("Effacer pour de bon", keeper.wipe, { class: "danger" }),
+          ),
+          h("p.note", { text: "Rien ne quitte cet appareil, sauf ta partie si tu la relies toi-même à ton Drive." }),
+        ],
+      });
     },
 
     /** The fifteen rites: two are worn, the others wait or remain to be found. */
@@ -561,45 +601,50 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
           all.map((text) => h("li", { text })),
         );
       const { day, title } = nightAt(save.night);
-      return dialog(
-        "Carnet",
-        h("p.aim", {}, strong(title), h("span", { text: aimOf(save.night) })),
-        button("Relire mon histoire depuis le début", () => reader.read(), { class: "raise" }),
-        h("h3", { text: "Tes pouvoirs" }),
-        obscure(),
-        skies(),
-        family("Rites", "rite", Object.keys(hero.rites), tryOut),
-        family("Dépouilles", "spoil", save.found),
-        family("Greffes", "graft", save.grafts),
-        family("Éclats", "shard", hero.owned),
-        family("Serments", "oath", Object.keys(OATHS)),
-        fights(),
-        attempts(),
-        feats(),
-        h("h3", { text: "Ce que tu sais" }),
-        list(facts),
-        !day && questions.length > 0 && [h("h3", { text: "Ce que tu ne sais pas encore" }), list(questions)],
-        h("h3", { text: `Les noms, ${save.voices.length}` }),
-        h("p", { text: `Quarante et une personnes sont restées sur le quai. Avec ${VOICES_NEEDED} noms, tu pourras faire l'appel.` }),
-        h(
-          "ul.names",
-          {},
-          save.voices.map((id) => h("li", {}, strong(VOICES[id][0]), h("small", { text: VOICES[id][1] }))),
-        ),
-        save.endings.length > 0 && [
-          h("h3", { text: "Les fins que tu as vues" }),
+      return tabbed("Carnet", {
+        Histoire: [
+          h("p.aim", {}, strong(title), h("span", { text: aimOf(save.night) })),
+          button("Relire mon histoire depuis le début", () => reader.read(), { class: "raise" }),
+          h("h3", { text: "Ce que tu sais" }),
+          list(facts),
+          !day && questions.length > 0 && [h("h3", { text: "Ce que tu ne sais pas encore" }), list(questions)],
+          h("h3", { text: `Les noms, ${save.voices.length}` }),
+          h("p", { text: `Quarante et une personnes sont restées sur le quai. Avec ${VOICES_NEEDED} noms, tu pourras faire l'appel.` }),
           h(
             "ul.names",
             {},
-            save.endings.map((id) => h("li", {}, strong(ENDINGS[id].name))),
+            save.voices.map((id) => h("li", {}, strong(VOICES[id][0]), h("small", { text: VOICES[id][1] }))),
           ),
+          save.endings.length > 0 && [
+            h("h3", { text: "Les fins que tu as vues" }),
+            h(
+              "ul.names",
+              {},
+              save.endings.map((id) => h("li", {}, strong(ENDINGS[id].name))),
+            ),
+          ],
+          save.shelf.length > 0 && [h("h3", { text: "Tes livres" }), h("div.list", {}, reader.shelf())],
         ],
-        save.shelf.length > 0 && [h("h3", { text: "Tes livres" }), h("div.list", {}, reader.shelf())],
-        h("h3", { text: "Depuis le début" }),
-        h("p", {
-          text: `${lasted(save.time.all)} de jeu. ${save.best.kills} abattus, ${save.best.saved} âmes attrapées au vol, ${save.best.falls} chutes. Meilleure suite : ${save.best.combo}. Syzygies à la file : ${save.best.chain}.`,
-        }),
-      );
+        Pouvoirs: [
+          h("h3", { text: "Tes pouvoirs" }),
+          obscure(),
+          skies(),
+          family("Rites", "rite", Object.keys(hero.rites), tryOut),
+          family("Dépouilles", "spoil", save.found),
+          family("Greffes", "graft", save.grafts),
+          family("Éclats", "shard", hero.owned),
+          family("Serments", "oath", Object.keys(OATHS)),
+        ],
+        Combats: [
+          fights(),
+          attempts(),
+          feats(),
+          h("h3", { text: "Depuis le début" }),
+          h("p", {
+            text: `${lasted(save.time.all)} de jeu. ${save.best.kills} abattus, ${save.best.saved} âmes attrapées au vol, ${save.best.falls} chutes. Meilleure suite : ${save.best.combo}. Syzygies à la file : ${save.best.chain}.`,
+          }),
+        ],
+      });
     },
 
     /** Oaths sworn for the next fight only. */

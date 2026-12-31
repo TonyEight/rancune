@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><strong>Version 4.7.0</strong></a> du 31/12/2026
+  <a href="CHANGELOG.md"><strong>Version 4.7.1</strong></a> du 31/12/2026
 </p>
 
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie à quatre pilotes pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
@@ -87,7 +87,7 @@ Vingt-six planches sur la légende, les lettres, les visages, les vaisseaux, les
 ## Jouer
 
 - **En ligne**, sur téléphone ou ordinateur : [tonyeight.github.io/rancune](https://tonyeight.github.io/rancune/). Après une première visite, le jeu marche aussi sans réseau, et il annonce ses nouvelles versions.
-- **Installé**, comme une application : ouvre le lien, puis Réglages, "Installer le jeu sur cet appareil". Le jeu montre les étapes de ton appareil, se pose sur l'écran d'accueil et s'ouvre en plein écran. L'accueil le propose aussi après ton premier lieu. Sur iPhone, [ta partie se copie d'abord](docs/GUIDE.md#installer-le-jeu).
+- **Installé**, comme une application : ouvre le lien, puis Réglages, onglet "Partie", "Installer le jeu sur cet appareil". Le jeu montre les étapes de ton appareil, se pose sur l'écran d'accueil et s'ouvre en plein écran. L'accueil le propose aussi après ton premier lieu. Sur iPhone, [ta partie se copie d'abord](docs/GUIDE.md#installer-le-jeu).
 - **Avec un fichier**, sur ordinateur : télécharge [`index.html`](index.html) et ouvre-le. Tout est dedans. Ce fichier ne s'installe pas et n'annonce pas les nouvelles versions.
 
 Il faut un navigateur récent : Chrome 111, Firefox 115, Safari 16.4 ou plus.

@@ -4,7 +4,7 @@
 
 Une nouvelle partie commence par une légende en cinq images : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix. Une scène d'une minute environ suit, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
 
-"Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
+"Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, onglet "Gestes", puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
 
 ## Les gestes
 
@@ -23,7 +23,7 @@ Une nouvelle partie commence par une légende en cinq images : ce qu'est une ét
 
 Seul le petit cercle clair au centre du vaisseau peut être touché. Les ailes traversent les tirs.
 
-Au clavier, un appui court ajuste la position, un appui long prend de la vitesse. La sensibilité se règle à part pour le pouce, la souris et le clavier, de 50 à 180 %, dans les réglages.
+Au clavier, un appui court ajuste la position, un appui long prend de la vitesse. La sensibilité se règle à part pour le pouce, la souris et le clavier, de 50 à 180 %, dans les réglages, onglet "Gestes". Le jeu ne montre que ce qui sert à ton appareil.
 
 ## Une nuit
 
@@ -94,7 +94,7 @@ Quinze pouvoirs à trouver, deux à porter à la fois. Huit viennent des étoile
 
 - **Appelé seul**, un rite coûte de la réserve.
 - **Touché pendant que le temps est figé**, il se mêle à ta frappe et tombe deux fois plus fort.
-- **Sur un écran tactile**, les deux rites et l'oeil des pouvoirs obscurs forment une colonne à gauche : pilote du pouce droit, lance tes pouvoirs du gauche. Pour l'inverse : Réglages, "Rites et oeil, sur un écran tactile".
+- **Sur un écran tactile**, les deux rites et l'oeil des pouvoirs obscurs forment une colonne à gauche : pilote du pouce droit, lance tes pouvoirs du gauche. Pour l'inverse : Réglages, onglet "Gestes", "Côté des rites et de l'oeil".
 - **D'une seule main**, lève le pouce et touche vite le pouvoir : le vaisseau tire encore pendant trois dixièmes de seconde. Garde le pouce dessus, et tu pilotes depuis le bouton, sans frappe ni percée. Si le temps s'est figé en route, il repart et tes marques restent.
 - **Pour mêler un rite à ta frappe**, tape-le pendant le temps figé et relève le pouce.
 - **Sans assez de réserve**, Algol avance le reste : l'emprise monte.
@@ -410,13 +410,13 @@ Trois réglages fins s'ajoutent à n'importe quel niveau : vitesse des tirs, nom
 
 ## La musique
 
-Réglages, puis "Musique" : la version originale, Shatta Bouyon, Drill, Reggae ou Soca. Les mélodies sont les mêmes, l'orchestre change aussitôt, même pendant une pause.
+Réglages, onglet "Son" : la version originale, Shatta Bouyon, Drill, Reggae ou Soca. Les mélodies sont les mêmes, l'orchestre change aussitôt, même pendant une pause.
 
 ## Ma partie
 
 La partie s'enregistre toute seule après chaque lieu et chaque choix, à deux endroits du navigateur : si l'un est vidé, l'autre la rend. Si tu joues dans deux onglets, l'ancien s'arrête et te le dit.
 
-**Pour continuer sur un autre appareil**, ouvre les réglages, puis "Sauvegarde" :
+**Pour continuer sur un autre appareil**, ouvre les réglages, onglet "Partie", puis "Sauvegarde" :
 
 - **Enregistrer un fichier**, l'envoyer sur l'autre appareil et l'y ouvrir ;
 - ou **copier le texte** et le coller de l'autre côté ;
@@ -432,7 +432,7 @@ Une partie de la version 2 garde tout ce qu'elle a : niveaux, rites, décisions 
 
 ## Installer le jeu
 
-Ouvre [le jeu en ligne](https://tonyeight.github.io/rancune/), puis Réglages, "Installer le jeu sur cet appareil". L'écran d'accueil le propose aussi, une fois ton premier lieu terminé. Une fois installé, il s'ouvre en plein écran et marche sans réseau. Sur iPhone, le jeu installé ne voit pas la partie du navigateur : les étapes te font d'abord copier ta partie, puis la reprendre avec "J'ai déjà une partie".
+Ouvre [le jeu en ligne](https://tonyeight.github.io/rancune/), puis Réglages, onglet "Partie", "Installer le jeu sur cet appareil". L'écran d'accueil le propose aussi, une fois ton premier lieu terminé. Une fois installé, il s'ouvre en plein écran et marche sans réseau. Sur iPhone, le jeu installé ne voit pas la partie du navigateur : les étapes te font d'abord copier ta partie, puis la reprendre avec "J'ai déjà une partie".
 
 ## Une nouvelle version
 

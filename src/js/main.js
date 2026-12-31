@@ -1,4 +1,5 @@
 /** Entry point: puts the pieces together, runs the clock and tells the story in order. */
+import { createBack } from "./back.js";
 import { createBuzz } from "./buzz.js";
 import { createAudio } from "./audio.js";
 import { createControls } from "./controls.js";
@@ -204,7 +205,7 @@ async function start() {
   };
   $("#pause").addEventListener("click", halt);
   addEventListener("keydown", (e) => {
-    if ((e.code === "Escape" || e.code === "KeyP") && world && running && !paused) {
+    if (e.code === "KeyP" && world && running && !paused) {
       e.preventDefault();
       halt();
     }
@@ -223,6 +224,7 @@ async function start() {
       end?.("leave");
     }
   });
+  createBack(() => Boolean(world && running && !paused) && (halt(), true), screens.notice);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return paused || audio.wake();
     halt();

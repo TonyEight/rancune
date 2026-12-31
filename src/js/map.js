@@ -223,9 +223,12 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
                   {
                     type: "button",
                     "data-key": key,
+                    "data-back": key === "home",
                     onclick: async () => {
                       audio.cue("touch");
                       await act();
+                      // The map is over: showing it again here once hid the home screen.
+                      if (key === "home") return;
                       if (!root.isConnected) show("night", root);
                       draw(key);
                     },
@@ -355,7 +358,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
                   ),
                 ),
             ),
-            main("Revenir à la carte", back),
+            main("Revenir à la carte", back, { "data-back": true }),
           );
         };
         pose("hull");

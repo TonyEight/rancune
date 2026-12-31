@@ -7,7 +7,7 @@ import { dayOf, LENGTH, readable, today } from "./daily.js";
 import { h } from "./dom.js";
 import { LASTS, spaced } from "./interest.js";
 import { hand, lasted } from "./keeper.js";
-import { icon, ICONS } from "./panels.js";
+import { beside, icon, ICONS } from "./panels.js";
 import { LEVELS } from "./levels.js";
 import { RITES } from "./rites.js";
 import { coatsOf } from "./feats.js";
@@ -242,10 +242,8 @@ export function createArena({ save, audio, director, stage }, panels) {
         const open = (k) => (audio.cue("touch"), (tab = k), draw(`tab-${k}`));
         /** Left and right go from one tab to the next, as everywhere else. */
         const slide = (e) => {
-          const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-          if (!step) return;
-          e.preventDefault();
-          open(names[(names.indexOf(tab) + step + names.length) % names.length]);
+          const next = beside(names, tab, e);
+          if (next) open(next);
         };
 
         const draw = (focus) => {
@@ -265,7 +263,12 @@ export function createArena({ save, audio, director, stage }, panels) {
               {},
               h(
                 "button.back",
-                { type: "button", "aria-label": "Revenir à l'accueil", onclick: () => (audio.cue("touch"), go("home")()) },
+                {
+                  type: "button",
+                  "data-back": true,
+                  "aria-label": "Revenir à l'accueil",
+                  onclick: () => (audio.cue("touch"), go("home")()),
+                },
                 icon(ICONS.back),
               ),
               h("h1", { text: "Survie" }),

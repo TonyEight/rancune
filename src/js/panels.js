@@ -28,6 +28,20 @@ export const ICONS = {
 };
 
 /**
+ * The tab that the left and right arrows reach, as everywhere else.
+ * @param {string[]} names
+ * @param {string} now
+ * @param {KeyboardEvent} e
+ * @returns {string | undefined}
+ */
+export function beside(names, now, e) {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  return names[(names.indexOf(now) + step + names.length) % names.length];
+}
+
+/**
  * Creates the tools shared by the menus.
  * @param {{ save: object, audio: object }} game
  */
@@ -36,6 +50,8 @@ export function createPanels({ save, audio }) {
   let warned = false;
   let wait = 0;
   let written = 0;
+  /** Last tab read in each dialog: a window opened again starts where it was left. */
+  const read = {};
 
   const panels = {
     /** True once this page must not write any more: another game takes its place, or another tab went further. */
@@ -91,6 +107,52 @@ export function createPanels({ save, audio }) {
       el.className = "on";
       clearTimeout(wait);
       wait = setTimeout(() => (el.className = ""), 6000);
+    },
+
+    /**
+     * Dialog cut into tabs: each part holds on about one screen, and the names of the others stay in sight.
+     * @param {string} title
+     * @param {Record<string, any[]>} parts what each tab shows, under its name
+     */
+    tabbed(title, parts) {
+      const names = Object.keys(parts);
+      const id = (k) => `part-${names.indexOf(k)}`;
+      const open = (now) => {
+        read[title] = now;
+        for (const k of names) {
+          const here = k === now;
+          tabs[k].setAttribute("aria-selected", String(here));
+          tabs[k].tabIndex = here ? 0 : -1;
+          tabs[k].toggleAttribute("autofocus", here);
+          sheets[k].hidden = !here;
+        }
+      };
+      const go = (k) => {
+        audio.cue("touch");
+        open(k);
+        tabs[k].focus({ preventScroll: true });
+        tabs[k].closest("dialog").scrollTop = 0;
+      };
+      const tabs = Object.fromEntries(
+        names.map((k) => [
+          k,
+          h("button", { type: "button", role: "tab", id: id(k), "aria-controls": `${id(k)}-sheet`, text: k, onclick: () => go(k) }),
+        ]),
+      );
+      const sheets = Object.fromEntries(
+        names.map((k) => [k, h("section", { role: "tabpanel", id: `${id(k)}-sheet`, "aria-labelledby": id(k) }, ...parts[k].flat(2))]),
+      );
+      const slide = (e) => {
+        const next = beside(names, read[title], e);
+        if (next) go(next);
+      };
+      open(names.includes(read[title]) ? read[title] : names[0]);
+      const bar = h(
+        "div.parts",
+        { role: "tablist", "aria-label": title, onkeydown: slide },
+        names.map((k) => tabs[k]),
+      );
+      return panels.dialog(title, bar, ...names.map((k) => sheets[k]));
     },
 
     /** Dialog over the current screen. Resolves once closed. */

@@ -71,7 +71,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
 | | `coach.js` | les consignes du premier vol, puis les conseils des premiers combats, selon la main qui joue |
 | | `cards.js` | la fiche de chaque pouvoir : effet, combien, quand |
-| | `panels.js` | ce dont chaque menu est fait |
+| | `panels.js` | ce dont chaque menu est fait, onglets compris |
+| | `back.js` | le retour du téléphone et la touche Échap : une fenêtre, un écran, puis la pause |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
 | | `arena.js` | les écrans de la survie et du défi : préparation, évolution, renfort, bilan |
 | | `photo.js`, `card.js` | l'instant de la chute, puis l'image du défi du jour |

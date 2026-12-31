@@ -251,11 +251,12 @@ const journeys = {
     await skipTo(page, "night");
     // From the settings, then back to the same dialog, at the same place.
     await click(page, "Réglages");
+    await page.getByRole("tab", { name: "Gestes" }).click();
     await click(page, "Refaire le premier vol");
     await page.locator("#coach .step").waitFor();
     await page.waitForTimeout(3500);
     await page.keyboard.press("Enter");
-    await page.locator("dialog", { hasText: "Déplacements" }).waitFor();
+    await page.locator("dialog", { hasText: "Sensibilité" }).waitFor();
     assert.match(await reads(page, "#screen h1"), /Première nuit/);
     await clean(page);
   },
@@ -284,6 +285,7 @@ const journeys = {
     await skipTo(page, "night");
     await click(page, "Carnet");
     assert.doesNotMatch(await page.locator("dialog").textContent(), /\[object/, "every sheet is drawn");
+    await page.getByRole("tab", { name: "Pouvoirs" }).click();
     await page.locator("dialog summary", { hasText: "Rites" }).click();
     assert.match(await page.locator("dialog details[open] .power").first().innerText(), /Effet[\s\S]*Combien[\s\S]*Quand/);
     assert.doesNotMatch(await page.locator("dialog").innerText(), /inconnu|ligne blanche|pas vue/);
@@ -364,6 +366,7 @@ const journeys = {
       await page.waitForTimeout(250);
     }
     await click(page, "Réglages");
+    await page.getByRole("tab", { name: "Gestes" }).click();
     await page.getByRole("radio", { name: /^À droite/ }).check({ force: true });
     await click(page, "Fermer");
     await click(page, "Reprendre");
@@ -671,6 +674,7 @@ const journeys = {
     const story = ({ ranks, feats, at, time, seen, learned, ...s }) => s;
     const before = story(await kept(page));
     await click(page, "Carnet");
+    await page.getByRole("tab", { name: "Combats" }).click();
     await page.locator("dialog summary", { hasText: "Combats" }).click();
     await clean(page);
     await page.getByRole("button", { name: "Rejouer L'embarcadère" }).click();
@@ -902,15 +906,67 @@ const journeys = {
     assert.deepEqual([(await kept(page)).hours, (await kept(page)).lives], [3, 3]);
   },
 
+  async "the way back goes one screen back, and never leaves a fight by mistake"() {
+    const page = await open({
+      save: saved((s) => Object.assign(s, { step: "map", hours: 3, done: { "1.quay": 0 } })),
+      size: [390, 780],
+      touch: true,
+    });
+    const back = () => page.evaluate(() => history.back());
+    const shown = () => page.locator("dialog[open]").count();
+    await click(page, "Reprendre");
+    await screen(page, "night");
+    // A window first: the tab that was read comes back with it.
+    await click(page, "Réglages");
+    await page.getByRole("tab", { name: "Combat" }).press("ArrowRight");
+    assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Gestes");
+    assert.equal(await page.getByText("À la souris").count(), 0, "a phone is not asked about a mouse");
+    await back();
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    await screen(page, "night");
+    await click(page, "Réglages");
+    assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Gestes");
+    await page.keyboard.press("Escape");
+    assert.equal(await shown(), 0);
+    // Then the screens.
+    await click(page, /Coque/);
+    await screen(page, "camp");
+    await page.keyboard.press("Escape");
+    await screen(page, "night");
+    await click(page, "Y aller");
+    await screen(page, "dialogue");
+    await back();
+    await page.locator("#notice.on", { hasText: "encore une fois" }).waitFor();
+    await screen(page, "dialogue");
+    await click(page, "Passer");
+    for (let i = 0; i < 20 && !(await page.locator("#screen.paused").count()); i++) (await back(), await page.waitForTimeout(500));
+    await screen(page, "paused");
+    await back();
+    await page.locator("#screen").waitFor({ state: "hidden" });
+    await back();
+    await screen(page, "paused");
+    await click(page, "Quitter le combat");
+    await screen(page, "night");
+    await back();
+    await screen(page, "title");
+    await click(page, "Reprendre");
+    await screen(page, "night");
+    await click(page, "Accueil");
+    await screen(page, "title");
+    await clean(page);
+  },
+
   async "a game moves to another device by a file or a text, and the replaced one stays"() {
     const from = await open({ save: saved((s) => Object.assign(s, { night: 3, step: "map", hours: 2 })) });
     await click(from, "Réglages");
+    await from.getByRole("tab", { name: "Partie" }).click();
     await from.locator("summary", { hasText: "Sauvegarde" }).click();
     const [file] = await Promise.all([from.waitForEvent("download"), click(from, "Enregistrer un fichier")]);
     assert.match(file.suggestedFilename(), /^rancune-\d{4}-\d{2}-\d{2}-nuit-3\.txt$/);
     const code = await readFile(await file.path(), "utf8");
     const to = await open({ save: saved((s) => Object.assign(s, { night: 2, hero: { ...s.hero, level: 9 } })) });
     await click(to, "Réglages");
+    await to.getByRole("tab", { name: "Partie" }).click();
     await to.locator("summary", { hasText: "Sauvegarde" }).click();
     await to.getByLabel("Texte de la partie").fill(code.slice(0, -3));
     await click(to, "Reprendre cette partie");
@@ -919,6 +975,7 @@ const journeys = {
     await click(to, /Prendre l'autre/);
     await to.locator(".way.story", { hasText: "Troisième nuit, 2 h avant Mira" }).waitFor();
     await click(to, "Réglages");
+    await to.getByRole("tab", { name: "Partie" }).click();
     await to.locator("summary", { hasText: "Sauvegarde" }).click();
     await to.locator("dialog", { hasText: "Parties remplacées" }).waitFor();
     assert.match(await to.locator("dialog").innerText(), /Deuxième nuit, niveau 9/);
@@ -1013,6 +1070,7 @@ const journeys = {
     const link = async (page) => {
       await google(page);
       await click(page, "Réglages");
+      await page.getByRole("tab", { name: "Partie" }).click();
       await page.locator("summary", { hasText: "Sauvegarde" }).click();
       await click(page, "Relier à mon Google Drive");
     };
@@ -1090,6 +1148,7 @@ const journeys = {
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => 0));
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     await click(page, "Réglages");
+    await page.getByRole("tab", { name: "Partie" }).click();
     await page.getByText("Version du jeu").click();
     await click(page, "Chercher une mise à jour");
     await page.locator("dialog", { hasText: "Tu as la dernière version" }).waitFor();
