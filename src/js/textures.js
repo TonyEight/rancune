@@ -24,6 +24,9 @@ export const WALL = { flats: 0, offices: 1, tenement: 2, works: 3, stone: 4, roo
  */
 const STACKS = { skins: [512, 8], matters: [256, 10], books: [768, 4], hides: [512, 0], reliefs: [384, 0], walls: [384, 6] };
 
+/** The first picture of the game shows a ship above the city: they are painted before the rest. */
+const FIRST = ["skins", "walls", "matters", "hides", "reliefs", "books"];
+
 /** What a layer holds until its picture is there. */
 const BLANK = {
   books: [0, 0, 0, 1],
@@ -72,6 +75,9 @@ export function loadTextures(gl, data) {
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     const wrap = name === "matters" || name === "walls" ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, wrap);
+    // A wall seen from the side stays sharp: the towers are nearly always seen that way.
+    const slant = name === "walls" && gl.getExtension("EXT_texture_filter_anisotropic");
+    if (slant) gl.texParameterf(gl.TEXTURE_2D_ARRAY, slant.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     stacks[name] = { unit: unit++, texture, stack: true };
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     for (let i = 0; i < layers; i++) {
@@ -115,10 +121,12 @@ export function loadTextures(gl, data) {
     image.close?.();
   };
   // One after the other: decoding everything at once would hold the first picture of the game.
+  // Each family is finished as soon as its last picture is there: before that, whatever is drawn small stays grey.
   const ready = (async () => {
-    for (const entry of head) await put(entry);
-    for (const { stack, texture, unit: at } of [stacks.skins, stacks.matters, stacks.hides, stacks.reliefs, stacks.walls]) {
-      if (!stack) continue;
+    for (const name of FIRST) {
+      for (const entry of head) if (entry[0] === name) await put(entry);
+      const { stack, texture, unit: at } = stacks[name];
+      if (!stack || name === "books") continue;
       gl.activeTexture(gl.TEXTURE0 + at);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
       gl.generateMipmap(gl.TEXTURE_2D_ARRAY);

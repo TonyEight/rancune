@@ -79,7 +79,9 @@ void main(){
   for(int i=0;i<4;i++){if(uLamp[i].w<=0.)continue;vec3 d=uLamp[i].xyz-vWorld;float k=dot(d,d);vec3 to=normalize(d),lamp=uLampLight[i]*uLamp[i].w/(1.+k*.35);l+=lamp*max(dot(n,to)*.8+.2,0.);hot+=lamp*pow(max(dot(mirror,to),0.),sharp)*gloss;}
   l+=uSky*(.30+.35*n.y);
   /* The ships keep a cold light of their own: black glass would drown in the colour of the place. */
-  if(uSkin>=0.){l=mix(l,dot(l,vec3(.33))*vec3(.95,1.10,1.25),.42)*1.25;hot=mix(hot,dot(hot,vec3(.33))*vec3(.85,1.12,1.38),.75)*1.25;}
+  if(uSkin>=0.){l=mix(l,dot(l,vec3(.33))*vec3(.95,1.10,1.25),.42)*1.25;
+    /* A strong lamp never bleaches the paint of a hull. */
+    l/=1.+.42*max(dot(l,vec3(.33))-.55,0.);hot=mix(hot,dot(hot,vec3(.33))*vec3(.85,1.12,1.38),.75)*1.25;}
   /* So do the bodies, a little: a bronze stays a bronze and a bone a bone, whatever the lamp of the street. */
   if(uHide>=0.){l=mix(l,dot(l,vec3(.33))*vec3(1.08,1.02,.96),.42)*mix(.42,1.22,smoothstep(-.35,.65,raw));ao*=mix(ao,1.,.35);}
   hot+=uKeyLight*pow(max(dot(mirror,uKeyWay),0.),sharp)*(.15+2.6*gloss*gloss)+fine_*uKeyLight*pow(max(dot(mirror,uKeyWay),0.),14.)*gloss*.35;
@@ -245,25 +247,32 @@ void main(){
 export const CITY = {
   attributes: ["aAt", "aMore", "aMatter", "aPlace", "aSize"],
   vertex: `
-in vec3 aAt,aMore;in float aMatter;in vec4 aPlace,aSize;uniform mat4 uView;uniform float uRise;
+in vec3 aAt,aMore;in float aMatter;in vec4 aPlace,aSize;uniform mat4 uView;uniform float uRise,uMirror;
 out vec3 vWorld,vLocal;out float vDepth;flat out vec4 vSeed;flat out float vBlown,vMatter,vWall;
 void main(){
   float s=fract(aPlace.w);bool turned=fract(s*9.7)>.5;
   /* The same building, turned or seen in a mirror, is another building. */
   vec3 p=aAt*(turned?aSize.zyx:aSize.xyz)+aMore;if(turned)p=p.zyx;if(fract(s*5.3)>.5)p.x=-p.x;
   vec3 w=vec3(aPlace.x,0.,aPlace.z)+p;w.y+=uRise*(4.+18.*fract(s*7.7))*(1.+.4*sin(s*40.));
+  /* The same tower upside down, under the water: its reflection. */
+  if(uMirror>.5)w.y=.70-w.y;
   vWorld=w;vLocal=p;vBlown=floor(aPlace.w)/8.;vMatter=aMatter;vWall=aSize.w;vSeed=vec4(s,aSize.xyz);gl_Position=uView*vec4(w,1.);vDepth=gl_Position.w;
 }`,
   fragment: `${LIGHT}
 in vec3 vWorld,vLocal;in float vDepth;flat in vec4 vSeed;flat in float vBlown,vMatter,vWall;out vec4 color;uniform sampler2DArray uWalls;uniform float uLite;
-uniform float uTime,uHaze,uTint,uFar,uHot,uDay;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
+uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
 /* Size of each picture in the world: four windows across, four floors. */
 const vec2 TILE[6]=vec2[6](vec2(3.17,2.8),vec2(2.1,2.8),vec2(2.43,2.8),vec2(2.99,2.99),vec2(2.8,3.5),vec2(2.8,2.8));
 void main(){
-  vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));float s=vSeed.x,wallX=abs(n.x),roof=smoothstep(.6,.8,abs(n.y));
+  vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));float s=vSeed.x,wallX=abs(n.x),roof=smoothstep(.6,.8,abs(n.y)),up=abs(vWorld.y-.35);
   float k1=fract(s*13.7),k2=fract(s*37.1),k3=fract(s*71.9),face=step(vMatter,.5),metal=step(.5,vMatter)*step(vMatter,1.5),lamp=step(2.5,vMatter);
-  vec2 q=roof>.5?vLocal.xz+s*17.:vec2(wallX>abs(n.z)?vLocal.z:vLocal.x,vLocal.y);int wall=roof>.5||face<.5?5:int(vWall+.5);
+  vec2 q=roof>.5?vLocal.xz+s*17.:vec2(wallX>abs(n.z)?vLocal.z:vLocal.x,vLocal.y);
+  /* The swell bends what the water shows, more and more with the height. */
+  if(uMirror>.5)q.x+=(N(vec2(vWorld.x*.05,vLocal.y*.16-uTime*.05)).r-.5)*min(up*.5,2.2);
+  int wall=roof>.5||face<.5?5:int(vWall+.5);
   vec2 uv=q/TILE[wall]*(face>.5?1.:.37);vec3 t=texture(uWalls,vec3(uv.x,1.-uv.y,float(wall))).rgb;
+  /* Ledges, slabs and pipes have no picture: a plain matter, stained by the rain. */
+  if(face<.5||roof>.5){float g=N(q*.09+s).g;t=vec3(mix(.27,.47,g)-.05*metal,.42,0.);}
   float tone=pow(t.r,1.67),sun=t.g*2.*face+1.-face,glass=smoothstep(.62,.85,t.b)*face,cloth_=smoothstep(.30,.46,t.b)*(1.-glass)*face;
   /* Each tower has its own paint, darker where the rain ran. */
   vec3 paint=uWall*(.72+.65*k2);paint=mix(paint,uWall.gbr*1.05,.34*step(.68,k3));paint=mix(paint,uWall*uLamp*1.15,.50*step(.80,k1));paint=mix(paint,vec3(dot(paint,vec3(.33))),.30*roof);
@@ -274,8 +283,10 @@ void main(){
   paint=mix(paint,mix(uLamp,uNeon,step(.55,r.b))*(.25+.55*r.g)+uWall*.3,cloth_*.72);
   /* Light: one side takes the sky, the other the street. */
   float day=roof*.95+(1.-roof)*mix(.42,.95,smoothstep(.4,.6,wallX)*step(0.,n.x)+.5*step(.5,abs(n.z)));
-  vec3 light=uKey*day*(.30+.92*sun)+uFill*.62*(1.-.6*day)+uLow*.30;
-  vec3 c=paint*tone*2.5*light;
+  vec3 light=uKey*day*day*(.34+1.25*sun)+uFill*.50*(1.-.6*day)+uLow*.20;
+  /* Higher, more sky. At the foot, a wet and dark band where the sea comes and goes. */
+  light*=mix(.70,1.18,smoothstep(0.,16.,up));float tide_=smoothstep(1.5,.15,up+.5*N(vec2(q.x*.12+s,.3)).r);
+  vec3 c=paint*tone*2.5*light*(1.-.72*tide_);
   /* Panes: the sky in them, a room behind one out of four, a hole where a shell went through. */
   float shot=step(r.b,vBlown*1.15)*glass*(1.-roof),on=step(.735,r.a)*(1.-uDay)*(1.-roof),blind=step(cell.y,.40+.55*r.r),flick=step(.12,N(vec2(uTime*.4+r.g*7.,.3)).g);
   vec3 pane=mix(uTop*1.2,uCloud*.62,smoothstep(.15,.95,cell.y+.35*(cell.x-.5))*(.35+.8*r.b))*(.45+.55*sun);pane=mix(pane,(uTop+uCloud)*.42,roof);
@@ -283,17 +294,18 @@ void main(){
   c=mix(c,pane*(.45+1.5*tone),glass*.94);c=mix(c,vec3(.010,.009,.012)+uFlash*.5,shot*.94);
   /* Wet walls give the horizon back, and a lit window warms the wall around it. */
   c+=(uLow*.55+uCloud*.25)*wet*(1.-glass)*(.08+.4*tone)*(.5+.5*day);
-  c+=bulb*paint*.9*exp(-dot(cell-.5,cell-.5)*7.)*on*face*(1.-glass);
+  c+=bulb*(paint+.05)*1.7*exp(-dot(cell-.5,cell-.5)*5.)*on*face*(1.-glass);
   float top=vSeed.z-vLocal.y;c+=(1.-roof)*exp(-max(top,0.)*1.7)*(.25+run)*uCloud*.36*uHot*tone*2.;
   /* Lamps, skylights and the signs that nobody reads any more. */
   vec2 g=q*vec2(3.1,2.6);vec4 h=N(floor(g)*.0831+s);float mark=step(.42,h.r)*step(.14,fract(g.x))*step(.16,fract(g.y));
   c=mix(c,mix(uNeon,uLamp,step(.5,k2))*(.35+.75*mark)*(.75+.25*step(.3,N(vec2(uTime*.7,s)).b))*(1.-uDay*.6),lamp);
   /* A fire at the foot of some, and the street that glows. */
-  c+=step(.84,k1)*exp(-vWorld.y*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay)*(.4+tone);
-  c+=uLamp*.30*exp(-vWorld.y*.34)*(.3+1.4*tone)*(1.-uDay);
+  c+=step(.84,k1)*exp(-up*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay)*(.4+tone);
+  c+=uLamp*.30*exp(-up*.34)*(.3+1.4*tone)*(1.-uDay);
   c+=uFlash*(.25+.75*day)*.8;
   float smoke=N(vWorld.xz*.016+vec2(0.,uTime*.004)).r,haze=1.-exp(-pow(vDepth/uFar,1.9)*(1.+1.5*uHaze));
-  haze=clamp(haze+exp(-vWorld.y*.13)*(smoke*1.3-.35)*(.35+.6*uHaze),0.,1.);
+  /* The mist lies far away, between the rows: what is near stands clear of it, down to the water. */
+  haze=clamp(haze+exp(-up*.13)*(smoke*1.3-.10)*(.45+.7*uHaze)*smoothstep(38.,125.,vDepth),0.,1.);
   color=vec4(mix(c,uLow*(.62+.55*smoke)+hue(uTint,.05),haze),1.);
 }`,
 };
@@ -304,7 +316,7 @@ export const WATER = {
 uniform mat4 uView;uniform vec4 uBox;out vec3 vWorld;out float vDepth;
 void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vWorld=vec3(uBox.x+p.x*uBox.z,.35,uBox.y+p.y*uBox.w);gl_Position=uView*vec4(vWorld,1.);vDepth=gl_Position.w;}`,
   fragment: `${LIGHT}
-in vec3 vWorld;in float vDepth;out vec4 color;uniform vec3 uTop,uLow,uCloud,uLamp,uNeon,uFlash,uFrom;uniform float uTime,uTint,uHaze,uFar,uDay,uTravel;uniform vec4 uShock[3];uniform vec2 uPicture;
+in vec3 vWorld;in float vDepth;out vec4 color;uniform vec3 uTop,uLow,uCloud,uLamp,uNeon,uFlash,uFrom;uniform float uTime,uTint,uHaze,uFar,uDay,uTravel,uLite;uniform vec4 uShock[3];uniform vec2 uPicture;
 void main(){
   vec2 w=vWorld.xz+vec2(0.,-uTravel);vec3 v=normalize(uFrom-vWorld);
   vec2 a=N(w*.021+vec2(uTime*.010,uTime*.004)).rg-.5,b=N(w*.067-vec2(uTime*.021,uTime*.013)).gb-.5,push=vec2(0.);float foam=0.;
@@ -319,7 +331,10 @@ void main(){
   c+=hue(uTint,.10*f)+uFlash*(.25+f)+(uCloud+.12)*foam;
   float haze=1.-exp(-pow(vDepth/uFar,1.9)*(1.+1.5*uHaze));
   /* Far away it melts into the sky: no edge on the horizon. */
-  float shore=1.-smoothstep(90.,290.,vDepth);color=vec4(mix(c,uLow*.95,clamp(haze,0.,1.))*shore,shore);
+  float shore=1.-smoothstep(90.,290.,vDepth);
+  /* What stands above shows through, broken by the swell, and more as the look skims the surface. */
+  float show=uLite>.5?0.:(.66+.26*pow(1.-max(dot(n,v),0.),2.))*(1.-smoothstep(120.,200.,vDepth))*(.86+1.1*(a.x+b.y));
+  float cover=shore*(1.-clamp(show,0.,.92));color=vec4(mix(c,uLow*.95,clamp(haze,0.,1.))*cover,cover);
 }`,
 };
 

@@ -109,6 +109,9 @@ const SQUARE = [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0];
 /** From this distance, a tower is drawn without its railings, its chimneys and its masts. */
 const DISTANT = 105;
 
+/** Beyond this distance the mist hides what the water shows. */
+const MIRRORED = 200;
+
 /** Side of the picture of the shadows of one face, in points. */
 const SHADE = 1024;
 
@@ -176,6 +179,8 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
   const towers = TOWERS.map(({ points, far }) => ({
     near: batch(gl, points, [4, 4], 160, gl.TRIANGLES, POINT),
     far: batch(gl, far, [4, 4], 400, gl.TRIANGLES, POINT),
+    /** The same ones, upside down in the water. */
+    mirror: batch(gl, far, [4, 4], 400, gl.TRIANGLES, POINT),
   }));
   const plan = Array.from({ length: 400 }, (_, i) => {
     const [row, col] = [Math.floor(i / 16), i % 16];
@@ -419,6 +424,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         uDay: look.day,
         uWalls: walls,
         uLite: lite,
+        uMirror: 0,
       });
       const blows = stage.smashes.map(([x, y, force]) => [...stage.seen(x, y), force]);
       for (const t of plan) {
@@ -433,9 +439,14 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         }
         // What stands outside the picture is not sent, and a distant tower keeps its great lines only.
         if (Math.abs(t.x - town.x) > (z + 40) * stage.aspect * 0.55 + 14) continue;
-        towers[t.kind][z < DISTANT ? "near" : "far"].add(t.x, 0, 14 - z, t.seed + t.blown, t.w, t.h, t.d, TOWERS[t.kind].wall);
+        const copy = [t.x, 0, 14 - z, t.seed + t.blown, t.w, t.h, t.d, TOWERS[t.kind].wall];
+        towers[t.kind][z < DISTANT ? "near" : "far"].add(...copy);
+        // A weak machine keeps a black water, without the towers in it.
+        if (!lite && z < MIRRORED) towers[t.kind].mirror.add(...copy);
       }
       for (const { near, far } of towers) (near.draw(), far.draw());
+      gl.uniform1f(city.u.uMirror, 1);
+      for (const { mirror } of towers) mirror.draw();
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(water.p);
@@ -446,6 +457,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         uFrom: [town.x, town.height, 0],
         uTime: time,
         uTravel: town.travel,
+        uLite: lite,
         uTint: star.tint,
         uHaze: town.haze,
         uFar: 170,

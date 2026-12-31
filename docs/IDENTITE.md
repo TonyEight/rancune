@@ -68,7 +68,7 @@ Un dessin plein, lisible à vingt pixels, sur un disque d'encre cerclé de sa co
 
 ## Le dessin
 
-Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les vaisseaux ont une lumière douce et un relief réel. La ville garde des ombres franches, qui tirent vers le noir. Le contour est à l'encre et la trame reste discrète.
+Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les vaisseaux ont une lumière douce et un relief réel. La ville a la même lumière, plus sombre, pour rester derrière le combat. Le contour est à l'encre et la trame reste discrète.
 
 ### Les couleurs
 
@@ -95,7 +95,7 @@ Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les 
 - **Les cheveux** : des brins dans le sens où ils poussent ou tombent, avec un reflet cassé.
 - **Les vêtements** : une trame tissée, et deux rangs de points le long des bordures.
 - **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel.
-- **La ville** : cinq sortes de façades, avec balcons, tuyaux, volets et linge oublié. Des réservoirs et des antennes sur les toits, quelques fenêtres allumées, des enseignes pour personne.
+- **La ville** : cinq sortes de façades, avec balcons, tuyaux, volets et linge oublié. Des réservoirs et des antennes sur les toits, quelques fenêtres allumées qui éclairent leur mur, des enseignes pour personne. Le pied des tours est mouillé et se prolonge dans l'eau noire. La brume commence au loin.
 - **Le ciel** : des nuages peints à bords nets.
 
 ### Le vaisseau

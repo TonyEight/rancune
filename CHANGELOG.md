@@ -2,6 +2,20 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 31/12/2026 - Version 4.6.2, une ville les pieds dans l'eau
+
+### Évolutions
+
+- **Une ville plus réaliste** : les tours se reflètent dans l'eau noire avec leurs fenêtres, leur pied est mouillé, et la brume reste au loin.
+- Les fenêtres allumées éclairent leur façade. Les toits, les corniches et les dalles ont des bords nets.
+- La peinture des vaisseaux garde sa couleur sous une lumière forte.
+- Sur un appareil lent, la ville se dessine sans reflets.
+- Les captures du README et l'art book montrent l'image actuelle.
+
+### Corrections
+
+- **Les couleurs arrivent plus tôt** : au démarrage, les vaisseaux, la ville et les ennemis restaient gris tant que toutes les matières n'étaient pas chargées. Chaque famille se peint maintenant dès qu'elle est prête, vaisseaux et ville en premier.
+
 ## 31/12/2026 - Version 4.6.1, des ennemis qui sortent du décor
 
 ### Évolutions

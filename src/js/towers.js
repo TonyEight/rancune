@@ -371,7 +371,7 @@ const PLANS = {
           const [x, z, y] = [-0.5 + i / 3, -0.5 + j / 3, cuts[j][i]];
           // Slabs that hang over the void, one floor after the other, and the bars of the pillars.
           for (let k = 1; k < 4; k++) {
-            const out = 0.55 - 0.13 * k;
+            const out = 0.24 - 0.07 * k;
             b.block(
               [at(x), at(x + 0.3333, out)],
               [at(y, k * 0.7 - 0.06), at(y, k * 0.7)],
