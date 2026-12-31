@@ -67,6 +67,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
 | | `audio.js`, `sounds.js` | qui sonne et où, recettes des sons |
 | | `scores.js`, `styles.js`, `music.js`, `desk.js` | les mélodies écrites, les orchestres au choix, le lecteur qui passe d'une partie à l'autre, puis la table de mixage |
+| | `relay.js` | ce qui vient de se passer, dit une seule fois à l'image, au son et aux textes, même si l'un d'eux échoue |
 | | `buzz.js` | ce que le téléphone fait sentir à la main |
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
 | | `coach.js` | les consignes du premier vol, puis les conseils des premiers combats, selon la main qui joue |

@@ -973,11 +973,12 @@ export function inZone(z, x, y, more = 0) {
 }
 
 /**
- * Puts a mark on an enemy.
+ * Puts a mark on an enemy. The one before it may have taken the whole field down with it: nobody marks the dead.
  * @param {object} w
  * @param {object} f
  */
 export function mark(w, f) {
+  if (f.dead) return;
   const first = !(f.mark > 0);
   f.mark = w.build.markTime;
   if (!first) return;

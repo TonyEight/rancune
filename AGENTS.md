@@ -32,6 +32,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 
 ## Traps
 
+- Whatever listens to a fight goes through `relay()` (`relay.js`): an error in a sound once left the events in the list, and the same blow came back for ever. `node` tests never hear a sound: the real one refuses a number that is not finite.
 - A machine without a graphics card draws one picture in about half a second. It says nothing about speed on a phone, and three drawn pages at once make every test time out: the journeys therefore receive the 3D orders without carrying them out.
 - `src/js/world.js` and what it imports never touch the screen, the clock or `Math.random`. The day one of them does, replays and robots lie.
 - `src/js/director.js` reads the fight and never changes it. Its own chance is `Math.random`, on purpose.

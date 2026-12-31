@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 31/12/2026 - Version 4.7.2, un combat qui ne tourne plus en boucle
+
+### Corrections
+
+- **Le combat ne se bloque plus sur une Éclipse qui se répète.** Le renfort "Atlas" complet pouvait tuer une étoile avec sa vague, puis marquer ses compagnons déjà tombés : le son s'arrêtait sur une erreur et la même frappe se rejouait sans fin.
+- Une erreur de son, d'image ou de texte ne coûte plus que ce son, cette image ou ce texte : le combat continue.
+
 ## 31/12/2026 - Version 4.7.1, des menus où l'on se retrouve
 
 ### Évolutions

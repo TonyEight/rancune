@@ -37,6 +37,7 @@ import {
   worldOf,
 } from "./survival.js";
 import { RITES } from "./rites.js";
+import { relay } from "./relay.js";
 import { photo } from "./photo.js";
 import { createScreens } from "./screens.js";
 import { LEGEND, PORTRAITS, WAYS } from "./links.js";
@@ -143,6 +144,9 @@ async function start() {
     } else tried = null;
   };
 
+  /** Who follows a fight: the picture first, the ear and the hand with it, then the words. */
+  const listeners = [(w) => director.hear({ ...w, events: director.watch(w) }), (w) => hud.watch(w)];
+
   /** One picture. */
   const frame = (now) => {
     requestAnimationFrame(frame);
@@ -170,11 +174,7 @@ async function start() {
         }
         step(world, controls.read(world));
         if (world.fatal && !world.fatal.picture) world.fatal.picture = director.pose(world, (w) => photo(canvas, stage, w));
-        const seen = director.watch(world);
-        director.hear({ ...world, events: seen });
-        hud.watch(world);
-        const over = world.events.find((e) => e.type === "won" || e.type === "over");
-        world.events.length = 0;
+        const over = relay(world, listeners);
         if (over) {
           end?.(over.type);
           break;
