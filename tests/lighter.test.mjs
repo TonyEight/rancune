@@ -19,6 +19,7 @@ const wave = (slowest, more = {}) => ({
   grip: 0,
   me: { lives: 3 },
   tally: { kills: 5, strikes: 0, perfect: 0, counters: 0, hurt: 0, longest: 2 },
+  due: { points: 90, peak: 2, alive: {} },
   ...more,
 });
 

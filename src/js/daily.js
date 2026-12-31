@@ -36,9 +36,6 @@ export const GUEST = {
   kinds: ["mask", "horned", "lantern", "pilgrim", "fry"],
 };
 
-/** What each thing is worth. Time is not in it. */
-export const WORTH = { wave: 400, kill: 10, perfect: 80, counter: 50, hurt: -60 };
-
 /**
  * Day written in the calendar of the player: "2027-01-31".
  * @param {Date} date
@@ -68,16 +65,6 @@ export function seedOf(day) {
  */
 export const newDaily = (day) => ({ ...newRun(seedOf(day), "fair", { worn: WORN, set: [], pilot: "ilan" }), day });
 
-/**
- * Score of an attempt.
- * @param {{ held: number, kills: number, perfect: number, counters: number, hurt: number }} run held: waves won
- */
-export const scoreOf = (run) =>
-  Math.max(
-    0,
-    WORTH.wave * run.held + WORTH.kill * run.kills + WORTH.perfect * run.perfect + WORTH.counter * run.counters + WORTH.hurt * run.hurt,
-  );
-
 /** What is kept of the challenges: the one of the day, then how many and the best. */
 export const newRecord = () => ({ day: "", run: null, score: null, held: 0, days: 0, best: 0 });
 
@@ -99,7 +86,7 @@ export function today(save, day) {
  */
 export function closeDaily(save, run) {
   const { daily } = save;
-  const score = scoreOf(run);
+  const score = run.points;
   const counts = daily.score === null && daily.day === run.day;
   const record = counts && score > daily.best;
   if (counts) Object.assign(daily, { score, held: run.held, days: daily.days + 1, best: Math.max(daily.best, score), run: null });

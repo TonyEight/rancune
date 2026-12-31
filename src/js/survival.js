@@ -10,6 +10,7 @@ import { nameOf } from "./causes.js";
 import { depthOf } from "./dark.js";
 import { FIGHTS, leader, sent, star as sky } from "./fights.js";
 import { horde } from "./horde.js";
+import { GESTURES, mendAlive, newDue, WORTH } from "./interest.js";
 import { FLOW, LEVELS } from "./levels.js";
 import { chance, clamp, newChance } from "./math.js";
 import { NIGHTS } from "./nights.js";
@@ -331,6 +332,10 @@ export const newRun = (seed, level, kit) => ({
   /** Waves won. */
   held: 0,
   longest: 0,
+  /** Points of the waves won, gestures that multiply the next ones, and the highest multiplier reached. */
+  points: 0,
+  alive: {},
+  peak: 1,
   time: 0,
   /** Wave whose star has been beaten last, for the end of the attempt. */
   stars: 0,
@@ -439,13 +444,21 @@ export function worldOf(run, save, from = null) {
     green: !run.day && isGreen(save),
     boost: (b) => boost(b, run.perks),
   });
-  w.survival = { wave: run.wave, place, star, daily: !!run.day, late: star ? Math.max(0, (run.wave - LATE) / EVERY) : 0 };
+  w.survival = {
+    wave: run.wave,
+    points: run.points,
+    place,
+    star,
+    daily: !!run.day,
+    late: star ? Math.max(0, (run.wave - LATE) / EVERY) : 0,
+  };
   w.dry = run.wave > LATE;
   w.risen = w.dry || run.risen >= run.stars;
   w.pace *= 1 + QUICKER.step * Math.max(0, run.wave - QUICKER.from) + QUICKER.late * Math.max(0, run.wave - LATE);
   Object.assign(w, { charge: run.charge, fervor: 0, combo: run.combo ?? 0, comboTime: 6 });
   if (run.fervor) [w.fervor, w.tier] = [run.fervor, run.tier ?? 0];
   if (run.graft) w.graft = { star: run.graft, t: 0, wait: 1, pulse: 0, wake: [] };
+  w.due = newDue(run.alive);
   w.me.veil = w.build.shell;
   w.before = run.kills;
   if (from) Object.assign(w.me, { x: from.x, y: from.y });
@@ -492,6 +505,7 @@ export function pass(run, w) {
   if (w.risen && run.risen < run.stars) run.risen = run.stars;
   if (w.survival.star) run.stars++;
   run.held = run.wave;
+  run.points += WORTH.wave;
   // Only a star gives a life back.
   const healed = w.survival.star && !w.dry ? 1 : 0;
   Object.assign(run, {
@@ -501,6 +515,7 @@ export function pass(run, w) {
     fervor: w.fervor,
     tier: w.tier,
     combo: w.combo,
+    alive: { ...w.due.alive },
     graft: w.graft?.star ?? null,
   });
   run.offer = offers(run);
@@ -541,6 +556,8 @@ export function count(run, w) {
   for (const k of ["strikes", "perfect", "counters", "hurt", "dark"]) run[k] += w.tally[k];
   run.deepest = Math.max(run.deepest, w.tally.deepest);
   run.longest = Math.max(run.longest, w.tally.longest);
+  run.points += w.due.points;
+  run.peak = Math.max(run.peak, w.due.peak);
   run.time += Math.round(w.t);
   run.flow = Math.min(run.flow, w.slowest);
 }
@@ -552,7 +569,7 @@ export function count(run, w) {
 export const flowed = (flow = 1) => (flow < 1 ? ` (jeu à ${Math.round(flow * 100)} %)` : "");
 
 /** Records of a level that nobody has played. */
-export const noBest = () => ({ wave: 0, kills: 0, longest: 0, time: 0 });
+export const noBest = () => ({ wave: 0, points: 0, kills: 0, longest: 0, time: 0 });
 
 /**
  * Ends an attempt. Returns the records beaten.
@@ -568,9 +585,9 @@ export function finishRun(save, run, w, day = null) {
   for (const k of beaten) best[k] = run[k];
   if (beaten.includes("wave")) best.flow = run.flow;
   save.survival.runs++;
-  const { pilot, level, wave, time, kills, counters, dark, deepest, perks } = run;
+  const { pilot, level, wave, points, time, kills, counters, dark, deepest, perks } = run;
   const by = w?.fatal ? nameOf(w.fatal)[0] : null;
-  save.survival.log.unshift({ day, pilot, level, wave, time, kills, counters, dark, deepest, perks: { ...perks }, by });
+  save.survival.log.unshift({ day, pilot, level, wave, points, time, kills, counters, dark, deepest, perks: { ...perks }, by });
   save.survival.log.length = Math.min(KEPT, save.survival.log.length);
   save.survival.run = null;
   return beaten;
@@ -612,7 +629,7 @@ export const mendLog = (from) =>
       pilot: l.pilot,
       level: l.level,
       ...Object.fromEntries(
-        ["wave", "time", "kills", "counters", "dark", "deepest"].map((k) => [
+        ["wave", "points", "time", "kills", "counters", "dark", "deepest"].map((k) => [
           k,
           Number.isFinite(l[k]) ? Math.round(clamp(l[k], 0, 1e8)) : 0,
         ]),
@@ -652,6 +669,13 @@ export function mendRun(from, { rites, shards, pilots = ["ilan"] }) {
   run.flow = Number.isFinite(from.flow) ? clamp(from.flow, FLOW.low, FLOW.high) : 1;
   for (const k of ["kills", "strikes", "perfect", "counters", "hurt", "dark", "deepest", "held", "longest", "time", "stars"])
     run[k] = Math.round(n(k, 0, 1e8));
+  // An attempt begun before the multiplier keeps what it had earned, each thing counted once.
+  const { held, kills, perfect, counters } = run;
+  run.points = Number.isFinite(from.points)
+    ? Math.round(n("points", 0, 1e9))
+    : WORTH.wave * held + WORTH.foe * kills + WORTH.perfect * perfect + WORTH.counter * counters;
+  run.alive = mendAlive(from.alive);
+  run.peak = Math.round(n("peak", 1, 1 + Object.keys(GESTURES).length));
   const offer = Array.isArray(from.offer) ? [...new Set(from.offer)].filter((k) => Object.hasOwn(PERKS, k)) : [];
   run.offer = offer.length === 3 ? offer : null;
   return run;

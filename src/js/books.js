@@ -9,6 +9,7 @@ import { readable } from "./daily.js";
 import { DEGREES } from "./dark.js";
 import { PILOTS } from "./arms.js";
 import { installable, putHome } from "./home.js";
+import { spaced } from "./interest.js";
 import { lasted } from "./keeper.js";
 import { FINE, FLOW, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
@@ -128,7 +129,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             {},
             strong(`Vague ${l.wave}, ${PILOTS[l.pilot].name}`),
             h("small", {
-              text: `${l.day ? `${readable(l.day)}, ` : ""}${LEVELS[l.level].name}, ${lasted(l.time)}. ${many(l.kills, "abattu")}, ${many(l.counters, "riposte")}.`,
+              text: `${l.day ? `${readable(l.day)}, ` : ""}${LEVELS[l.level].name}, ${lasted(l.time)}. ${l.points ? `${spaced(l.points)} points, ` : ""}${many(l.kills, "abattu")}, ${many(l.counters, "riposte")}.`,
             }),
             h("small", { text: l.by ? `Arrêtée par : ${l.by}.` : "Arrêtée par toi." }),
             h("small", {

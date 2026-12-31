@@ -5,6 +5,7 @@
  * in the constellation and falls with it, twice as strong. Without enough reserve, Algol lends the rest.
  */
 import { accord } from "./accords.js";
+import { vary } from "./interest.js";
 import { clamp, TAU } from "./math.js";
 import { SURGE } from "./surges.js";
 import { away, mark, orbless, say, wound } from "./world.js";
@@ -305,6 +306,7 @@ const LASTS = {
 export function unleash(w, rite, at, force = 1) {
   const k = force * (1 + 0.35 * (rite.rank - 1)) * Math.sqrt(w.build.damage) * w.build.riteForce * accord(w, rite, at);
   w.tally.rites++;
+  vary(w, "rite");
   say(w, "rite", { id: rite.id, x: at.x, y: at.y, set: force > 1 });
   CASTS[rite.id](w, { x: at.x, y: at.y }, k);
   // A full voice says everything twice.

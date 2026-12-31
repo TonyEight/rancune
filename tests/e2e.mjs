@@ -534,24 +534,25 @@ const journeys = {
     assert.equal((await kept(page)).daily.run.wave, 1, "the attempt is written from its first second");
     await page.close();
     const last = await open({
-      save: far({ ...newDaily(day), wave: 6, held: 5, kills: 80, lives: 1, forms: ["fan", null] }),
+      save: far({ ...newDaily(day), wave: 6, held: 5, points: 9000, kills: 80, lives: 1, forms: ["fan", null] }),
       size: [300, 520],
     });
     await click(last, "Survie");
     await last.getByRole("button", { name: /En cours, à la vague 6/ }).click();
     await last.locator("#wave", { hasText: "Vague 6" }).waitFor();
+    await last.locator("#due b", { hasText: /^9.\d{3}$/ }).waitFor();
     await last.mouse.move(150, 330);
     await last.locator("#screen.over").waitFor({ timeout: 150000 });
     await clean(last);
     const s = await kept(last);
-    assert.ok(s.daily.score > 0 && s.daily.run === null && s.daily.days === 1);
+    assert.ok(s.daily.score >= 9000 && s.daily.run === null && s.daily.days === 1);
     const { feats, ...rest } = story(s);
     const { feats: none, ...was } = before;
     assert.deepEqual(rest, was, "the story did not move");
     const [file] = await Promise.all([last.waitForEvent("download"), click(last, "Garder l'image du score")]);
     assert.match(file.suggestedFilename(), /^rancune-defi-\d{4}-\d\d-\d\d\.jpg$/);
     await click(last, "Revenir à la survie");
-    await last.getByRole("button", { name: /^Défi du jour Fait : \d+ points/ }).waitFor();
+    await last.getByRole("button", { name: /^Défi du jour Fait : [\d\s]+ points/ }).waitFor();
   },
 
   async "a fight played again only changes its rank"() {

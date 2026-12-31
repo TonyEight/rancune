@@ -18,6 +18,7 @@ import { actFoe, foeOf } from "./foes.js";
 import { LEVELS } from "./levels.js";
 import { ALLIES, escort, fallen, lend, sever, wield } from "./limbs.js";
 import { reap } from "./horde.js";
+import { felled, forgive, lapse, vary } from "./interest.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
@@ -443,6 +444,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   }
   if (f.kind !== "husk") w.charge = Math.min(100, w.charge + REGEN.kill);
   if (f.chief) w.tally.chiefs++;
+  felled(w, f);
   // What was brought down in the former waves counts too.
   if (w.build.leech && (w.before + w.tally.kills) % (100 - 18 * w.build.leech) === 0) relive(w);
   w.tally.longest = Math.max(w.tally.longest, w.combo);
@@ -531,6 +533,7 @@ export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
   w.spree = SPREE.filter((n) => w.combo >= n).length;
   addGrip(w, 5);
   cool(w);
+  forgive(w);
   if (w.graft) {
     // The graft takes the blow with it.
     say(w, "torn", { x: me.x, y: me.y, star: w.graft.star });
@@ -592,6 +595,7 @@ function release(w, perfect, forced = false) {
     w.chain++;
     w.tally.perfect++;
     w.tally.best = Math.max(w.tally.best, w.chain);
+    vary(w, "strike");
     if ((w.oaths.has("short") || (w.build.has("ash") && !w.healed)) && relive(w)) w.healed = true;
   } else w.chain = 0;
   say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count, forced });
@@ -929,6 +933,7 @@ function leap(w, dx, dy, dt) {
     if (!cut && l.goal === undefined && !(f.open > 0) && !(f.firm > 0) && strikes(f)) astray(w, "early", f);
     if (!wound(w, f, force, { how: "slash", angle }) && !f.unmarked && !f.shut) mark(w, f);
     if (cut) w.slow = Math.max(w.slow || 0, 0.35);
+    else vary(w, "pierce");
   }
   // The ink burns the shots all along the way.
   if (w.boons.ink > 0) orbless(w, (o) => away(...l.from, ...at, o.x, o.y) < 0.9);
@@ -1165,6 +1170,7 @@ function live(w, input, dt) {
   }
   // Between two acts, the momentum waits for the player.
   if (!w.breath && (w.comboTime -= flow) <= 0) [w.combo, w.spree] = [0, 0];
+  lapse(w, flow);
   // A trance pleases her: the hold rises faster.
   addGrip(w, (w.tier > 2 ? 0.7 : 0.3) * flow);
   endure(w, flow);

@@ -90,7 +90,7 @@ test("ten waves, and nothing in them that somebody may not have met", () => {
 test("only the first attempt of a day counts, and the next day starts from nothing", () => {
   const s = newSave();
   D.today(s, "2027-03-09");
-  const run = { ...D.newDaily("2027-03-09"), held: 4, kills: 100, perfect: 3, counters: 2, hurt: 1 };
+  const run = { ...D.newDaily("2027-03-09"), held: 4, points: 5400, hurt: 1 };
   s.daily.run = run;
   const first = D.closeDaily(s, run);
   assert.deepEqual([first.counts, first.record], [true, true]);
@@ -102,11 +102,10 @@ test("only the first attempt of a day counts, and the next day starts from nothi
   assert.deepEqual([s.daily.score, s.daily.run, s.daily.best], [null, null, first.score]);
 });
 
-test("the score never reads the time and never goes under zero", () => {
-  const run = { held: 0, kills: 0, perfect: 0, counters: 0, hurt: 9 };
-  assert.equal(D.scoreOf(run), 0);
-  const full = { held: 3, kills: 50, perfect: 2, counters: 4, hurt: 1 };
-  assert.equal(D.scoreOf(full), D.scoreOf({ ...full, time: 5000 }));
+test("the score is what the attempt has earned, and the day is the one of the player", () => {
+  const s = newSave();
+  D.today(s, "2027-03-09");
+  assert.equal(D.closeDaily(s, { ...D.newDaily("2027-03-09"), points: 1234, time: 5000 }).score, 1234);
   assert.equal(D.dayOf(new Date(2027, 0, 5, 23, 59)), "2027-01-05");
 });
 

@@ -5,6 +5,7 @@
  * What the player sees gathering is therefore exactly what they can interrupt.
  */
 import { loosen } from "./crew.js";
+import { vary } from "./interest.js";
 import { clamp } from "./math.js";
 import { STARS } from "./stars.js";
 import { cutting } from "./surges.js";
@@ -117,6 +118,7 @@ export function counter(w, f) {
   }
   f.firm = f.boss ? OPEN.firm : 0;
   w.tally.counters++;
+  vary(w, "counter");
   // The breakthrough comes back at once: one riposte calls the next.
   w.me.dashWait = 0;
   w.charge = Math.min(100, w.charge + 10);

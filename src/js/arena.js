@@ -5,6 +5,7 @@ import { scoreCard } from "./card.js";
 import { autopsy, BRIEF, featLines, forms } from "./cards.js";
 import { dayOf, LENGTH, readable, today } from "./daily.js";
 import { h } from "./dom.js";
+import { LASTS, spaced } from "./interest.js";
 import { hand, lasted } from "./keeper.js";
 import { icon, ICONS } from "./panels.js";
 import { LEVELS } from "./levels.js";
@@ -20,9 +21,10 @@ const WORN = 2;
 /** Shards set at once, as in the story. */
 const SET = 3;
 
-/** The four records, in the order of the page. */
+/** The five records, in the order of the page. */
 const RECORDS = {
   wave: ["Vague", (v) => v],
+  points: ["Points", spaced],
   kills: ["Abattus", (v) => v],
   longest: ["Meilleure suite", (v) => v],
   time: ["Durée", (v) => lasted(v)],
@@ -78,7 +80,7 @@ export function createArena({ save, audio, director, stage }, panels) {
     const { run, score, held } = today(save, dayOf(new Date()));
     const said =
       score !== null
-        ? `Fait : ${score} points, ${held} ${held > 1 ? "vagues" : "vague"} sur ${LENGTH}`
+        ? `Fait : ${spaced(score)} points, ${held} ${held > 1 ? "vagues" : "vague"} sur ${LENGTH}`
         : run
           ? `En cours, à la vague ${run.wave} sur ${LENGTH}`
           : `${LENGTH} vagues, un seul essai`;
@@ -288,7 +290,13 @@ export function createArena({ save, audio, director, stage }, panels) {
                 h("p", {
                   text: `Des vagues de plus en plus dures. Une étoile déjà vaincue revient toutes les ${EVERY} vagues. Après la vague ${LATE}, plus rien ne te soigne.`,
                 }),
-                best.wave > 0 && h("p", { text: `Ton record à ce niveau : ${best.kills} abattus, ${best.longest} à la suite.` }),
+                h("p", {
+                  text: `Riposte, percée, frappe juste, rite, pouvoir obscur : chacun ajoute 1 au multiplicateur de points pendant ${LASTS} secondes.`,
+                }),
+                best.wave > 0 &&
+                  h("p", {
+                    text: `Record : ${best.points ? `${spaced(best.points)} points, ` : ""}${best.kills} abattus, ${best.longest} à la suite.`,
+                  }),
               ),
             h(
               "div.tabs",
@@ -450,6 +458,7 @@ export function createArena({ save, audio, director, stage }, panels) {
                   h("dd", { text: say(run[k]) }),
                 ),
               ),
+              h("div", {}, h("dt", { text: "Multiplicateur" }), h("dd", { text: `×${run.peak}` })),
             ),
             Object.keys(run.perks).length > 0 && worn(run.perks),
             h(
@@ -486,13 +495,13 @@ export function createArena({ save, audio, director, stage }, panels) {
             "div.panel",
             {},
             h("p.kicker", { text: `Défi du ${readable(run.day)}` }),
-            h("h1.small", { text: `${score} points` }),
+            h("h1.small", { text: `${spaced(score)} points` }),
             h("p.xp-line", {
               text: counts
                 ? record
                   ? "Ton meilleur score"
-                  : `Ton meilleur : ${save.daily.best}`
-                : `Entraînement. Ton score du jour reste ${save.daily.score}.`,
+                  : `Ton meilleur : ${spaced(save.daily.best)}`
+                : `Entraînement. Ton score du jour reste ${spaced(save.daily.score)}.`,
             }),
             run.held >= LENGTH ? h("p.said", { text: "Les dix vagues sont tenues." }) : autopsy(w),
             featLines(feats),
@@ -500,6 +509,7 @@ export function createArena({ save, audio, director, stage }, panels) {
               "dl.tally",
               {},
               line("Vagues tenues", `${run.held} sur ${LENGTH}`),
+              line("Multiplicateur", `×${run.peak}`),
               line("Abattus", run.kills),
               line("Frappes justes", `${run.perfect} sur ${run.strikes}`),
               line("Ripostes", run.counters),

@@ -92,7 +92,7 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
   <img src="docs/images/survie.webp" width="100%" alt="La survie sur téléphone : le vaisseau de Nova et ses quatre onglets, sa lame, l'évolution de l'arme de Suri, son fil, le choix d'un renfort et le bilan du défi du jour.">
 </p>
 
-Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés : les aiguilles d'Ilan, la lame de Nova, le fil de Suri ou le rayon d'un Veilleur. Chaque combat de l'histoire a aussi son rang, de C à S, à améliorer depuis le carnet. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
+Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés : les aiguilles d'Ilan, la lame de Nova, le fil de Suri ou le rayon d'un Veilleur. Chaque combat de l'histoire a aussi son rang, de C à S, à améliorer depuis le carnet. **Varie tes gestes** : riposte, percée, frappe juste, rite et pouvoir obscur multiplient tes points jusqu'à six fois, tant que tu les entretiens. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
 
 ## Documentation
 

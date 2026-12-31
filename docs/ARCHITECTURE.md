@@ -30,6 +30,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `accords.js` | deux pouvoirs de même couleur qui se répondent |
 | | `survival.js` | la survie : vagues, renforts, records, tentative en cours |
 | | `surges.js` | ce que fait un renfort une fois complet |
+| | `interest.js` | les points de la survie et du défi, et le multiplicateur que nourrissent cinq gestes différents |
 | | `groups.js` | les petits groupes d'ennemis que tirent la survie et les assauts |
 | | `ranks.js`, `feats.js`, `daily.js` | rang d'un combat, exploits et peintures, défi du jour |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
@@ -113,7 +114,8 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 2. `worldOf()` en fait un vrai combat, avec le pilote, les formes de son arme et les renforts ajoutés aux nombres du vaisseau. Un renfort complet entre dans `build.surge`, que lit `surges.js`.
 3. `pass()` range ce qui reste après la vague, `choose()` prend le renfort, `finishRun()` compare aux records.
 4. Rien n'écrit hors de `save.survival`, sauf les exploits (`save.feats`) : l'histoire et la survie ne se touchent pas.
-5. Le défi du jour suit le même chemin, avec une partie inventée (`GUEST`, `daily.js`) à la place de celle du joueur. C'est ce qui le rend identique pour tous.
+5. `interest.js` compte les points pendant le vol, sans rien changer au combat : `w.due` n'existe que dans la survie et le défi. `count()` les ajoute à la tentative.
+6. Le défi du jour suit le même chemin, avec une partie inventée (`GUEST`, `daily.js`) à la place de celle du joueur. C'est ce qui le rend identique pour tous.
 
 ## Un vol sans danger, étape par étape
 
@@ -186,7 +188,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **Un chef** : `CHIEFS` (`chiefs.js`). **Une étoile sans membres** : `BARE` (`bare.js`).
 - **Une arme ou une forme** : ses nombres dans `EDGE_OF`, ses mots dans `FORMS`, son comportement dans `WAYS` (`arms.js`), son image dans `armory.js`, sa façon d'être jouée dans `HANDS` (`tests/robot.mjs`).
 - **Le nom et la parade d'une attaque** : `ATTACKS` (`causes.js`). Un test joue tous les combats et refuse une attaque sans nom.
-- **Un rang** : ses seuils dans `STEPS` (`ranks.js`). **Un exploit** : `FEATS` (`feats.js`). **Le score du défi** : `WORTH` (`daily.js`).
+- **Un rang** : ses seuils dans `STEPS` (`ranks.js`). **Un exploit** : `FEATS` (`feats.js`). **Les points et leur multiplicateur** : `WORTH`, `LASTS` et `GESTURES` (`interest.js`).
 - **La place entre les ennemis** : `ROOM` (`crowd.js`), puis `npm run test:crowd`.
 - **La taille des corps** : `KINDS` (`foes.js`), `STARS` (`stars.js`), `BOSSES` (`bosses.js`) et `HULL` (`director.js`). `r` est ce qui se touche, `size` ce qui se dessine : les changer ensemble.
 - **La vitesse du jeu** : `FLOW` (`levels.js`). `main.js` fait moins de pas par seconde, `controls.js` compense pour la souris et le clavier.

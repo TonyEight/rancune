@@ -10,6 +10,7 @@
  */
 import { counter } from "./counter.js";
 import { between, mark, orbless, relive, say, wound } from "./world.js";
+import { vary } from "./interest.js";
 import { clamp, TAU } from "./math.js";
 import { breakSky } from "./skies.js";
 
@@ -266,6 +267,7 @@ export function callDark(w) {
   w.grip = Math.max(w.build.gripStart, w.grip - law.cost);
   w.tired = law.tired * w.build.darkWait + law.lasts;
   w.tally.dark++;
+  vary(w, "dark");
   w.tally.deepest = Math.max(w.tally.deepest, degree);
   say(w, "dark", { who: pilot, degree, x: me.x, y: me.y });
   if (degree < 3) CALLS[pilot][degree - 1](w, forceOf(w));

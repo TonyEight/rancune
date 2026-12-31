@@ -353,6 +353,8 @@ export function createAudio(levels) {
       [0, 2, 4].slice(0, e.tier).forEach((n, i) => play("wire", { gain: 0.45, note: note(n + e.tier), wait: i * 0.05, wet: 0.6 })),
       play("taiko", { gain: 0.6 + 0.12 * e.tier, wet: 0.4 })
     ),
+    // One more gesture in the account: a short string, higher each time.
+    raise: (e) => play("wire", { gain: 0.26, note: note(e.times + 3), pan: 0.4, wet: 0.5, every: 0.08 }),
     cool: () => play("breath", { gain: 0.35, rate: 1.4, wet: 0.4 }),
     spoil: (e) => (
       play("bell", { gain: 0.45, note: e.strong ? 12 : 7, pan: side(e), wet: 0.8 }),

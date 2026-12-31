@@ -1,6 +1,7 @@
 /** The picture of the challenge of the day, made to be sent to someone. Drawn here, sent only if the player does it. */
 import { FORMS } from "./arms.js";
 import { LENGTH, readable } from "./daily.js";
+import { spaced } from "./interest.js";
 import { LETTERS, NAME } from "./lettering.js";
 import { EYE, HULL, LID, SLIT } from "./mark.js";
 
@@ -9,7 +10,7 @@ const SIZE = [1080, 1350];
 
 /**
  * Draws the picture.
- * @param {{ day: string, held: number, kills: number, perfect: number, counters: number, hurt: number, forms: (string | null)[] }} run
+ * @param {{ day: string, held: number, kills: number, perfect: number, counters: number, hurt: number, peak: number, forms: (string | null)[] }} run
  * @param {number} score
  * @param {string} [picture] address of the picture of the fall
  * @returns {Promise<HTMLCanvasElement>}
@@ -72,8 +73,8 @@ export async function scoreCard(run, score, picture) {
   };
   write("Défi du jour", W - 56, 78, "600 34px Barlow, sans-serif", ASH, "right");
   write(readable(run.day), W - 56, 122, "600 38px Barlow, sans-serif", BONE, "right");
-  write(String(score), 56, 1020, "800 190px Shippori, serif");
-  write("points", 62, 1068, "600 38px Barlow, sans-serif", ASH);
+  write(spaced(score), 56, 1020, "800 180px Shippori, serif");
+  write(`points, jusqu'à ×${run.peak}`, 62, 1068, "600 38px Barlow, sans-serif", ASH);
   // Ten marks: the waves held are full.
   for (let i = 0; i < LENGTH; i++) {
     const x = 56 + i * ((W - 112 + 14) / LENGTH);

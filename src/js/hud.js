@@ -4,6 +4,7 @@ import { TIER_NAMES, TIERS } from "./boosts.js";
 import { BRIEF, drawing } from "./cards.js";
 import { ADVICE, createCoach, HINTS, MISSED } from "./coach.js";
 import { DEGREES, degreeOf, POWERS } from "./dark.js";
+import { GESTURES, LASTS, spaced, times } from "./interest.js";
 import { GRAFTS } from "./limbs.js";
 import { RITES } from "./rites.js";
 import { isGreen } from "./save.js";
@@ -76,12 +77,14 @@ export function createHud(controls, save, lens) {
       "turn",
       "acts",
       "wave",
+      "due",
       "missed",
     ].map((id) => [id, $(`#${id}`)]),
   );
   const coach = createCoach(controls);
   const shown = {};
   let slots = [];
+  let ticks = {};
   let advice = null;
   /** Advice already given since the page was opened: once is enough for what the picture explains. */
   const told = new Set();
@@ -137,7 +140,10 @@ export function createHud(controls, save, lens) {
       const acts = w.survival || w.drill ? 0 : w.script.acts;
       el.acts.replaceChildren(...Array.from({ length: acts }, (_, i) => h(i <= w.act ? "i.on" : "i")));
       el.wave.textContent = w.survival ? `Vague ${w.survival.wave}` : "";
-      for (const k of ["cry", "whisper", "combo", "card", "turn", "missed"]) el[k].className = "";
+      el.due.hidden = !w.due;
+      ticks = Object.fromEntries(Object.entries(GESTURES).map(([k, { hue }]) => [k, h("i", { "data-hue": hue })]));
+      el.due.children[2].replaceChildren(...Object.values(ticks));
+      for (const k of ["cry", "whisper", "combo", "card", "turn", "missed", "due"]) el[k].className = "";
       advice = null;
       el.advice.textContent = "";
     },
@@ -279,6 +285,11 @@ export function createHud(controls, save, lens) {
         }
         if (e.type === "accord") save.learned.accord++;
         if (e.type === "breath" && !save.learned.breath++) [advice, adviceEnd] = ["breath", performance.now() + 4500];
+        if (e.type === "raise") {
+          el.due.lastElementChild.textContent = GESTURES[e.gesture].name;
+          el.due.lastElementChild.dataset.hue = GESTURES[e.gesture].hue;
+          replay(el.due, "on");
+        }
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
         if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
         if (e.type === "beat") {
@@ -357,6 +368,16 @@ export function createHud(controls, save, lens) {
         if (v) replay(el.combo, "on");
       });
 
+      if (w.due) {
+        put("points", w.survival.points + w.due.points, (v) => (el.due.children[0].textContent = spaced(v)));
+        put("times", times(w), (v) => {
+          el.due.children[1].textContent = `×${v}`;
+          el.due.dataset.times = v;
+        });
+        // Each gesture empties its own line: what is about to stop counting is seen.
+        for (const k of Object.keys(ticks))
+          put(`due-${k}`, Math.ceil(((w.due.alive[k] ?? 0) / LASTS) * 20), (v) => ticks[k].style.setProperty("--v", v / 20));
+      }
       put("fervor", Math.round((w.fervor / TIERS[2]) * 100), (v) => el.fervor.style.setProperty("--v", v / 100));
       put("tier", w.tier, (v) => {
         el.fervor.dataset.tier = v;

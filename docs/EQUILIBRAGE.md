@@ -287,6 +287,23 @@ Pouvoirs d'un joueur arrivé à la quatrième nuit, niveau Veille, renforts et f
 - **La survie finit toujours** : en 4.1.0, aucune des 592 tentatives n'atteignait la vague 60, contre 37 % de celles de l'expert en 4.0.1. Après la vague 25, plus rien ne soigne et chaque étoile ajoute une attaque au lieu de vie.
 - **Aucune ne se bloque.** Une première série en avait trouvé deux, avec Nova : le dernier ennemi restait en haut du ciel, hors de portée de sa lame. Les deux derniers ennemis d'une vague descendent maintenant vers le joueur.
 
+### Les points et leur multiplicateur
+
+Douze défis du jour par robot, niveau Veille :
+
+| | Malhabile | Habituel | Expert |
+| --- | --- | --- | --- |
+| Score médian, ancien calcul | 9 720 | 11 160 | 12 630 |
+| Score médian, avec le multiplicateur | 26 890 | 36 530 | 44 790 |
+| Temps passé à ×1 ou ×2 | 36 % | 14 % | 7 % |
+| Temps passé à ×3 ou ×4 | 54 % | 62 % | 53 % |
+| Temps passé à ×5 ou ×6 | 9 % | 23 % | 41 % |
+
+- **L'écart entre malhabile et expert** passe de 1,3 à 1,7 : bien jouer se voit enfin dans le score.
+- **Une première règle a été écartée** : le multiplicateur tenait tant qu'il se passait quelque chose. Les robots restaient à ×5 plus de la moitié du temps, donc rien n'était en jeu. Chaque geste a maintenant ses huit secondes. À douze secondes, le robot habituel était à ×5 près d'une fois sur deux.
+- **Le combat ne bouge pas** : 90 survies jouées avant et après finissent exactement à la même vague et à la même seconde.
+- **La percée simple reste rare** chez les robots, qui visent surtout les attaques à couper. ×6 est donc peu mesuré.
+
 ### Depuis les pouvoirs obscurs
 
 Mesure de la version 4.5.2 : robot habituel, niveau Veille, trois étoiles vaincues, 24 tentatives par pilote. Le tableau du haut date de la 4.2.0, avant la riposte sans lever le pouce et les pouvoirs obscurs.

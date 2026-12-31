@@ -289,6 +289,25 @@ Elle s'ouvre à l'accueil dès ta première étoile vaincue, et ne change rien �
 
 Après la vague 25, plus rien ne te soigne et aucun voile ne tient. Les étoiles n'ont plus davantage de vie : elles ajoutent une attaque à chaque retour.
 
+### Les points et leur multiplicateur
+
+Une rancune grossit tant qu'on la nourrit : ici, ce sont tes points. Cinq gestes comptent, et **chaque geste différent ajoute 1 au multiplicateur pendant huit secondes**. Avec les cinq à la fois, tout vaut six fois plus.
+
+| Geste | Sa couleur | Il compte quand |
+| --- | --- | --- |
+| Riposte | or | tu coupes une attaque |
+| Percée | pâle | tu traverses un ennemi qui n'attaquait pas |
+| Frappe juste | os | tu frappes une constellation au bon instant |
+| Rite | jade | tu appelles un rite |
+| Pouvoir obscur | violet | tu vides l'emprise |
+
+- **Varier rapporte** : refaire le même geste le prolonge, mais n'ajoute rien.
+- **Cinq traits** sous le multiplicateur, en haut à droite, se vident avec le temps : tu vois ce qui va s'éteindre.
+- **Une blessure** enlève la moitié des gestes actifs, les plus anciens d'abord. Les points déjà gagnés restent.
+- **Ce qui est multiplié** : 10 points par ennemi, 100 par chef, 500 par étoile, 50 par riposte, 80 par frappe juste. Une vague tenue ajoute 400 points, sans multiplicateur.
+
+Les points ne changent rien au combat : ni la vie des ennemis, ni tes dégâts. Chaque niveau de difficulté garde son record. L'histoire n'a pas de points, elle a ses rangs.
+
 ### Les quatre pilotes
 
 Ilan est là dès le début. Les autres viennent une fois croisés dans l'histoire. Le geste reste le même pour tous.
@@ -325,7 +344,7 @@ Le troisième exemplaire d'un renfort change ta façon de jouer, le deuxième po
 | Laisse courte | l'emprise d'Algol monte 25 % moins vite | à cent d'emprise, la bête reste plus longtemps et ne prend plus de vie |
 | Coquille | chaque vague commence avec un voile qui prend un coup à ta place | quand le voile casse, il renvoie tous les tirs proches |
 
-Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder pour plus tard" et la pause mettent la tentative de côté, avec ses blessures. À la fin, un bilan nomme l'attaque qui t'a fait tomber, donne sa parade et compare la vague, les abattus et l'enchaînement à ton record du même niveau. "Rejouer" relance aussitôt.
+Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder pour plus tard" et la pause mettent la tentative de côté, avec ses blessures. À la fin, un bilan nomme l'attaque qui t'a fait tomber, donne sa parade et compare la vague, les points, les abattus et l'enchaînement à ton record du même niveau. "Rejouer" relance aussitôt.
 
 **Tes dix dernières survies** sont dans le carnet : pilote, vague, durée, ripostes, pouvoirs obscurs, renforts, et ce qui t'a arrêté. Quand la même attaque revient, le carnet rappelle sa parade. Tout reste sur ton appareil. Une survie finie avant la version 4.5.2 n'y figure pas.
 
@@ -334,7 +353,7 @@ Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder p
 Dix vagues, les mêmes pour tout le monde : même vaisseau, mêmes rites, mêmes renforts proposés. Il se lance depuis la survie, sur la ligne du haut.
 
 - **Seul le premier essai du jour compte.** Quitter en pleine vague le garde pour plus tard dans la journée. Les essais suivants servent à t'entraîner.
-- **Le score** : 400 points par vague tenue, 10 par ennemi abattu, 80 par frappe juste, 50 par riposte, 60 de moins par blessure. Le temps ne compte pas.
+- **Le score** : les mêmes points que dans la survie, avec le même multiplicateur. Le temps ne compte pas.
 - **L'image du score** s'enregistre ou se partage depuis le bilan. Le jeu n'envoie rien : tu choisis à qui la montrer.
 
 La date vient de ton appareil. Rien ne vérifie les scores : c'est un jeu entre amis, pas un classement.
