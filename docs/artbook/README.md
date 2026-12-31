@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-cinq planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-six planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -184,12 +184,18 @@ Les cinq premières images du jeu, avant que quelqu'un parle. Une étoile brûle
 
 Rien n'est plaqué au hasard : la rouille part des soudures, le bronze verdit là où l'eau s'arrête, l'os est poli sur les arêtes et brun dans les creux. L'encre du jeu passe par-dessus, avec le même trait pour tout le monde.
 
+## 25. Les scènes des pouvoirs
+
+![Les quatre pilotes en trois temps : le regard, le vaisseau, puis leur ciel ouvert](25-scenes.webp)
+
+Avant le coup, le combat s'arrête. Le regard dit qui frappe, le vaisseau dit avec quoi, le ciel dit pourquoi. Le Veilleur n'a pas de regard : une seule lumière traverse son masque, comme un phare.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les vingt-cinq planches et quatre images du README
+node tools/artbook.mjs            # les vingt-six planches et cinq images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

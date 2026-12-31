@@ -859,6 +859,59 @@ export const PLATES = {
     },
     { tone: "ink" },
   ),
+  "25-scenes": plate(
+    (S) => {
+      const all = [
+        ["ilan", "Ilan", "L'oeil sans paupière"],
+        ["nova", "Nova", "Sans fourreau"],
+        ["suri", "Suri", "La corde qui casse"],
+        ["watcher", "Un Veilleur", "Minuit plein jour"],
+      ];
+      // The same scene, a number of seconds after it has begun.
+      const at = (pilot, wait, w = 816, h = 560) => {
+        let n = 0;
+        return S.fight(w, h, "market", 4, (_, d) => (n > 0 || d.away) && ++n > wait * 60, { pilot, dark: 4, lives: 9 });
+      };
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Les scènes des pouvoirs</p><h1 style="margin-top:10px">Le ciel attend ton coup</h1></div>' +
+        all
+          .map(([pilot, name, title], i) => {
+            const x = 60 + i * 424;
+            return (
+              box(x, 170, 408, 280, at(pilot, 1.6), "Le regard") +
+              box(x, 460, 408, 280, at(pilot, 3.1), "Le vaisseau") +
+              box(x, 750, 408, 280, at(pilot, 5), title) +
+              `<p class="small abs" style="left:${x}px;top:1046px;width:396px">${name}</p>`
+            );
+          })
+          .join("") +
+        folio("25")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "pouvoirs-large": plate(
+    (S) => {
+      const at = (pilot, wait) => {
+        let n = 0;
+        return S.fight(712, 1280, "market", 4, (_, d) => (n > 0 || d.away) && ++n > wait * 60, { pilot, dark: 4, lives: 9 });
+      };
+      return [
+        ["ilan", 0.8],
+        ["ilan", 2.4],
+        ["nova", 2.4],
+        ["suri", 3.1],
+        ["watcher", 5],
+      ]
+        .map(([pilot, wait], i) => box(i * 361, 0, 356, 640, at(pilot, wait)))
+        .join("");
+    },
+    {
+      tone: "ink",
+      size: [1800, 640],
+      file: "../images/pouvoirs.webp",
+    },
+  ),
   "combat-large": plate(
     (S) =>
       box(

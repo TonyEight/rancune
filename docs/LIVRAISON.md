@@ -24,7 +24,7 @@ Les deux suites du navigateur se lancent l'une après l'autre : elles demandent 
 - **Déclarer une refonte** : une grande évolution peut peser moins de 10 % du code. Écrire alors le premier numéro voulu dans `package.json`, au champ `major`. Le calcul ne descend jamais dessous, et ce champ n'a plus d'effet une fois ce numéro atteint. C'est ainsi que la 4.0.0 a été choisie.
 - Le numéro avance une seule fois par envoi sur `main`, quel que soit le nombre de commits.
 - Les commentaires et la mise en page du code ne comptent pas.
-- Le crochet corrige aussi le titre de l'entrée en cours du journal, puis réassemble la page. Un commit fait sur le site de GitHub ne passe pas par lui.
+- Le crochet corrige aussi le titre de l'entrée en cours du journal et la version affichée en haut du README, puis réassemble la page. Un commit fait sur le site de GitHub ne passe pas par lui.
 - `npm install` active le crochet. Pour le faire à la main : `git config core.hooksPath hooks`.
 
 ## Ce que voit le joueur
@@ -45,7 +45,7 @@ Ouvert comme un simple fichier, le jeu ne demande rien à personne, ne s'install
 
 1. Décrire la livraison en tête de `CHANGELOG.md`, sous un titre `## JJ/MM/AAAA - Version x.y.z, sujet`. Le numéro se corrige tout seul. Les trois premiers titres en gras du journal deviennent l'annonce faite au joueur : courts, en mots simples. Si l'entrée en a moins de trois, l'annonce continue avec ceux de la précédente. Une livraison sans effet pour le joueur n'en porte aucun.
 2. `npm run build`, puis les trois suites de tests. Les robots aussi si une règle ou un nombre a changé.
-3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone. Si le dessin a changé, refaire l'art book et les images du README (`node tools/artbook.mjs`, une à deux minutes), puis regarder chaque planche.
+3. Regarder le moment modifié, sur ordinateur et à la taille d'un téléphone. Si le dessin a changé, refaire l'art book et les images du README (`node tools/artbook.mjs`, quelques minutes), puis regarder chaque planche.
 4. Faire le commit et envoyer `main`.
 5. Pour une version majeure ou une étape marquante, créer la release sur le site de GitHub : étiquette `v` puis le numéro, posée sur le commit de cette version, titre et texte du journal. Une version rattrapée après coup ne prend pas le badge "Latest". Les autres versions restent dans le journal.
 6. Attendre que le site se mette à jour ([Mise en ligne](MISE_EN_LIGNE.md)), puis vérifier le numéro affiché dans les réglages.

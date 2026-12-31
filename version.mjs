@@ -21,6 +21,9 @@ const PRODUCED = ["index.html", "package.json", "package-lock.json"];
  */
 const NOVELTY = 0.01;
 
+/** The version shown at the head of the README, with its date. */
+export const SHOWN = /<strong>Version [\d.]+<\/strong><\/a> du \d\d\/\d\d\/\d{4}/;
+
 /** The version field of a package file. */
 const FIELD = /"version": "([^"]+)"/;
 
@@ -93,6 +96,9 @@ function apply() {
   const [title] = journal.match(/^## .+/m);
   if (!git("show", `${ONLINE}:CHANGELOG.md`).includes(`${title}\n`))
     writeFileSync("CHANGELOG.md", journal.replace(title, title.replace(/Version [\d.]+/, `Version ${version}`)));
+  const [, date] = title.match(/^## (\S+)/);
+  const shown = `<strong>Version ${version}</strong></a> du ${date}`;
+  writeFileSync("README.md", readFileSync("README.md", "utf8").replace(SHOWN, shown));
   console.log(`version ${version}`);
 }
 

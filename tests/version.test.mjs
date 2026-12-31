@@ -26,13 +26,14 @@ test("only code counts, not its comments nor its layout", () => {
   assert.equal(share("", ""), 0);
 });
 
-test("the package, the changelog and the page carry the same number", async () => {
-  const [pack, lock, journal, page] = await Promise.all(
-    ["package.json", "package-lock.json", "CHANGELOG.md", "index.html"].map((file) => readFile(file, "utf8")),
+test("the package, the changelog, the README and the page carry the same number", async () => {
+  const [pack, lock, journal, page, readme] = await Promise.all(
+    ["package.json", "package-lock.json", "CHANGELOG.md", "index.html", "README.md"].map((file) => readFile(file, "utf8")),
   );
   const { version } = JSON.parse(pack);
   assert.equal(JSON.parse(lock).version, version);
   const [, date, number] = journal.match(/^## (\d\d\/\d\d\/\d{4}) - Version ([\d.]+), \S/m);
   assert.equal(number, version);
   assert.ok(page.includes(`content="${version} du ${date}"`));
+  assert.ok(readme.includes(`<strong>Version ${version}</strong></a> du ${date}`));
 });
