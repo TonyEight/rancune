@@ -2647,7 +2647,7 @@ output {
     0 0 6px var(--ink),
     0 0 2px var(--ink);
 }
-/* What the attempt is worth, and what multiplies it: one line for each gesture that counts. */
+/* What the attempt is worth, and what multiplies it: the word of each gesture, lit while it counts. */
 #due {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 70px);
@@ -2668,7 +2668,7 @@ output {
   line-height: 1.05;
 }
 #due[data-times="1"] strong {
-  visibility: hidden;
+  opacity: 0.6;
 }
 #due:is([data-times="4"], [data-times="5"]) strong {
   font-size: 2.5rem;
@@ -2681,33 +2681,34 @@ output {
 }
 #due div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 5px;
-  margin-top: 5px;
+  gap: 2px 8px;
+  margin: 3px -6px 0 0;
+  padding: 2px 6px 4px;
+  background: rgb(var(--night) / 62%);
 }
 #due i {
-  width: 14px;
-  height: 5px;
-  background: linear-gradient(90deg, var(--hue) calc(var(--v, 0) * 100%), rgb(var(--night) / 70%) 0);
-  box-shadow: 0 0 0 1px var(--ash);
-  transform: skewX(-18deg);
-}
-#due span {
-  display: block;
-  margin-top: 4px;
+  position: relative;
+  padding-bottom: 5px;
   font-size: 0.8125rem;
+  font-style: normal;
+  line-height: 1.2;
+  opacity: 0.72;
+}
+#due i.lit {
   font-weight: 600;
   color: var(--hue);
-  opacity: 0;
+  opacity: 1;
 }
-#due.on span {
-  animation: noted 1.6s linear;
-}
-@keyframes noted {
-  0%,
-  70% {
-    opacity: 1;
-  }
+#due i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--v, 0) * 100%);
+  height: 3px;
+  background: var(--hue);
 }
 /* The place turns over: high enough to leave the ship in sight. */
 #turn {

@@ -141,7 +141,7 @@ export function createHud(controls, save, lens) {
       el.acts.replaceChildren(...Array.from({ length: acts }, (_, i) => h(i <= w.act ? "i.on" : "i")));
       el.wave.textContent = w.survival ? `Vague ${w.survival.wave}` : "";
       el.due.hidden = !w.due;
-      ticks = Object.fromEntries(Object.entries(GESTURES).map(([k, { hue }]) => [k, h("i", { "data-hue": hue })]));
+      ticks = Object.fromEntries(Object.entries(GESTURES).map(([k, { name, hue }]) => [k, h("i", { "data-hue": hue, text: name })]));
       el.due.children[2].replaceChildren(...Object.values(ticks));
       for (const k of ["cry", "whisper", "combo", "card", "turn", "missed", "due"]) el[k].className = "";
       advice = null;
@@ -246,6 +246,7 @@ export function createHud(controls, save, lens) {
      * @param {object} w
      */
     watch(w) {
+      const now = performance.now();
       for (const e of w.events) {
         if (e.type === "learned" && coach.right(e.name)) hud.cry("right", coach.right(e.name));
         if (e.type === "hurt" && e.lives > 0 && !w.drill) hud.whisper(e.lives === 1 ? "last" : "hurt", e.lives === 1 ? 1 : 0.6);
@@ -286,14 +287,16 @@ export function createHud(controls, save, lens) {
         if (e.type === "accord") save.learned.accord++;
         if (e.type === "breath" && !save.learned.breath++) [advice, adviceEnd] = ["breath", performance.now() + 4500];
         if (e.type === "raise") {
-          el.due.lastElementChild.textContent = GESTURES[e.gesture].name;
-          el.due.lastElementChild.dataset.hue = GESTURES[e.gesture].hue;
           replay(el.due, "on");
+          // Told the first times only: what has just happened, then what to do with it.
+          if (save.learned.times < 4 && now > adviceEnd) {
+            save.learned.times++;
+            [advice, adviceEnd] = [e.times < 3 ? "double" : "triple", now + 7000];
+          }
         }
         if (e.type === "tier" && e.tier === 3) hud.whisper("trance", 0.7);
         if (["credit", "saved", "lost", "regard"].includes(e.type)) hud.whisper(e.type, e.type === "regard" ? 0.8 : 0.4);
         if (e.type === "beat") {
-          const now = performance.now();
           const { learned } = save;
           // Gestures never made yet are told in any fight, for those who come back to an older game.
           const missing =
@@ -369,14 +372,17 @@ export function createHud(controls, save, lens) {
       });
 
       if (w.due) {
-        put("points", w.survival.points + w.due.points, (v) => (el.due.children[0].textContent = spaced(v)));
+        put("points", w.survival.points + w.due.points, (v) => (el.due.children[0].textContent = `${spaced(v)} points`));
         put("times", times(w), (v) => {
           el.due.children[1].textContent = `×${v}`;
           el.due.dataset.times = v;
         });
         // Each gesture empties its own line: what is about to stop counting is seen.
         for (const k of Object.keys(ticks))
-          put(`due-${k}`, Math.ceil(((w.due.alive[k] ?? 0) / LASTS) * 20), (v) => ticks[k].style.setProperty("--v", v / 20));
+          put(`due-${k}`, Math.ceil(((w.due.alive[k] ?? 0) / LASTS) * 20), (v) => {
+            ticks[k].style.setProperty("--v", v / 20);
+            ticks[k].classList.toggle("lit", v > 0);
+          });
       }
       put("fervor", Math.round((w.fervor / TIERS[2]) * 100), (v) => el.fervor.style.setProperty("--v", v / 100));
       put("tier", w.tier, (v) => {

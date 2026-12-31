@@ -92,6 +92,8 @@ export const newSave = () => ({
     accord: 0,
     breath: 0,
     arena: 0,
+    /** Times the multiplier of the points has been explained. */
+    times: 0,
     dark: 0,
   },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },

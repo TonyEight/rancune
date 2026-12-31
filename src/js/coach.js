@@ -27,6 +27,8 @@ export const HINTS = {
   ally: "Tu n'es plus seul. Dès trois marques, ta constellation passe aussi par l'autre vaisseau.",
   spoil: "Une constellation fait tomber la dépouille de l'ennemi. Va la chercher : elle agit tout de suite.",
   horde: "Une horde : ils éclatent en chaîne. Marques-en trois et lance ta constellation dans le tas.",
+  double: "×2 : points doublés. Fais un autre geste pour ×3.",
+  triple: "Un geste s'éteint en huit secondes. Refais-le pour le garder.",
   siege: "Ils arrivent sans arrêt. Tiens la place et enchaîne : ta suite recharge tout.",
   clad: "Des plaques tournent autour de lui. Riposte pour les briser.",
   breath: "Un souffle. Va chercher la lumière avant la suite.",

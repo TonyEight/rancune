@@ -540,7 +540,7 @@ const journeys = {
     await click(last, "Survie");
     await last.getByRole("button", { name: /En cours, à la vague 6/ }).click();
     await last.locator("#wave", { hasText: "Vague 6" }).waitFor();
-    await last.locator("#due b", { hasText: /^9.\d{3}$/ }).waitFor();
+    await last.locator("#due b", { hasText: /^9.\d{3} points$/ }).waitFor();
     await last.mouse.move(150, 330);
     await last.locator("#screen.over").waitFor({ timeout: 150000 });
     await clean(last);

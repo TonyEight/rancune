@@ -7,13 +7,13 @@
  */
 import { say } from "./world.js";
 
-/** The five gestures that count: the word shown when one does, and its colour, the one it already has in the fight. */
+/** The five gestures that count: its word, always written under the multiplier, and its colour, the one it already has in the fight. */
 export const GESTURES = {
   counter: { name: "Riposte", hue: "gold" },
   pierce: { name: "Percée", hue: "pale" },
-  strike: { name: "Frappe juste", hue: "bone" },
+  strike: { name: "Juste", hue: "bone" },
   rite: { name: "Rite", hue: "jade" },
-  dark: { name: "Pouvoir obscur", hue: "violet" },
+  dark: { name: "Obscur", hue: "violet" },
 };
 
 /** What each thing is worth before the multiplier. A wave is paid once held, without it. */

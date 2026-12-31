@@ -302,7 +302,8 @@ Une rancune grossit tant qu'on la nourrit : ici, ce sont tes points. Cinq gestes
 | Pouvoir obscur | violet | tu vides l'emprise |
 
 - **Varier rapporte** : refaire le même geste le prolonge, mais n'ajoute rien.
-- **Cinq traits** sous le multiplicateur, en haut à droite, se vident avec le temps : tu vois ce qui va s'éteindre.
+- **Cinq mots** sous le multiplicateur, en haut à droite : Riposte, Percée, Juste, Rite, Obscur. Un mot allumé compte, et son trait se vide avec le temps. Un mot éteint est un geste qui ferait monter le multiplicateur.
+- **Les premières fois**, une phrase en bas de l'écran explique ce qui vient de monter.
 - **Une blessure** enlève la moitié des gestes actifs, les plus anciens d'abord. Les points déjà gagnés restent.
 - **Ce qui est multiplié** : 10 points par ennemi, 100 par chef, 500 par étoile, 50 par riposte, 80 par frappe juste. Une vague tenue ajoute 400 points, sans multiplicateur.
 

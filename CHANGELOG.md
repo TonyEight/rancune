@@ -7,7 +7,7 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 ### Évolutions
 
 - **Un multiplicateur de points en survie et au défi du jour** : riposte, percée, frappe juste, rite et pouvoir obscur ajoutent chacun 1 pendant huit secondes, jusqu'à ×6.
-- **Varier ses gestes rapporte plus que répéter le même** : cinq traits de couleur montrent ceux qui comptent et le temps qu'il leur reste.
+- **Varier ses gestes rapporte plus que répéter le même** : leurs cinq noms s'allument à l'écran, avec un trait qui montre le temps qu'il leur reste. Les premières fois, une phrase explique la règle.
 - Une blessure enlève la moitié des gestes actifs. Les points gagnés restent.
 - La survie garde un record de points par niveau. Le bilan, le carnet et l'image du défi montrent les points.
 - Le score du défi utilise ces mêmes points : une blessure n'en retire plus, elle réduit le multiplicateur. Les nouveaux scores sont donc plus hauts que les anciens.
