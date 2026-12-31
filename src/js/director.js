@@ -464,7 +464,7 @@ export function createDirector(stage, taste) {
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
   const cinema = createCinema(d, stage, taste);
   const blows = createBlows(d);
-  const heavens = createHeavens(d, stage, blows);
+  const heavens = createHeavens(d, stage, blows, taste);
 
   // --- What each event shows --------------------------------------------------------------------
 
@@ -1172,8 +1172,9 @@ export function createDirector(stage, taste) {
     d.blows.push({
       at: d.time + 0.04 + targets.length * gap + (targets.length ? 0.06 : 0),
       act() {
-        if (targets.length && s.degree > 1) {
-          strike(1, ...(s.degree > 2 ? [3, 2] : []));
+        if (s.degree < 3 && s.who && !s.other) d.crown(s.who, s.degree, from);
+        else if (targets.length && s.degree > 2) {
+          strike(1, 3, 2);
           tremble(0.5 + 0.25 * s.degree);
           shock(...from, 1 + 0.4 * s.degree, 1.8);
         }

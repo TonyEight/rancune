@@ -86,8 +86,9 @@ const SIGNED = { ilan: "perseus", nova: "blade", suri: "lyre", watcher: "tower" 
  * @param {object} d the director
  * @param {object} stage
  * @param {object} blows what each enemy receives, see blows.js
+ * @param {{ calm: boolean }} taste settings of the player
  */
-export function createHeavens(d, stage, blows) {
+export function createHeavens(d, stage, blows, taste) {
   const { bit, sparks, cut, lightning, shock, lamp, freeze, tremble, strike } = d;
   const any = (a = 1, b = 0) => b + Math.random() * (a - b);
   /** The sky on the picture: what it is, how far it has opened, where from. It outlives the one of the rules while it closes. */
@@ -146,6 +147,61 @@ export function createHeavens(d, stage, blows) {
       for (const wait of [0, 0.09, 0.18]) bit(FX.wave, x, y, { w: 3, h: 3, grow: 7, life: 0.7, hue, power: 2, wait });
       lamp(x, y, 6, [0.7, 1.4, 1.1], 0.6);
     },
+  };
+
+  // What fills the sky after the last blow of a murmur or a reversal: the ordinary strike must never look stronger.
+  const CROWNS = {
+    // Rays of stone, all around.
+    ilan(x, y, hue, k) {
+      for (let i = 0; i < 14; i++)
+        cut(x, y, (i / 14) * TAU, 15, 0.42 * k, { hue: i % 2 ? HUE.bone : hue, life: 0.42 * k, power: 2, wait: i * 0.008 });
+      d.chips(0, 3, 16, 1.6 * k);
+    },
+    // The whole sky is cut, one blade after the other.
+    nova(x, y, hue, k) {
+      for (let i = 0; i < 8; i++)
+        cut(any(3, -3), 5 - i * 1.7, 0.5 * (i % 2 ? 1 : -1) + any(0.16, -0.16), 14, 0.6 * k, {
+          hue: i % 2 ? HUE.bone : hue,
+          life: 0.36 * k,
+          power: 2.3,
+          wait: i * 0.025,
+        });
+    },
+    // The threads cross from one edge to the other, then pull.
+    suri(x, y, hue, k) {
+      for (let i = 0; i < 16; i++)
+        cut(0, -7 + i, (i % 2 ? 1 : -1) * 0.62, 15, 0.2 * k, { hue: i % 3 ? HUE.bone : hue, life: 0.4 * k, power: 2, wait: i * 0.01 });
+    },
+    // Three columns of light walk across the city.
+    watcher(x, y, hue, k) {
+      for (const [i, s] of [0, -1, 1].entries()) {
+        cut(x * 0.5 + s * 3.4, 0, Math.PI / 2, 18, 1.1 * k, { hue, life: 0.4 * k, power: 1.8, wait: i * 0.05 });
+        cut(x * 0.5 + s * 3.4, 0, Math.PI / 2, 18, 0.4 * k, { hue: HUE.bone, life: 0.3 * k, power: 2.2, wait: i * 0.05 });
+      }
+    },
+  };
+
+  /**
+   * The last picture of one of the first two degrees.
+   * @param {string} who the pilot
+   * @param {number} degree 1 or 2
+   * @param {number[]} from where the ship is
+   */
+  d.crown = (who, degree, [x, y]) => {
+    const hue = OWN[who];
+    const k = degree === 1 ? 1 : 1.35;
+    strike(...(degree === 1 ? [1, 3, 3] : [1, 3, 3, 2, 3]));
+    freeze(degree === 1 ? 0.4 : 0.6);
+    tremble(0.9 * k);
+    Object.assign(d.cam, { zoom: 1 + 0.3 * k, roll: 0.07 * k });
+    Object.assign(d.aim, { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 5 });
+    if (!taste.calm) CROWNS[who](x, y, hue, k);
+    figure(SIGNED[who], 0, 1.6, 3.9 * Math.min(k, 1.15), hue, 0.9 * k);
+    for (let i = 0; i < degree + 1; i++)
+      bit(FX.wave, x, y, { w: 2, h: 2, grow: 13, life: 0.45 * k, hue: i % 2 ? HUE.bone : hue, power: 2, wait: i * 0.08 });
+    lamp(x, y, 7, [1, 1.2, 1.3], 0.7 * k);
+    shock(x, y, 1.6 * k, 1.8);
+    d.sound?.("slam");
   };
 
   const shows = {

@@ -71,6 +71,24 @@ test("a scene grows with the degree, from a wink to about five seconds", () => {
   for (const what of Object.keys(CUTS)) assert.ok(lengthOf(what, true) < lengthOf(what, false) * 0.62, `${what} comes back shorter`);
 });
 
+test("a murmur and a reversal end on a picture of their own", () => {
+  for (const pilot of ["ilan", "nova", "suri", "watcher"])
+    for (const [grip, calm] of [
+      [30, false],
+      [60, false],
+      [60, true],
+    ]) {
+      const f = film({ pilot }, calm);
+      f.until((w) => w.mode === "fight" && w.t > 6 && w.foes.length > 2 && !w.sky);
+      let crowned = 0;
+      const crown = f.d.crown;
+      f.d.crown = (...a) => (crowned++, crown(...a));
+      f.w.grip = grip;
+      f.call({ dark: true });
+      assert.equal(crowned, 1, `${pilot} at ${grip}`);
+    }
+});
+
 test("the blows of a crowd land one after the other, without keeping the player waiting", () => {
   for (let n = 1; n < 40; n++) {
     assert.ok(gapOf(n, false) >= gapOf(n, true));

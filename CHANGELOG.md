@@ -10,6 +10,7 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 - **Le carnet et "Comment jouer" aussi** : le fil de l'histoire, les pouvoirs et les combats ne se mélangent plus. Une fenêtre rouverte revient à l'onglet que tu lisais.
 - **Le retour du téléphone revient en arrière** : il ferme une fenêtre, quitte un écran ou met le combat en pause, au lieu de fermer le jeu. La touche Échap fait la même chose.
 - Les curseurs prennent toute la largeur et affichent leur valeur. Le volume des effets se fait entendre quand tu le règles.
+- **Murmure et Revers finissent sur un éclat** propre à chaque pilote : rayons de pierre pour Ilan, lames croisées pour Nova, fils tendus pour Suri, colonnes de lumière pour le Veilleur. Il s'éteint quand le combat reprend, et les règles ne changent pas.
 - Un téléphone ne montre plus les réglages de la souris et du clavier, ni un ordinateur ceux du pouce.
 
 ### Corrections
