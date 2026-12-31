@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 31/12/2026 - Version 4.6.4, un seul pouce
+
+- **Un seul pouce suffit pour tes pouvoirs.** Touche un rite ou l'oeil et garde le pouce dessus : le pouvoir part, et tu pilotes depuis le bouton. Avant, reposer le pouce frappait ou perçait sans que tu l'aies voulu.
+- **Le temps figé ne t'oblige plus à frapper.** Garde le pouce sur un rite : le temps repart, tes marques restent. Tape-le et relève le pouce : il se mêle à ta frappe, comme avant.
+- **Des boutons plus faciles à toucher.** Un pouce posé juste à côté d'un rite ou de l'oeil compte pour le bouton.
+- Le jeu à deux pouces, la souris et le clavier ne changent pas. Une phrase rappelle le geste les trois premières fois que le temps se fige.
+
 ## 31/12/2026 - Version 4.6.3, les intérêts de la rancune
 
 ### Évolutions

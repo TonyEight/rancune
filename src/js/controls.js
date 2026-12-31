@@ -4,6 +4,7 @@
  * Thumb: it stays down to fly, it lifts to stop time, it comes back at the right moment. The rules decide what the
  * return does: a strike with a constellation, a breakthrough without one. Flying into an enemy about to attack is
  * enough to pierce it: that gesture belongs to the rules, and is the same for every hand.
+ * A thumb put back on a rite or on the eye calls it and flies from there: it neither strikes nor pierces.
  * Mouse: the ship follows it, the button held stops time, letting go strikes or pierces. Keyboard: same with space.
  * The dark power has its own button, the wheel of the mouse and the F key.
  * The right button and shift break through at once, whatever the marks: a hand is free for them there.
@@ -19,6 +20,12 @@ const FOLLOW = { share: 0.62, most: 1.1 };
 
 /** Keyboard: speed of a short press, of a long one, in units per second, and seconds to go from one to the other. */
 export const PACE = { short: 4.5, long: 14, rise: 0.32 };
+
+/**
+ * Thumb on a button while time is frozen: seconds before it flies again, and pixels that say it at once.
+ * A shorter touch only mixes the rite with the strike: thumb raised, time stays frozen.
+ */
+export const REST = { wait: 0.25, slide: 10 };
 
 /** Keys of the two rites. */
 const RITE_KEYS = { Digit1: 0, Numpad1: 0, KeyE: 0, Digit2: 1, Numpad2: 1, KeyR: 1 };
@@ -52,6 +59,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     /** "touch", "mouse" or "keys": the last one used. */
     mode: matchMedia("(pointer: coarse)").matches ? "touch" : "mouse",
     down: false,
+    /** The thumb that flies was put on a button. */
+    lent: false,
     ready: false,
     press: false,
     /** A breakthrough asked for by itself. */
@@ -68,6 +77,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
   };
   let finger = null;
   let trail = [];
+  /** The thumb that flies was put on a button: which rite (null for the eye), since when, how far it slid. */
+  let rest = null;
   /** Buttons of the mouse that are down: the second one pressed only says so in a movement. */
   let buttons = 0;
   /** Seconds since the arrows have been held. */
@@ -93,16 +104,31 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
       click(e);
       return void surface.setPointerCapture(e.pointerId);
     }
-    if (finger !== null) return;
-    c.mode = "touch";
-    // The first touch of a fight only takes the controls.
-    c.press = c.ready;
-    finger = e.pointerId;
-    trail = [e.clientX, e.clientY];
-    c.down = true;
-    c.ready = true;
-    surface.setPointerCapture(e.pointerId);
+    // A thumb still on a button leaves the ship to the one that lands on the sky.
+    if (finger !== null && !c.lent) return;
+    // The first touch of a fight only takes the controls. Neither does a thumb strike when another one was flying.
+    c.press = c.ready && (finger === null || !!rest);
+    take(e);
   });
+  /** The thumb that flies from now on. */
+  const take = (e, lent = false) => {
+    Object.assign(c, { mode: "touch", down: true, ready: true, lent });
+    [finger, trail, rest] = [e.pointerId, [e.clientX, e.clientY], null];
+    surface.setPointerCapture(e.pointerId);
+  };
+  /**
+   * A button of the fight is pressed. The thumb that does it flies from there, unless another one already flies.
+   * @param {PointerEvent} e
+   * @param {number | null} slot the rite, or null for the dark power
+   */
+  c.call = (e, slot) => {
+    if (slot === null) c.dark = true;
+    else c.rite = slot;
+    if (e.pointerType === "mouse" || finger !== null) return;
+    c.press = false;
+    take(e, true);
+    rest = { slot, t: 0, slid: 0 };
+  };
   surface.addEventListener("pointermove", (e) => {
     const k = unit();
     if (e.pointerType === "mouse") {
@@ -118,13 +144,14 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     const [x, y] = trail;
     c.drag[0] += (e.clientX - x) * k * REACH * reach.touch;
     c.drag[1] -= (e.clientY - y) * k * REACH * reach.touch;
+    if (rest) rest.slid += Math.hypot(e.clientX - x, e.clientY - y);
     trail = [e.clientX, e.clientY];
   });
   const lift = (e) => {
     if (e.pointerType === "mouse") return click(e);
     if (e.pointerId !== finger) return;
-    finger = null;
-    c.down = false;
+    [finger, rest] = [null, null];
+    Object.assign(c, { down: false, lent: false });
   };
   surface.addEventListener("pointerup", lift);
   surface.addEventListener("pointercancel", (e) => {
@@ -161,6 +188,7 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
 
   /** Forgets what was in progress, when a fight starts or resumes. */
   c.reset = () => {
+    rest = null;
     Object.assign(c, { press: false, pierce: false, rite: null, dark: false, drag: [0, 0], ready: c.mode !== "touch" || c.down });
   };
 
@@ -169,14 +197,23 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
    * @param {object} w
    */
   c.read = (w) => {
+    // A thumb that stays on a button gives time back, and what it touched leaves alone.
+    let resume = false;
+    if (rest && w.mode === "held") {
+      rest.t += STEP / c.flow;
+      resume = rest.t >= REST.wait || rest.slid > REST.slide;
+      if (resume) c.rite = rest.slot;
+    }
+    if (resume || w.mode !== "held") rest = null;
     const input = {
       dx: 0,
       dy: 0,
       hold: true,
       press: false,
+      resume,
       pierce: c.pierce && w.mode !== "strike",
       rite: c.rite,
-      dark: c.dark && w.mode === "fight",
+      dark: c.dark && (resume || w.mode === "fight"),
     };
     [c.rite, c.pierce] = [null, false];
     if (input.dark) c.dark = false;

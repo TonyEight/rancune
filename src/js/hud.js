@@ -91,7 +91,7 @@ export function createHud(controls, save, lens) {
   let [quiet, whisperEnd, adviceEnd] = [0, 0, 0];
   let wordless = false;
   // The press, not the click, like the rites.
-  el.dark.onpointerdown = (e) => (e.preventDefault(), (controls.dark = true));
+  el.dark.onpointerdown = (e) => (e.preventDefault(), controls.call(e, null));
   el.dark.onclick = (e) => e.detail === 0 && (controls.dark = true);
 
   /** Writes a value only when it changes: the page is not laid out again for nothing. */
@@ -119,7 +119,7 @@ export function createHud(controls, save, lens) {
                 // The press, not the click: a rite must leave at once, while the other thumb is flying.
                 onpointerdown: (e) => {
                   e.preventDefault();
-                  controls.rite = i;
+                  controls.call(e, i);
                 },
                 onclick: (e) => e.detail === 0 && (controls.rite = i),
               },
@@ -286,6 +286,18 @@ export function createHud(controls, save, lens) {
         }
         if (e.type === "accord") save.learned.accord++;
         if (e.type === "breath" && !save.learned.breath++) [advice, adviceEnd] = ["breath", performance.now() + 4500];
+        // Said while the thumb is up, to whoever has one hand free: that is when a button can be touched.
+        if (
+          e.type === "hold" &&
+          controls.mode === "touch" &&
+          slots.length &&
+          !w.drill &&
+          save.learned.rest < 3 &&
+          performance.now() > adviceEnd
+        ) {
+          save.learned.rest++;
+          [advice, adviceEnd] = ["rest", performance.now() + 5500];
+        }
         if (e.type === "raise") {
           replay(el.due, "on");
           // Told the first times only: what has just happened, then what to do with it.

@@ -189,7 +189,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             "li",
             {},
             strong("Appelle un rite."),
-            " Touche l'un des deux rites en bas de l'écran. Seul, il coûte de la réserve. Touché pendant que le temps est figé, il se mêle à ta frappe et tombe deux fois plus fort.",
+            " Touche l'un des deux rites en bas de l'écran. Seul, il coûte de la réserve. Touché pendant que le temps est figé, il se mêle à ta frappe et tombe deux fois plus fort. Garde le pouce dessus : il part sans frapper, et tu voles depuis là.",
           ),
           h(
             "li",

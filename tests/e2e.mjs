@@ -327,6 +327,66 @@ const journeys = {
     }
   },
 
+  async "one thumb calls rites and the eye, and flies on without a strike nor a breakthrough"() {
+    const page = await open({
+      // Ordinary needles, so that marked enemies live long enough to freeze time.
+      save: saved((s) => {
+        Object.assign(s, { step: "map", night: 2, grip: 70, done: { "1.quay": 0 } });
+        Object.assign(s.hero, { rites: { suture: 1, witness: 1 }, worn: ["suture", "witness"] });
+        s.settings.level = "tale";
+      }),
+      size: [390, 780],
+      touch: true,
+    });
+    await click(page, "Reprendre");
+    await skipTo(page, "night");
+    await click(page, "Y aller");
+    if (await page.locator(".skip").count()) await page.locator(".skip").click();
+    const rites = page.locator("#rites button");
+    await rites.nth(1).waitFor();
+    // One finger on the glass at any time, never two.
+    const glass = await page.context().newCDPSession(page);
+    const touch = (type, x, y) =>
+      glass.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    const sweep = async (from) => {
+      for (let i = 0; i <= 24; i++) {
+        await touch("touchMove", from + (195 - from) * Math.min(1, i / 6) + 90 * Math.sin(i / 2) * Math.min(1, i / 6), 600);
+        await page.waitForTimeout(90);
+      }
+    };
+    await touch("touchStart", 195, 600);
+    const met = { frozen: 0, flowing: 0, eye: 0 };
+    for (let i = 0; i < 12 && !(await page.locator("#screen.result").count()); i++) {
+      await sweep(195);
+      await touch("touchEnd");
+      await page.waitForTimeout(200);
+      const frozen = await page.locator("#rites button.held").count();
+      const eye = page.locator("#dark");
+      // The eye may close, or the fight end, while the finger is on its way.
+      const lid = i % 3 === 2 && (await eye.isEnabled()) && (await eye.boundingBox());
+      const box = lid || (await rites.nth(i % 2).boundingBox());
+      if (!box) break;
+      const { x, y, width, height } = box;
+      await touch("touchStart", x + width / 2, y + height / 2);
+      await page.waitForTimeout(700);
+      assert.equal(await page.locator("#rites button.held").count(), 0, "time flows again under the thumb");
+      met[frozen ? "frozen" : "flowing"]++;
+      if (lid) met.eye++;
+      await sweep(x + width / 2);
+    }
+    // A page put aside writes the gestures made so far.
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { value: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForTimeout(500);
+    const { learned } = await kept(page);
+    assert.ok(met.frozen && met.flowing && met.eye, JSON.stringify(met));
+    assert.ok(learned.rite > 1 && learned.dark, "the powers went off");
+    // A ship that flies into the circle breaks through by itself: that one is wanted.
+    assert.deepEqual([learned.strike, learned.pierce - learned.charge], [0, 0]);
+  },
+
   async "a place: fight, question, consequence, hour gone, then back later"() {
     const page = await open({ save: strong((s) => Object.assign(s, { oaths: ["fast"] })), size: [300, 520] });
     await click(page, "Reprendre");

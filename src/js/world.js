@@ -1064,8 +1064,9 @@ export function threat(w, zone) {
 /**
  * Advances the world by one step.
  * @param {object} w
- * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, pierce?: boolean, rite?: number | null }} input pierce: the
- *   breakthrough asked for by itself, with the right button or shift, whatever the marks
+ * @param {{ dx: number, dy: number, hold: boolean, press?: boolean, pierce?: boolean, rite?: number | null, resume?: boolean }} input pierce:
+ *   the breakthrough asked for by itself, with the right button or shift, whatever the marks; resume: frozen time ends
+ *   without a strike
  * @param {number} dt
  */
 export function step(w, input, dt = STEP) {
@@ -1092,6 +1093,8 @@ function live(w, input, dt) {
     return;
   }
   if (w.mode === "strike") return strike(w, dt);
+  // A thumb that stays on a rite gives time back without a strike: the marks stay, and the rite leaves alone.
+  if (input.resume && w.mode === "held") [w.mode, w.held] = ["fight", null];
   if (input.rite !== null && input.rite !== undefined) castSlot(w, input.rite);
   if (input.dark) callDark(w);
   if (w.mode === "held") {

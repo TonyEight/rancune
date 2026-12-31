@@ -1557,6 +1557,14 @@ noscript p {
   #rites kbd {
     display: none;
   }
+  /* A thumb that lands just beside a button still means the button, not a strike. */
+  #dark::before,
+  #rites button::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
 }
 /* The dark power: an eye that opens as the hold rises. It only takes room when it can answer. */
 #dark {

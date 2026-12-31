@@ -43,6 +43,8 @@ export const ADVICE = {
     fly: "Garde le pouce posé : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Lève le pouce.",
     strike: "Repose-le quand les deux cercles se touchent.",
+    rite: "Touche un rite et garde le pouce dessus : il part, et tu voles depuis là.",
+    rest: "Garde le pouce sur un rite ou sur l'oeil : il part sans frapper, et tu voles depuis là.",
     pierce: "Lève et repose le pouce : tu traverses les tirs, dans la direction de ton geste.",
     start: "Pose le pouce",
   },

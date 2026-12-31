@@ -1,7 +1,7 @@
 /** The same gesture with a thumb, a mouse and a keyboard, on a false screen. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { newWorld, step } from "../src/js/world.js";
+import { newWorld, spawn, step } from "../src/js/world.js";
 
 const page = new EventTarget();
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener: page.addEventListener.bind(page) });
@@ -47,6 +47,88 @@ test("thumb: the first touch takes the controls, the next one pierces", () => {
   assert.ok(w.flow < 0.5);
   send(surface, "pointerdown", thumb);
   assert.equal(run(6), 1);
+  send(surface, "pointerup", thumb);
+});
+
+/** A fight where the thumb flies, with three marks ahead or none, two rites and an open eye. */
+const oneThumb = (marks) => {
+  const g = game();
+  g.c.mode = "touch";
+  g.c.reset();
+  g.w.rites = ["swarm", "suture"].map((id) => ({ id, level: 1, wait: 0 }));
+  const seen = [];
+  const run = (n) => {
+    for (let i = 0; i < n; i++) {
+      Object.assign(g.w, { charge: 100 });
+      Object.assign(g.w.me, { lives: 3 });
+      step(g.w, g.c.read(g.w));
+      seen.push(...g.w.events.map((e) => e.type));
+      g.w.events.length = 0;
+    }
+    return seen.splice(0);
+  };
+  const thumb = { pointerType: "touch", pointerId: 1, clientX: 200, clientY: 600, preventDefault() {} };
+  send(surface, "pointerdown", thumb);
+  run(20);
+  if (marks) {
+    for (const x of [-2, 0, 2]) spawn(g.w, "mask", x, 6);
+    for (const f of g.w.foes) Object.assign(f, { hp: 1e6, max: 1e6, mark: 8 });
+  }
+  return { ...g, run, thumb };
+};
+/** What a thumb must never do by calling a power. */
+const blows = (events) => events.filter((e) => ["pierce", "release"].includes(e));
+
+for (const marks of [false, true])
+  for (const slot of [0, 1, null])
+    test(`thumb: it calls ${slot === null ? "the eye" : `rite ${slot + 1}`} and flies from there, ${marks ? "time frozen" : "without marks"}`, () => {
+      const { c, w, run, thumb } = oneThumb(marks);
+      if (slot === null) Object.assign(w, { grip: 70, depth: 4, tired: 0 });
+      send(surface, "pointerup", thumb);
+      run(12);
+      assert.equal(w.mode, marks ? "held" : "fight");
+      const button = { ...thumb, pointerId: 2, clientX: 50, clientY: 560 };
+      c.call(button, slot);
+      const events = run(40);
+      assert.ok(events.includes(slot === null ? "dark" : "rite"), events.join());
+      assert.equal(w.mode, "fight");
+      const from = w.me.x;
+      send(surface, "pointermove", { ...button, clientX: 130 });
+      events.push(...run(10));
+      assert.ok(w.me.x > from + 1, "the same thumb flies");
+      assert.deepEqual(blows(events), []);
+      send(surface, "pointerup", button);
+    });
+
+test("thumb: a short touch still mixes the rite with the strike, for one hand or two", () => {
+  for (const both of [false, true]) {
+    const { c, w, run, thumb } = oneThumb(true);
+    send(surface, "pointerup", thumb);
+    run(20);
+    const button = { ...thumb, pointerId: 2, clientX: 50 };
+    c.call(button, 0);
+    run(4);
+    if (!both) send(surface, "pointerup", button);
+    run(2);
+    assert.deepEqual([w.mode, w.held.rite], ["held", 0]);
+    send(surface, "pointerdown", { ...thumb, pointerId: 3 });
+    assert.ok(run(3).includes("release"));
+    if (both) send(surface, "pointerup", button);
+    send(surface, "pointerup", { ...thumb, pointerId: 3 });
+  }
+});
+
+test("thumb: the other hand calls a rite without taking the ship", () => {
+  const { c, w, run, thumb } = oneThumb(false);
+  const other = { ...thumb, pointerId: 2, clientX: 50 };
+  c.call(other, 0);
+  assert.ok(run(3).includes("rite"));
+  const from = w.me.x;
+  send(surface, "pointermove", { ...thumb, clientX: 260 });
+  send(surface, "pointerup", other);
+  assert.deepEqual(blows(run(10)), []);
+  assert.ok(w.me.x > from + 1, "the first thumb still flies");
+  assert.ok(c.down);
   send(surface, "pointerup", thumb);
 });
 

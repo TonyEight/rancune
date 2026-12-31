@@ -94,6 +94,8 @@ export const newSave = () => ({
     arena: 0,
     /** Times the multiplier of the points has been explained. */
     times: 0,
+    /** Times the thumb that stays on a rite has been explained. */
+    rest: 0,
     dark: 0,
   },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
