@@ -307,7 +307,7 @@ export function unleash(w, rite, at, force = 1) {
   const k = force * (1 + 0.35 * (rite.rank - 1)) * Math.sqrt(w.build.damage) * w.build.riteForce * accord(w, rite, at);
   w.tally.rites++;
   vary(w, "rite");
-  say(w, "rite", { id: rite.id, x: at.x, y: at.y, set: force > 1 });
+  say(w, "rite", { id: rite.id, x: at.x, y: at.y, set: force > 1, said: !!rite.said });
   CASTS[rite.id](w, { x: at.x, y: at.y }, k);
   // A full voice says everything twice.
   if (w.build.surge.has("voice") && !rite.said) w.again.push({ t: SURGE.again, rite: { ...rite, said: true }, at, force });

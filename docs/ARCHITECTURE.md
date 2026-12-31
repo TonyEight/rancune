@@ -48,6 +48,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
 | | `spectacle.js` | rites, braises, âmes |
 | | `heavens.js` | ciels, constellations, noeud et effets des pouvoirs obscurs |
+| | `cinema.js` | les scènes qui précèdent un pouvoir obscur ou le ciel d'une étoile : plans, visages, durées |
+| | `blows.js` | le coup que reçoit chaque ennemi, selon le pilote, et le temps entre deux coups |
 | | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
 | | `armory.js` | l'image des quatre armes : tir, impact, recul |
 | | `ships.js` | les quatre vaisseaux, leurs peintures et ce que la coque d'Ilan garde de la partie |
@@ -159,6 +161,16 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 4. `callDark()` (`dark.js`) dépense l'emprise et choisit le degré. Un Ciel clos ou nu devient `w.realm`.
 5. `heavens.js` choisit le décor, et le programme `REALM` de `shaders.js` le dessine derrière le combat. Les tirs ennemis restent rouges et au-dessus.
 
+## La scène d'un pouvoir, étape par étape
+
+1. Les règles jouent le pouvoir d'un seul coup, comme avant. Elles ne savent rien de la scène.
+2. `withhold()` (`director.js`) retient ce que ce coup a produit : blessures, morts, sons. `main.js` arrête les règles tant que `busy` est vrai.
+3. `cinema.js` joue les plans du pilote ou de l'étoile. `CUTS` donne la durée entière et la durée courte.
+4. `blows.js` frappe chaque ennemi à son tour. Un ennemi mort dans les règles reste à l'image jusqu'à son coup.
+5. `release()` laisse sortir ce qui reste, et le jeu reprend au ralenti. Chaque événement est montré une seule fois.
+
+Un rite suit le même chemin en plus court : seule son énergie, du bouton au vaisseau, retient le jeu pendant deux dixièmes de seconde (`COMET`, `spectacle.js`).
+
 ## Un visage, de MakeHuman au jeu
 
 1. `tools/people.py` lit les données libres de MakeHuman et règle l'âge, l'ossature et les traits des sept personnes. Toutes gardent le même maillage : un sourire sert donc à tout le monde. Les dents et le fond de la bouche sont refaits.
@@ -199,6 +211,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **Le premier vol** : ses étapes dans `practice.js`, ses mots dans `TAUGHT` (`coach.js`).
 - **La vitesse au clavier et à la souris** : `PACE` et `FOLLOW` (`controls.js`).
 - **Le retard d'un pouce qui se lève** : `GRACE` (`controls.js`). Plus long, il laisse le temps d'atteindre un bouton, mais le temps se fige plus tard.
+- **La durée d'une scène** : `CUTS` (`cinema.js`). **Le rythme des coups** : `PACE` (`blows.js`).
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
 - **Un lieu, une réponse, une réplique** : voir [Scénario](SCENARIO.md).
 - **La légende, un rappel, la présentation d'une étoile, une transition** : `links.js`.
@@ -209,7 +222,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **Une musique** : `scores.js`. `node tools/music.mjs dossier [nom] [orchestre]` l'écrit en fichier mp3 et compte les échantillons saturés. Les tests refusent un thème de combat qui se répète avant soixante secondes.
 - **Un ennemi, un vaisseau, un membre, un mur, une matière, une fumée** : le fichier concerné de `tools/forge/`. Chaque script accepte un nom : `python tools/forge/foes.py dossier bell`, puis `python tools/forge/pack.py dossier`. Regarder ensuite la planche de l'art book.
 - **Un immeuble** : `towers.js`.
-- **Un pouvoir obscur** : `POWERS` dans `dark.js`, sa fiche dans `cards.js`, son image dans `heavens.js`, son origine dans `lore.js` et `docs/LORE.md`.
+- **Un pouvoir obscur** : `POWERS` dans `dark.js`, sa fiche dans `cards.js`, sa scène dans `cinema.js`, son coup dans `blows.js`, son image dans `heavens.js`, son origine dans `lore.js` et `docs/LORE.md`.
 - **Le ciel d'une étoile** : `SKIES` et `LAWS` dans `skies.js`, son décor dans `REALM`, sa parade dans `causes.js`. Lancer ensuite les robots.
 - **Un membre ou une greffe** : ses nombres dans `limbs.js`, sa fiche dans `cards.js`, son dessin dans `anatomy.js`. Lancer ensuite les robots.
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.

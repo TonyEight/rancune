@@ -323,7 +323,7 @@ const journeys = {
           touchPoints: [down, { x: x + width / 2, y: y + height / 2, id: 2 }],
         });
       } else await page.keyboard.press("KeyF");
-      await page.locator('#cry[data-kind="dark"] span').waitFor({ state: "attached" });
+      await page.locator("#turn.ultimate span").waitFor({ state: "attached" });
     }
   },
 
@@ -350,7 +350,7 @@ const journeys = {
     const column = async () => {
       const boxes = [];
       for (const b of [rites.nth(0), rites.nth(1), eye]) boxes.push(await b.boundingBox());
-      assert.equal(new Set(boxes.map((b) => Math.round(b.x))).size, 1, "the three powers stand in one column");
+      assert.equal(new Set(boxes.map((b) => Math.round(b.x + b.width / 2))).size, 1, "the three powers stand in one column");
       for (let i = 1; i < 3; i++) assert.ok(boxes[i].y + boxes[i].height <= boxes[i - 1].y, "one above the other");
       return boxes[0].x < 195 ? "left" : "right";
     };

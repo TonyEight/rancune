@@ -6,6 +6,7 @@ import { ADVICE, createCoach, HINTS, MISSED } from "./coach.js";
 import { DEGREES, degreeOf, POWERS } from "./dark.js";
 import { GESTURES, LASTS, spaced, times } from "./interest.js";
 import { GRAFTS } from "./limbs.js";
+import { awake } from "./mark.js";
 import { RITES } from "./rites.js";
 import { isGreen } from "./save.js";
 import { SKIES } from "./skies.js";
@@ -37,15 +38,6 @@ const BROKEN = {
   clash: ["Ciel contre ciel", "Le tien tient plus longtemps : l'étoile est ouverte"],
 };
 
-/**
- * Way of the eyelid of the button, from closed, 0, to wide open, 1.
- * @param {number} open
- */
-const lid = (open) => {
-  const [up, down] = [24 - 17 * open, 24 + 15 * open];
-  return `M3 24Q24 ${up - 6 * open} 45 24Q24 ${down + 6 * open} 3 24Z`;
-};
-
 /** Titles written above the name of a boss. */
 const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé", shade: "Ce qui te ressemble" };
 
@@ -53,7 +45,7 @@ const TITLES = { hand: "Ce qui tient", nova: "Celle qui a signé", shade: "Ce qu
  * Creates the display of the fight.
  * @param {{ mode: string, ready: boolean }} controls
  * @param {object} save
- * @param {() => { half: number }} lens what the camera shows, in units of the field
+ * @param {() => { half: number, aspect: number }} lens what the camera shows, in units of the field
  */
 export function createHud(controls, save, lens) {
   const el = Object.fromEntries(
@@ -84,12 +76,17 @@ export function createHud(controls, save, lens) {
   const coach = createCoach(controls);
   const shown = {};
   let slots = [];
+  /** Name of the rite of each button. */
+  let shownRites = [];
   let ticks = {};
   let advice = null;
   /** Advice already given since the page was opened: once is enough for what the picture explains. */
   const told = new Set();
   let [quiet, whisperEnd, adviceEnd] = [0, 0, 0];
+  /** Until when the name of a power fills the bottom of the picture: advice waits. */
+  let titled = 0;
   let wordless = false;
+  el.dark.prepend(h("i.blaze"), awake());
   // The press, not the click, like the rites.
   el.dark.onpointerdown = (e) => (e.preventDefault(), controls.call(e, null));
   el.dark.onclick = (e) => e.detail === 0 && (controls.dark = true);
@@ -123,12 +120,14 @@ export function createHud(controls, save, lens) {
                 },
                 onclick: (e) => e.detail === 0 && (controls.rite = i),
               },
+              h("i.blaze"),
               h("b"),
               h("span", { text: RITES[rite.id].name }),
               h("kbd", { "aria-hidden": "true", text: i + 1 }),
             ),
           );
       el.rites.replaceChildren(...slots);
+      shownRites = w.rites.map((r) => r.id);
       // The eye sits above the rites, however many there are.
       el.hud.style.setProperty("--rites", slots.length);
       for (const k of Object.keys(shown)) delete shown[k];
@@ -146,10 +145,29 @@ export function createHud(controls, save, lens) {
       ticks = Object.fromEntries(Object.entries(GESTURES).map(([k, { name, hue }]) => [k, h("i", { "data-hue": hue, text: name })]));
       el.due.children[2].replaceChildren(...Object.values(ticks));
       for (const k of ["cry", "whisper", "combo", "card", "turn", "missed", "due"]) el[k].className = "";
+      el.hud.classList.remove("scene");
       advice = null;
       el.advice.textContent = "";
     },
     close: () => (el.hud.hidden = true),
+
+    /**
+     * Where the button of a rite is, in units of the field: its energy leaves from there.
+     * @param {string} id
+     * @returns {[number, number] | null}
+     */
+    spot(id) {
+      const slot = slots[shownRites.indexOf(id)];
+      if (!slot) return null;
+      const box = slot.getBoundingClientRect();
+      const { half, aspect } = lens();
+      const all = $("canvas").getBoundingClientRect();
+      if (!box.width || !all.height) return null;
+      return [
+        ((box.x + box.width / 2 - all.x) / all.width - 0.5) * 2 * half * aspect,
+        (0.5 - (box.y + box.height / 2 - all.y) / all.height) * 2 * half,
+      ];
+    },
 
     /**
      * Shouts the name of a blow, or starts a full screen sign.
@@ -172,13 +190,21 @@ export function createHud(controls, save, lens) {
         el.status.textContent = `${more}. ${title}`;
         return replay(el.turn, "on");
       }
-      if (what === "sky") {
-        // A sky: whose it is, its name, its law. It stays while everything else holds its breath.
+      // A scene hides the field: what belongs to the fight leaves with it.
+      if (what === "scene") {
+        el.hud.classList.toggle("scene", more);
+        if (more) for (const k of ["turn", "card", "cry"]) el[k].className = "";
+        return;
+      }
+      if (what === "ultimate") {
+        // The name of a power, letter against the glass, then the law of its sky.
         el.turn.replaceChildren(h("em", { text: title.over }), h("strong", { text: more }), h("span", { text: title.text }));
         el.turn.dataset.hue = title.hue;
         el.status.textContent = `${title.over} : ${more}. ${title.text}`;
-        el.turn.className = "";
-        return replay(el.turn, "heaven");
+        for (const k of ["turn", "cry"]) el[k].className = "";
+        el.turn.style.setProperty("--last", `${title.last}s`);
+        titled = performance.now() + title.last * 1000;
+        return replay(el.turn, "ultimate");
       }
       if (what === "rompu" || what === "dark") {
         const [name, text] = what === "dark" ? [more, title.text] : BROKEN[more];
@@ -207,6 +233,7 @@ export function createHud(controls, save, lens) {
         const [name, text, hue] = what === "rite" ? [RITES[more].name, BRIEF[more], RITES[more].hue] : [more, title.text, title.hue];
         el.cry.replaceChildren(h("strong", { text: name }), h("span", { text }));
         Object.assign(el.cry.dataset, { kind: what, hue });
+        if (what === "rite") titled = performance.now() + 1100;
         return replay(el.cry, "on");
       }
       // A step of fervour shouts its own name.
@@ -281,7 +308,13 @@ export function createHud(controls, save, lens) {
           save.learned.graft++;
           if (!w.survival && !save.grafts.includes(e.star)) save.grafts.push(e.star);
         }
-        if (e.type === "rite") save.learned[e.set ? "set" : "rite"]++;
+        if (e.type === "rite") {
+          save.learned[e.set ? "set" : "rite"]++;
+          // The button burns while its energy leaves for the ship.
+          const slot = slots[shownRites.indexOf(e.id)];
+          if (slot && !e.said) replay(slot.firstElementChild, "on");
+        }
+        if (e.type === "dark") replay(el.dark.firstElementChild, "on");
         if (e.type === "dark" || e.type === "realm") {
           save.learned.dark++;
           hud.whisper(["murmur", "reverse", "closed", "bare"][e.degree - 1], 0.6);
@@ -360,6 +393,8 @@ export function createHud(controls, save, lens) {
         el.grip.style.setProperty("--v", v / 100);
         el.grip.classList.toggle("high", v > 75);
         el.grip.setAttribute("aria-label", `Emprise d'Algol : ${v} sur 100`);
+        // The eyelid of the button is the gauge of the hold, seen from the inside.
+        el.dark.style.setProperty("--open", v / 100);
       });
       const degree = degreeOf(w);
       put("dark", `${degree}${w.sky && degree > 1 ? "!" : ""}`, () => {
@@ -367,7 +402,6 @@ export function createHud(controls, save, lens) {
         // Under the sky of a star, a reversal or a sky of one's own is an answer: the button says so.
         el.dark.classList.toggle("answer", !!w.sky && degree > 1);
         el.dark.disabled = !degree;
-        el.dark.querySelector(".lid").setAttribute("d", lid(degree ? 0.25 + degree * 0.1875 : 0.04));
         el.dark.querySelector("span").textContent = degree ? DEGREES[degree - 1].name : "";
         el.dark.setAttribute("aria-label", degree ? `Pouvoir obscur : ${POWERS[w.pilot][degree - 1].name}` : "Pouvoir obscur, endormi");
       });
@@ -414,7 +448,12 @@ export function createHud(controls, save, lens) {
         put(`wait${i}`, Math.ceil(rite.wait * 10), (v) => slot.style.setProperty("--v", v / 25));
         const set = w.mode === "held" && w.held.rite === i;
         const poor = w.charge < RITES[rite.id].cost * (1 - 0.1 * (rite.rank - 1)) * (w.mode === "held" && w.build.has("setting") ? 0.5 : 1);
-        put(`look${i}`, `${set ? "set" : ""} ${poor ? "poor" : ""} ${w.mode === "held" ? "held" : ""}`, (v) => (slot.className = v));
+        const ready = !poor && rite.wait <= 0;
+        put(
+          `look${i}`,
+          `${set ? "set" : ""} ${poor ? "poor" : ""} ${ready ? "ready" : ""} ${w.mode === "held" ? "held" : ""}`,
+          (v) => (slot.className = v),
+        );
       });
 
       // Advice follows the hand: it only stays until the gesture has been made three times.
@@ -436,6 +475,7 @@ export function createHud(controls, save, lens) {
       if (degree && w.depth && save.learned.dark < 2 && !w.sky) say ??= words.dark;
       // Under a sky, how to live comes before anything else.
       if (w.sky) say = `${SKIES[w.sky.key].way} Ou coupe le noeud qui brille.`;
+      if (now < titled) say = "";
       put("advice", say, (v) => {
         el.advice.textContent = v || "";
         el.advice.className = v ? "on" : "";

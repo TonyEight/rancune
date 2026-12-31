@@ -2,6 +2,18 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 31/12/2026 - Version 4.7.0, le ciel attend ton coup
+
+### Évolutions
+
+- **Chaque pouvoir obscur a sa scène** : le combat s'arrête, le pilote paraît, l'oeil d'Algol s'ouvre, puis le coup tombe. Elle grandit avec le degré, d'un éclair pour un Murmure à cinq secondes pour un Ciel nu. Ilan, Nova, Suri et le Veilleur ont chacun la leur.
+- **Chaque ennemi touché reçoit son propre coup**, l'un après l'autre : pierre, coupe, fil ou colonne de lumière selon le pilote.
+- **Le ciel d'une étoile se ferme avec la même force** : son nom, sa nuit, puis sa loi.
+- **Les quinze rites ont chacun leur image** : le bouton prêt bat, s'embrase quand tu le touches, et son énergie file jusqu'au vaisseau.
+- **L'oeil du bouton est celui du jeu** : rouge, fendu, sous une paupière d'encre qui se lève avec l'emprise.
+- La scène se joue en entier au premier appel d'un combat, puis en version courte. "Réduire les éclats" garde toujours la version courte.
+- Rien ne peut te toucher pendant une scène, et le combat repart au ralenti une demi-seconde. Les règles et la difficulté ne changent pas.
+
 ## 31/12/2026 - Version 4.6.4, les pouvoirs sous l'autre pouce
 
 ### Évolutions

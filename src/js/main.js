@@ -104,6 +104,10 @@ async function start() {
   });
   director.show = hud.cry;
   director.sound = audio.cue;
+  // What the picture has held back is heard and felt when it is seen.
+  director.hear = (w) => (audio.watch(w), buzz.watch(w));
+  director.source = hud.spot;
+  director.landed = controls.settle;
   for (const event of ["pointerdown", "keydown"])
     addEventListener(event, () => ((touched = performance.now()), audio.wake()), { capture: true });
   addEventListener("pointermove", () => (touched = performance.now()), { passive: true });
@@ -155,7 +159,8 @@ async function start() {
       flow = world.survival?.daily ? 1 : save.settings.flow;
       controls.flow = flow;
       world.slowest = Math.min(world.slowest, flow);
-      if (!waiting) spare += dt * flow;
+      // After the scene of a power, time comes back little by little: the hand finds its ship again.
+      if (!waiting) spare += dt * flow * director.ease;
       while (spare >= STEP) {
         spare -= STEP;
         if (director.stop > 0) {
@@ -164,9 +169,8 @@ async function start() {
         }
         step(world, controls.read(world));
         if (world.fatal && !world.fatal.picture) world.fatal.picture = director.pose(world, (w) => photo(canvas, stage, w));
-        director.watch(world);
-        audio.watch(world);
-        buzz.watch(world);
+        const seen = director.watch(world);
+        director.hear({ ...world, events: seen });
         hud.watch(world);
         const over = world.events.find((e) => e.type === "won" || e.type === "over");
         world.events.length = 0;
@@ -177,7 +181,7 @@ async function start() {
       }
       hud.draw(world);
     }
-    audio.follow(world && running ? world : null);
+    audio.follow(world && running ? world : null, director.away);
     director.frame(world, director.flight ? dt : dt * flow, spare);
   };
   let paused = false;
@@ -405,7 +409,7 @@ async function start() {
       // A touch or a key shortens the death of a star.
       const skip = () => director.skip();
       for (const type of ["pointerdown", "keydown"]) addEventListener(type, skip);
-      while (director.dying) await pause(0.1);
+      while (director.busy) await pause(0.1);
       for (const type of ["pointerdown", "keydown"]) removeEventListener(type, skip);
       if (!w.drill && !w.survival && !w.replay) audio.score("camp", 0.5);
       await pause(w.drill ? 0.4 : w.survival ? 0.6 : 0.9);

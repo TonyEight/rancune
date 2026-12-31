@@ -1,13 +1,16 @@
 /**
- * Staging of the dark powers: the look, the name, the sky that closes, the figure of the star, then the law at work.
+ * Staging of the dark powers: which scene is played (see cinema.js), the sky that closes, the figure of the star, then
+ * the law at work.
  *
  * Reads the fight and never changes it. The scenery of each sky is painted by the REALM program of shaders.js; what is
  * drawn here belongs to the field: the knot of a star, the reversal around the ship, rays, threads and shadows.
  */
-import { POWERS, rayOf, WARD } from "./dark.js";
+import { FLAME, lightOf } from "./armory.js";
+import { DEGREES, POWERS, rayOf, WARD } from "./dark.js";
 import { chase, clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
 import { FX, HUE, SIGN } from "./render.js";
 import { shadeAt, SKIES, SKY } from "./skies.js";
+import { SKIN } from "./textures.js";
 
 /** Scenery of each sky, in the order of the REALM program, then its colour. */
 const SCENES = {
@@ -29,9 +32,6 @@ const OWN = { ilan: HUE.pale, nova: HUE.violet, suri: HUE.bone, watcher: HUE.jad
 
 /** Names of the colours, for the words written over the fight. */
 const NAMES = { [HUE.pale]: "pale", [HUE.gold]: "gold", [HUE.violet]: "violet", [HUE.jade]: "jade", [HUE.bone]: "bone" };
-
-/** Whose eyes are shown when a pilot calls. The watcher keeps his visor down. */
-const EYES = { ilan: "ilan", nova: "nova", suri: "suri", watcher: "shade" };
 
 // prettier-ignore
 /** Figures drawn over the field: lines from star to star, in a square two units wide. The first star is the one that owns the sky. */
@@ -85,9 +85,10 @@ const SIGNED = { ilan: "perseus", nova: "blade", suri: "lyre", watcher: "tower" 
  * Creates the staging of the dark powers.
  * @param {object} d the director
  * @param {object} stage
+ * @param {object} blows what each enemy receives, see blows.js
  */
-export function createHeavens(d, stage) {
-  const { bit, sparks, cut, lightning, shock, lamp, freeze, tremble, strike, stare } = d;
+export function createHeavens(d, stage, blows) {
+  const { bit, sparks, cut, lightning, shock, lamp, freeze, tremble, strike } = d;
   const any = (a = 1, b = 0) => b + Math.random() * (a - b);
   /** The sky on the picture: what it is, how far it has opened, where from. It outlives the one of the rules while it closes. */
   const seen = { key: null, deep: 0, open: 0, x: 0, y: 0, beat: 0 };
@@ -101,70 +102,126 @@ export function createHeavens(d, stage) {
   /** Draws a figure star after star. */
   const figure = (name, x, y, size, hue, life = 2.2) => figures.push({ name, x, y, size, hue, life, t: 0 });
 
-  /** The eyes, the held picture, then the sky that opens from its owner. */
+  /** What a scene shows of the ship that the player flies. */
+  const shipOf = (w) => ({
+    pilot: w.pilot,
+    light: lightOf(w.pilot, w.coat),
+    skin: SKIN[w.pilot],
+    state: { pacts: d.memory?.pacts, scars: d.memory?.scars },
+  });
+
+  /** The field comes back: the sky opens from its owner, wide and at once, and swallows the city. */
   const opens = (key, deep, x, y, hue, name) => {
-    const wait = deep ? 1.15 : 0.85;
-    freeze(wait + 0.5);
-    d.barsWanted = 0.12;
-    d.scripted = true;
-    Object.assign(d.aim, { x: x * 0.7, y: y * 0.75, zoom: 1.7, roll: 0.09, yaw: 0.24, pitch: -0.2, speed: 8 });
-    strike(3);
-    d.later(wait, () => {
-      Object.assign(seen, { key, deep, open: 0.001, x, y });
-      strike(1, 2, ...(deep ? [0, 1] : []));
-      shock(x, y, 2.6, 1.2);
-      shock(x, y, 1.8, 2.4);
-      tremble(1.2);
-      for (let i = 0; i < 16; i++) lightning(x, y, any(9, 4), { angle: (i / 16) * TAU, hue, life: 0.45, wide: 0.22 });
-      Object.assign(d.aim, { x: 0, y: 0, zoom: 0.92, roll: 0, yaw: 0, pitch: 0, speed: 9 });
-      figure(name, 0, 0.6, 3.9, hue, deep ? 3 : 2.4);
-    });
-    d.later(wait + 0.75, () => ((d.scripted = false), (d.barsWanted = 0)));
+    // A sky that breaks under this one breaks first.
+    d.early("skyBreak");
+    Object.assign(seen, { key, deep, open: 0.4, x, y });
+    Object.assign(d.cam, { x: x * 0.7, y: y * 0.75, zoom: 1.9, roll: 0.14, yaw: 0.3, pitch: -0.26 });
+    Object.assign(d.aim, { x: 0, y: 0, zoom: 0.92, roll: 0, yaw: 0, pitch: 0, speed: 7 });
+    d.barsWanted = 0;
+    shock(x, y, 2.6, 1.2);
+    shock(x, y, 1.8, 2.4);
+    tremble(1.2);
+    d.sound?.("slam");
+    for (let i = 0; i < 16; i++) lightning(x, y, any(9, 4), { angle: (i / 16) * TAU, hue, life: 0.45, wide: 0.22 });
+    figure(name, 0, 0.6, 3.9, hue, deep ? 3 : 2.4);
+  };
+
+  /** What the first degree lets go when the eye has blinked, before each enemy takes its blow. */
+  const MURMURS = {
+    // The cone that turns to stone: from the ship to the top of the sky.
+    ilan(x, y, hue) {
+      for (const s of [-1, 1]) cut(x + s * 2.6, y + 5.6, Math.PI / 2 - s * 0.42, 8, 0.36, { hue, life: 0.5, power: 2 });
+      for (let i = -3; i < 4; i++) sparks(x, y + 0.6, 7, 30, { angle: Math.PI / 2 + i * 0.14, spread: 0.2, hue, size: 1.8 });
+    },
+    nova(x, y, hue) {
+      cut(x, y + 6, Math.PI / 2, 12, 1.7, { hue: HUE.bone, life: 0.5, power: 2.6 });
+      cut(x, y + 6, Math.PI / 2, 12, 0.6, { hue, life: 0.7, power: 2.2, wait: 0.05 });
+      sparks(x, y + 1, 40, 34, { angle: Math.PI / 2, spread: 0.3, hue, size: 2 });
+    },
+    suri(x, y, hue) {
+      for (let i = 0; i < 9; i++) cut(x, y, (i / 9) * TAU, 3.4, 0.14, { hue, life: 0.4, power: 1.8, wait: i * 0.012 });
+      bit(FX.wave, x, y, { w: 1, h: 1, grow: 6, life: 0.5, hue: HUE.pale, power: 1.6 });
+    },
+    watcher(x, y, hue) {
+      for (const wait of [0, 0.09, 0.18]) bit(FX.wave, x, y, { w: 3, h: 3, grow: 7, life: 0.7, hue, power: 2, wait });
+      lamp(x, y, 6, [0.7, 1.4, 1.1], 0.6);
+    },
   };
 
   const shows = {
-    dark(e) {
+    dark(e, w) {
       const hue = OWN[e.who];
-      const { name, text } = POWERS[e.who][e.degree - 1];
-      if (e.degree > 2) return;
-      stare(EYES[e.who], 0.5, { uOpen: 1.2, uBrow: 1.5, uPupil: 0.03, uPossessed: 1, uBand: 0.13 });
-      d.show?.("dark", name, { text, hue: NAMES[hue] });
-      freeze(e.degree === 1 ? 0.22 : 0.3);
-      strike(e.degree === 1 ? 1 : 3);
-      shock(e.x, e.y, 1.4, 2);
+      const { name, text, law } = POWERS[e.who][e.degree - 1];
+      const deep = e.degree === 4 ? 1 : 0;
+      const s = {
+        ...shipOf(w),
+        key: e.who,
+        who: e.who,
+        degree: e.degree,
+        hue,
+        colour: NAMES[hue],
+        kind: SCENES[e.who][0],
+        deep,
+        name,
+        over: DEGREES[e.degree - 1].name,
+        text: law ?? text,
+      };
+      const { x, y } = e;
+      // A closed sky: everything is said in the scene, and the field comes back under it.
+      if (e.degree > 2) return d.perform(w, e.degree, s, { enter: () => opens(e.who, deep, x, y, hue, SIGNED[e.who]) });
+      strike(3);
       tremble(0.6);
-      if (e.degree === 2) {
-        bit(FX.wave, e.x, e.y, { w: WARD.reach * 2, h: WARD.reach * 2, life: 0.5, hue, grow: -0.5, power: 2 });
-        return void figure(SIGNED[e.who], e.x, e.y, 1.9, hue, 1.1);
-      }
-      if (e.who === "ilan") {
-        // The cone that turns to stone: from the ship to the top of the sky.
-        d.eye = { t: 0, life: 0.7, x: e.x, y: Math.min(6, e.y + 5.5), small: 0.6 };
-        for (const s of [-1, 1]) cut(e.x + s * 2.6, e.y + 5.6, Math.PI / 2 - s * 0.42, 7, 0.24, { hue, life: 0.45, power: 1.6 });
-      } else if (e.who === "nova") {
-        cut(e.x, e.y + 6, Math.PI / 2, 11, 1.1, { hue: HUE.bone, life: 0.45, power: 2.4 });
-        cut(e.x, e.y + 6, Math.PI / 2, 11, 0.4, { hue, life: 0.6, power: 2, wait: 0.05 });
-      } else if (e.who === "watcher") {
-        bit(FX.wave, e.x, e.y, { w: 3, h: 3, grow: 7, life: 0.8, hue, power: 1.8 });
-        lamp(e.x, e.y, 5, [0.7, 1.3, 1.1], 0.5);
-      }
+      Object.assign(d.aim, { x: x * 0.3, y: y * 0.3, zoom: 1.12, roll: 0.03, yaw: 0, pitch: -0.08, speed: 6 });
+      const land = () => {
+        shock(x, y, 1.6, 2);
+        strike(e.degree === 1 ? 1 : 2);
+        tremble(0.9);
+        d.sound?.("slam");
+        Object.assign(d.aim, { x: 0, y: 0, zoom: 0.96, roll: 0, pitch: 0, speed: 8 });
+        if (e.degree === 1) return MURMURS[e.who](x, y, hue);
+        // The reversal opens like a shell: it closes on the ship, then pushes everything back.
+        bit(FX.wave, x, y, { w: WARD.reach * 4, h: WARD.reach * 4, life: 0.3, hue, grow: -0.55, power: 2.4 });
+        bit(FX.wave, x, y, { w: WARD.reach, h: WARD.reach, life: 0.6, hue, grow: 5, power: 2, wait: 0.2 });
+        for (let i = 0; i < 12; i++) lightning(x, y, any(5, 3), { angle: (i / 12) * TAU, hue, life: 0.45, wide: 0.22 });
+        lamp(x, y, 5, [1, 1.3, 1.3], 0.5);
+        figure(SIGNED[e.who], x, y, 2.4, hue, 1.3);
+      };
+      const enter = () => {
+        if (e.degree === 1) return;
+        // The camera falls from the eyes of the pilot onto the ship.
+        Object.assign(d.cam, { x, y, zoom: 2.6, roll: 0.3, yaw: 0.4, pitch: -0.4 });
+        Object.assign(d.aim, { x: x * 0.8, y: y * 0.8, zoom: 1.7, roll: 0.05, yaw: 0.1, pitch: -0.15, speed: 5 });
+      };
+      d.perform(w, e.degree, s, { enter, land });
     },
     sewn: (e) => sewn.push({ points: e.points, t: 0 }),
-    realm(e) {
-      const hue = OWN[e.who];
-      const { name, law } = POWERS[e.who][e.degree - 1];
-      stare(EYES[e.who], e.degree === 4 ? 1.1 : 0.8, { uOpen: 1.35, uBrow: 1.7, uPupil: 0.02, uPossessed: 1, uBand: 0.26 });
-      d.show?.("sky", name, { over: e.degree === 4 ? "Ciel nu" : "Ciel clos", text: law, hue: NAMES[hue] });
-      opens(e.who, e.degree === 4 ? 1 : 0, e.x, e.y, hue, SIGNED[e.who]);
-    },
+    darkHit: (e, w) => w.realm && blows.graze(e.who, e),
+    // The scene has already said it all: see dark.
+    realm: () => 0,
     realmEnd: (e) => closes(OWN[e.who], e.x, e.y),
-    sky(e) {
-      const [, hue] = SCENES[e.key];
+    sky(e, w) {
+      const [kind, hue] = SCENES[e.key];
       const { name, law, figure: drawn } = SKIES[e.key];
-      if (e.key === "nova") stare("nova", 0.8, { uOpen: 1.3, uBrow: 1.6, uBand: 0.24 });
-      else ((d.lidWanted = 1.3), d.later(1.7, () => Object.assign(d, { lid: undefined, lidWanted: undefined })));
-      d.show?.("sky", name, { over: "Son ciel se ferme", text: law, hue: NAMES[hue] });
-      opens(e.key, 0, e.x, e.y, hue, drawn);
+      const sister = e.key === "nova";
+      const s = {
+        ...shipOf(w),
+        ...(sister && { light: lightOf("nova"), skin: SKIN.nova }),
+        flame: FLAME[w.pilot],
+        key: e.key,
+        who: sister ? "nova" : undefined,
+        star: !sister,
+        other: true,
+        hue,
+        colour: NAMES[hue],
+        kind,
+        deep: 0,
+        name,
+        over: "Son ciel se ferme",
+        text: law,
+        figure: drawn,
+        crust: { uCrusted: 1, ...d.crusts[e.key] },
+      };
+      d.perform(w, sister ? "sister" : "star", s, { enter: () => opens(e.key, 0, e.x, e.y, hue, drawn) });
     },
     skyBreak(e) {
       const [, hue] = SCENES[e.key];
@@ -290,7 +347,8 @@ export function createHeavens(d, stage) {
         if (w.sky.t > SKY.wait) LAWS[w.sky.key]?.(w, w.sky);
       }
       const own = OWN[w.pilot];
-      if (w.ward) {
+      // The reversal is seen when it lands, not while its scene is being played.
+      if (w.ward && !d.due) {
         const [x, y] = w.ward.at ?? [me.x, me.y];
         const r = WARD.reach * (0.96 + 0.03 * Math.sin(d.time * 7));
         const left = clamp(w.ward.t / 4);

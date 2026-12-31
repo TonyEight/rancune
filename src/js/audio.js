@@ -134,22 +134,23 @@ export function createAudio(levels) {
     /**
      * Follows the state of the fight at each picture: silence when time stops, muffled on the last life.
      * @param {object | null} w
+     * @param {boolean} [hushed] a scene is being played: the music steps back
      */
-    follow(w) {
+    follow(w, hushed = false) {
       if (!audio.ready) return;
       if (ctx.state === "running") music.tick();
       const held = w?.mode === "held";
       const deep = w && (w.mode === "strike" ? w.strike.blow === "medusa" && w.strike.done : false);
-      const cut = held ? 190 : deep ? 420 : w?.domain > 0 ? 1500 : w && w.flow < 0.5 ? 900 : 18000;
+      const cut = hushed ? 191 : held ? 190 : deep ? 420 : w?.domain > 0 ? 1500 : w && w.flow < 0.5 ? 900 : 18000;
       if (cut !== audio.cut) {
         audio.cut = cut;
         const now = ctx.currentTime;
         out.door.frequency.cancelScheduledValues(now);
         out.door.frequency.setTargetAtTime(cut, now, held ? 0.02 : 0.09);
         out.score.gain.cancelScheduledValues(now);
-        out.score.gain.setTargetAtTime(held ? 0.1 : deep ? 0.25 : SCORE, now, held ? 0.02 : 0.08);
+        out.score.gain.setTargetAtTime(hushed ? 0.05 : held ? 0.1 : deep ? 0.25 : SCORE, now, held ? 0.02 : 0.08);
         out.hush.gain.cancelScheduledValues(now);
-        out.hush.gain.setTargetAtTime((held ? 0.16 : deep ? 0.4 : 1) * levels.music * SCORE, now, held ? 0.02 : 0.08);
+        out.hush.gain.setTargetAtTime((hushed ? 0.08 : held ? 0.16 : deep ? 0.4 : 1) * levels.music * SCORE, now, held ? 0.02 : 0.08);
       }
       if (held || (w && w.mode === "fight" && w.me.lives === 1))
         audio.play("heart", { gain: held ? 0.95 : 0.5, wet: 0, every: held ? 0.66 : 1.05 });
@@ -314,9 +315,9 @@ export function createAudio(levels) {
     // A sky: the breath held, one stroke of a drum, then the choir of the place.
     realm: (e) => (
       play("breath", { gain: 1, rate: 0.5, wet: 0.9 }),
-      play("taiko", { gain: 0.9, rate: 0.6, wait: 0.75, wet: 0.6 }),
-      play("bell", { gain: 0.6, note: e.degree === 4 ? -12 : -5, wait: 0.8, wet: 1 }),
-      play("choir", { gain: 0.7, note: -12, wait: 0.85, wet: 1 })
+      play("taiko", { gain: 0.9, rate: 0.6, wet: 0.6 }),
+      play("bell", { gain: 0.6, note: e.degree === 4 ? -12 : -5, wait: 0.05, wet: 1 }),
+      play("choir", { gain: 0.7, note: -12, wait: 0.1, wet: 1 })
     ),
     sky: () => (
       play("roar", { gain: 0.6, rate: 0.5, wet: 0.9 }),
@@ -421,6 +422,43 @@ export function createAudio(levels) {
     over: () => (play("impact", { gain: 1, rate: 0.55, wet: 1 }), play("choir", { gain: 0.6, note: -13, wait: 0.3, wet: 1 })),
   };
 
+  /** Sounds of the scenes before a power, then of the blow that each enemy takes. */
+  const CUES = {
+    heart: () => (play("heart", { gain: 1, wet: 0.3 }), play("breath", { gain: 0.5, rate: 0.4, wet: 0.9 })),
+    // An eyelid that nothing can hold down any more.
+    gaze: () => (
+      play("choir", { gain: 0.7, note: -12, wet: 1 }),
+      play("breath", { gain: 0.9, rate: 0.45, wet: 0.8 }),
+      play("impact", { gain: 1, rate: 0.55, wait: 0.34, wet: 0.8 })
+    ),
+    wake: () => (
+      play("roar", { gain: 0.9, rate: 0.45, wet: 0.9 }),
+      play("choir", { gain: 0.6, note: -17, wet: 1 }),
+      play("impact", { gain: 1, rate: 0.5, wait: 0.3, wet: 0.8 })
+    ),
+    lock: () => (play("lock", { gain: 0.7, note: -5, wet: 0.6 }), play("taiko", { gain: 0.9, rate: 0.9, wet: 0.4 })),
+    rise: () => (
+      play("breath", { gain: 0.9, rate: 0.6, wet: 0.7 }),
+      [0, 0.15, 0.27, 0.36, 0.43].forEach((wait, i) => play("taiko", { gain: 0.5 + 0.1 * i, rate: 0.8 + 0.1 * i, wait, wet: 0.3 })),
+      play("roar", { gain: 0.6, rate: 0.7, wait: 0.38, wet: 0.7 })
+    ),
+    open: () => (play("beam", { gain: 0.7, rate: 0.6, wet: 0.5 }), play("dash", { gain: 0.7, rate: 0.6, wet: 0.5 })),
+    slam: () => (
+      play("impact", { gain: 1, rate: 0.6, wet: 0.8 }),
+      play("taiko", { gain: 1, rate: 0.6, wet: 0.6 }),
+      play("metal", { gain: 0.6, note: -12, wet: 0.8 })
+    ),
+    stone: () => play("break", { gain: 0.6, rate: 0.75, wet: 0.4, every: 0.04 }),
+    blade: () => (
+      play("slash", { gain: 0.8, rate: 1.05, wet: 0.3, every: 0.04 }),
+      play("metal", { gain: 0.25, note: 2, wet: 0.5, every: 0.08 })
+    ),
+    stitch: () => play("wire", { gain: 0.6, note: note(Math.floor(Math.random() * 5)), wet: 0.5, every: 0.04 }),
+    beam: () => play("beam", { gain: 0.6, rate: 1.2, wet: 0.4, every: 0.06 }),
+    // The energy of a rite leaves the button, then lights the ship.
+    comet: () => play("dash", { gain: 0.5, rate: 1.5, wet: 0.2 }),
+  };
+
   /**
    * Sounds asked by the staging or the interface rather than by the rules.
    * @param {string} name
@@ -437,6 +475,7 @@ export function createAudio(levels) {
     else if (name === "level")
       ([0, 2, 3, 5].forEach((n, i) => play("wire", { gain: 0.5, note: note(n), wait: i * 0.07, wet: 0.7 })), play("taiko", { gain: 0.6 }));
     else if (name === "seal") (play("metal", { gain: 0.5, wet: 0.7 }), play("taiko", { gain: 0.9, wet: 0.4 }));
+    else if (CUES[name]) CUES[name]();
     else play("touch", { gain: 0.5 });
   };
   return audio;

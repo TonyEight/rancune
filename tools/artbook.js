@@ -147,7 +147,7 @@ window.studio = {
       const call = dark && world.t > 9 && !world.tally.dark && world.foes.length > 4;
       if (call) world.grip = 95;
       else if (dark && !world.tally.dark) world.grip = 0;
-      if (d.stop <= 0) (step(world, { ...play(), ...(call && { dark: true }) }), d.watch(world), (world.events.length = 0));
+      if (d.stop <= 0 && !d.busy) (step(world, { ...play(), ...(call && { dark: true }) }), d.watch(world), (world.events.length = 0));
       const done = until(world, d);
       quiet = !done;
       d.frame(world, 1 / 60);

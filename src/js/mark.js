@@ -47,6 +47,31 @@ const make = (tag, props, ...inside) => {
 };
 
 /**
+ * The mark as the button of the dark power: the same eye, under an eyelid of ink that the page raises with the hold.
+ * What moves is named: "lid" comes down over the eye, "shut" is the ink behind it, "iris" lights when a power answers.
+ */
+export function awake() {
+  const shown = make("clipPath", { id: "socket" }, make("path", { d: EYE }));
+  // A little larger than in the title: on a button, the eye is what has to be seen.
+  const eye = make("g", { "clip-path": "url(#socket)", transform: "translate(37.5 50) scale(1.32) translate(-37.5 -50)" });
+  eye.append(
+    ...parts()
+      .slice(0, -1)
+      .map(([part, d]) => make("path", { class: part, d })),
+  );
+  // Longer than the eye: its lower edge is the one of the lid.
+  eye.append(make("path", { class: "rim", d: EYE }), make("path", { class: "shut", d: "M10-70H65V18C54 25 47 28 37.5 28S21 25 10 18z" }));
+  return make(
+    "svg",
+    { viewBox: "-6 -22 94 134", "aria-hidden": "true" },
+    make("defs", {}, shown),
+    make("path", { class: "hull", d: HULL }),
+    eye,
+    make("path", { class: "lid", d: LID }),
+  );
+}
+
+/**
  * The whole name as a drawing of the page. Every letter wears two borders, bone then ink, and bleeds downwards.
  * @param {string} name class of the drawing
  */

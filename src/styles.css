@@ -1551,6 +1551,55 @@ noscript p {
   background: var(--hue);
   color: var(--ink);
 }
+/* Ready: a ring of its own colour beats around the button. Nothing moves while it is still charging. */
+#rites button.ready:not(.set) {
+  background: radial-gradient(circle, rgb(var(--night) / 70%) 45%, color-mix(in srgb, var(--hue) 55%, transparent));
+}
+#rites button.ready::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 3px solid var(--hue);
+  border-radius: 50%;
+  animation: ready 1.3s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ready {
+  from {
+    opacity: 0.95;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+/* Touched: the button burns, and its energy leaves for the ship. */
+.blaze {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bone) 12%, var(--hue) 38%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+}
+.blaze.on {
+  animation: blaze 0.5s ease-out;
+}
+@keyframes blaze {
+  from {
+    opacity: 1;
+    transform: scale(0.55);
+  }
+  35% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
 @media (pointer: coarse) {
   #coach kbd,
   #dark kbd,
@@ -1566,84 +1615,130 @@ noscript p {
     border-radius: 50%;
   }
 }
-/* The dark power: an eye that opens as the hold rises. It only takes room when it can answer. */
+/* The dark power: the eye of the game, under its eyelid of ink. The lid rises with the hold. Red is hers, even here. */
 #dark {
+  --hue: var(--blood);
   position: absolute;
-  right: 30px;
+  right: 18px;
   bottom: calc(27% + 82px);
-  width: 66px;
-  height: 66px;
+  width: 82px;
+  height: 100px;
+  /* Wider than a rite: its middle stays above theirs. */
+  margin-inline: -8px;
   display: grid;
-  place-items: center;
+  place-items: end center;
   border: 0;
   background: none;
-  color: var(--pale);
+  color: var(--bone);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
   pointer-events: auto;
   touch-action: none;
-  transition: opacity 0.2s;
 }
 #dark:disabled {
-  opacity: 0;
   pointer-events: none;
+}
+#dark .blaze {
+  inset: -18px -26px -4px;
 }
 #dark svg {
   position: absolute;
-  inset: 0 0 12px;
-  width: 66px;
-  height: 54px;
+  inset: 0 0 14px;
+  width: 82px;
+  height: 86px;
   overflow: visible;
+  filter: drop-shadow(0 0 3px rgb(var(--night)));
 }
+#dark .hull,
 #dark .lid {
-  fill: rgb(var(--night) / 86%);
-  stroke: currentColor;
-  stroke-width: 2.5;
-  transition: d 0.25s;
+  fill: var(--ink);
+  stroke: var(--bone);
+  stroke-width: 5;
+  paint-order: stroke fill;
 }
-#dark circle {
-  fill: currentColor;
+#dark .eye {
+  fill: #a5150c;
+}
+#dark .fibres {
+  fill: #3a0503;
 }
 #dark .slit {
-  stroke: var(--ink);
-  stroke-width: 2.5;
+  fill: #050304;
+}
+#dark .spark {
+  fill: #ffe9dc;
+}
+#dark .rim {
+  fill: none;
+  stroke: #ff5a3c;
+  stroke-width: 4;
+}
+#dark .shut {
+  fill: var(--ink);
+}
+#dark .lid,
+#dark .shut {
+  transform: translateY(calc((1 - var(--open, 0)) * 27px));
+  transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+/* A degree answers: the iris lights up, more with each one. */
+#dark:enabled .eye {
+  fill: #e8260f;
+}
+#dark:enabled .fibres {
+  fill: #8f0e05;
+}
+#dark:enabled .rim {
+  stroke: #ffb27a;
+  stroke-width: 5;
+}
+#dark:enabled svg {
+  animation: awake 1.1s ease-in-out infinite alternate;
+}
+#dark:is([data-degree="3"], .answer) .eye {
+  fill: #ff4a14;
+}
+#dark[data-degree="4"] .eye {
+  fill: #ff7a2a;
+}
+#dark[data-degree="3"] svg,
+#dark[data-degree="4"] svg,
+#dark.answer svg {
+  animation-duration: 0.55s;
 }
 #dark span {
-  position: absolute;
-  bottom: 0;
+  position: relative;
   padding: 1px 6px;
   background: var(--ink);
   color: var(--bone);
   white-space: nowrap;
 }
+#dark span:empty {
+  display: none;
+}
 #dark kbd {
   position: absolute;
-  top: -6px;
-  right: -4px;
+  top: -2px;
+  right: -6px;
   min-width: 20px;
   padding: 0 5px;
   background: var(--ink);
   color: var(--bone);
   font: inherit;
 }
-#dark[data-degree="3"] {
-  color: var(--gold);
-}
-#dark[data-degree="4"],
-#dark.answer {
-  color: var(--ember);
-}
-#dark[data-degree="3"] svg,
-#dark[data-degree="4"] svg,
-#dark.answer svg {
-  animation: awake 0.9s steps(8) infinite alternate;
-}
 @keyframes awake {
-  to {
-    transform: scale(1.12);
-    filter: drop-shadow(0 0 8px currentColor);
+  from {
+    filter: drop-shadow(0 0 4px #e8260f);
   }
+  to {
+    transform: scale(1.09);
+    filter: drop-shadow(0 0 13px #ff4a14);
+  }
+}
+/* A scene hides the field: only the name of the power stays. */
+#hud.scene > :not(#turn) {
+  visibility: hidden;
 }
 #cry[data-kind="dark"] {
   top: 22%;
@@ -1713,8 +1808,16 @@ noscript p {
 #cry[data-kind="spoil"].on {
   animation-duration: 2.1s;
 }
+/* Under the ship, never on it: what the rite does is there to be seen. */
+#cry[data-kind="rite"] {
+  top: auto;
+  bottom: 9%;
+}
+#cry[data-kind="rite"] strong {
+  font-size: clamp(2.3rem, 12vmin, 4.6rem);
+}
 #cry[data-kind="rite"].on {
-  animation-duration: 1.7s;
+  animation-duration: 1.2s;
 }
 #cry[data-kind="right"] strong {
   font-size: clamp(2.2rem, 11vmin, 4.5rem);
@@ -2157,6 +2260,16 @@ output {
   }
   [data-side="right"] #boons {
     left: 32px;
+  }
+}
+
+/* A short phone: the eye stays under what the spoils say. */
+@media (pointer: coarse) and (max-height: 620px) {
+  #dark {
+    height: 82px;
+  }
+  #dark svg {
+    height: 68px;
   }
 }
 
@@ -2801,41 +2914,51 @@ output {
     opacity: 0;
   }
 }
-/* A sky closes: the name of the place, then its law. Slow, where everything else in the game is fast. */
-#turn.heaven {
-  top: 36%;
-  animation: heaven 3.4s 0.85s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+/* The name of a power fills the picture: it falls on the glass, shakes, and holds. */
+#turn.ultimate {
+  inset: auto 8px 13%;
+  animation: ultimate var(--last, 1.8s) cubic-bezier(0.05, 0.9, 0.2, 1) both;
 }
-#turn.heaven em {
+#turn.ultimate em {
   display: inline-block;
-  margin-bottom: 8px;
-  padding: 0 10px;
+  margin-bottom: 6px;
+  padding: 0 12px;
   background: var(--ink);
   font:
-    600 1rem/1.5 Barlow,
+    600 1rem/1.6 Barlow,
     sans-serif;
 }
-#turn.heaven strong {
+#turn.ultimate strong {
   font-family: Shippori, serif;
   font-weight: 800;
-  font-size: clamp(2.5rem, 12.5vmin, 3.9rem);
+  font-size: clamp(3.1rem, 16vmin, 6.6rem);
+  line-height: 0.98;
   color: var(--hue);
-  -webkit-text-stroke-width: 12px;
+  -webkit-text-stroke-width: 14px;
 }
-@keyframes heaven {
+@keyframes ultimate {
   0% {
     opacity: 0;
-    transform: scale(1.35);
-    letter-spacing: 0.12em;
+    transform: scale(2.7) rotate(-7deg);
   }
-  9%,
-  80% {
+  7% {
     opacity: 1;
-    transform: none;
-    letter-spacing: 0;
+    transform: scale(0.94) rotate(-3deg);
+  }
+  10% {
+    transform: scale(1.05) rotate(-3deg) translate(4px, -5px);
+  }
+  13% {
+    transform: scale(1) rotate(-3deg) translate(-3px, 3px);
+  }
+  16%,
+  84% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
   }
   100% {
     opacity: 0;
+    transform: scale(1.12) rotate(-3deg);
   }
 }
 /* The more it goes on, the bigger the count burns. */
@@ -2863,10 +2986,11 @@ output {
 }
 @media (prefers-reduced-motion: reduce) {
   #turn.on,
-  #turn.heaven {
+  #turn.ultimate {
     animation: turn 3.4s steps(2) both;
   }
-  #dark svg {
+  #dark svg,
+  #rites button.ready::after {
     animation: none !important;
   }
 }

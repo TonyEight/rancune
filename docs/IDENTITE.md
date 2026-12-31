@@ -16,7 +16,7 @@ Des lettres hautes et serrées, taillées à la lame : pleins épais, fins en po
 
 - Dégradé du noir vers le sang, de haut en bas. Autour, un liseré d'os, puis un trait noir : le titre se lit sur n'importe quel ciel.
 - Les lettres sont calculées par `tools/lettering.py`. Aucune police ne les contient, et aucune ne doit les imiter dans le texte courant.
-- Sur les écrans sans danger (accueil, chapitre, couverture), des entailles rouges tranchent l'image à angle droit. Jamais en combat, où le rouge blesse.
+- Sur les écrans sans danger (accueil, chapitre, couverture), des entailles rouges tranchent l'image à angle droit. Jamais en combat, où le rouge blesse. Une seule exception : l'oeil du bouton des pouvoirs obscurs, qui est celui du titre et ne bouge pas.
 
 ## L'icône
 

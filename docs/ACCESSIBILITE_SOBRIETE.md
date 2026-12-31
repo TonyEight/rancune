@@ -8,6 +8,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 
 - Un premier écran annonce les éclats lumineux et propose de les réduire, avant toute image rapide. Il prévient aussi que le récit parle de deuil et de culpabilité. Si l'appareil demande déjà moins de mouvement, le jeu commence dans ce mode.
 - Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire.
+- Les scènes des pouvoirs arrêtent le combat : rien ne peut toucher le joueur pendant ce temps. "Réduire les éclats" ne garde que leur version courte.
 - Les secousses se dosent de zéro au maximum. Les vibrations se coupent dans les réglages, et aucune information n'en dépend.
 - Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite. La riposte se fait pouce posé, en volant vers l'ennemi. Le clic droit et la touche majuscule sont des raccourcis : rien ne les exige.
 - La mort d'une étoile se passe d'une touche. "Réduire les éclats" retire aussi l'air qui tremble, la caméra qui plonge et les fonds à rayons des dialogues et arrête la caméra. Les visages, eux, continuent de jouer.

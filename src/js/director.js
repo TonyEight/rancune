@@ -9,6 +9,8 @@ import { createActing } from "./acting.js";
 import { airCopy, AIRS, FIGHT_AIR, STAR_AIR } from "./airs.js";
 import { FINGERS, fingertip, STRETCH } from "./bosses.js";
 import { OPEN, ready, windup } from "./counter.js";
+import { createBlows, gapOf } from "./blows.js";
+import { createCinema } from "./cinema.js";
 import { createCues } from "./cues.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
@@ -171,6 +173,9 @@ const PEOPLE = {
   shade: { uFlesh: [0.3, 0.3, 0.32], uEyeHue: 2, uPossessed: 0, uSkin: 0.1, uTilt: -0.15, uBrow: 0.6, uPupil: 0.05 },
 };
 
+/** Events that play a scene of their own. */
+const STARTS = new Set(["dark", "sky"]);
+
 /**
  * Any number between two bounds, for looks only: it never changes a fight.
  * @param {number} a
@@ -233,6 +238,14 @@ export function createDirector(stage, taste) {
     starOpen: 0,
     starSize: null,
     starAt: null,
+    /** What the rules have said and the picture holds back until a scene is over: { w, events, before, blow }. */
+    due: null,
+    /** Blows still to land, one for each enemy. */
+    blows: [],
+    /** Enemies that have just been hit, and until when they shine. */
+    glints: new Map(),
+    /** Speed at which time comes back after a scene, up to 1. */
+    ease: 1,
   };
 
   const acting = createActing(stage, taste);
@@ -444,11 +457,14 @@ export function createDirector(stage, taste) {
   const armory = createArmory(d, stage);
   const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
   d.cues = createCues(stage);
+  d.crusts = CRUSTS;
   /** Enemies that wear the golden crack in this image. */
   d.golden = new Set();
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
-  const heavens = createHeavens(d, stage);
+  const cinema = createCinema(d, stage, taste);
+  const blows = createBlows(d);
+  const heavens = createHeavens(d, stage, blows);
 
   // --- What each event shows --------------------------------------------------------------------
 
@@ -1047,12 +1063,141 @@ export function createDirector(stage, taste) {
   };
 
   /**
-   * Shows what the rules have just announced.
+   * Shows what the rules have just announced, and gives back what has been shown: the ear follows the eye.
    * @param {object} w
    */
-  d.watch = (w) => {
-    for (const e of w.events) shows[e.type]?.(e, w);
+  d.watch = (w) => tell(w, w.events);
+
+  /**
+   * Shows events in their order. As soon as one of them starts a scene, those that follow wait for its end.
+   * @param {object} w
+   * @param {object[]} events
+   */
+  const tell = (w, events) => {
+    const now = [];
+    for (const e of events) {
+      if (d.due) {
+        d.due.events.push(e);
+        continue;
+      }
+      now.push(e);
+      shows[e.type]?.(e, w);
+    }
+    return now;
   };
+
+  /**
+   * Holds back what comes next. The fight does not move, and those who have just died are still there.
+   * @param {object} w
+   */
+  d.withhold = (w) => {
+    d.due = { w, events: [], before: d.before ?? [] };
+    freeze(0.05);
+  };
+
+  /**
+   * Shows at once some of what is held back.
+   * @param {string} type
+   */
+  d.early = (type) => {
+    const { due } = d;
+    const list = due.events.filter((e) => e.type === type);
+    due.events = due.events.filter((e) => e.type !== type);
+    for (const e of list) (shows[type]?.(e, due.w), d.hear?.({ ...due.w, events: [e] }));
+  };
+
+  /** Shows what was held back, all at once, then lets the ear hear it. */
+  const settle = (w, events) => {
+    const now = tell(w, events);
+    if (now.length) d.hear?.({ ...w, events: now });
+  };
+
+  /**
+   * Plays the scene of a power, then gives each enemy its blow.
+   * @param {object} w
+   * @param {number | "star" | "sister"} what see CUTS in cinema.js
+   * @param {object} s what the scene needs to know
+   * @param {{ enter?: () => void, land?: () => void }} acts what the field shows when it comes back, then when the power lands
+   */
+  d.perform = (w, what, s, { enter, land } = {}) => {
+    d.withhold(w);
+    Object.assign(d, { scripted: true, eye: null, gaze: null, speed: 0 });
+    cinema.play(
+      what,
+      s,
+      () => enter?.(),
+      (brief) => {
+        land?.();
+        strikeAll(s, brief);
+      },
+    );
+  };
+
+  /** One blow for each enemy that the power reaches, from the nearest to the farthest, then what was held back. */
+  const strikeAll = (s, brief) => {
+    const { w, events, before } = d.due;
+    d.due = null;
+    // Another scene that waits in the list keeps everything that follows it.
+    const next = events.findIndex((e) => STARTS.has(e.type));
+    const [mine, after] = next < 0 ? [events, []] : [events.slice(0, next), events.slice(next)];
+    const fallen = before.filter((f) => events.some((e) => e.type === "kill" && e.id === f.id));
+    const from = [w.me.x, w.me.y];
+    const reached = new Set(mine.filter((e) => e.type === "darkHit").map((e) => e.id));
+    // A closed sky has not hurt anybody yet, but nobody escapes it: each one is seized in turn.
+    const targets = s.other
+      ? []
+      : [...fallen, ...w.foes]
+          .filter((f) => !f.away && !["soul", "knot"].includes(f.kind) && (s.degree > 2 || reached.has(f.id)))
+          .sort((a, b) => Math.hypot(a.x - from[0], a.y - from[1]) - Math.hypot(b.x - from[0], b.y - from[1]));
+    const gap = gapOf(targets.length, brief);
+    const own = new Set(targets.map((f) => f.id));
+    settle(
+      w,
+      mine.filter((e) => e.type !== "darkHit" && !own.has(e.id)),
+    );
+    d.blows = targets.map((f, i) => ({
+      at: d.time + 0.04 + i * gap,
+      f,
+      gone: fallen.includes(f),
+      act() {
+        const last = targets[i - 1];
+        blows.hit(s.who, s.degree, f, from, last && [last.x, last.y]);
+        settle(
+          w,
+          mine.filter((e) => e.type !== "darkHit" && e.id === f.id),
+        );
+      },
+    }));
+    // The last picture of the power, once everybody has been hit.
+    d.blows.push({
+      at: d.time + 0.04 + targets.length * gap + (targets.length ? 0.06 : 0),
+      act() {
+        if (targets.length && s.degree > 1) {
+          strike(1, ...(s.degree > 2 ? [3, 2] : []));
+          tremble(0.5 + 0.25 * s.degree);
+          shock(...from, 1 + 0.4 * s.degree, 1.8);
+        }
+        Object.assign(d, { scripted: false, barsWanted: 0, ease: 0.12 });
+        d.before = before;
+        settle(w, after);
+        if (!d.due) d.landed?.();
+      },
+    });
+  };
+
+  /** Lets the events of a rite go, once its energy has reached the ship. */
+  d.release = () => {
+    if (!d.due) return;
+    const { w, events, before } = d.due;
+    d.due = null;
+    d.before = before;
+    settle(w, events);
+  };
+
+  /** Whether the picture is still telling something that the rules have already settled. */
+  Object.defineProperty(d, "busy", { get: () => !!(d.dying || d.due || d.blows.length || cinema.on) });
+  /** Whether a scene hides the field. */
+  Object.defineProperty(d, "away", { get: () => cinema.away });
 
   /** Ends the death of a star at once, for those who have seen it before. */
   d.skip = () => {
@@ -1069,6 +1214,9 @@ export function createDirector(stage, taste) {
     d.tint = TINTS[star];
     d.air = FIGHT_AIR[fight] ?? STAR_AIR[star];
     acting.play(null);
+    cinema.clear();
+    Object.assign(d, { due: null, blows: [], before: [], ease: 1 });
+    d.glints.clear();
     d.day = star === "sol" ? 1 : 0;
     d.set = fight === star ? FACING : { ...ROAD, ...SCENES[fight] };
     Object.assign(d, {
@@ -1247,7 +1395,7 @@ export function createDirector(stage, taste) {
     const own = f.kind === "nova" || f.kind === "echo" ? GLOWS[HUE.red] : coat;
     const hue = coat.hue;
     const look = {
-      flash: f.hit * 0.55,
+      flash: Math.max(f.hit * 0.55, d.glints.get(f.id) > d.time ? 0.9 : 0),
       stone,
       seed: f.id * 0.137,
       tint: coat.tint,
@@ -1687,6 +1835,12 @@ export function createDirector(stage, taste) {
     const due = d.plan.filter((p) => p.at <= d.time);
     d.plan = d.plan.filter((p) => p.at > d.time);
     due.forEach((p) => p.act());
+    // The scene of a power, then its blows: the rules do not move until the last one has landed.
+    cinema.tick(dt);
+    while (d.blows.length && d.blows[0].at <= d.time) d.blows.shift().act();
+    const staged = !!d.due || d.blows.length > 0;
+    if (staged) d.stop = Math.max(d.stop, 0.05);
+    else d.ease = Math.min(1, d.ease + dt * 1.8);
 
     const s = d.set;
     const { scene } = d;
@@ -1703,9 +1857,12 @@ export function createDirector(stage, taste) {
       me = d.puppet || w.me;
       const lead = ahead * w.flow * (frozen ? 0 : 1);
       for (const f of w.foes) body(w, f, dt * flow);
+      // Those who have already died in the rules stay in the picture until their blow.
+      for (const f of d.due ? d.due.before.filter((o) => o.dead) : d.blows.flatMap((b) => (b.gone ? [b.f] : []))) body(w, f, 0);
+      if (!staged) d.before = w.foes;
       for (const [id, m] of d.muscles) if (m.seen < d.time) d.muscles.delete(id);
       aimed(w);
-      spectacle.draw(w);
+      spectacle.draw(w, dt);
       drowned.draw(w, me);
       turmoil.draw(w, me);
       anatomy.draw(w, me, dt * flow);
@@ -1804,7 +1961,8 @@ export function createDirector(stage, taste) {
     d.passing = me && !d.hideShip ? { x: me.x, y: me.y, v: 2 + Math.hypot(me.vx || 0, me.vy || 0) + (me.dash > 0 ? 40 : 0) } : null;
     wrecks(dt * flow);
     if (d.dying) agony(dt * (frozen ? 0.18 : 1));
-    play(dt, frozen ? 0.18 : w && w.mode === "held" ? 0.12 : 1);
+    if (cinema.away) cinema.wipe();
+    play(dt, staged ? 1 : frozen ? 0.18 : w && w.mode === "held" ? 0.12 : 1);
     d.lastBeat = beat;
 
     // Eye of the Medusa ------------------------------------------------------------------------------
@@ -1996,6 +2154,7 @@ export function createDirector(stage, taste) {
       };
       if (k >= 1) d.gaze = null;
     }
+    cinema.frame(look, dt);
     stage.aim(look.camera);
     stage.draw(look);
   };

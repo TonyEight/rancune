@@ -228,7 +228,7 @@ Cette emprise se dépense aussi : c'est le carburant des pouvoirs obscurs.
 
 ## Les pouvoirs obscurs
 
-Un oeil s'ouvre à droite dès qu'un pouvoir répond, avec son nom. Plus l'emprise est haute, plus il est profond. L'appeler fait redescendre l'emprise. Les quatre crans de la colonne montrent les seuils.
+Au-dessus des rites, l'oeil rouge d'Algol lève sa paupière à mesure que l'emprise monte. Dès qu'un pouvoir répond, son nom s'affiche dessous. Plus l'emprise est haute, plus il est profond. L'appeler fait redescendre l'emprise. Les quatre crans de la colonne montrent les seuils.
 
 | Degré | Emprise | S'apprend | Ce qu'il fait |
 | --- | --- | --- | --- |
@@ -236,6 +236,8 @@ Un oeil s'ouvre à droite dès qu'un pouvoir répond, avec son nom. Plus l'empri
 | **Revers** | 42 | après une étoile | une défense qui rend les coups |
 | **Ciel clos** | 64 | après deux étoiles | ton propre ciel se ferme, ta loi seule compte |
 | **Ciel nu** | 86 | après quatre étoiles | le même ciel, sans bord ; il prend toute l'emprise et toute la réserve |
+
+**Une scène précède le coup**, plus longue à chaque degré : un éclair pour un Murmure, cinq secondes pour un Ciel nu. Le combat est arrêté, rien ne peut te toucher, puis il repart au ralenti. Elle se joue en entier la première fois de chaque combat, ensuite en version courte. "Réduire les éclats" garde toujours la version courte.
 
 | Pilote | Murmure | Revers | Ciel clos | Ciel nu |
 | --- | --- | --- | --- | --- |

@@ -102,6 +102,18 @@ const hush = (w, stone = false) => {
   w.zones = w.zones.filter((z) => z.lasting || z.turn);
 };
 
+/**
+ * Wounds an enemy with a power, and says so: the picture gives each one its own blow.
+ * @param {object} w
+ * @param {object} f
+ * @param {number} force
+ * @param {{ how: string, angle?: number }} how
+ */
+const bite = (w, f, force, how) => {
+  say(w, "darkHit", { id: f.id, x: f.x, y: f.y, who: w.pilot });
+  return wound(w, f, force, how);
+};
+
 /** First two degrees: what happens at once, for each pilot. */
 const CALLS = {
   ilan: [
@@ -111,7 +123,7 @@ const CALLS = {
         if (seen(f, f.r)) {
           counter(w, f);
           petrify(f, 2);
-          wound(w, f, FORCE.blink * k, { how: "medusa" });
+          bite(w, f, FORCE.blink * k, { how: "medusa" });
         }
       w.orbs = w.orbs.filter((o) => !seen(o) || void say(w, "ash", { x: o.x, y: o.y, stone: true }));
     },
@@ -122,7 +134,7 @@ const CALLS = {
       for (const f of alive(w))
         if (f.y > w.me.y - 1 && Math.abs(f.x - w.me.x) < 1.15 + f.r * 0.6) {
           counter(w, f);
-          wound(w, f, FORCE.slash * k, { how: "slash", angle: Math.PI / 2 });
+          bite(w, f, FORCE.slash * k, { how: "slash", angle: Math.PI / 2 });
         }
       orbless(w, (o) => Math.abs(o.x - w.me.x) >= 1.3);
       w.me.safe = Math.max(w.me.safe, 0.4);
@@ -136,7 +148,7 @@ const CALLS = {
         .slice(0, 5);
       for (const f of sewn) {
         f.slow = 2.5;
-        if (!wound(w, f, FORCE.stitch * k, { how: "wave" }) && !f.unmarked && !f.shut) mark(w, f);
+        if (!bite(w, f, FORCE.stitch * k, { how: "wave" }) && !f.unmarked && !f.shut) mark(w, f);
       }
       say(w, "sewn", { points: sewn.map((f) => [f.x, f.y]) });
     },
@@ -148,7 +160,7 @@ const CALLS = {
   ],
   watcher: [
     (w, k) => {
-      for (const f of alive(w)) if (!wound(w, f, FORCE.flare * k, { how: "wave" }) && !f.unmarked && !f.shut) mark(w, f);
+      for (const f of alive(w)) if (!bite(w, f, FORCE.flare * k, { how: "wave" }) && !f.unmarked && !f.shut) mark(w, f);
       orbless(w, (o) => Math.hypot(o.x - w.me.x, o.y - w.me.y) >= 4.2);
     },
     (w) => (w.ward = { t: DEGREES[1].lasts + 1.5, eaten: 0, at: [w.me.x, w.me.y] }),
@@ -165,7 +177,7 @@ const REIGNS = {
           .filter((f) => !(f.stone > 0))
           .sort((a, b) => Math.hypot(a.x - w.me.x, a.y - w.me.y) - Math.hypot(b.x - w.me.x, b.y - w.me.y));
         for (const f of next.slice(0, 2)) petrify(f, 2.4);
-        for (const f of alive(w)) if (f.stone > 0) wound(w, f, FORCE.stone * 0.6 * k, { how: "medusa" });
+        for (const f of alive(w)) if (f.stone > 0) bite(w, f, FORCE.stone * 0.6 * k, { how: "medusa" });
       },
     },
     {
@@ -173,7 +185,7 @@ const REIGNS = {
       go(w, k) {
         for (const f of alive(w)) {
           petrify(f, 1.3);
-          wound(w, f, FORCE.stare * k, { how: "medusa" });
+          bite(w, f, FORCE.stare * k, { how: "medusa" });
         }
       },
     },
@@ -188,7 +200,7 @@ const REIGNS = {
       go(w, k) {
         for (const f of alive(w)) {
           f.slow = 1.2;
-          wound(w, f, FORCE.thread * k, { how: "wave" });
+          bite(w, f, FORCE.thread * k, { how: "wave" });
         }
       },
     },
@@ -197,12 +209,12 @@ const REIGNS = {
       go(w, k) {
         for (const f of alive(w)) {
           f.slow = 1;
-          wound(w, f, FORCE.thread * 1.4 * k, { how: "wave" });
+          bite(w, f, FORCE.thread * 1.4 * k, { how: "wave" });
         }
       },
       // The thread gives way: everyone it held falls at the same instant.
       end(w, k) {
-        for (const f of alive(w)) wound(w, f, FORCE.snap * k, { how: "blow", angle: between(w, 0, TAU) });
+        for (const f of alive(w)) bite(w, f, FORCE.snap * k, { how: "blow", angle: between(w, 0, TAU) });
       },
     },
   ],
@@ -220,7 +232,7 @@ const REIGNS = {
       every: 0.5,
       go(w, k) {
         w.still = Math.max(w.still, 0.7);
-        for (const f of alive(w)) wound(w, f, FORCE.noon * k, { how: "burn" });
+        for (const f of alive(w)) bite(w, f, FORCE.noon * k, { how: "burn" });
       },
     },
   ],

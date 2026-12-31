@@ -201,6 +201,12 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     Object.assign(c, { press: false, pierce: false, rite: null, dark: false, drag: [0, 0], ready: c.mode !== "touch" || c.down });
   };
 
+  /** Forgets what the hand did while nobody could see the ship. The thumb that is down still flies. */
+  c.settle = () => {
+    [late, quick] = [0, false];
+    Object.assign(c, { press: false, pierce: false, rite: null, dark: false, drag: [0, 0] });
+  };
+
   /**
    * Gestures for one step of the rules.
    * @param {object} w
