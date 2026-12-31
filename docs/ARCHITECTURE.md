@@ -198,6 +198,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 - **La fiche d'un pouvoir** : `cards.js`. Les tests refusent un rite, une dépouille, un éclat ou un serment sans fiche complète, ou sans chiffre.
 - **Le premier vol** : ses étapes dans `practice.js`, ses mots dans `TAUGHT` (`coach.js`).
 - **La vitesse au clavier et à la souris** : `PACE` et `FOLLOW` (`controls.js`).
+- **Le retard d'un pouce qui se lève** : `GRACE` (`controls.js`). Plus long, il laisse le temps d'atteindre un bouton, mais le temps se fige plus tard.
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
 - **Un lieu, une réponse, une réplique** : voir [Scénario](SCENARIO.md).
 - **La légende, un rappel, la présentation d'une étoile, une transition** : `links.js`.

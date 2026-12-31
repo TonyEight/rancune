@@ -11,14 +11,14 @@ Une nouvelle partie commence par une légende en cinq images : ce qu'est une ét
 | Action | Au pouce | À la souris | Au clavier |
 | --- | --- | --- | --- |
 | Voler et tirer | garder le pouce posé et le déplacer | déplacer la souris | flèches ou ZQSD |
-| Figer le temps | lever le pouce | maintenir le clic | maintenir espace |
+| Figer le temps | lever le pouce un court instant | maintenir le clic | maintenir espace |
 | Frapper | reposer le pouce | relâcher le clic | relâcher espace |
 | Percer un ennemi cerclé ou une porte | foncer dessus, pouce posé | foncer dessus | foncer dessus |
 | Percer à travers les tirs, avec moins de trois marques | lever puis reposer le pouce | cliquer | appuyer sur espace |
 | Percer à tout moment | - | clic droit | majuscule |
 | Appeler un rite et continuer à voler | toucher son bouton et y laisser le pouce | clic du milieu pour le premier | 1 et 2, ou E et R |
 | Quitter un vol sans danger | "Passer" | "Passer" | Entrée |
-| Appeler un pouvoir obscur et continuer à voler | toucher l'oeil, à droite, et y laisser le pouce | molette | F ou 3 |
+| Appeler un pouvoir obscur et continuer à voler | toucher l'oeil, au-dessus des rites, et y laisser le pouce | molette | F ou 3 |
 | Mettre en pause | bouton en haut à gauche | bouton en haut à gauche | échap |
 
 Seul le petit cercle clair au centre du vaisseau peut être touché. Les ailes traversent les tirs.
@@ -94,7 +94,9 @@ Quinze pouvoirs à trouver, deux à porter à la fois. Huit viennent des étoile
 
 - **Appelé seul**, un rite coûte de la réserve.
 - **Touché pendant que le temps est figé**, il se mêle à ta frappe et tombe deux fois plus fort.
-- **Avec un seul pouce**, touche le rite et garde le pouce dessus : il part, et tu pilotes depuis le bouton, sans frappe ni percée. Si le temps était figé, il repart et tes marques restent. L'oeil des pouvoirs obscurs marche pareil. Pour mêler le rite à ta frappe, tape-le et relève le pouce.
+- **Sur un écran tactile**, les deux rites et l'oeil des pouvoirs obscurs forment une colonne à gauche : pilote du pouce droit, lance tes pouvoirs du gauche. Pour l'inverse : Réglages, "Rites et oeil, sur un écran tactile".
+- **D'une seule main**, lève le pouce et touche vite le pouvoir : le vaisseau tire encore pendant trois dixièmes de seconde. Garde le pouce dessus, et tu pilotes depuis le bouton, sans frappe ni percée. Si le temps s'est figé en route, il repart et tes marques restent.
+- **Pour mêler un rite à ta frappe**, tape-le pendant le temps figé et relève le pouce.
 - **Sans assez de réserve**, Algol avance le reste : l'emprise monte.
 
 Quand tu en trouves un, "L'essayer" t'offre dix secondes de vol sans danger avec lui. Tu peux recommencer depuis sa fiche, dans "Rites" ou dans le carnet. En combat, son nom et son effet s'affichent quand tu l'appelles.

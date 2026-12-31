@@ -43,7 +43,9 @@ test("thumb: the first touch takes the controls, the next one pierces", () => {
   send(surface, "pointermove", { ...thumb, clientX: 330, clientY: 420 });
   assert.equal(run(10), 0, "a quick gesture only moves the ship");
   send(surface, "pointerup", thumb);
-  assert.equal(run(6), 0);
+  assert.equal(run(12), 0);
+  assert.equal(w.flow, 1, "a thumb that has just lifted still flies: it may be on its way to a button");
+  assert.equal(run(14), 0);
   assert.ok(w.flow < 0.5);
   send(surface, "pointerdown", thumb);
   assert.equal(run(6), 1);
@@ -85,7 +87,7 @@ for (const marks of [false, true])
       const { c, w, run, thumb } = oneThumb(marks);
       if (slot === null) Object.assign(w, { grip: 70, depth: 4, tired: 0 });
       send(surface, "pointerup", thumb);
-      run(12);
+      run(30);
       assert.equal(w.mode, marks ? "held" : "fight");
       const button = { ...thumb, pointerId: 2, clientX: 50, clientY: 560 };
       c.call(button, slot);
@@ -100,11 +102,41 @@ for (const marks of [false, true])
       send(surface, "pointerup", button);
     });
 
+for (const marks of [false, true])
+  for (const slot of [0, null])
+    test(`thumb: going quickly to ${slot === null ? "the eye" : "a rite"} orders nothing else, ${marks ? "with three marks" : "without marks"}`, () => {
+      const { c, w, run, thumb } = oneThumb(marks);
+      if (slot === null) Object.assign(w, { grip: 70, depth: 4, tired: 0 });
+      const fired = w.arm.count;
+      send(surface, "pointerup", thumb);
+      const events = run(16);
+      assert.deepEqual([w.mode, w.flow], ["fight", 1], "time has not moved");
+      const button = { ...thumb, pointerId: 2, clientX: 50 };
+      c.call(button, slot);
+      events.push(...run(2));
+      assert.ok(w.arm.count > fired, "the needles never stop");
+      events.push(...run(40));
+      assert.ok(events.includes(slot === null ? "dark" : "rite"));
+      assert.deepEqual([...blows(events), ...events.filter((e) => e === "hold")], []);
+      send(surface, "pointerup", button);
+    });
+
+test("thumb: put back on the sky before time stops, it strikes with three marks and pierces without", () => {
+  for (const marks of [false, true]) {
+    const { run, thumb } = oneThumb(marks);
+    send(surface, "pointerup", thumb);
+    run(6);
+    send(surface, "pointerdown", { ...thumb, pointerId: 2 });
+    assert.deepEqual(blows(run(20)), [marks ? "release" : "pierce"]);
+    send(surface, "pointerup", { ...thumb, pointerId: 2 });
+  }
+});
+
 test("thumb: a short touch still mixes the rite with the strike, for one hand or two", () => {
   for (const both of [false, true]) {
     const { c, w, run, thumb } = oneThumb(true);
     send(surface, "pointerup", thumb);
-    run(20);
+    run(30);
     const button = { ...thumb, pointerId: 2, clientX: 50 };
     c.call(button, 0);
     run(4);

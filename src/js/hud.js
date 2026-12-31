@@ -129,6 +129,8 @@ export function createHud(controls, save, lens) {
             ),
           );
       el.rites.replaceChildren(...slots);
+      // The eye sits above the rites, however many there are.
+      el.hud.style.setProperty("--rites", slots.length);
       for (const k of Object.keys(shown)) delete shown[k];
       el.hud.hidden = false;
       el.dark.hidden = !!w.drill;

@@ -30,14 +30,23 @@ const BLOWS = [
   ["7 marques", "L'éclipse efface le ciel : chaque tir trouve sa cible."],
 ];
 
+/** Where the rites and the eye stand on a touch screen, and who each side is for. */
+const SIDES = {
+  left: ["À gauche", "Tu pilotes du pouce droit, le gauche lance tes pouvoirs."],
+  right: ["À droite", "Tu pilotes du pouce gauche, ou tu joues d'une seule main, la droite."],
+};
+
 /** Words for the speed of the text, from the slowest to the immediate one. */
 const PACES = ["Lente", "Posée", "Normale", "Rapide", "Immédiate"];
 
 /**
- * Gives the page the size of text chosen by the player.
- * @param {{ text: number }} settings
+ * Gives the page the size of text and the side of the buttons chosen by the player.
+ * @param {{ text: number, side: string }} settings
  */
-export const dressed = ({ text }) => $("html").style.setProperty("--text", text);
+export const dressed = ({ text, side }) => {
+  $("html").style.setProperty("--text", text);
+  $("html").dataset.side = side;
+};
 
 /**
  * Creates the dialogs.
@@ -332,6 +341,25 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
         h("p", { text: "Plus la sensibilité est haute, plus le vaisseau va loin pour le même geste." }),
         Object.entries({ touch: "Au pouce", mouse: "À la souris", keys: "Au clavier" }).map(([k, name]) =>
           range(name, s.reach[k], [TOUCHY.low, TOUCHY.high, TOUCHY.step], (v) => (s.reach[k] = v), share),
+        ),
+        h(
+          "fieldset.levels",
+          {},
+          h("legend", { text: "Rites et oeil, sur un écran tactile" }),
+          Object.entries(SIDES).map(([k, [name, text]]) =>
+            h(
+              "label",
+              {},
+              h("input", {
+                type: "radio",
+                name: "side",
+                value: k,
+                checked: s.side === k,
+                onchange: () => ((s.side = k), dressed(s), keep()),
+              }),
+              h("span", {}, strong(name), h("small", { text })),
+            ),
+          ),
         ),
         !later() && button("Refaire le premier vol", () => lesson(), { class: "raise" }),
         h(

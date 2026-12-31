@@ -27,6 +27,12 @@ export const PACE = { short: 4.5, long: 14, rise: 0.32 };
  */
 export const REST = { wait: 0.25, slide: 10 };
 
+/**
+ * Seconds during which a thumb that lifts still flies and fires. Raising it is an order, and going to a button is not:
+ * this is the time to get there. Put back on the sky sooner, it strikes or pierces at once, as if it had waited.
+ */
+export const GRACE = 0.3;
+
 /** Keys of the two rites. */
 const RITE_KEYS = { Digit1: 0, Numpad1: 0, KeyE: 0, Digit2: 1, Numpad2: 1, KeyR: 1 };
 
@@ -79,6 +85,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
   let trail = [];
   /** The thumb that flies was put on a button: which rite (null for the eye), since when, how far it slid. */
   let rest = null;
+  /** Seconds left before a raised thumb is an order, and whether it came back to the sky before that. */
+  let [late, quick] = [0, false];
   /** Buttons of the mouse that are down: the second one pressed only says so in a movement. */
   let buttons = 0;
   /** Seconds since the arrows have been held. */
@@ -108,12 +116,13 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     if (finger !== null && !c.lent) return;
     // The first touch of a fight only takes the controls. Neither does a thumb strike when another one was flying.
     c.press = c.ready && (finger === null || !!rest);
+    quick = c.press && late > 0;
     take(e);
   });
   /** The thumb that flies from now on. */
   const take = (e, lent = false) => {
     Object.assign(c, { mode: "touch", down: true, ready: true, lent });
-    [finger, trail, rest] = [e.pointerId, [e.clientX, e.clientY], null];
+    [finger, trail, rest, late] = [e.pointerId, [e.clientX, e.clientY], null, 0];
     surface.setPointerCapture(e.pointerId);
   };
   /**
@@ -150,7 +159,7 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
   const lift = (e) => {
     if (e.pointerType === "mouse") return click(e);
     if (e.pointerId !== finger) return;
-    [finger, rest] = [null, null];
+    [finger, rest, late] = [null, null, GRACE];
     Object.assign(c, { down: false, lent: false });
   };
   surface.addEventListener("pointerup", lift);
@@ -188,7 +197,7 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
 
   /** Forgets what was in progress, when a fight starts or resumes. */
   c.reset = () => {
-    rest = null;
+    [rest, late, quick] = [null, 0, false];
     Object.assign(c, { press: false, pierce: false, rite: null, dark: false, drag: [0, 0], ready: c.mode !== "touch" || c.down });
   };
 
@@ -220,7 +229,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
     // During a breakthrough, the hand moves the place where the ship comes back.
     const [x, y] = w.me.leap?.home ?? [w.me.x, w.me.y];
     if (c.mode === "touch") {
-      input.hold = c.down;
+      late = Math.max(0, late - STEP / c.flow);
+      input.hold = !quick && (c.down || late > 0);
       [input.dx, input.dy] = c.drag;
     } else if (c.mode === "mouse") {
       input.hold = !c.down;
@@ -237,6 +247,8 @@ export function createControls(surface, lens, reach = { touch: 1, mouse: 1, keys
       [input.dx, input.dy] = way.map((v) => v * speed * STEP);
     }
     c.drag = [0, 0];
+    // Time stops first, when there are marks for it: the gesture is read at the next step.
+    if (quick) return ((quick = false), input);
     // A gesture made a little too early waits for the circle to exist. During a strike it is forgotten.
     if (w.mode === "held" ? w.held.t > 0.1 : true) [input.press, c.press] = [c.press && w.mode !== "strike", false];
     return input;

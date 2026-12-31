@@ -113,6 +113,8 @@ export const newSave = () => ({
     flow: 1,
     /** Sensitivity for each way to play. */
     reach: { touch: 1, mouse: 1, keys: 1 },
+    /** Touch screen: side of the rites and of the eye. */
+    side: "left",
     warned: false,
     home: true,
     level: "fair",
@@ -299,6 +301,7 @@ export function repair(from) {
   if (Number.isFinite(settings.flow)) s.settings.flow = clamp(settings.flow, FLOW.low, FLOW.high);
   for (const k of Object.keys(s.settings.reach))
     if (Number.isFinite(settings.reach?.[k])) s.settings.reach[k] = clamp(settings.reach[k], TOUCHY.low, TOUCHY.high);
+  if (settings.side === "right") s.settings.side = "right";
   if (Object.hasOwn(STYLES, settings.band ?? "")) s.settings.band = settings.band;
   if (Object.hasOwn(LEVELS, settings.level ?? "")) s.settings.level = settings.level;
   for (const [k, f] of Object.entries(FINE))

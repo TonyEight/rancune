@@ -2,14 +2,16 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
-## 31/12/2026 - Version 4.6.4, un seul pouce
+## 31/12/2026 - Version 4.6.4, les pouvoirs sous l'autre pouce
 
 ### Évolutions
 
-- **Un seul pouce suffit pour tes pouvoirs.** Touche un rite ou l'oeil et garde le pouce dessus : le pouvoir part, et tu pilotes depuis le bouton. Avant, reposer le pouce frappait ou perçait sans que tu l'aies voulu.
-- **Le temps figé ne t'oblige plus à frapper.** Garde le pouce sur un rite : le temps repart, tes marques restent. Tape-le et relève le pouce : il se mêle à ta frappe, comme avant.
-- **Des boutons plus faciles à toucher.** Un pouce posé juste à côté d'un rite ou de l'oeil compte pour le bouton.
-- Le jeu à deux pouces, la souris et le clavier ne changent pas. Une phrase rappelle le geste les trois premières fois que le temps se fige.
+- **Tes pouvoirs sous l'autre pouce** : sur un écran tactile, les deux rites et l'oeil forment une colonne à gauche. Un pouce pilote et tire, l'autre a tout à portée. Les réglages la passent à droite.
+- **Lever le pouce attend un court instant** : pendant trois dixièmes de seconde, le vaisseau tire encore. Le temps de toucher un pouvoir, sans rien figer.
+- **Un pouvoir te rend les commandes** : garde le pouce dessus et tu pilotes depuis le bouton, sans frappe ni percée. Si le temps était figé, il repart et tes marques restent.
+- Une petite tape sur un rite pendant le temps figé le mêle toujours à ta frappe.
+- Un pouce posé juste à côté d'un rite ou de l'oeil compte pour le bouton.
+- La souris et le clavier ne changent pas.
 
 ## 31/12/2026 - Version 4.6.3, les intérêts de la rancune
 

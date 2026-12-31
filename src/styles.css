@@ -2118,6 +2118,48 @@ output {
   text-align: left;
 }
 
+/* On a touch screen, the three powers stand in one column: one thumb flies, the other has them all. */
+@media (pointer: coarse) {
+  #rites {
+    inset: auto auto 22% 14px;
+    flex-direction: column-reverse;
+    gap: 16px;
+  }
+  #dark {
+    right: auto;
+    left: 14px;
+    bottom: calc(22% + var(--rites, 0) * 82px);
+  }
+  #combo {
+    left: auto;
+    right: 32px;
+    top: 38%;
+    text-align: right;
+  }
+  [data-side="right"] #rites,
+  [data-side="right"] #dark {
+    left: auto;
+    right: 14px;
+  }
+  /* The gauge of the hold and the count of the chain leave the side of the thumb. */
+  [data-side="right"] #grip {
+    right: auto;
+    left: 8px;
+  }
+  [data-side="right"] #grip::after {
+    right: auto;
+    left: 12px;
+  }
+  [data-side="right"] #combo {
+    right: auto;
+    left: 32px;
+    text-align: left;
+  }
+  [data-side="right"] #boons {
+    left: 32px;
+  }
+}
+
 /* With a mouse or a keyboard no thumb hides the bottom of the screen, and a wide one has room beside the field. */
 @media (pointer: fine) {
   #rites {

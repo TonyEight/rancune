@@ -115,6 +115,7 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
     "the new gestures will be told",
   );
   assert.equal(s.settings.buzz, true);
+  assert.equal(s.settings.side, "left");
   assert.deepEqual([s.settings.level, s.settings.calm, s.ashes, s.best.kills], ["tale", true, 120, 300]);
 });
 

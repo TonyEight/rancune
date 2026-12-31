@@ -327,7 +327,7 @@ const journeys = {
     }
   },
 
-  async "one thumb calls rites and the eye, and flies on without a strike nor a breakthrough"() {
+  async "powers under the other thumb, or the same one, without a strike nor a breakthrough"() {
     const page = await open({
       // Ordinary needles, so that marked enemies live long enough to freeze time.
       save: saved((s) => {
@@ -343,48 +343,90 @@ const journeys = {
     await click(page, "Y aller");
     if (await page.locator(".skip").count()) await page.locator(".skip").click();
     const rites = page.locator("#rites button");
+    const eye = page.locator("#dark");
     await rites.nth(1).waitFor();
-    // One finger on the glass at any time, never two.
+
+    // One column, on the side chosen in the settings, and nothing on top of anything.
+    const column = async () => {
+      const boxes = [];
+      for (const b of [rites.nth(0), rites.nth(1), eye]) boxes.push(await b.boundingBox());
+      assert.equal(new Set(boxes.map((b) => Math.round(b.x))).size, 1, "the three powers stand in one column");
+      for (let i = 1; i < 3; i++) assert.ok(boxes[i].y + boxes[i].height <= boxes[i - 1].y, "one above the other");
+      return boxes[0].x < 195 ? "left" : "right";
+    };
+    assert.equal(await column(), "left");
+    // The pause only answers once the ship has arrived.
+    for (let i = 0; i < 40 && !(await page.locator("#screen.paused").count()); i++) {
+      await page
+        .locator("#pause")
+        .click({ timeout: 1000 })
+        .catch(() => {});
+      await page.waitForTimeout(250);
+    }
+    await click(page, "Réglages");
+    await page.getByRole("radio", { name: /^À droite/ }).check({ force: true });
+    await click(page, "Fermer");
+    await click(page, "Reprendre");
+    assert.equal(await column(), "right");
+
     const glass = await page.context().newCDPSession(page);
-    const touch = (type, x, y) =>
-      glass.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    const touch = (type, ...touchPoints) => glass.send("Input.dispatchTouchEvent", { type, touchPoints });
     const sweep = async (from) => {
-      for (let i = 0; i <= 24; i++) {
-        await touch("touchMove", from + (195 - from) * Math.min(1, i / 6) + 90 * Math.sin(i / 2) * Math.min(1, i / 6), 600);
-        await page.waitForTimeout(90);
+      for (let i = 0; i <= 40; i++) {
+        const near = Math.min(1, i / 25);
+        await touch("touchMove", { x: from + (195 - from) * near + 30 * Math.sin(i / 4) * near, y: 600, id: 1 });
+        await page.waitForTimeout(60);
       }
     };
-    await touch("touchStart", 195, 600);
-    const met = { frozen: 0, flowing: 0, eye: 0 };
+    const held = () => page.locator("#rites button.held").count();
+    // Only a finger that lands on the sky can strike or pierce: the first touch takes the ship, and must stay alone.
+    await page.evaluate(() => {
+      window.landed = 0;
+      addEventListener("pointerdown", (e) => (window.landed += e.target.localName === "canvas"), true);
+    });
+    await touch("touchStart", { x: 195, y: 600, id: 1 });
+    const met = { quick: 0, frozen: 0, both: 0, eye: 0 };
     for (let i = 0; i < 12 && !(await page.locator("#screen.result").count()); i++) {
       await sweep(195);
-      await touch("touchEnd");
-      await page.waitForTimeout(200);
-      const frozen = await page.locator("#rites button.held").count();
-      const eye = page.locator("#dark");
       // The eye may close, or the fight end, while the finger is on its way.
-      const lid = i % 3 === 2 && (await eye.isEnabled()) && (await eye.boundingBox());
+      const lid = i % 4 === 3 && (await eye.isEnabled()) && (await eye.boundingBox());
       const box = lid || (await rites.nth(i % 2).boundingBox());
       if (!box) break;
-      const { x, y, width, height } = box;
-      await touch("touchStart", x + width / 2, y + height / 2);
-      await page.waitForTimeout(700);
-      assert.equal(await page.locator("#rites button.held").count(), 0, "time flows again under the thumb");
-      met[frozen ? "frozen" : "flowing"]++;
+      const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       if (lid) met.eye++;
-      await sweep(x + width / 2);
+      if (i % 3 === 1) {
+        // The other thumb: the first one never leaves the glass.
+        met.both++;
+        const last = { x: 195 + 30 * Math.sin(10), y: 600, id: 1 };
+        await touch("touchStart", last, { ...at, id: 2 });
+        await page.waitForTimeout(120);
+        // The browser lifts the finger that is named.
+        await touch("touchEnd", { ...at, id: 2 });
+        assert.equal(await held(), 0);
+        continue;
+      }
+      await touch("touchEnd");
+      // The same thumb: quickly, or so late that time has stopped.
+      if (i % 3 === 2) await page.waitForTimeout(600);
+      if (await held()) met.frozen++;
+      else if (i % 3 === 0) met.quick++;
+      await touch("touchStart", { ...at, id: 1 });
+      await page.waitForTimeout(700);
+      assert.equal(await held(), 0, "time flows again under the thumb");
+      await sweep(at.x);
     }
-    // A page put aside writes the gestures made so far.
-    await page.evaluate(() => {
+    const landed = await page.evaluate(() => {
+      // A page put aside writes the gestures made so far.
       Object.defineProperty(document, "hidden", { value: true });
       document.dispatchEvent(new Event("visibilitychange"));
+      return window.landed;
     });
     await page.waitForTimeout(500);
-    const { learned } = await kept(page);
-    assert.ok(met.frozen && met.flowing && met.eye, JSON.stringify(met));
+    const { learned, settings } = await kept(page);
+    assert.equal(settings.side, "right");
+    assert.ok(met.quick && met.both && met.eye, JSON.stringify(met));
     assert.ok(learned.rite > 1 && learned.dark, "the powers went off");
-    // A ship that flies into the circle breaks through by itself: that one is wanted.
-    assert.deepEqual([learned.strike, learned.pierce - learned.charge], [0, 0]);
+    assert.deepEqual([learned.strike, landed], [0, 1], JSON.stringify(met));
   },
 
   async "a place: fight, question, consequence, hour gone, then back later"() {
