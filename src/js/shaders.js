@@ -503,9 +503,15 @@ void main(){
   else if(kind==8){
     /* A spoil: its drawing in its colour, on a disc of ink. */
     if(uDay>.5)c=vLook.z<1.5?PALE:vLook.z<2.5?BONE:c;
-    vec2 q=clamp(vP*.72,-.5,.5)+.5;vec2 cell=vec2(mod(t+.5,5.)-.5,floor((t+.5)/5.));
+    /* Its family is a shape: a point that strikes, a shield, a drop that helps. */
+    float low=0.,big=.72;if(vSeed>.5){vec2 p=vec2(abs(vP.x),vP.y);big=1.02;
+      if(vSeed<1.5){low=.24;r=max(-p.y/.72,p.x*1.825+p.y*1.02);}
+      else if(vSeed<2.5){low=-.08;r=max(p.x/.86,max(p.y/.84,p.x*.62-p.y));}
+      else{low=.26;float s=(p.y+.26)*.821-p.x*.571;r=(s>0.?p.x*.821+(p.y+.26)*.571:length(p+vec2(0.,.26)))/.72;}
+      w=fwidth(r)*1.2;}
+    vec2 q=clamp((vP+vec2(0.,low))*big,-.5,.5)+.5;vec2 cell=vec2(mod(t+.5,5.)-.5,floor((t+.5)/5.));
     float g=texture(uGlyphs,(cell+vec2(q.x,1.-q.y))/vec2(5.,4.)).a;
-    a=smoothstep(1.,1.-w,r);c=mix(INK,c,max(smoothstep(.35,.65,g),smoothstep(.09+w,.09,abs(r-.87))));}
+    a=smoothstep(1.,1.-w,r);c=mix(INK,c,max(smoothstep(.35,.65,g),smoothstep((vSeed>.5?.11:.09)+w,vSeed>.5?.11:.09,abs(r-.87))));}
   a*=vLook.w;color=vec4(c*a,a);
 }`,
 };

@@ -12,6 +12,7 @@ import { isGreen } from "./save.js";
 import { SKIES } from "./skies.js";
 import { SPOILS } from "./spoils.js";
 import { WHISPERS } from "./story.js";
+import { DAYLIGHT } from "./survival.js";
 import { blowOf } from "./world.js";
 
 /** Names shouted by the staging. */
@@ -279,7 +280,14 @@ export function createHud(controls, save, lens) {
       for (const e of w.events) {
         if (e.type === "learned" && coach.right(e.name)) hud.cry("right", coach.right(e.name));
         if (e.type === "hurt" && e.lives > 0 && !w.drill) hud.whisper(e.lives === 1 ? "last" : "hurt", e.lives === 1 ? 1 : 0.6);
-        if (e.type === "seized") ((quiet = 0), hud.whisper("seized"));
+        if (e.type === "seized") {
+          quiet = 0;
+          hud.whisper("seized");
+          if (e.reins && save.learned.reins < 3) (save.learned.reins++, ([advice, adviceEnd] = ["reins", now + 5000]));
+        }
+        if (e.type === "graze" && e.n === 1 && save.learned.graze < 2 && now > adviceEnd)
+          (save.learned.graze++, ([advice, adviceEnd] = ["graze", now + 4500]));
+        if (e.type === "ways" && save.learned.ways < 2) (save.learned.ways++, ([advice, adviceEnd] = ["ways", now + 5000]));
         if (e.type === "freed") ((quiet = 0), hud.whisper("freed"));
         if (e.type === "release" && e.perfect) hud.whisper("syzygy", 0.35);
         if (e.type === "blow" && e.blow !== "blade") hud.whisper(e.blow, 0.45);
@@ -420,7 +428,13 @@ export function createHud(controls, save, lens) {
       });
 
       if (w.due) {
-        put("points", w.survival.points + w.due.points, (v) => (el.due.children[0].textContent = `${spaced(v)} points`));
+        const { points, purse, dawn } = w.survival;
+        // After the dawn, what is not kept yet is written apart.
+        put(
+          "points",
+          dawn ? `${spaced(purse + w.due.points * DAYLIGHT)} à encaisser` : `${spaced(points + w.due.points)} points`,
+          (v) => (el.due.children[0].textContent = v),
+        );
         put("times", times(w), (v) => {
           el.due.children[1].textContent = `×${v}`;
           el.due.dataset.times = v;

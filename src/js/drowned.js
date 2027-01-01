@@ -6,11 +6,14 @@
 import { GLYPHS } from "./glyphs.js";
 import { clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
 import { FX, HUE, SIGN } from "./render.js";
-import { SPOILS } from "./spoils.js";
+import { FAMILIES, rivals, SPOILS } from "./spoils.js";
 import { guarded } from "./world.js";
 
 /** Place of each spoil in the texture of the drawings. */
 const INDEX = Object.fromEntries(Object.keys(GLYPHS).map((k, i) => [k, i]));
+
+/** Number of the shape of each family, for the program of the signs. */
+const SHAPES = Object.fromEntries(Object.keys(FAMILIES).map((k, i) => [k, i + 1]));
 
 /** Vertebrae of an eel, then the distance between two. */
 const SPINE = { count: 8, gap: 0.42 };
@@ -241,16 +244,17 @@ export function createDrowned(d, stage, aura) {
     draw(w, me) {
       for (const [id] of spines) if (!w.foes.some((f) => f.id === id)) spines.delete(id);
       for (const s of w.spoils) {
-        const { hue: name, life = 14, against } = SPOILS[s.kind];
+        const { hue: name, life = 14, family } = SPOILS[s.kind];
         const [hue, left] = [HUE[name], 1 - s.t / life];
         const blink = left < 0.3 && Math.floor(d.time * 9) % 2 ? 0.45 : 1;
         const r = 0.51 * easeOut(clamp(s.t * 4)) * (1 + 0.05 * Math.sin(s.t * 6));
         stage.fx.add(s.x, s.y, -0.3, r * 2.4, r * 2.4, 0, 0, FX.glow, 0, hue, 0.8 * blink, 0);
-        sign(s.x, s.y, 0.4, r, SIGN.glyph, INDEX[s.kind], hue, blink);
+        // Its shape comes first: what it does, then which one it is.
+        sign(s.x, s.y, 0.4, r * 1.3, SIGN.glyph, INDEX[s.kind], hue, blink, SHAPES[family]);
         // A short life shows its time, a stronger one wears two rings, and one that would end an effect is broken.
-        if (life < 14) sign(s.x, s.y, 0.4, r * (s.strong ? 1.6 : 1.3), SIGN.arc, left, hue, 1, -0.03);
-        if (s.strong) for (const k of [1.18, 1.36]) sign(s.x, s.y, 0.4, r * k, SIGN.ring, 0, HUE.bone, 0.9 * blink, 0.02);
-        if (w.boons[against] > 0)
+        if (life < 14) sign(s.x, s.y, 0.4, r * (s.strong ? 1.95 : 1.6), SIGN.arc, left, hue, 1, -0.03);
+        if (s.strong) for (const k of [1.5, 1.72]) sign(s.x, s.y, 0.4, r * k, SIGN.ring, 0, HUE.bone, 0.9 * blink, 0.02);
+        if (rivals(w, s.kind).length)
           for (const a of [0, 1, 2, 3])
             stage.signs.add(s.x + Math.cos(a * 1.571 + 0.785) * r * 1.5, s.y + Math.sin(a * 1.571 + 0.785) * r * 1.5, 0.4, r * 0.34, 0.05, a * 1.571 + 0.785, 0, SIGN.line, 1, HUE.bone, 1, 0.3); // prettier-ignore
       }
@@ -261,7 +265,7 @@ export function createDrowned(d, stage, aura) {
         works[k]?.(w, share, me.x, me.y);
         // Each effect turns around the ship as a small drawing, until it goes out.
         const a = d.time * 1.1 + (i++ * TAU) / 3;
-        sign(me.x + Math.cos(a) * 0.95, me.y + Math.sin(a) * 0.8, 0.4, 0.22, SIGN.glyph, INDEX[k], HUE[SPOILS[k].hue], share > 0.2 ? 1 : 0.4 + 0.6 * smooth(-1, 1, Math.sin(d.time * 20))); // prettier-ignore
+        sign(me.x + Math.cos(a) * 0.95, me.y + Math.sin(a) * 0.8, 0.4, 0.29, SIGN.glyph, INDEX[k], HUE[SPOILS[k].hue], share > 0.2 ? 1 : 0.4 + 0.6 * smooth(-1, 1, Math.sin(d.time * 20)), SHAPES[SPOILS[k].family]); // prettier-ignore
       }
     },
   };

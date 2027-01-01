@@ -3,7 +3,7 @@ import { airOfHour, airOfPlace, STAR_AIR, swatch } from "./airs.js";
 import { FORMS } from "./arms.js";
 import { OATHS } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
-import { answers } from "./cards.js";
+import { answers, drawing } from "./cards.js";
 import { slashes } from "./cuts.js";
 import { h } from "./dom.js";
 import { asks, hoursOf, LIFE_COST, mend, placesOf, waysOut } from "./fate.js";
@@ -11,6 +11,9 @@ import { rising, VEILED, YESTERDAY } from "./links.js";
 import { nightAt } from "./nights.js";
 import { icon, ICONS } from "./panels.js";
 import { RITES } from "./rites.js";
+import { LEFT, SPOILS } from "./spoils.js";
+import { waiting } from "./survival.js";
+import { BODIES } from "./causes.js";
 import { STARS_SAY, VERDICTS, VOICES } from "./story.js";
 
 /** Names of the nights. The sixth is not one, the last has already happened. */
@@ -67,6 +70,19 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
     line.setAttribute("vector-effect", "non-scaling-stroke");
     svg.append(line);
     return svg;
+  };
+
+  /** Enemies already met that wait in a place, each with what it leaves: enough to choose the rites, never a surprise spoilt. */
+  const foes = (id) => {
+    const { known, fresh } = waiting(save, id);
+    if (!known.length) return false;
+    return h(
+      "p.waiting",
+      {},
+      "T'y attendent : ",
+      known.map((k) => h("span", { "data-hue": SPOILS[LEFT[k]].hue }, drawing(LEFT[k]), BODIES[k].replace(/^(un|une|des) /, ""))),
+      fresh > 0 && h("span", { text: fresh > 1 ? `${fresh} inconnus` : "1 inconnu" }),
+    );
   };
 
   const map = {
@@ -194,6 +210,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
                     .filter(Boolean)
                     .join(" - "),
                 }),
+                place?.fight && foes(place.id),
               ),
               main(place ? "Y aller" : night.day ? "Aller vers le soleil" : "Appeler l'étoile", leave(place ? place.id : null), {
                 cue: !place || place.fight ? "launch" : "seal",
@@ -441,10 +458,10 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
     gains: (got) =>
       new Promise((done) => {
         const words = {
-          rite: ({ id, rank, known }) => [
+          rite: ({ id, slot, rank, known }) => [
             RITES[id].name,
-            known ? `Rite déjà connu : il passe au rang ${rank}.` : answers("rite", id),
-            known ? "Rite élevé" : "Rite",
+            known ? `Rite déjà connu : ton ${slot ? "second" : "premier"} emplacement passe au rang ${rank}.` : answers("rite", id),
+            known ? "Emplacement élevé" : "Rite",
             RITES[id].hue,
           ],
           voice: ({ id }) => [...VOICES[id], "Un nom", "bone"],

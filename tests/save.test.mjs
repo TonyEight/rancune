@@ -60,7 +60,8 @@ test("a damaged or forged save becomes a valid one", () => {
     assert.ok(s.settings.fine.speed >= 0.6 && s.settings.fine.lives <= 5);
     assert.ok(s.hero.qualities.power <= 10);
     assert.ok(s.hero.set.every((k) => s.hero.owned.includes(k) && SHARDS[k]));
-    assert.ok(Object.entries(s.hero.rites).every(([k, v]) => k === "swarm" && v === 3));
+    assert.ok(Object.entries(s.hero.rites).every(([k, v]) => k === "swarm" && v === 1));
+    assert.ok(s.hero.slots.every((v) => v >= 1 && v <= 3));
     assert.equal(s.hero.worn[1], null);
     assert.ok(Object.keys(s.hero.pacts).every((k) => k === "mira"));
   }
@@ -110,6 +111,9 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
       arena: 0,
       times: 0,
       rest: 0,
+      graze: 0,
+      reins: 0,
+      ways: 0,
       dark: 0,
     },
     "the new gestures will be told",
@@ -151,10 +155,16 @@ test("a lost fight keeps half of the experience and no hour", () => {
   assert.ok(s.hero.level > 1 && s.grip === 10);
 });
 
+test("the ranks of the rites become those of the two places, the highest ones first", () => {
+  const s = repair({ shape: 6, started: true, night: 3, hero: { rites: { swarm: 1, crown: 3, web: 2 }, worn: ["swarm", null] } });
+  assert.deepEqual([s.hero.slots, s.hero.rites], [[3, 2], { swarm: 1, web: 1, crown: 1 }]);
+});
+
 test("a code carries the whole game, and a mistake is seen", () => {
   const s = newSave();
   Object.assign(s, { started: true, night: 4, hours: 1, step: "map", flags: ["confessed", "awa"], voices: ["awa"] });
-  s.hero.rites.swarm = 2;
+  s.hero.rites.swarm = 1;
+  s.hero.slots = [3, 2];
   const code = toCode(s);
   assert.deepEqual(fromCode(`  ${code.slice(0, 40)}\n${code.slice(40)} `), s);
   assert.equal(fromCode(code.slice(0, -1)), null);

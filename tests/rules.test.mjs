@@ -2,7 +2,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildOf } from "../src/js/build.js";
-import { blowOf, constellation, ECLIPSE, inZone, newWorld, orb, prey, reach, RING, SEIZED, spawn, step, wound } from "../src/js/world.js";
+import {
+  blowOf,
+  constellation,
+  ECLIPSE,
+  inZone,
+  KEEN,
+  newWorld,
+  orb,
+  prey,
+  reach,
+  RING,
+  SEIZED,
+  spawn,
+  step,
+  windowOf,
+  wound,
+} from "../src/js/world.js";
 import { counter, OPEN, ready, windup } from "../src/js/counter.js";
 import { STARS } from "../src/js/stars.js";
 import { TIERS } from "../src/js/boosts.js";
@@ -264,7 +280,47 @@ test("at a hundred, the beast takes over, then costs one life but never the last
     assert.ok(seen.some((e) => e.type === "freed"));
     assert.equal(w.me.lives, Math.max(1, lives - 1));
     assert.ok(w.grip < 40);
+    if (lives === 1) assert.ok(w.charge < 20, "the last life is paid with the reserve");
   }
+});
+
+test("held in the circle, the beast takes no life, once in a fight", () => {
+  const w = quiet({ lives: 3 });
+  dummy(w, 3, 5);
+  const fly = () => {
+    w.grip = 99.99;
+    const said = [];
+    for (let n = 0; n < (SEIZED + 1) * 60; n++) {
+      const { reins } = w;
+      const to = (a, b) => Math.max(-0.15, Math.min(0.15, a - b));
+      step(w, { dx: reins ? to(reins.x, w.me.x) : 0, dy: reins ? to(reins.y, w.me.y) : 0, hold: true });
+      said.push(...w.events.map((e) => e.type));
+      w.events.length = 0;
+    }
+    return said;
+  };
+  w.charge = 100;
+  const first = fly();
+  assert.ok(first.includes("reined") && !first.includes("freed") && !first.includes("claw"));
+  assert.equal(w.me.lives, 3);
+  assert.ok(fly().includes("freed"));
+  assert.equal(w.me.lives, 2);
+});
+
+test("on a full reserve, grazed shots widen the next right moment, then are forgotten", () => {
+  const w = quiet();
+  const near = () => orb(w, w.me.x + 0.5, w.me.y, 0, 0.01);
+  w.charge = 50;
+  near();
+  run(w, 0.05);
+  assert.equal(w.keen.n, 0, "the reserve comes first");
+  w.charge = 100;
+  for (let i = 0; i < 6; i++) (near(), run(w, 0.05), (w.charge = 100));
+  assert.equal(w.keen.n, KEEN.most);
+  assert.ok(Math.abs(windowOf(w) / w.build.window - 1.4) < 1e-9);
+  w.orbs.length = 0;
+  run(w, KEEN.last + 0.1);
+  assert.equal(w.keen.n, 0);
 });
 
 test("a closed eyelid stops shots, not blows", () => {

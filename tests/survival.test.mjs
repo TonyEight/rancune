@@ -182,3 +182,38 @@ test("the notebook keeps the last ten attempts, with what ended them, and mends 
   const [mended] = again([{ ...last, day: "<b>", perks: { magic: 3 }, deepest: 9, by: 4 }, { pilot: "nobody", wave: 3 }, null]);
   assert.deepEqual([mended.day, mended.perks, mended.deepest, mended.by], [null, {}, 4, null]);
 });
+
+test("the star of the twenty-fifth wave brings the day, and what comes after is only kept when a star falls", () => {
+  const s = lived();
+  const run = S.newRun(3, "fair", S.kitOf(s));
+  const hold = (wave, points) => {
+    run.wave = wave;
+    const w = S.worldOf(run, s);
+    w.due.points = points;
+    S.pass(run, w);
+  };
+  hold(24, 100);
+  assert.ok(!run.rising);
+  hold(25, 100);
+  assert.ok(run.rising);
+  const home = structuredClone(run);
+  S.finishRun(s, home, null);
+  assert.deepEqual([s.survival.dawns, s.survival.log[0].dawn], [1, true]);
+  S.stay(run);
+  const kept = run.points;
+  hold(26, 100);
+  assert.deepEqual([run.points, run.purse], [kept, 2 * 500]);
+  const lost = structuredClone(run);
+  S.finishRun(s, lost, null);
+  assert.equal(s.survival.log[0].points, kept, "what was not banked stays up there");
+  hold(30, 0);
+  assert.deepEqual([run.points, run.purse], [kept + 2 * 900, 0]);
+  assert.deepEqual(S.mendRun({ ...run, purse: 7 }, { rites: [], shards: [] }).purse, 7);
+});
+
+test("the map only names the enemies already met", () => {
+  const s = lived();
+  const { known, fresh } = S.waiting(s, "cranes");
+  assert.ok(known.every((k) => S.met(s).kinds.includes(k)));
+  assert.equal(known.length + fresh, 3);
+});

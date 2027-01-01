@@ -93,19 +93,23 @@ export function placesOf(save) {
 }
 
 /**
- * Gives a rite, or raises its rank when it is already known. Returns what happened.
+ * Gives a rite, or raises the weaker of the two places when it is already known. Returns what happened.
  * @param {object} save
  * @param {string} id
  */
 export function learn(save, id) {
   const { hero } = save;
-  const had = hero.rites[id] ?? 0;
-  hero.rites[id] = Math.min(RANK_MAX, had + 1);
-  if (!had) {
+  const had = !!hero.rites[id];
+  hero.rites[id] = 1;
+  let slot = null;
+  if (had) {
+    slot = hero.slots[1] < hero.slots[0] ? 1 : 0;
+    hero.slots[slot] = Math.min(RANK_MAX, hero.slots[slot] + 1);
+  } else {
     const free = [0, 1].find((i) => !hero.worn[i]);
     if (free !== undefined) hero.worn[free] = id;
   }
-  return { kind: "rite", id, rank: hero.rites[id], known: had > 0 };
+  return { kind: "rite", id, slot, rank: had ? hero.slots[slot] : 1, known: had };
 }
 
 /**
@@ -189,16 +193,16 @@ export function leavePlace(save, id, answer = -1) {
 }
 
 /**
- * Raises a rite by one rank, for ashes. Returns false when it cannot be paid.
+ * Raises one of the two places where a rite is worn, for ashes. Returns false when it cannot be paid.
  * @param {object} save
- * @param {string} id
+ * @param {number} slot
  */
-export function raise(save, id) {
-  const rank = save.hero.rites[id];
+export function raise(save, slot) {
+  const rank = save.hero.slots[slot];
   const cost = rankCost(rank);
   if (!rank || rank >= RANK_MAX || save.ashes < cost) return false;
   save.ashes -= cost;
-  save.hero.rites[id]++;
+  save.hero.slots[slot]++;
   return true;
 }
 

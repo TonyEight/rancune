@@ -14,7 +14,8 @@ import { away, mark, orbless, say, wound } from "./world.js";
 export const RANK_MAX = 3;
 
 /**
- * Ashes needed to reach the next rank.
+ * Ashes needed to raise one of the two places where a rite is worn. The rank belongs to the place: another rite takes
+ * it as it is, so that changing is never punished.
  * @param {number} rank
  */
 export const rankCost = (rank) => [0, 40, 90][rank] ?? Infinity;
@@ -76,7 +77,7 @@ export const RITES = {
     name: "Paume",
     cost: 30,
     hue: "red",
-    text: "Une main ouverte arrête les tirs et les renvoie.",
+    text: "Une main ouverte arrête les tirs et les renvoie. Chaque tir renvoyé marque, puis la main gifle le ciel.",
     from: "Bételgeuse, apaisée",
     star: true,
   },
@@ -90,9 +91,9 @@ export const RITES = {
   },
   slough: {
     name: "Mue",
-    cost: 30,
+    cost: 38,
     hue: "jade",
-    text: "Tu laisses ta peau derrière toi. Les ennemis la visent, puis elle éclate.",
+    text: "Tu laisses ta peau derrière toi. Les ennemis la visent, puis elle éclate. Ta coque neuve arrête un tir.",
     from: "Antarès, apaisée",
     star: true,
   },
@@ -108,7 +109,7 @@ export const RITES = {
     name: "Absence",
     cost: 40,
     hue: "violet",
-    text: "Tu n'es plus là pendant trois secondes. Tu brûles ce que tu traverses, puis ton retour souffle tout autour.",
+    text: "Tu n'es plus là pendant trois secondes. Tu marques ce que tu traverses, et ton retour souffle tout autour.",
     from: "Mira, apaisée",
     star: true,
   },
@@ -184,7 +185,10 @@ const CASTS = {
   },
   palm: (w, at, k) => lasting(w, "palm", 2.6, { k }),
   sting: (w, at, k) => lasting(w, "sting", 0.55, { k, x: at.x, y: at.y }),
-  slough: (w, at, k) => lasting(w, "slough", 4.5, { k, x: at.x, y: at.y }),
+  slough(w, at, k) {
+    w.me.veil = Math.max(w.me.veil, 1);
+    lasting(w, "slough", 4.5, { k, x: at.x, y: at.y });
+  },
   trail: (w, at, k) => lasting(w, "trail", 5, { k, x: at.x }),
   absence: (w, at, k) => lasting(w, "absence", 2.4 + 0.6 * k, { k }),
   suns: (w, at, k) => lasting(w, "suns", 7, { k, spin: 0 }),
@@ -238,8 +242,16 @@ const LASTS = {
     for (const o of w.orbs) {
       if (o.gone || Math.hypot(o.x - w.me.x, o.y - w.me.y - 1.1) > 1.7) continue;
       o.gone = true;
-      w.shots.push({ x: o.x, y: o.y, vx: 0, vy: 20, t: -0.4, seek: true, force: 13 * s.k });
+      w.shots.push({ x: o.x, y: o.y, vx: 0, vy: 20, t: -0.4, seek: true, force: 20 * s.k });
+      const prey = near(w, o.x, o.y).find((f) => !(f.mark > 0) && !f.unmarked && !f.shut);
+      if (prey) mark(w, prey);
     }
+    // The hand closes on what is left in front of it.
+    if (s.t < s.last - 0.05 || s.done) return;
+    s.done = true;
+    for (const f of near(w, w.me.x, w.me.y))
+      if (f.y > w.me.y && Math.abs(f.x - w.me.x) < 3.2 + f.r * 0.5) wound(w, f, 90 * s.k, { how: "wave" });
+    say(w, "riteHit", { id: "palm", x: w.me.x, y: w.me.y + 3 });
   },
   sting(w, s, dt) {
     [s.x, s.y] = [w.me.x, w.me.y];
@@ -263,11 +275,14 @@ const LASTS = {
   absence(w, s, dt) {
     w.me.safe = Math.max(w.me.safe, 0.1);
     for (const f of near(w, w.me.x, w.me.y))
-      if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 1 + f.r) wound(w, f, 260 * s.k * dt, { how: "burn" });
+      if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 1 + f.r) {
+        if (!(f.mark > 0) && !f.unmarked && !f.shut) mark(w, f);
+        wound(w, f, 260 * s.k * dt, { how: "burn" });
+      }
     // Whoever comes back does it with a crash.
     if (s.t >= s.last - 0.05 && !s.back) {
       s.back = true;
-      for (const f of near(w, w.me.x, w.me.y)) if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 6) wound(w, f, 70 * s.k, { how: "wave" });
+      for (const f of near(w, w.me.x, w.me.y)) if (Math.hypot(f.x - w.me.x, f.y - w.me.y) < 6) wound(w, f, 110 * s.k, { how: "wave" });
       orbless(w, (o) => Math.hypot(o.x - w.me.x, o.y - w.me.y) < 4);
       say(w, "riteHit", { id: "absence", x: w.me.x, y: w.me.y });
     }

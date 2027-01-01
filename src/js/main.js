@@ -35,6 +35,7 @@ import {
   ripe,
   suspend,
   worldOf,
+  stay,
 } from "./survival.js";
 import { RITES } from "./rites.js";
 import { relay } from "./relay.js";
@@ -44,7 +45,7 @@ import { LEGEND, PORTRAITS, WAYS } from "./links.js";
 import { DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { lasting, reflection } from "./vault.js";
-import { airOfHour, airOfPlace, TOUR } from "./airs.js";
+import { AIRS, airOfHour, airOfPlace, TOUR } from "./airs.js";
 import { bytesOf, inflate, rows } from "./squeeze.js";
 import { newWorld, step, STEP } from "./world.js";
 
@@ -670,6 +671,21 @@ async function start() {
     /** The challenge does not read the game of the player: it is the same for everybody. */
     const guest = run.day ? GUEST : save;
     for (;;) {
+      if (run.rising) {
+        // The star of the last wave has fallen: it is won. Whoever stays plays for more.
+        director.hideShip = false;
+        director.air = AIRS.dawn;
+        audio.score("title", 0.6);
+        const go = await screens.dawn(run);
+        if (go === "home") {
+          const beaten = finishRun(save, run, null, dayOf(new Date()));
+          screens.keep();
+          pose("talk");
+          return screens.over(run, beaten, null, []);
+        }
+        stay(run);
+        screens.keep();
+      }
       if (run.offer) {
         director.hideShip = false;
         const id = await screens.perk(run);

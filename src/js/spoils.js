@@ -2,15 +2,25 @@
  * Spoils: what each enemy leaves, tied to its power. It acts as soon as it is taken, and nothing is stored.
  *
  * Needles only give embers. A constellation also gives the spoil, and whoever falls right after its attack was
- * cut leaves a stronger one. Three effects at most work together, and some of them cancel each other.
+ * cut leaves a stronger one.
+ *
+ * A player in a fight cannot learn fifteen drawings. Three shapes say what matters: a point strikes, a shield protects,
+ * a drop helps. One effect at a time works in each family, so the shape also tells what will be lost.
  */
 import { clamp } from "./math.js";
 import { orbless, relive, say, wound } from "./world.js";
 import { TOGETHER } from "./crew.js";
 import { doubled } from "./surges.js";
 
-/** Most effects at work at once. */
-export const EFFECTS_MAX = 3;
+/** The three families, in the order of their shapes: see the signs in shaders.js. */
+export const FAMILIES = {
+  point: { name: "Pointe", text: "frappe" },
+  shield: { name: "Bouclier", text: "protège" },
+  drop: { name: "Goutte", text: "aide" },
+};
+
+/** Effects of one family that work at the same time. */
+export const EACH = 1;
 
 /** Most spoils on the field. */
 const FIELD_MAX = 5;
@@ -20,26 +30,44 @@ const STRONGER = 1.6;
 
 /**
  * Every spoil. last: seconds of effect, 0 when it is immediate. fall: units per second, 0 when it stays up there.
- * life: seconds before it burns out. against: the effect it puts an end to. pierce: useless without a breakthrough.
+ * life: seconds before it burns out. family: its shape, and the effect it takes the place of. pierce: useless without a
+ * breakthrough.
  */
 export const SPOILS = {
-  bone: { name: "Os", text: "Absorbe le prochain tir", strong: "Absorbe les deux prochains tirs", hue: "bone", last: 0 },
-  blood: { name: "Sang", text: "Dégâts doublés", hue: "gold", last: 8, against: "hush" },
-  breath: { name: "Souffle", text: "Réserve pleine, qui ne baisse plus", hue: "pale", last: 6 },
-  hush: { name: "Silence", text: "Tirs ennemis deux fois plus lents", hue: "jade", last: 7, against: "blood" },
-  face: { name: "Faux visage", text: "Les ennemis visent ton masque", hue: "violet", last: 6, against: "wick" },
-  wick: { name: "Mèche", text: "Brûle les tirs qui t'approchent", hue: "gold", last: 8, against: "face" },
-  thread: { name: "Fil", text: "Ton arme marque deux ennemis à la fois", hue: "violet", last: 9 },
-  wing: { name: "Aile", text: "La percée revient deux fois plus vite", hue: "bone", last: 11, pierce: true },
-  powder: { name: "Poudre", text: "Tout éclate autour de toi", strong: "Tout éclate, partout", hue: "gold", last: 0, fall: 0, life: 7 },
-  rail: { name: "Rail", text: "Ton arme traverse tout", hue: "pale", last: 8, fall: 0, life: 7, against: "scale" },
-  gaze: { name: "Regard", text: "Plus rien ne bouge", hue: "violet", last: 0, life: 4.5 },
-  ink: { name: "Encre", text: "Ta percée coupe deux fois plus fort", hue: "pale", last: 10, pierce: true },
-  purse: { name: "Bourse", text: "Les braises viennent à toi et comptent double", hue: "gold", last: 9, embers: true },
-  obol: { name: "Obole", text: "L'emprise recule", strong: "L'emprise recule et rend une vie", hue: "jade", last: 0, life: 4.5 },
-  scale: { name: "Écaille", text: "Ton arme cherche sa proie toute seule", hue: "jade", last: 7, against: "rail" },
-  fang: { name: "Croc", text: "Toute percée ouvre sa cible", hue: "jade", last: 10, fall: 0, life: 7, pierce: true },
-  knot: { name: "Noeud", text: "Ce que tu blesses blesse les autres marqués", hue: "violet", last: 8 },
+  bone: { name: "Os", family: "shield", text: "Absorbe le prochain tir", strong: "Absorbe les deux prochains tirs", hue: "bone", last: 0 },
+  blood: { name: "Sang", family: "point", text: "Dégâts doublés", hue: "gold", last: 8 },
+  breath: { name: "Souffle", family: "drop", text: "Réserve pleine, qui ne baisse plus", hue: "pale", last: 6 },
+  hush: { name: "Silence", family: "shield", text: "Tirs ennemis deux fois plus lents", hue: "jade", last: 7 },
+  face: { name: "Faux visage", family: "shield", text: "Les ennemis visent ton masque", hue: "violet", last: 6 },
+  wick: { name: "Mèche", family: "shield", text: "Brûle les tirs qui t'approchent", hue: "gold", last: 8 },
+  thread: { name: "Fil", family: "point", text: "Ton arme marque deux ennemis à la fois", hue: "violet", last: 9 },
+  wing: { name: "Aile", family: "drop", text: "La percée revient deux fois plus vite", hue: "bone", last: 11, pierce: true },
+  powder: {
+    name: "Poudre",
+    family: "point",
+    text: "Tout éclate autour de toi",
+    strong: "Tout éclate, partout",
+    hue: "gold",
+    last: 0,
+    fall: 0,
+    life: 7,
+  },
+  rail: { name: "Rail", family: "point", text: "Ton arme traverse tout", hue: "pale", last: 8, fall: 0, life: 7 },
+  gaze: { name: "Regard", family: "shield", text: "Plus rien ne bouge", hue: "violet", last: 0, life: 4.5 },
+  ink: { name: "Encre", family: "point", text: "Ta percée coupe deux fois plus fort", hue: "pale", last: 10, pierce: true },
+  purse: { name: "Bourse", family: "drop", text: "Les braises viennent à toi et comptent double", hue: "gold", last: 9, embers: true },
+  obol: {
+    name: "Obole",
+    family: "drop",
+    text: "L'emprise recule",
+    strong: "L'emprise recule et rend une vie",
+    hue: "jade",
+    last: 0,
+    life: 4.5,
+  },
+  scale: { name: "Écaille", family: "point", text: "Ton arme cherche sa proie toute seule", hue: "jade", last: 7 },
+  fang: { name: "Croc", family: "point", text: "Toute percée ouvre sa cible", hue: "jade", last: 10, fall: 0, life: 7, pierce: true },
+  knot: { name: "Noeud", family: "point", text: "Ce que tu blesses blesse les autres marqués", hue: "violet", last: 8 },
 };
 
 /** What each enemy leaves. */
@@ -140,18 +168,25 @@ const ACTS = {
 };
 
 /**
+ * Effects at work in the same family as a spoil: one of them gives way when it is taken.
+ * @param {object} w
+ * @param {string} kind
+ */
+export const rivals = (w, kind) =>
+  SPOILS[kind].last ? Object.keys(w.boons).filter((k) => w.boons[k] > 0 && k !== kind && SPOILS[k].family === SPOILS[kind].family) : [];
+
+/**
  * Takes a spoil: its effect starts now.
  * @param {object} w
  * @param {{ kind: string, strong?: boolean, x: number, y: number }} s
  */
 export function take(w, { kind, strong = false, x, y }) {
-  const { last, against } = SPOILS[kind];
+  const { last } = SPOILS[kind];
   const ended = [];
   ACTS[kind]?.(w, strong);
   if (last) {
-    if (w.boons[against] > 0) ended.push(against);
-    const running = Object.keys(w.boons).filter((k) => w.boons[k] > 0 && k !== kind && k !== against);
-    if (running.length >= EFFECTS_MAX + w.build.effects) ended.push(running.sort((a, b) => w.boons[a] - w.boons[b])[0]);
+    const running = rivals(w, kind);
+    if (running.length >= EACH + w.build.effects) ended.push(running.sort((a, b) => w.boons[a] - w.boons[b])[0]);
     for (const k of ended) w.boons[k] = 0;
     w.boons[kind] = Math.max(w.boons[kind] ?? 0, last * (strong ? STRONGER : 1) * w.build.lasts);
   }

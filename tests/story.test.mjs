@@ -201,13 +201,12 @@ test("devouring a star takes a name away, but never the mother of Suri", () => {
   assert.deepEqual([save.night, save.hero.rites.crown], [2, 1]);
 });
 
-test("ashes raise a rite up to its third rank, and no further", () => {
+test("ashes raise a place up to its third rank, and no further", () => {
   const save = newSave();
-  save.hero.rites.swarm = 1;
-  assert.equal(raise(save, "swarm"), false);
+  assert.equal(raise(save, 0), false);
   save.ashes = 1000;
-  assert.deepEqual([raise(save, "swarm"), raise(save, "swarm"), raise(save, "swarm")], [true, true, false]);
-  assert.deepEqual([save.hero.rites.swarm, save.ashes], [3, 870]);
+  assert.deepEqual([raise(save, 0), raise(save, 0), raise(save, 0)], [true, true, false]);
+  assert.deepEqual([save.hero.slots, save.ashes], [[3, 1], 870]);
 });
 
 test("shards offered are new ones", () => {

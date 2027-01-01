@@ -202,7 +202,7 @@ export function newWorld({
     /** Who flies beside the ship. wait: seconds before Suri can heal again, lent: seconds since she was part of a drawing. */
     ally: ally && { who: ally, x: ALLIES.side[ally] * 1.7, y: -9, vx: 0, vy: 0, wait: 0, lent: 0 },
     /** Rites worn, and those at work. */
-    rites: (hero?.worn || []).filter(Boolean).map((id) => ({ id, rank: hero.rites?.[id] ?? 1, wait: 0 })),
+    rites: (hero?.worn || []).map((id, i) => ({ id, rank: hero.slots?.[i] ?? 1, wait: 0 })).filter((r) => r.id),
     spells: [],
     decoy: null,
     /** Seconds left during which nothing moves but the ship. */
@@ -215,6 +215,11 @@ export function newWorld({
     held: null,
     strike: null,
     seized: 0,
+    /** The circle where the beast can be held, until it is used: one chance in a fight. */
+    reins: null,
+    reined: false,
+    /** Shots grazed while the reserve was full: each one widens the next right moment. */
+    keen: { n: 0, t: 0 },
     domain: 0,
     /** Dark powers, see dark.js: degrees learnt, seconds before the next call, reversal and sky of the pilot. */
     depth,
@@ -572,8 +577,49 @@ export function addGrip(w, amount) {
   w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, w.build.has("hunger") ? 99 : 100);
   if (w.grip >= 100) {
     w.seized = SEIZED * (w.build.surge.has("leash") ? 1.7 : 1);
-    say(w, "seized", { x: w.me.x, y: w.me.y });
+    w.reins = w.reined ? null : { x: clamp(w.me.x, -2.6, 2.6), y: clamp(w.me.y, EDGE.low + REINS.r, 0), t: 0 };
+    say(w, "seized", { x: w.me.x, y: w.me.y, reins: !!w.reins });
   }
+}
+
+/** The circle where the beast is held: how wide, how long she must stay there, and how hard she pulls. */
+export const REINS = { r: 1.7, hold: 2.5, pull: 5.5 };
+
+/**
+ * The seconds when Algol flies. She tears what is near her, unless the hand keeps her in the circle: then she takes no
+ * life, but the blow is lost and the reserve with it.
+ * @param {object} w
+ * @param {number} dt
+ */
+function possess(w, dt) {
+  const { me, reins } = w;
+  w.seized -= dt;
+  const held = reins && Math.hypot(me.x - reins.x, me.y - reins.y) < REINS.r;
+  if (reins) reins.t = held ? reins.t + dt : Math.max(0, reins.t - dt * 0.5);
+  if (reins?.t >= REINS.hold) {
+    [w.seized, w.reins, w.reined, w.charge] = [0, null, true, 0];
+    w.grip = Math.max(30, w.build.gripStart);
+    me.safe = 1.6;
+    return say(w, "reined", { x: me.x, y: me.y });
+  }
+  if (!held)
+    for (const f of w.foes)
+      if (!f.dead && !f.away && Math.hypot(f.x - me.x, f.y - me.y) < 2.6 + f.r)
+        (f.claw = (f.claw || 0) - dt) <= 0 &&
+          ((f.claw = 0.22),
+          say(w, "claw", { x: f.x, y: f.y }),
+          wound(w, f, 24 * w.build.damage, { how: "slash", angle: between(w, 0, TAU) }));
+  if (w.seized > 0) return;
+  w.seized = 0;
+  w.reins = null;
+  w.grip = Math.max(30, w.build.gripStart);
+  me.safe = 1.6;
+  if (!w.build.surge.has("leash")) {
+    // The last life is not hers to take: she empties the reserve instead.
+    if (me.lives > 1) me.lives--;
+    else w.charge = 0;
+  }
+  say(w, "freed", { lives: me.lives });
 }
 
 /**
@@ -643,6 +689,7 @@ function release(w, perfect, forced = false) {
   w.tally.strikes++;
   w.tally.enclosed += inside.length;
   w.charge = Math.min(100, w.charge + Math.min(HELD.most, inside.length * HELD.breath));
+  w.keen = { n: 0, t: 0 };
   if (perfect) {
     w.chain++;
     w.tally.perfect++;
@@ -658,6 +705,15 @@ function release(w, perfect, forced = false) {
  * @param {number} i
  */
 const leg = (i) => Math.max(0.055, 0.13 - i * 0.016);
+
+/** Shots grazed on a full reserve: what each one adds to the right moment, how many count, and for how long. */
+export const KEEN = { share: 0.1, most: 4, last: 4 };
+
+/**
+ * Half of the right moment of the next strike, in seconds.
+ * @param {object} w
+ */
+export const windowOf = (w) => w.build.window * (1 + KEEN.share * w.keen.n);
 
 /** Seconds the last picture of each blow is held. */
 export const LANDING = { blade: 0.42, medusa: 1.55, eclipse: 1.5 };
@@ -829,12 +885,17 @@ function pilot(w, input, dt) {
   me.dash = Math.max(0, me.dash - dt);
   me.dashWait = Math.max(0, me.dashWait - dt);
   if (w.seized > 0) {
-    // She chooses the way; the player only leans on it.
+    // She chooses the way, the player leans on it. Pulled back towards the circle, she gives way.
     const prey = w.foes.filter((f) => !f.dead && !f.away).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x) || a.id - b.id)[0];
     const tx = prey ? prey.x : 0;
-    const ty = prey ? clamp(prey.y - 3.2, EDGE.low + 1, 2.5) : -4;
-    dx = dx * 0.35 + clamp(tx - me.x, -1, 1) * 11 * dt;
-    dy = dy * 0.35 + clamp(ty - me.y, -1, 1) * 9 * dt;
+    const ty = prey ? clamp(prey.y - 3.2, EDGE.low + 1, 2.5) : 2.5;
+    const { reins } = w;
+    const back = reins && dx * (reins.x - me.x) + dy * (reins.y - me.y) > 0;
+    const held = reins && Math.hypot(me.x - reins.x, me.y - reins.y) < REINS.r;
+    const hand = back || held ? 0.85 : 0.35;
+    const pull = back ? 0.25 : held ? REINS.pull / 11 : 1;
+    dx = dx * hand + clamp(tx - me.x, -1, 1) * 11 * pull * dt;
+    dy = dy * hand + clamp(ty - me.y, -1, 1) * 9 * pull * dt;
   }
   if (me.leap) return leap(w, dx, dy, dt);
   if (w.pull) dy += w.pull * dt * w.flow;
@@ -1090,9 +1151,11 @@ function threaten(w, dt) {
       }
     } else if (d < 0.85 && !o.grazed && me.safe <= 0) {
       o.grazed = true;
+      // A full reserve has nothing left to win: the courage goes into the next right moment.
+      if (w.charge >= 100) w.keen = { n: Math.min(KEEN.most, w.keen.n + 1), t: KEEN.last };
       w.charge = Math.min(100, w.charge + 4.5);
       w.tally.grazes++;
-      say(w, "graze", { x: o.x, y: o.y });
+      say(w, "graze", { x: o.x, y: o.y, n: w.keen.n });
       if (grazed(w, o)) o.gone = true;
     }
   }
@@ -1170,7 +1233,7 @@ function live(w, input, dt) {
     // The circle closes, waits a little, then starts again.
     const turn = (h.t - 0.12) % (RING + 0.28);
     h.ring = turn / RING;
-    if (input.press && h.t > 0.1) return release(w, Math.abs(turn - RING) < w.build.window);
+    if (input.press && h.t > 0.1) return release(w, Math.abs(turn - RING) < windowOf(w));
     if (w.charge <= 0) {
       w.charge = 0;
       release(w, false, true);
@@ -1211,27 +1274,13 @@ function live(w, input, dt) {
   const flow = dt * w.flow;
   turning(w, flow);
   swell(w, flow);
-  if (w.seized > 0) {
-    w.seized -= dt;
-    for (const f of w.foes)
-      if (!f.dead && !f.away && Math.hypot(f.x - w.me.x, f.y - w.me.y) < 2.6 + f.r)
-        (f.claw = (f.claw || 0) - dt) <= 0 &&
-          ((f.claw = 0.22),
-          say(w, "claw", { x: f.x, y: f.y }),
-          wound(w, f, 24 * w.build.damage, { how: "slash", angle: between(w, 0, TAU) }));
-    if (w.seized <= 0) {
-      w.seized = 0;
-      w.grip = Math.max(30, w.build.gripStart);
-      w.me.safe = 1.6;
-      if (w.me.lives > 1 && !w.build.surge.has("leash")) w.me.lives--;
-      say(w, "freed", { lives: w.me.lives });
-    }
-  }
+  if (w.seized > 0) possess(w, dt);
   if (w.domain > 0 && (w.domain -= dt) <= 0) {
     w.domain = 0;
     w.me.safe = 1.2;
     say(w, "domainEnd", {});
   }
+  if ((w.keen.t -= flow) <= 0) w.keen.n = 0;
   // Between two acts, the momentum waits for the player.
   if (!w.breath && (w.comboTime -= flow) <= 0) [w.combo, w.spree] = [0, 0];
   lapse(w, flow);

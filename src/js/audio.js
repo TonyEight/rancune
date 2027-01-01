@@ -215,7 +215,8 @@ export function createAudio(levels) {
           : play(e.shut ? "tick" : "hat", { gain: 0.16, pan: side(e), wet: 0, every: e.arm === "thread" ? 0.1 : 0.05 }),
     // Each new mark climbs the scale: the ear counts for the player.
     mark: (e) => play("mark", { gain: 0.34, note: note(e.n - 1), pan: side(e), wet: 0.5 }),
-    graze: (e) => play("tick", { gain: 0.3, pan: side(e), rate: 1.4, every: 0.04 }),
+    graze: (e) => play("tick", { gain: 0.3 + 0.08 * e.n, pan: side(e), rate: 1.4 + 0.18 * e.n, every: 0.04 }),
+    reined: (e) => (play("bell", { gain: 0.6, note: 5, pan: side(e), wet: 0.8 }), play("breath", { gain: 0.6, rate: 0.6, wet: 0.8 })),
     pierce: (e) => (
       play("dash", { gain: 0.6, pan: side(e) }),
       e.close && (play("bell", { gain: 0.3, note: 7, wet: 0.6 }), play("kick", { gain: 0.7 }))

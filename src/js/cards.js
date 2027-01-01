@@ -14,7 +14,7 @@ import { RITES } from "./rites.js";
 import { FEATS } from "./feats.js";
 import { COATS } from "./ships.js";
 import { PILOTS } from "./arms.js";
-import { SPOILS } from "./spoils.js";
+import { FAMILIES as SHAPES, SPOILS } from "./spoils.js";
 import { nameOf } from "./causes.js";
 
 /** What each family of powers is called, and where it is described. */
@@ -45,11 +45,11 @@ export const BRIEF = {
   toll: "Tirs effacés, ennemis figés",
   witness: "Tous les ennemis sont marqués",
   crown: "Un cercle de feu autour de toi",
-  palm: "Arrête les tirs et les renvoie",
+  palm: "Renvoie les tirs, qui marquent",
   sting: "Un trait qui traverse tout",
-  slough: "Un leurre, puis une explosion",
+  slough: "Un leurre qui éclate, une coque neuve",
   trail: "Brûle au-dessus de toi",
-  absence: "Intouchable, puis un retour explosif",
+  absence: "Intouchable, tu marques en traversant",
   suns: "Quatre astres te protègent",
   scales: "L'emprise frappe, puis tombe de moitié",
 };
@@ -65,11 +65,14 @@ const CARDS = {
     toll: ["Ennemis figés 1,3 seconde.", "Quand les tirs t'encerclent."],
     witness: ["Tous les ennemis d'un coup, contre 9 d'emprise.", "Juste avant de figer le temps, pour viser sept marques."],
     crown: ["Presque 3 fois la vie d'un masque, tout autour de toi.", "Quand les ennemis sont près de toi."],
-    palm: ["2,6 secondes. Chaque tir arrêté repart en aiguille.", "Face à une salve serrée."],
+    palm: ["2,6 secondes. Chaque tir arrêté repart et marque un ennemi.", "Face à une salve serrée, puis lève le pouce."],
     sting: ["Une demi-seconde, 9 fois la vie d'un masque.", "Contre un boss, bien aligné."],
-    slough: ["Un leurre de 4,5 secondes, puis une explosion.", "Quand tout le monde te vise."],
+    slough: ["Un leurre de 4,5 secondes, puis une explosion. 1 tir absorbé.", "Quand tout le monde te vise."],
     trail: ["5 secondes de feu, à garder sur l'ennemi.", "Contre ce qui reste longtemps au-dessus de toi."],
-    absence: ["3 secondes sans pouvoir être touché, puis une explosion.", "Quand il n'y a plus de place où passer."],
+    absence: [
+      "3 secondes sans pouvoir être touché. Chaque ennemi traversé est marqué.",
+      "Au milieu d'eux, pour préparer une grande figure.",
+    ],
     suns: ["7 secondes, plus fort au contact.", "Quand tu peux te coller aux ennemis."],
     scales: ["L'emprise divisée par 2. Plus elle était haute, plus le coup est fort.", "Quand l'emprise dépasse la moitié."],
   },
@@ -176,7 +179,7 @@ export function cardOf(kind, id) {
     family: FAMILIES[kind].name,
     name: power.name,
     hue: power.hue ?? "pale",
-    does: kind === "spoil" ? `${power.text}.` : power.text,
+    does: kind === "spoil" ? `${SHAPES[power.family].name} : ${SHAPES[power.family].text}. ${power.text}.` : power.text,
     much:
       kind === "graft"
         ? graftMuch(power)
@@ -256,6 +259,13 @@ export const featLines = (ids) =>
     ),
   );
 
+/** Outline of each family, and where its drawing sits inside. */
+const OUTLINES = {
+  point: ["M12 1.500 22.500 21.500h-21z", 9],
+  shield: ["M2.500 2.500h19v10c0 5-5 8-9.500 9.500-4.500-1.500-9.500-4.500-9.500-9.500z", 5],
+  drop: ["M12 1c3 5 8 8.500 8 14a8 8 0 0 1-16 0c0-5.500 5-9 8-14z", 9],
+};
+
 /**
  * Drawing of a spoil, as it lies on the field.
  * @param {string} id
@@ -266,7 +276,13 @@ export function drawing(id) {
   svg.setAttribute("aria-hidden", "true");
   path.setAttribute("d", GLYPHS[id]);
   path.setAttribute("fill-rule", "evenodd");
-  svg.append(path);
+  // The same three shapes as in the fight, drawn around it.
+  const [line, low] = OUTLINES[SPOILS[id].family];
+  const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shape.setAttribute("d", line);
+  shape.setAttribute("class", "shape");
+  path.setAttribute("transform", `translate(6.2 ${low}) scale(.48)`);
+  svg.append(shape, path);
   return svg;
 }
 

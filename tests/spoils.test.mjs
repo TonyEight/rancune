@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { KINDS } from "../src/js/foes.js";
 import { GLYPHS } from "../src/js/glyphs.js";
 import { counter, pry } from "../src/js/counter.js";
-import { EFFECTS_MAX, leave, LEFT, SPOILS, take } from "../src/js/spoils.js";
+import { FAMILIES, leave, LEFT, SPOILS, take } from "../src/js/spoils.js";
 import { mark, newWorld, orb, spawn, step, toward, wound } from "../src/js/world.js";
 
 const quiet = (more = {}) => {
@@ -42,7 +42,7 @@ test("every ordinary enemy leaves its own spoil, with its own drawing, and none 
   for (const [k, s] of Object.entries(SPOILS)) {
     assert.ok(["pale", "bone", "gold", "violet", "jade"].includes(s.hue), k);
     assert.ok(s.text.length <= 45 && (s.strong ?? "").length <= 45, k);
-    if (s.against) assert.equal(SPOILS[s.against].against, k, "the two of a pair cancel each other");
+    assert.ok(FAMILIES[s.family], k);
   }
 });
 
@@ -95,29 +95,19 @@ test("one constellation leaves two spoils at most, never twice the same", () => 
   );
 });
 
-test("three effects at most: the fourth takes the place of the one that ends first", () => {
+test("one effect at a time in each family, and three families at once", () => {
   const w = quiet();
-  for (const k of ["breath", "thread", "knot", "fang"]) get(w, k);
+  for (const k of ["breath", "thread", "hush", "knot"]) get(w, k);
   const running = Object.keys(w.boons).filter((k) => w.boons[k] > 0);
-  assert.equal(running.length, EFFECTS_MAX);
-  assert.ok(!running.includes("breath") && running.includes("fang"));
+  assert.deepEqual(running.sort(), ["breath", "hush", "knot"]);
 });
 
-test("some effects end each other", () => {
-  for (const [a, b] of [
-    ["blood", "hush"],
-    ["wick", "face"],
-    ["rail", "scale"],
-  ])
-    for (const [one, two] of [
-      [a, b],
-      [b, a],
-    ]) {
-      const w = quiet();
-      get(w, one);
-      get(w, two);
-      assert.ok(!(w.boons[one] > 0) && w.boons[two] > 0, `${two} after ${one}`);
-    }
+test("each family has several spoils, and a reinforcement lets two of them work together", () => {
+  for (const f of Object.keys(FAMILIES)) assert.ok(Object.values(SPOILS).filter((s) => s.family === f).length > 2, f);
+  const w = quiet();
+  w.build.effects = 1;
+  for (const k of ["thread", "knot", "fang"]) get(w, k);
+  assert.equal(Object.keys(w.boons).filter((k) => w.boons[k] > 0).length, 2);
 });
 
 test("some spoils stay where the enemy fell, some burn out quickly, the others come down", () => {

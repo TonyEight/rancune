@@ -29,7 +29,7 @@ import { createHeavens } from "./heavens.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
-import { charged, constellation, figure, LANDING, left, within } from "./world.js";
+import { charged, constellation, figure, LANDING, left, REINS, windowOf, within } from "./world.js";
 
 /** Colour of each star: its fire, its flares and the light of its edges. The places have their own, in airs.js. */
 export const TINTS = {
@@ -492,6 +492,7 @@ export function createDirector(stage, taste) {
       bit(FX.wave, e.x, e.y, { w: 0.9, h: 0.9, life: 0.28, hue: HUE.pale, grow: 1.6, z: 1 });
     },
     graze(e, w) {
+      if (e.n) bit(FX.wave, w.me.x, w.me.y, { w: 0.8, h: 0.8, life: 0.25, hue: HUE.bone, grow: 1.4 + 0.5 * e.n, z: 1 });
       bit(FX.spark, (e.x + w.me.x) / 2, (e.y + w.me.y) / 2, {
         w: 0.7,
         h: 0.05,
@@ -793,6 +794,12 @@ export function createDirector(stage, taste) {
         tremble(1.1);
       });
       d.show?.("bete");
+    },
+    reined(e) {
+      shock(e.x, e.y, 1.6);
+      strike(3);
+      for (const k of [1.2, 2.4]) bit(FX.wave, e.x, e.y, { w: 1, h: 1, life: 0.5, grow: k * 3, hue: HUE.pale, power: 1.6, z: 1 });
+      d.show?.("accord", "Tenue", { text: "Elle ne t'a rien pris. Ta réserve est vide.", hue: "pale" });
     },
     freed(e, w) {
       shock(w.me.x, w.me.y, 1.6);
@@ -1887,6 +1894,15 @@ export function createDirector(stage, taste) {
       }
       for (const z of w.zones) zone(z);
       signs(w);
+      // Grazed shots leave a stroke on each side of the hull, until the next strike uses them.
+      for (let i = 0; i < w.keen.n; i++)
+        for (const k of [-1, 1])
+          stage.signs.add(me.x + k * (0.62 + i * 0.13), me.y + 0.15 - i * 0.1, 0.3, 0.34, 0.045, Math.PI / 2 - k * 0.3, 0, SIGN.needle, 0, HUE.bone, clamp(w.keen.t * 1.5), 0.3); // prettier-ignore
+      if (w.reins) {
+        const { x, y, t } = w.reins;
+        stage.signs.add(x, y, 0.3, REINS.r, REINS.r, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.02);
+        stage.signs.add(x, y, 0.3, REINS.r * 1.12, REINS.r * 1.12, 0, 0, SIGN.arc, clamp(t / REINS.hold), HUE.bone, 1, -0.03);
+      }
       if (w.me.veil) stage.signs.add(me.x, me.y, 0, 1.12, 1.12, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, 0);
     }
 
@@ -2439,7 +2455,10 @@ export function createDirector(stage, taste) {
       const cx = list.reduce((s, f) => s + f.x, 0) / list.length;
       const cy = list.reduce((s, f) => s + f.y, 0) / list.length;
       const { ring } = w.held;
-      const near = Math.abs(ring - 1) * 0.85 < w.build.window;
+      const near = Math.abs(ring - 1) * 0.85 < windowOf(w);
+      // Each grazed shot widened the right moment: one more stroke outside the circle.
+      for (let i = 0; i < w.keen.n; i++)
+        stage.signs.add(cx, cy, 0.7, 1.62 + i * 0.1, 1.62 + i * 0.1, 0, 0, SIGN.ring, 0, HUE.bone, 0.9, -0.002);
       stage.signs.add(cx, cy, 0.7, 1.5, 1.5, 0, 0, SIGN.ring, 0, near ? HUE.bone : HUE.pale, 1, near ? 0.05 : 0.02);
       if (ring > 0 && ring < 1.32) {
         const r = 1.5 * Math.max(0.6, 1 + (1 - ring) * 2.1);

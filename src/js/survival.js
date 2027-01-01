@@ -179,7 +179,7 @@ export const PERKS = {
   },
   pockets: {
     name: "Poches profondes",
-    text: "Un effet de dépouille de plus à la fois, et ils durent plus longtemps.",
+    text: "Une dépouille de plus par famille, et elles durent plus longtemps.",
     hue: "gold",
     most: 4,
     last: "Chaque dépouille en déclenche une autre, au hasard.",
@@ -289,6 +289,17 @@ export function met(save) {
 }
 
 /**
+ * Enemies that wait in a place of the story: the ones the player knows, and how many are still to be met.
+ * @param {object} save
+ * @param {string} id
+ */
+export function waiting(save, id) {
+  const here = Object.keys(MET).filter((k) => MET[k].includes(id));
+  const { kinds } = met(save);
+  return { known: here.filter((k) => kinds.includes(k)), fresh: here.filter((k) => !kinds.includes(k)).length };
+}
+
+/**
  * Whether the survival is open: one star has fallen.
  * @param {object} save
  */
@@ -339,6 +350,12 @@ export const newRun = (seed, level, kit) => ({
   time: 0,
   /** Wave whose star has been beaten last, for the end of the attempt. */
   stars: 0,
+  /** The star of the last wave has fallen and the player has not chosen yet: go home, or stay. */
+  rising: false,
+  /** Whether the day has risen: what comes after is played for more, and kept only when a star falls. */
+  dawn: false,
+  /** Points earned since the last star, in the daylight. */
+  purse: 0,
 });
 
 /**
@@ -447,6 +464,8 @@ export function worldOf(run, save, from = null) {
   w.survival = {
     wave: run.wave,
     points: run.points,
+    purse: run.purse,
+    dawn: run.dawn,
     place,
     star,
     daily: !!run.day,
@@ -505,7 +524,11 @@ export function pass(run, w) {
   if (w.risen && run.risen < run.stars) run.risen = run.stars;
   if (w.survival.star) run.stars++;
   run.held = run.wave;
-  run.points += WORTH.wave;
+  earnPoints(run, WORTH.wave);
+  if (w.survival.star) {
+    [run.points, run.purse] = [run.points + run.purse, 0];
+    if (run.wave === LATE && !run.day) run.rising = true;
+  }
   // Only a star gives a life back.
   const healed = w.survival.star && !w.dry ? 1 : 0;
   Object.assign(run, {
@@ -546,6 +569,28 @@ export function choose(run, id) {
   return true;
 }
 
+/** What the points are multiplied by once the day has risen. */
+export const DAYLIGHT = 2;
+
+/**
+ * Points of a wave. In the daylight they count twice, but a star must fall before they are kept.
+ * @param {object} run
+ * @param {number} n
+ */
+function earnPoints(run, n) {
+  if (run.dawn) run.purse += n * DAYLIGHT;
+  else run.points += n;
+}
+
+/**
+ * The player stays after the dawn: the attempt is won, and goes on for more.
+ * @param {object} run
+ */
+export function stay(run) {
+  run.dawn = true;
+  run.rising = false;
+}
+
 /**
  * Adds what happened in a wave to the attempt.
  * @param {object} run
@@ -556,7 +601,7 @@ export function count(run, w) {
   for (const k of ["strikes", "perfect", "counters", "hurt", "dark"]) run[k] += w.tally[k];
   run.deepest = Math.max(run.deepest, w.tally.deepest);
   run.longest = Math.max(run.longest, w.tally.longest);
-  run.points += w.due.points;
+  earnPoints(run, w.due.points);
   run.peak = Math.max(run.peak, w.due.peak);
   run.time += Math.round(w.t);
   run.flow = Math.min(run.flow, w.slowest);
@@ -586,8 +631,10 @@ export function finishRun(save, run, w, day = null) {
   if (beaten.includes("wave")) best.flow = run.flow;
   save.survival.runs++;
   const { pilot, level, wave, points, time, kills, counters, dark, deepest, perks } = run;
+  const dawn = run.dawn || !!run.rising;
+  if (dawn) save.survival.dawns++;
   const by = w?.fatal ? nameOf(w.fatal)[0] : null;
-  save.survival.log.unshift({ day, pilot, level, wave, points, time, kills, counters, dark, deepest, perks: { ...perks }, by });
+  save.survival.log.unshift({ day, pilot, level, wave, points, time, kills, counters, dark, deepest, perks: { ...perks }, by, dawn });
   save.survival.log.length = Math.min(KEPT, save.survival.log.length);
   save.survival.run = null;
   return beaten;
@@ -637,6 +684,7 @@ export const mendLog = (from) =>
       deepest: Number.isFinite(l.deepest) ? Math.round(clamp(l.deepest, 0, 4)) : 0,
       perks: mendPerks(l.perks),
       by: typeof l.by === "string" ? l.by.slice(0, 80) : null,
+      dawn: l.dawn === true,
     }));
 
 /**
@@ -674,6 +722,10 @@ export function mendRun(from, { rites, shards, pilots = ["ilan"] }) {
   run.points = Number.isFinite(from.points)
     ? Math.round(n("points", 0, 1e9))
     : WORTH.wave * held + WORTH.foe * kills + WORTH.perfect * perfect + WORTH.counter * counters;
+  // An attempt already past the twenty-fifth wave before the dawn existed has seen the day.
+  run.dawn = from.dawn === true || (run.wave > LATE && !from.rising);
+  run.rising = from.rising === true && !run.dawn;
+  run.purse = Math.round(n("purse", 0, 1e9));
   run.alive = mendAlive(from.alive);
   run.peak = Math.round(n("peak", 1, 1 + Object.keys(GESTURES).length));
   const offer = Array.isArray(from.offer) ? [...new Set(from.offer)].filter((k) => Object.hasOwn(PERKS, k)) : [];

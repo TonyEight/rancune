@@ -111,7 +111,7 @@ export const ATTACKS = {
 };
 
 /** Names of the bodies that hurt by themselves when the ship touches them. */
-const BODIES = {
+export const BODIES = {
   mask: "un Masque",
   horned: "un Cornu",
   pilgrim: "un Pèlerin",

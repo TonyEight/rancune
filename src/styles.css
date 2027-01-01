@@ -1802,10 +1802,32 @@ noscript p {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-#boons svg {
-  width: 18px;
-  height: 18px;
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.95rem;
+}
+.waiting span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.waiting svg {
+  width: 20px;
+  height: 20px;
   fill: var(--hue);
+}
+#boons svg {
+  width: 24px;
+  height: 24px;
+  fill: var(--hue);
+}
+svg .shape {
+  fill: none;
+  stroke: var(--hue);
+  stroke-width: 1.8;
 }
 /* The name of a spoil comes with what it does. It stays long enough to be read, far from the shots and the ship. */
 #cry[data-kind="spoil"] {
@@ -2142,6 +2164,29 @@ dialog .rite .wear {
   right: 14px;
   display: flex;
   gap: 4px;
+}
+.places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.place {
+  position: relative;
+  display: grid;
+  align-content: start;
+  padding: 12px 14px 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--hue);
+}
+.place strong {
+  color: var(--hue);
+}
+.place .ranks {
+  position: static;
+  margin-block: 8px;
+}
+.place .raise {
+  padding-inline: 0;
 }
 .ranks i {
   width: 9px;

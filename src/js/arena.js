@@ -370,6 +370,26 @@ export function createArena({ save, audio, director, stage }, panels) {
       }),
 
     /**
+     * The star of the last wave has fallen: the day rises. Resolves with "home" or "stay".
+     * @param {object} run
+     */
+    dawn: (run) =>
+      new Promise((done) => {
+        const go = (what) => () => (hide(), done(what));
+        flown(run);
+        show(
+          "perk",
+          h("p.kicker", { text: `Vague ${run.wave} tenue` }),
+          h("h1.ask", { text: "Le jour se lève" }),
+          h("p.said", { text: "La nuit est finie, et tu es encore là. C'est gagné." }),
+          h("p.note", {
+            text: `${spaced(run.points)} points, et ils sont à toi. Si tu restes, tout compte double, mais tu n'encaisses que lorsqu'une étoile tombe. Abattu avant, tu perds ce que tu n'as pas encaissé.`,
+          }),
+          h("div.choices.wide", {}, main("Rentrer", go("home")), button("En tenter une de plus", go("stay"), { cue: "launch" })),
+        );
+      }),
+
+    /**
      * One reinforcement in three. Resolves with the one chosen, or null to stop there for now.
      * @param {object} run
      */
@@ -402,7 +422,7 @@ export function createArena({ save, audio, director, stage }, panels) {
             ),
           ),
           h("p.note", {
-            text: `${run.lives} ${run.lives > 1 ? "vies" : "vie"}. ${(run.wave + 1) % EVERY ? `Vague ${run.wave + 1} ensuite.` : "Une étoile arrive."}`,
+            text: `${run.lives} ${run.lives > 1 ? "vies" : "vie"}. ${(run.wave + 1) % EVERY ? `Vague ${run.wave + 1} ensuite.` : "Une étoile arrive."}${run.purse ? ` ${spaced(run.purse)} points à encaisser.` : ""}`,
           }),
           Object.keys(run.perks).length > 0 && worn(run.perks),
           button("Garder pour plus tard", go(null)),
@@ -431,7 +451,7 @@ export function createArena({ save, audio, director, stage }, panels) {
      * End of an attempt. Resolves with "again", "arena" or "home".
      * @param {object} run
      * @param {string[]} beaten records that have just fallen
-     * @param {object} w the last wave, as it ended
+     * @param {object | null} w the last wave, as it ended, or null when the player went home with the day
      * @param {string[]} feats feats that have just been done
      */
     over: (run, beaten, w, feats = []) =>
@@ -444,11 +464,12 @@ export function createArena({ save, audio, director, stage }, panels) {
             "div.panel",
             {},
             h("p.kicker", { text: `Survie, ${LEVELS[run.level].name}` }),
-            h("h1.small", { text: `Vague ${run.wave}` }),
+            h("h1.small", { text: run.dawn || run.rising ? `L'aube, vague ${run.wave}` : `Vague ${run.wave}` }),
+            run.purse > 0 && h("p.said", { text: `${spaced(run.purse)} points sont restés là-haut.` }),
             h("p.xp-line", {
               text: beaten.includes("wave") ? `Nouveau record${flowed(best.flow)}` : `Record : vague ${best.wave}${flowed(best.flow)}`,
             }),
-            autopsy(w),
+            w ? autopsy(w) : h("p.said", { text: "Tu rentres avec le jour. Personne ne t'a fait tomber." }),
             featLines(feats),
             h(
               "dl.tally",

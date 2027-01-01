@@ -149,7 +149,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
             h("small", {
               text: `${l.day ? `${readable(l.day)}, ` : ""}${LEVELS[l.level].name}, ${lasted(l.time)}. ${l.points ? `${spaced(l.points)} points, ` : ""}${many(l.kills, "abattu")}, ${many(l.counters, "riposte")}.`,
             }),
-            h("small", { text: l.by ? `Arrêtée par : ${l.by}.` : "Arrêtée par toi." }),
+            h("small", { text: `${l.dawn ? "Tu as vu le jour. " : ""}${l.by ? `Arrêtée par : ${l.by}.` : "Arrêtée par toi."}` }),
             h("small", {
               text: l.dark
                 ? `Pouvoirs obscurs : ${l.dark}, jusqu'à ${DEGREES[l.deepest - 1]?.name ?? "Murmure"}.`
@@ -463,6 +463,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
     rites() {
       const { hero } = save;
       const list = h("div.list");
+      const places = h("div.places");
       const hint = h("p.note", { role: "status" });
       const purse = h("p.purse", { role: "status" });
       const wear = (id) => {
@@ -482,39 +483,55 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
         purse.textContent = `${save.ashes} cendres. ${Object.keys(hero.rites).length} rites sur ${Object.keys(RITES).length}.`;
         const mine = Object.entries(RITES).sort(([a], [b]) => Boolean(hero.rites[b]) - Boolean(hero.rites[a]));
         redraw(
+          places,
+          focus,
+          hero.slots.map((rank, i) => {
+            const cost = rankCost(rank);
+            return h(
+              "div.place",
+              { "data-hue": RITES[hero.worn[i]]?.hue ?? "bone" },
+              h("small", { text: i ? "Second emplacement" : "Premier emplacement" }),
+              strong(hero.worn[i] ? RITES[hero.worn[i]].name : "Vide"),
+              h(
+                "span.ranks",
+                { role: "img", "aria-label": `Rang ${rank} sur ${RANK_MAX}` },
+                [1, 2, 3].map((n) => h(n <= rank ? "i.on" : "i")),
+              ),
+              rank < RANK_MAX &&
+                button(
+                  `Élever pour ${cost} cendres`,
+                  () => {
+                    if (!raise(save, i)) return;
+                    audio.cue("level");
+                    keep();
+                    draw(`place${i}`);
+                  },
+                  {
+                    class: "raise",
+                    "data-key": `place${i}`,
+                    disabled: save.ashes < cost,
+                    "aria-label": `Élever le ${i ? "second" : "premier"} emplacement pour ${cost} cendres`,
+                  },
+                ),
+            );
+          }),
+        );
+        redraw(
           list,
           focus,
           mine.map(([id, r]) => {
-            const rank = hero.rites[id];
-            if (!rank) return h("div.rite.unknown", {}, strong("Rite inconnu"), h("small", { text: `${r.from}.` }));
-            const cost = rankCost(rank);
+            if (!hero.rites[id]) return h("div.rite.unknown", {}, strong("Rite inconnu"), h("small", { text: `${r.from}.` }));
             return h(
               "div.rite",
               { "data-hue": r.hue },
               h(
                 "button.wear",
                 { type: "button", "data-key": id, "aria-pressed": String(hero.worn.includes(id)), onclick: () => wear(id) },
-                h(
-                  "span.ranks",
-                  { role: "img", "aria-label": `Rang ${rank} sur ${RANK_MAX}` },
-                  [1, 2, 3].map((i) => h(i <= rank ? "i.on" : "i")),
-                ),
                 strong(r.name),
                 answers("rite", id),
-                h("small.cost", { text: `Réserve : ${Math.round(r.cost * (1 - 0.1 * (rank - 1)))} sur 100` }),
+                h("small.cost", { text: `Réserve : ${r.cost} sur 100` }),
               ),
               tryOut(id),
-              rank < RANK_MAX &&
-                button(
-                  `Élever pour ${cost} cendres`,
-                  () => {
-                    if (!raise(save, id)) return;
-                    audio.cue("level");
-                    keep();
-                    draw(id);
-                  },
-                  { class: "raise", disabled: save.ashes < cost, "aria-label": `Élever ${r.name} pour ${cost} cendres` },
-                ),
             );
           }),
         );
@@ -523,9 +540,10 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
       return dialog(
         "Rites",
         h("p", {
-          text: "Deux rites partent avec toi. Touche pour porter ou retirer. Les chiffres sont ceux du premier rang : chaque rang ajoute un tiers de force. Les cendres se gagnent en combat.",
+          text: "Deux rites partent avec toi. Touche pour porter ou retirer. Le rang appartient à l'emplacement : change de rite quand tu veux, tu ne repaies rien. Chaque rang ajoute un tiers de force.",
         }),
         purse,
+        places,
         hint,
         list,
       );

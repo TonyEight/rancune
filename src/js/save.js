@@ -69,8 +69,10 @@ export const newSave = () => ({
     qualities: { power: 0, rate: 0, reflex: 0, will: 0 },
     owned: [],
     set: [],
+    /** Rites known, then the two that are worn and the rank of each of the two places. */
     rites: {},
     worn: [null, null],
+    slots: [1, 1],
     pacts: {},
     /** The two evolutions of the needles, once chosen. */
     forms: [null, null],
@@ -97,6 +99,10 @@ export const newSave = () => ({
     /** Times the thumb that stays on a rite has been explained. */
     rest: 0,
     dark: 0,
+    /** Times the grazed shots, the reins of the beast and the two ways along a star have been explained. */
+    graze: 0,
+    reins: 0,
+    ways: 0,
   },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
@@ -123,7 +129,7 @@ export const newSave = () => ({
   /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
   again: null,
   /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished, the last ones. */
-  survival: { best: {}, run: null, kit: null, runs: 0, level: null, log: [] },
+  survival: { best: {}, run: null, kit: null, runs: 0, dawns: 0, level: null, log: [] },
   /** Best rank of each fight, whatever the story: { "1.quay": "B" }. */
   ranks: {},
   /** Feats done, and the challenge of the day. */
@@ -283,7 +289,10 @@ export function repair(from) {
   s.hero.set = known(hero.set, SHARDS)
     .filter((k) => s.hero.owned.includes(k))
     .slice(0, 3);
-  for (const id of Object.keys(RITES)) if (hero.rites?.[id]) s.hero.rites[id] = whole(hero.rites[id], 1, RANK_MAX, 1);
+  for (const id of Object.keys(RITES)) if (hero.rites?.[id]) s.hero.rites[id] = 1;
+  // Before version 5 each rite had its own rank: the two highest ones become those of the two places.
+  const ranks = Object.values(hero.rites ?? {}).sort((a, b) => b - a);
+  s.hero.slots = [0, 1].map((i) => whole(Array.isArray(hero.slots) ? hero.slots[i] : ranks[i], 1, RANK_MAX, 1));
   const worn = known(hero.worn, s.hero.rites);
   s.hero.worn = [0, 1].map((i) => (worn.includes(hero.worn?.[i]) ? hero.worn[i] : null));
   if (s.hero.worn[0] && s.hero.worn[0] === s.hero.worn[1]) s.hero.worn[1] = null;
@@ -350,6 +359,7 @@ function mendSurvival(s, from) {
       };
   }
   s.survival.runs = whole(from.runs, 0, 1e6, 0);
+  s.survival.dawns = whole(from.dawns, 0, 1e6, 0);
   s.survival.log = mendLog(from.log);
   if (Object.hasOwn(LEVELS, from.level ?? "")) s.survival.level = from.level;
   if (from.kit && typeof from.kit === "object")

@@ -5,7 +5,7 @@ import { charged, guarded, newWorld, prey as target, step, STEP, RING, inZone } 
 import { degreeOf } from "../src/js/dark.js";
 import { allyOf } from "../src/js/limbs.js";
 import { chance, newChance } from "../src/js/math.js";
-import { SPOILS } from "../src/js/spoils.js";
+import { rivals, SPOILS } from "../src/js/spoils.js";
 
 /** Three ways to play: clumsy, usual, expert. */
 export const LEVELS = {
@@ -92,12 +92,16 @@ export function brain(w, seed, level = "usual") {
         const useful = degree > 2 || (degree === 2 && (near > 4 || w.sky)) || (degree && (w.foes.length > 5 || w.grip > 90));
         if (useful && chance(luck) < skill.aim) input.dark = true;
       }
-      if (tick % skill.react === 0) {
+      // The beast pulls: whoever has little to lose lets her tear, the others bring her back into the circle.
+      const reins = skill.rein !== false && w.reins && (skill.rein || (w.me.lives > 1 && w.me.lives < 4 && skill.see > 0.5));
+      if (reins) goal = [w.reins.x, w.reins.y];
+      if (tick % skill.react === 0 && !reins) {
         // A spoil that would end a running effect, or that lies under an enemy, is left alone. Some stay up there: the robot climbs for them.
         const spoil =
           w.gift ??
           w.spoils.find(
-            (s) => !(w.boons[SPOILS[s.kind].against] > 1) && !w.foes.some((f) => !f.away && Math.hypot(f.x - s.x, f.y - s.y) < f.r + 1),
+            (s) =>
+              !rivals(w, s.kind).some((k) => w.boons[k] > 1) && !w.foes.some((f) => !f.away && Math.hypot(f.x - s.x, f.y - s.y) < f.r + 1),
           ) ??
           w.severed[0] ??
           w.embers[0];
@@ -249,5 +253,11 @@ export function heroOf(night, late = false) {
           ["trail", "scales"],
         ][night - 1];
   const rank = Math.min(3, 1 + Math.floor(night / 2));
-  return { qualities, worn, rites: Object.fromEntries(worn.map((k) => [k, rank])), set: ["tooth", "nail", "breath"].slice(0, night) };
+  return {
+    qualities,
+    worn,
+    rites: Object.fromEntries(worn.map((k) => [k, 1])),
+    slots: [rank, rank],
+    set: ["tooth", "nail", "breath"].slice(0, night),
+  };
 }
