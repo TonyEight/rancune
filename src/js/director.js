@@ -23,6 +23,7 @@ import { RITES } from "./rites.js";
 import { createAnatomy, DEATH } from "./anatomy.js";
 import { createArmory, FLAME, lightOf } from "./armory.js";
 import { moored } from "./boat.js";
+import { createWeather } from "./weather.js";
 import { createColossus } from "./colossus.js";
 import { createDrowned } from "./drowned.js";
 import { createHeavens } from "./heavens.js";
@@ -242,6 +243,8 @@ export function createDirector(stage, taste) {
     starAt: null,
     /** What the rules have said and the picture holds back until a scene is over: { w, events, before, blow }. */
     due: null,
+    /** Share of the towers that wear the marks of the fights won, and share of the roofs crushed by a star. */
+    scars: [0, 0],
     /** Blows still to land, one for each enemy. */
     blows: [],
     /** Enemies that have just been hit, and until when they shine. */
@@ -313,7 +316,7 @@ export function createDirector(stage, taste) {
       const v = any(more.speed ?? 2.2);
       const s = size * any(1, 0.5);
       bit(FX.smoke, x + Math.cos(a) * size * 0.4, y + Math.sin(a) * size * 0.4, {
-        vx: Math.cos(a) * v,
+        vx: Math.cos(a) * v + (weather?.wind ?? 0),
         vy: Math.sin(a) * v + (more.up ?? 0.6),
         w: s,
         h: s,
@@ -463,6 +466,7 @@ export function createDirector(stage, taste) {
   /** Enemies that wear the golden crack in this image. */
   d.golden = new Set();
   const colossus = createColossus(d, stage, TINTS);
+  const weather = createWeather(d, stage, taste);
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
   const cinema = createCinema(d, stage, taste);
@@ -626,6 +630,9 @@ export function createDirector(stage, taste) {
       const cx = e.points.reduce((s, p) => s + p[0], 0) / n;
       const cy = e.points.reduce((s, p) => s + p[1], 0) / n;
       d.center = [cx, cy];
+      // The street sees the figure fall, and the mist opens along its lines.
+      d.facade = Math.max(d.facade ?? 0, { blade: 0.8, medusa: 1.2, eclipse: 1.6 }[e.blow] ?? 0.8);
+      weather.tear(cx, cy, 2 + n * 0.5);
       d.show?.(e.blow, e.chain);
       if (e.blow === "blade") {
         e.points.forEach(([x, y], i) => {
@@ -694,7 +701,11 @@ export function createDirector(stage, taste) {
       // A severed limb is still whole: it falls, and can be taken.
       if (e.kind === "limb") return;
       if (e.kind === "husk") return turmoil.shows.crumble(e);
-      if (e.boss) return fall(e, w);
+      if (e.boss) {
+        // She falls on the city: a roof gives way, and it will still be open the next nights.
+        if (w.star) d.scars = [d.scars[0], Math.min(0.3, d.scars[1] + 0.05)];
+        return fall(e, w);
+      }
       const sharp = ["slash", "blow", "eclipse"].includes(e.how);
       if (e.stone || e.how === "medusa") {
         chips(e.x, e.y, 9, e.size);
@@ -2081,6 +2092,8 @@ export function createDirector(stage, taste) {
       pitch: cam.pitch,
     });
 
+    d.hull = me && !d.hideShip ? me : null;
+    weather.draw(dt, w ? w.flow : 1);
     // Scenery -------------------------------------------------------------------------------------------
     d.pace = chase(d.pace, scene.pace * (w ? Math.max(0.04, w.mode === "fight" ? w.flow : 0.04) : 1), 5, dt);
     d.travel += d.pace * dt;
@@ -2095,7 +2108,12 @@ export function createDirector(stage, taste) {
       haze: scene.haze + (d.rising || 0) * 0.03,
       rise: d.rise,
       height: d.heightAsked ?? scene.height,
-      flash: [1.4 * d.cityFlash, 0.5 * d.cityFlash, 0.3 * d.cityFlash],
+      // Pale for what the player does, and for a storm far away; warm for everything else.
+      flash: [1.4, 0.5, 0.3].map(
+        (v, i) =>
+          v * d.cityFlash + [0.85, 0.95, 1.1][i] * ((d.facade = i ? d.facade : chase(d.facade ?? 0, 0, 3.2, dt)) + (d.sheet ?? 0) * 0.7),
+      ),
+      scars: d.scars,
     });
     Object.assign(look.star, {
       x: -(me?.x || 0) * 0.012 - cam.x * 0.02,

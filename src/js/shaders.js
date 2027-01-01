@@ -260,11 +260,14 @@ void main(){
 }`,
   fragment: `${LIGHT}
 in vec3 vWorld,vLocal;in float vDepth;flat in vec4 vSeed;flat in float vBlown,vMatter,vWall;out vec4 color;uniform sampler2DArray uWalls;uniform float uLite;
-uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
+uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec2 uScars;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
 /* Size of each picture in the world: four windows across, four floors. */
 const vec2 TILE[6]=vec2[6](vec2(3.17,2.8),vec2(2.1,2.8),vec2(2.43,2.8),vec2(2.99,2.99),vec2(2.8,3.5),vec2(2.8,2.8));
 void main(){
   vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));float s=vSeed.x,wallX=abs(n.x),roof=smoothstep(.6,.8,abs(n.y)),up=abs(vWorld.y-.35);
+  /* A roof that a star has crushed when she fell: the top is missing, and its edge still glows like a healed wound. */
+  float torn=step(fract(s*91.3),uScars.y),edge_=vSeed.z*(.74+.13*fract(s*29.))+(N(vLocal.xz*.045+s*3.).r-.5)*9.-vLocal.y;
+  if(torn>.5&&edge_<0.)discard;
   float k1=fract(s*13.7),k2=fract(s*37.1),k3=fract(s*71.9),face=step(vMatter,.5),metal=step(.5,vMatter)*step(vMatter,1.5),lamp=step(2.5,vMatter);
   vec2 q=roof>.5?vLocal.xz+s*17.:vec2(wallX>abs(n.z)?vLocal.z:vLocal.x,vLocal.y);
   /* The swell bends what the water shows, more and more with the height. */
@@ -296,6 +299,9 @@ void main(){
   c+=(uLow*.55+uCloud*.25)*wet*(1.-glass)*(.08+.4*tone)*(.5+.5*day);
   c+=bulb*(paint+.05)*1.7*exp(-dot(cell-.5,cell-.5)*5.)*on*face*(1.-glass);
   float top=vSeed.z-vLocal.y;c+=(1.-roof)*exp(-max(top,0.)*1.7)*(.25+run)*uCloud*.36*uHot*tone*2.;
+  /* What the fights won have left on the walls: cracks filled with pale gold, as one mends a bowl. */
+  float seam=step(fract(s*57.7),uScars.x)*(1.-roof)*smoothstep(.030,.008,abs(N(vec2(q.x*.021+s*5.,q.y*.012+s)).b-.5))*smoothstep(0.,14.,up);
+  c=mix(c,vec3(1.25,.98,.56)*(.75+.25*uDay),seam*.85);c+=torn*exp(-max(edge_,0.)*2.6)*vec3(.95,.70,.38);
   /* Lamps, skylights and the signs that nobody reads any more. */
   vec2 g=q*vec2(3.1,2.6);vec4 h=N(floor(g)*.0831+s);float mark=step(.42,h.r)*step(.14,fract(g.x))*step(.16,fract(g.y));
   c=mix(c,mix(uNeon,uLamp,step(.5,k2))*(.35+.75*mark)*(.75+.25*step(.3,N(vec2(uTime*.7,s)).b))*(1.-uDay*.6),lamp);

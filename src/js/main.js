@@ -10,7 +10,22 @@ import { comeBack } from "./drive.js";
 import { listen } from "./home.js";
 import { createHud } from "./hud.js";
 import { createStage } from "./render.js";
-import { apply, asks, decide, dusk, encounter, finish, heard, LAST_NIGHT, leavePlace, offer, openNight, rest, thread } from "./fate.js";
+import {
+  scarsOf,
+  apply,
+  asks,
+  decide,
+  dusk,
+  encounter,
+  finish,
+  heard,
+  LAST_NIGHT,
+  leavePlace,
+  offer,
+  openNight,
+  rest,
+  thread,
+} from "./fate.js";
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
 import { nightAt, NIGHTS } from "./nights.js";
@@ -787,7 +802,10 @@ async function start() {
   install();
   requestAnimationFrame(frame);
   /** The sixth night is a day: the ink and the paper change places, in the menus as in the picture. */
-  const dress = (n = save.night) => $("html").classList.toggle("day", Boolean(nightAt(n).day));
+  const dress = (n = save.night) => {
+    $("html").classList.toggle("day", Boolean(nightAt(n).day));
+    director.scars = scarsOf(save);
+  };
   const night = () => (dress(), open(nightAt(save.night).star));
   night();
   pose("title");

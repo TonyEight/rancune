@@ -62,7 +62,7 @@ const PLAIN = {
 /** Settings of the picture at rest. The director changes them, the stage only reads them. */
 export const restingLook = () => ({
   camera: { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0 },
-  city: { x: 0, height: 58, pitch: 0.2, roll: 0, travel: 0, rise: 0, shown: 1, haze: 0.3, flash: [0, 0, 0] },
+  city: { x: 0, height: 58, pitch: 0.2, roll: 0, travel: 0, rise: 0, shown: 1, haze: 0.3, flash: [0, 0, 0], scars: [0, 0] },
   star: { x: 0, y: 0.62, size: 0.2, power: 1, open: 0, look: [0, 0], pupil: 0.1, reach: 1, hot: 1, tint: 0 },
   key: { way: [-0.62, 0.66, 0.3], light: [1.25, 1.14, 1.0] },
   fill: { way: [0.75, -0.35, 0.45], light: [0.6, 0.06, 0.03] },
@@ -413,6 +413,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         uHot: star.hot,
         uRise: town.rise,
         uFlash: town.flash,
+        uScars: town.scars,
         uTop: air.top,
         uLow: air.low,
         uCloud: air.cloud,

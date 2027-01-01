@@ -206,6 +206,27 @@ export function raise(save, slot) {
   return true;
 }
 
+/** Share of the towers that can wear a mark, then of the roofs that can be open: the city must stay a city. */
+const [SEAMS, ROOFS] = [0.5, 0.3];
+
+/** Night from which the marks are shown: the first two already have enough to tell. */
+const MARKED = 3;
+
+/**
+ * Marks left on the city by the victories of this story: cracks mended in gold for the fights, open roofs for the stars.
+ * A place lost leaves nothing.
+ * @param {object} save
+ * @returns {[number, number]} share of the towers, share of the roofs
+ */
+export function scarsOf(save) {
+  if (save.night < MARKED) return [0, 0];
+  const won = Object.keys(save.done).filter((k) => {
+    const [n, id] = k.split(".");
+    return NIGHTS[n - 1]?.places[id]?.fight && !save.lost?.[k];
+  }).length;
+  return [Math.min(SEAMS, won * 0.035), Math.min(ROOFS, (save.night - 1) * 0.05)];
+}
+
 /** Ashes asked for one life. */
 export const LIFE_COST = 15;
 
