@@ -155,6 +155,25 @@ const RIGHT = { fly: "Tu voles", mark: "Trois marques", pierce: "À travers" };
  */
 export function wordsOf(w, mode) {
   const d = w.drill;
+  if (d.kind === "fall") {
+    const [name, how] = {
+      sky: [
+        "Vole",
+        { touch: "Pose le pouce n'importe où et fais-le glisser.", mouse: "Déplace la souris.", keys: "Utilise les flèches." }[mode],
+      ],
+      horde: [
+        "Ils sont des dizaines",
+        {
+          touch: "Lève le pouce, puis repose-le : tout éclate.",
+          mouse: "Maintiens le clic, puis relâche : tout éclate.",
+          keys: "Maintiens espace, puis relâche : tout éclate.",
+        }[mode],
+      ],
+      dive: ["Quelqu'un tombe", "Plonge."],
+      sink: ["Quelqu'un tombe", ""],
+    }[d.stage];
+    return { count: "Deux ans plus tôt", name, how, help: "" };
+  }
   if (d.kind === "trial") {
     const card = cardOf("rite", d.id);
     return {

@@ -1,4 +1,5 @@
 /** The save: written at each place in the browser, and carried to another device by a file, a text or a Drive. */
+import { mendPhotos, mendState } from "./reopen.js";
 import { mendLost, mendSold } from "./losses.js";
 import { FORMS } from "./arms.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
@@ -134,6 +135,12 @@ export const newSave = () => ({
   tempted: 0,
   /** Places where the night ended without the player: ["2.tunnel"]. */
   lost: [],
+  /** Number of the story in progress, which its plates bear. 0 for those begun before version 5. */
+  tale: 0,
+  /** Photograph of each night of the story in progress, those of the last finished one, and the story that waits. */
+  photos: {},
+  past: null,
+  aside: null,
   /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
   again: null,
   /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished, the last ones. */
@@ -284,7 +291,19 @@ export function repair(from) {
         known: known(b.known, VOICES),
         level: Object.hasOwn(LEVELS, b.level ?? "") ? b.level : "fair",
         time: whole(b.time, 0, 1e8, 0),
+        tale: whole(b.tale, 0, 1e14, 0),
       }));
+  s.tale = whole(from.tale, 0, 1e14, 0);
+  s.photos = mendPhotos(from.photos, repair);
+  const { past, aside } = from;
+  if (past && typeof past === "object") s.past = { photos: mendPhotos(past.photos, repair), tale: whole(past.tale, 0, 1e14, 0) };
+  if (aside?.state && typeof aside.state === "object")
+    s.aside = {
+      state: mendState(aside.state, repair),
+      photos: mendPhotos(aside.photos, repair),
+      time: whole(aside.time, 0, 1e8, 0),
+      tale: whole(aside.tale, 0, 1e14, 0),
+    };
   if (Array.isArray(from.flags))
     s.flags = [...new Set(from.flags)].filter((f) => typeof f === "string" && /^[a-zA-Z]{1,20}$/.test(f)).slice(0, 120);
   for (const k of Object.keys(s.trust)) s.trust[k] = whole(trust?.[k], -5, 5, 0);

@@ -7,6 +7,14 @@ Ce document est écrit par `npm run script` depuis le code : on l'annote ici, on
 
 Entre crochets, la condition d'une réplique. Entre parenthèses, l'humeur jouée. "Récit" est la voix qui dit "tu".
 
+## Deux ans plus tôt
+
+Vol d'ouverture, sans danger : un Veilleur sans visage vole, brise une horde, plonge après quelqu'un, et tombe.
+
+- *Récit* : Cette nuit-là, le dernier vaisseau de Port-Sel tombe dans la rade.
+- *Récit* : Au loin, sur l'eau, une lumière vient vers le quai.
+- *Récit* : Personne ne dira qui pilotait.
+
 ## Avant que quelqu'un parle
 
 1. Une étoile brûle très longtemps. Puis elle s'épuise, et elle tombe.
@@ -59,9 +67,9 @@ Pour qui passe : La nuit où l'on a vidé la ville, Ilan avait soixante places p
 
 ### En route vers le lieu suivant
 
-- **Capella Dorn** (fatigué) : Vos quarante et un, personne ne les a vus arriver en face. Et personne ne les réclame.
-- **Ilan Vesper** (dubitatif) : Personne ? Ils avaient des familles.
+- **Capella Dorn** (fatigué) : Vos quarante et un, personne ne les a vus arriver en face. Et personne ne les réclame. Pas même leurs familles.
 - **Capella Dorn** : Cherchez votre soeur. Elle avait une place, elle n'est pas montée. Elle a signé chez nous la même nuit, et elle ne répond plus.
+- **Capella Dorn** (regard ailleurs) : Cette nuit-là, mon dernier vaisseau est tombé dans la rade. Je ne vous dirai pas qui pilotait.
 - **Capella Dorn** (dubitatif) : Et vous, Vesper ? Comment êtes-vous passé de l'autre côté ?
 - **Ilan Vesper** (dubitatif) : À la nage, je crois. Je me suis réveillé sur la plage d'en face.
 - **Capella Dorn** (regard ailleurs) : Vous croyez. Bien.
@@ -1345,6 +1353,7 @@ Portrait : C'est l'étoile de Dorn. Elles ont signé il y a trente ans, et la co
 - **Capella Dorn** : Vous étiez coincée sur la jetée. Et à quatre heures cinq, mon dernier pilote est tombé dans la rade.
 - **Ilan Vesper** (curieux) : Quel pilote ?
 - **Capella Dorn** (dur) : Un secouriste. Il avait cherché un bateau dans toute la ville, puis il avait signé, avec Algol. C'était vous, Vesper.
+- *Récit* : Le vaisseau qui tombe. La lumière, sur l'eau. C'était toi.
 - **Ilan Vesper** (stupéfait) : J'ai signé il y a trois jours.
 - **Capella Dorn** (fatigué) : Vous avez signé deux fois. La première, vous l'avez oubliée, et je vous ai laissé recommencer.
 - **Algol** : Elle dit vrai.

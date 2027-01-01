@@ -21,6 +21,7 @@ import { ALLIES, escort, fallen, lend, sever, wield } from "./limbs.js";
 import { reap } from "./horde.js";
 import { felled, forgive, lapse, vary } from "./interest.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
+import { newVisit, visit } from "./echoes.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
 import { GIANT } from "./giant.js";
@@ -93,6 +94,7 @@ export function newWorld({
   oaths = [],
   cycle = 1,
   ally = null,
+  echoes = null,
   act = 0,
   lost = [],
   script = FIGHTS[fight],
@@ -202,7 +204,10 @@ export function newWorld({
     /** The ferry of the crossing, see boat.js. */
     boat: null,
     /** Who flies beside the ship. wait: seconds before Suri can heal again, lent: seconds since she was part of a drawing. */
-    ally: ally && { who: ally, x: ALLIES.side[ally] * 1.7, y: -9, vx: 0, vy: 0, wait: 0, lent: 0 },
+    ally: ally && { who: ally, gap: echoes?.gap ?? "plain", x: ALLIES.side[ally] * 1.7, y: -9, vx: 0, vy: 0, wait: 0, lent: 0 },
+    /** What the answers of the story bring here: somebody who crosses the sky once, or Nova who only watches. See echoes.js. */
+    echo: newVisit(echoes?.visit ?? null),
+    aloof: !!echoes?.aloof,
     /** Rites worn, and those at work. */
     rites: (hero?.worn || []).map((id, i) => ({ id, rank: hero.slots?.[i] ?? 1, wait: 0 })).filter((r) => r.id),
     spells: [],
@@ -1310,6 +1315,7 @@ function live(w, input, dt) {
   gather(w, flow);
   collect(w, flow);
   escort(w, dt * Math.max(w.flow, 0.3));
+  visit(w, dt * Math.max(w.flow, 0.3));
   if (w.boat) sail(w, flow);
   fallen(w, flow);
   wield(w, flow);

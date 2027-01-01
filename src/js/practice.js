@@ -1,10 +1,11 @@
 /**
- * Flights where nothing can be lost: the first one, that teaches the five gestures, and the ten seconds given to try
- * a rite.
+ * Flights where nothing can be lost: the fall that opens the story, the first flight, that teaches the five gestures,
+ * and the ten seconds given to try a rite.
  *
  * They run on the same rules as a fight. Only what comes, and what makes them end, is decided here.
  */
-import { newWorld, orb, say, spawn } from "./world.js";
+import { horde } from "./horde.js";
+import { newWorld, orb, orbless, say, spawn, wound } from "./world.js";
 
 /** The five gestures, in the order in which they are taught. */
 export const LESSONS = ["fly", "mark", "strike", "pierce", "counter"];
@@ -14,6 +15,9 @@ export const HELP = 2;
 
 /** Seconds given to try a rite. */
 export const TRIAL = 10;
+
+/** Seconds of each moment of the fall: the empty sky, the horde, somebody who drops, then the ship. */
+export const FALL = { sky: 8, horde: 12, dive: 3.2, sink: 2 };
 
 /** Seconds without success that count as a failure. Nothing stops: only the help changes. */
 const SLOW = 10;
@@ -42,6 +46,17 @@ const DUMMIES = [
 export function newLesson(hero) {
   const w = newWorld({ seed: 11, fight: "lesson", night: 1, hero: { ...hero, worn: [null, null] }, level: "tale" });
   w.drill = { kind: "lesson", i: 0, t: 0, fails: 0, lights: 0, rest: 0.6, goal: null, wall: null, passed: false };
+  return w;
+}
+
+/**
+ * The flight that opens the story, two years earlier: somebody flies, and falls. Who it is stays unsaid: the ship has
+ * the shape of any Watcher, and nothing but its shape is seen.
+ * @param {object} hero
+ */
+export function newFall(hero) {
+  const w = newWorld({ seed: 7, fight: "lesson", night: 1, hero: { ...hero, worn: [null, null] }, level: "tale" });
+  w.drill = { kind: "fall", stage: "sky", t: 0, goal: null, burst: 0 };
   return w;
 }
 
@@ -193,6 +208,7 @@ export function drill(w, dt) {
   // What the player spends always comes back: a gesture is learnt by doing it again.
   if (w.mode === "fight") w.charge = 100;
   if (d.kind === "trial") return test(w, d, dt);
+  if (d.kind === "fall") return drop(w, d, dt);
   const heard = d.open ? HEAR[LESSONS[d.i]] : null;
   for (const e of [...w.events]) if (heard && d.open) heard[e.type]?.(w, d, e);
   if (w.mode !== "fight") return;
@@ -234,4 +250,54 @@ function test(w, d, dt) {
   if ((d.left -= dt) > 0) return;
   w.mode = "won";
   say(w, "won", {});
+}
+
+/**
+ * The fall: nothing can go wrong before the time comes, and nothing can prevent it then. It comes from a gesture that
+ * succeeds: the pilot dives after somebody, and does not come up again.
+ * @param {object} w
+ * @param {object} d
+ * @param {number} dt
+ */
+function drop(w, d, dt) {
+  const { me } = w;
+  w.grip = 0;
+  // Lifting the thumb links a handful of them, and the whole sky breaks with it.
+  if (w.events.some((e) => e.type === "release")) {
+    d.burst++;
+    for (const f of w.foes) if (!f.dead && !f.away) wound(w, f, 1e6, { how: "reap" });
+    orbless(w, () => true);
+    say(w, "shatter", { x: me.x, y: me.y });
+  }
+  if (w.mode !== "fight" && d.stage !== "sink") return;
+  d.t += dt;
+  if (d.stage === "sky" && d.t > FALL.sky) {
+    Object.assign(d, { stage: "horde", t: 0 });
+    horde("rain", 46)(w);
+    horde("snake", 34, 2.5)(w);
+    horde("bloom", 27, 6)(w);
+  } else if (d.stage === "horde" && d.t > FALL.horde) {
+    Object.assign(d, { stage: "dive", t: 0, goal: [me.x > 0 ? -2.4 : 2.4, 2.5], caught: false });
+    w.foes = [];
+    orbless(w, () => true);
+    say(w, "light", { x: d.goal[0], y: d.goal[1] });
+  } else if (d.stage === "dive") {
+    // A light that drops, faster and faster, all the way to the water.
+    d.goal = [d.goal[0], 2.5 - 1.05 * d.t * d.t];
+    if (Math.hypot(me.x - d.goal[0], me.y - d.goal[1]) < 1.1) d.caught = true;
+    if (d.caught) d.goal = [me.x, me.y - 0.4];
+    if (d.t > FALL.dive) {
+      Object.assign(d, { stage: "sink", t: 0, goal: null, from: [me.x, me.y] });
+      say(w, "sinking", { x: me.x, y: me.y });
+    }
+  } else if (d.stage === "sink") {
+    me.safe = 9;
+    me.x = d.from[0] + Math.sin(d.t * 5) * 0.25;
+    me.y = d.from[1] - 2.4 * d.t * d.t;
+    me.vy = -12;
+    if (d.t > FALL.sink) {
+      w.mode = "won";
+      say(w, "won", {});
+    }
+  }
 }

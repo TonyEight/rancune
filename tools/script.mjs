@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { LEGEND, PORTRAITS, WAYS, YESTERDAY } from "../src/js/links.js";
 import { LOST, MEMORIES, STARE, TEMPTING } from "../src/js/losses.js";
 import { NIGHTS } from "../src/js/nights.js";
-import { ENDINGS, NAMES, PROLOGUE, STARS_SAY } from "../src/js/story.js";
+import { AFTER_FALL, ENDINGS, NAMES, PROLOGUE, STARS_SAY } from "../src/js/story.js";
 
 /** What each word of a condition means, for a reader. */
 const MEANS = {
@@ -114,6 +114,9 @@ export function script() {
     "> [!WARNING]\n> **Ce document dévoile toute l'histoire, les fins comprises.** Joue d'abord : [ouvrir le jeu](https://tonyeight.github.io/rancune/).",
     "Ce document est écrit par `npm run script` depuis le code : on l'annote ici, on corrige dans `src/js/nights.js` et `src/js/story.js`. La structure et les personnages sont dans [SCENARIO.md](SCENARIO.md).",
     'Entre crochets, la condition d\'une réplique. Entre parenthèses, l\'humeur jouée. "Récit" est la voix qui dit "tu".',
+    "## Deux ans plus tôt",
+    "Vol d'ouverture, sans danger : un Veilleur sans visage vole, brise une horde, plonge après quelqu'un, et tombe.",
+    talk(AFTER_FALL.lines),
     "## Avant que quelqu'un parle",
     LEGEND.shots.map((s, i) => `${i + 1}. ${s.text}`).join("\n"),
     "## Prologue",

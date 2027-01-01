@@ -76,6 +76,9 @@ export function tell(from) {
   Object.assign(s, { cycle: from.cycle, voices: [...from.known], told: PROLOGUE.length });
   openNight(s);
   const tale = (text) => ({ tale: true, text });
+  /** Every line heard, as the game says it. */
+  const lines = new Set();
+  const told = (said) => (said.forEach(([, text]) => lines.add(text)), novel(said));
   const chapters = [
     {
       number: "Prologue",
@@ -83,9 +86,9 @@ export function tell(from) {
       scenes: [
         {
           parts: [
-            ...novel(PROLOGUE[0].lines),
+            ...told(PROLOGUE[0].lines),
             tale("Tu signes. La ville s'éloigne sous toi, et tes mains trouvent les commandes toutes seules."),
-            ...novel(PROLOGUE[1].lines),
+            ...told(PROLOGUE[1].lines),
           ],
         },
       ],
@@ -96,32 +99,32 @@ export function tell(from) {
 
   for (let n = 1; n <= Math.min(from.night, LAST_NIGHT); n++) {
     const night = nightAt(n);
-    const { lines, event } = dusk(s);
+    const { lines: opening, event } = dusk(s);
     apply(s, event);
-    const scenes = [{ parts: novel(lines) }];
+    const scenes = [{ parts: told(opening) }];
     const seen = Object.keys(from.done).filter((k) => k.startsWith(`${n}.`));
     for (const [i, key] of seen.entries()) {
       const id = key.slice(2);
       const place = night.places[id];
       const [arrival, passages] = PAGES[key];
       // The end of the beginning is told where the player heard it: on the quay, then on the way to the next place.
-      const early = n === 1 && i === 1 ? novel(PROLOGUE[3].lines) : [];
-      const parts = [...early, tale(WAYS[key]), tale(arrival), ...novel(heard(s, place.intro))];
+      const early = n === 1 && i === 1 ? told(PROLOGUE[3].lines) : [];
+      const parts = [...early, tale(WAYS[key]), tale(arrival), ...told(heard(s, place.intro))];
       if (fallen(`${n}.${place.fight}`)) parts.push(tale(fallen(`${n}.${place.fight}`)));
       const { lines: after, gives } = encounter(s, id);
-      if (key === "1.quay") parts.push(...novel(PROLOGUE[2].lines));
-      parts.push(...novel(after));
+      if (key === "1.quay") parts.push(...told(PROLOGUE[2].lines));
+      parts.push(...told(after));
       apply(s, gives);
       const chosen = from.done[key];
       const answer = place.answers?.[chosen];
       if (answer) {
         parts.push(tale(passages[chosen]));
         apply(s, answer.do);
-        parts.push(...novel(heard(s, answer.after)));
+        parts.push(...told(heard(s, answer.after)));
         if (answer.do?.end) end = answer.do.end;
       }
       leavePlace(s, id, chosen);
-      scenes.push({ title: place.name, parts });
+      scenes.push({ title: place.name, parts, key });
     }
     const left = Object.keys(night.places).length - seen.length;
     // The star was met when the story went further than this night, or ended in front of the last one.
@@ -129,23 +132,23 @@ export function tell(from) {
     if (met) {
       const words = STARS_SAY[night.star];
       const parts = [
-        ...(n === 1 && seen.length === 1 ? novel(PROLOGUE[3].lines) : []),
+        ...(n === 1 && seen.length === 1 ? told(PROLOGUE[3].lines) : []),
         tale(WAYS[`${n}.star`]),
         ...(PORTRAITS[night.star] ? [tale(PORTRAITS[night.star].text)] : []),
-        ...novel(heard(s, words.before)),
+        ...told(heard(s, words.before)),
         tale(STAR_PAGES[night.star]),
       ];
       if (fallen(`${n}.${night.star}`)) parts.push(tale(fallen(`${n}.${night.star}`)));
-      parts.push(...novel(heard(s, words.beaten)));
+      parts.push(...told(heard(s, words.beaten)));
       const choice = asks(night.star) ? (from.pacts[night.star] ?? "soothe") : null;
       if (choice) {
         parts.push(tale(choice === "devour" ? "Tu la laisses manger." : "Tu les laisses finir leur phrase."));
-        parts.push(...novel(heard(s, words[choice])));
+        parts.push(...told(heard(s, words[choice])));
       }
       scenes.push({ title: night.day ? "Derrière le soleil" : words.of, parts });
       if (n < LAST_NIGHT) decide(s, choice);
     }
-    chapters.push({ number: night.day ? "Le lendemain" : `Nuit ${n}`, title: night.title, scenes, left });
+    chapters.push({ n, number: night.day ? "Le lendemain" : `Nuit ${n}`, title: night.title, scenes, left });
     if (!met) break;
   }
 
@@ -154,10 +157,10 @@ export function tell(from) {
     chapters.push({
       number: "Fin",
       title: ENDINGS[end].name,
-      scenes: [{ parts: [tale(ENDINGS[end].text), ...novel(heard(s, ENDINGS[end].lines)), tale(ENDINGS[end].last)] }],
+      scenes: [{ parts: [tale(ENDINGS[end].text), ...told(heard(s, ENDINGS[end].lines)), tale(ENDINGS[end].last)] }],
       sign: s.flags.includes("lou") ? SIGNATURE.known : SIGNATURE.unknown,
     });
-  return { chapters, end, names: s.voices.map((id) => VOICES[id][0]) };
+  return { chapters, end, lines, names: s.voices.map((id) => VOICES[id][0]) };
 }
 
 /**

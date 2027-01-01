@@ -812,6 +812,34 @@ export function createDirector(stage, taste) {
       for (const k of [1.2, 2.4]) bit(FX.wave, e.x, e.y, { w: 1, h: 1, life: 0.5, grow: k * 3, hue: HUE.pale, power: 1.6, z: 1 });
       d.show?.("accord", "Tenue", { text: "Elle ne t'a rien pris. Ta réserve est vide.", hue: "pale" });
     },
+    visit(e) {
+      d.show?.("turn", e.name, e.text);
+      shock(e.x, Math.max(-7.5, e.y), 0.8, 2);
+    },
+    visited() {
+      strike(1);
+      shock(0, 0, 1.6, 2);
+    },
+    shatter(e) {
+      shock(e.x, e.y, 2.2, 2);
+      strike(2);
+      d.sheet = 1;
+    },
+    sinking(e) {
+      shock(e.x, e.y, 1.4);
+      d.hurt = 1;
+      for (let i = 0; i < 26; i++)
+        bit(FX.smoke ?? FX.glow, e.x + any(0.5, -0.5), e.y + any(0.5, -0.5), {
+          w: 0.5,
+          h: 0.5,
+          vy: any(3, 0.5),
+          vx: any(1, -1),
+          life: 1.6,
+          grow: 1.4,
+          hue: HUE.bone,
+          power: 0.5,
+        });
+    },
     stood(e) {
       // She holds him up where he was falling: the sky closes its eye, then opens it again.
       d.hurt = 0;
@@ -1926,6 +1954,27 @@ export function createDirector(stage, taste) {
       if (w.me.veil) stage.signs.add(me.x, me.y, 0, 1.12, 1.12, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, 0);
     }
 
+    if (d.beacon) {
+      // The light of a boat, and its trail on the water.
+      const [x, y] = [-0.6 + 0.25 * Math.sin(d.time * 0.3), 1.6 + 0.05 * Math.sin(d.time * 1.1)];
+      stage.fx.add(x, y, 0, 1.6, 1.6, 0, 0, FX.glow, 0, HUE.gold, 1.5, 0);
+      stage.fx.add(x, y, 0.1, 0.3, 0.3, 0, 0, FX.glow, 0, HUE.pale, 3, 0);
+      for (let i = 1; i < 9; i++)
+        stage.fx.add(
+          x + Math.sin(d.time * 1.7 + i * 2.1) * 0.12 * i ** 0.5,
+          y - 0.35 * i,
+          0,
+          0.5 + 0.07 * i,
+          0.09,
+          0,
+          0,
+          FX.glow,
+          0,
+          HUE.gold,
+          1.3 - 0.13 * i,
+          0,
+        );
+    }
     look.heat = null;
     look.field = turmoil.field(w, me);
     // The ship -------------------------------------------------------------------------------------
@@ -1941,8 +1990,11 @@ export function createDirector(stage, taste) {
           : (me.roll ?? clamp(-(me.vx || 0) * 0.022, -0.4, 0.4));
       const bank = clamp((me.vx || 0) * 0.055, -0.95, 0.95) + (me.dash > 0 ? Math.sign(me.way?.[0] || 1) * (1 - me.dash / 0.28) * TAU : 0);
       const gone = w?.spells.some((q) => q.id === "absence");
-      const pilot = w?.pilot ?? me.pilot ?? "ilan";
+      // The flight that opens the story shows a Watcher, and nothing of who flies: a shape against the light.
+      const nobody = w?.drill?.kind === "fall";
+      const pilot = nobody ? "watcher" : (w?.pilot ?? me.pilot ?? "ilan");
       const look3 = { ...lightOf(pilot, w?.coat ?? me.coat), flash: striking ? 0.18 : 0, ...(me.look || {}) };
+      if (nobody) Object.assign(look3, { dye: [0.03, 0.035, 0.045], glow: [0, 0, 0], rim: [0.55, 0.62, 0.75] });
       if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], dye: [0.9, 0.6, 1.6] });
       const seen = !w || gone || me.safe <= 0 || striking || Math.floor(d.time * 14) % 2 || w.mode !== "fight";
       const size = me.size ?? HULL;
@@ -2277,6 +2329,9 @@ export function createDirector(stage, taste) {
     acting.play(lines, i);
   };
 
+  /** Whether the picture shows a whole face, for whoever takes photographs. */
+  Object.defineProperty(d, "portrait", { get: () => ["medium", "close", "low", "high", "tilt"].includes(acting.shot?.frame) });
+
   /** Dangerous places: hatched while they threaten, blinding when they strike. */
   const zone = (z) => {
     const k = clamp(z.t / z.warn);
@@ -2384,6 +2439,14 @@ export function createDirector(stage, taste) {
       // Where the first flight asks to go: two rings that breathe.
       const [x, y] = w.drill.goal;
       const r = 0.85 + 0.12 * Math.sin(d.time * 5);
+      if (w.drill.kind === "fall") {
+        // Somebody, and the light they carry.
+        stage.model("soul", place([x, y, 0.1], [0.3, d.time * 1.4, 2.7 + Math.sin(d.time * 3) * 0.3], 1.25), {
+          glow: [0.9, 1.1, 1.3],
+          rim: [1.2, 1.4, 1.6],
+        });
+        stage.fx.add(x, y, 0, 1.3, 1.3, 0, 0, FX.glow, 0, HUE.pale, 0.9, 0);
+      }
       stage.signs.add(x, y, 0.2, r, r, 0, 0, SIGN.ring, 0, HUE.pale, 1.4, 0.05);
       stage.signs.add(x, y, 0.2, r * 0.5, r * 0.5, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.05);
     }

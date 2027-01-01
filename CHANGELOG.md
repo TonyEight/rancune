@@ -13,6 +13,10 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 - Reprendre un combat rend les vies que tu avais au début du temps atteint, trois au moins, au lieu de les rendre toutes.
 - **Le ciel joue ta musique** : une frappe juste relance l'orchestre entier sur ton coup, une riposte appelle les cuivres, une percée des notes rapides, un rite une corde pincée, un pouvoir obscur le choeur. Une blessure ne laisse que le tambour pendant une mesure. Sans le son, les étages de la ville s'allument avec les instruments.
 - **Chaque étoile a un refrain** : sa horde fait monter les tambours, deux temps de silence, puis son thème entier quand elle remplit le ciel. Le coup fatal tombe sur la dernière note.
+- **Le jeu s'ouvre sur une chute**, deux ans plus tôt : une demi-minute de vol, une horde à faire éclater, quelqu'un à rattraper. Dorn ne dira pas qui pilotait.
+- **Tes réponses se voient dans le ciel** : Suri vole plus près ou plus loin de toi selon ce que tu lui as dit, Nova passe devant ou regarde de loin, et trois autres réponses font venir quelqu'un en plein combat.
+- **Ton livre devient un manga** : chaque nuit a sa planche, à l'encre et au rouge, faite de ta plus belle frappe, d'un visage, de l'étoile et de la ville.
+- **Rouvrir une nuit** : une fois l'histoire finie, tu repars d'une nuit avec ce que tu avais, pour chercher une autre fin. Les répliques déjà lues défilent seules, et ton histoire en cours t'attend.
 
 ### Corrections
 

@@ -69,6 +69,28 @@ export async function putAside(save) {
   await act("readwrite", (s) => s.put(kept, "old"));
 }
 
+/**
+ * Keeps something beside the save: a plate, or the pictures of a night.
+ * @param {string} key
+ * @param {any} value
+ */
+export const shelve = (key, value) => act("readwrite", (s) => s.put(value, key));
+
+/**
+ * What was kept under a name, or undefined.
+ * @param {string} key
+ */
+export const shelved = (key) => act("readonly", (s) => s.get(key));
+
+/**
+ * Forgets what was kept under some names.
+ * @param {(key: string) => boolean} which
+ */
+export async function unshelve(which) {
+  for (const key of (await act("readonly", (s) => s.getAllKeys())) ?? [])
+    if (typeof key === "string" && which(key)) await act("readwrite", (s) => s.delete(key));
+}
+
 /** Empties everything. */
 export const empty = () => act("readwrite", (s) => s.clear());
 

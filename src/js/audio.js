@@ -231,6 +231,7 @@ export function createAudio(levels) {
     rite: () => music.call("pluck"),
     dark: () => music.call("choir"),
     hurt: () => music.wound(),
+    sinking: () => music.finale(),
     // Four bars of her song when a star comes in, the whole of it when she fills the sky.
     boss: (e) => e.star && music.song(4, 0),
     phase: (e, w) => e.phase === 3 && !w.script.brief && music.climb(),
@@ -327,6 +328,10 @@ export function createAudio(levels) {
       play("roar", { gain: 0.8, rate: 0.7, wait: 0.9, wet: 0.7 }),
       play("impact", { gain: 1, wait: 0.95, wet: 0.6 })
     ),
+    visit: () => play("dash", { gain: 0.9, rate: 0.7, wet: 0.7 }),
+    visited: () => play("impact", { gain: 0.5, wet: 0.7 }),
+    shatter: () => (play("impact", { gain: 1, rate: 0.7, wet: 0.8 }), play("break", { gain: 0.8, rate: 0.8, wet: 0.6 })),
+    sinking: () => (play("hurt", { gain: 0.8, wet: 0.6 }), play("breath", { gain: 0.9, rate: 0.5, wait: 0.1, wet: 0.9 })),
     stood: () => (
       play("roar", { gain: 0.6, rate: 0.5, wet: 0.9 }),
       [0, 2, 4, 7].forEach((n, i) => play("wire", { gain: 0.5, note: note(n), wait: 0.15 + i * 0.1, wet: 0.7 }))

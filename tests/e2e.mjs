@@ -147,8 +147,16 @@ async function beginning(mode) {
   await click(page, "Comment jouer");
   await click(page, "Fermer");
   await click(page, "Signer");
+  // Two years earlier: a short flight, without danger, that can be skipped.
+  await page.locator("#coach .step strong", { hasText: "Vole" }).waitFor();
+  assert.match(await page.locator("#coach").innerText(), /Deux ans plus tôt/);
+  await photo(page, "fall");
+  await click(page, /^Passer/);
   await screen(page, "dialogue");
-  // The legend first: what a falling star is, who stops it, and where the five of this week will fall.
+  assert.match(await page.locator(".words .sr").textContent(), /le dernier vaisseau de Port-Sel/);
+  for (let i = 0; i < 12 && !/Une étoile brûle/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
+    await click(page, "Suite");
+  // The legend comes next: what a falling star is, who stops it, and where the five of this week will fall.
   assert.match(await page.locator(".words .sr").textContent(), /Une étoile brûle très longtemps/);
   assert.equal((await reads(page, ".count")).split("/").pop().trim(), "5", "five images before the first scene");
   for (let i = 0; i < 40 && !/La ville est vide/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
@@ -712,6 +720,48 @@ const journeys = {
     await page.locator("#lives i").nth(3).waitFor();
     const s = await kept(page);
     assert.deepEqual([s.best.falls, s.settings.level, s.step], [2, "cruel", "map"]);
+  },
+
+  async "a finished story has its plates, and one of its nights can be opened again"() {
+    const page = await open({
+      save: saved((s) => {
+        Object.assign(s, { night: 7, step: "verdict", tale: 7, cycle: 1 });
+        const photo = { ...structuredClone(s), night: 3, step: "opening", hours: 7, ashes: 55 };
+        for (const k of ["photos", "past", "aside", "settings", "survival", "daily", "learned", "best", "shelf"]) delete photo[k];
+        s.photos = { 3: photo };
+        s.ashes = 400;
+      }),
+    });
+    await click(page, "Reprendre");
+    for (let i = 0; i < 40 && !(await page.locator("#screen button", { hasText: "Rendre le jour" }).count()); i++)
+      await ((await page.locator(".skip").count()) ? page.locator(".skip") : page.locator("#screen .main"))
+        .first()
+        .click({ timeout: 2000 })
+        .catch(() => {});
+    await page.locator("#screen button:not([disabled])", { hasText: "Rendre le jour" }).first().click();
+    await skipTo(page, "chapter");
+    await click(page, "Lire ton histoire");
+    await page.locator("dialog article.book h2").first().waitFor();
+    await click(page, "Fermer");
+    await click(page, "Revenir au premier soir");
+    await page.waitForTimeout(600);
+    assert.deepEqual([(await kept(page)).cycle, (await kept(page)).ashes], [2, 400]);
+    // A night of that story, with what was in the purse then.
+    await skipTo(page, "night");
+    await click(page, "Carnet");
+    await click(page, /^Nuit 3/);
+    await page.waitForLoadState();
+    await page.locator("#screen.title").waitFor();
+    assert.deepEqual([(await kept(page)).night, (await kept(page)).ashes], [3, 55]);
+    await click(page, "Reprendre");
+    await skipTo(page, "night");
+    await click(page, "Carnet");
+    await photo(page, "reopened");
+    await click(page, "Revenir à mon histoire");
+    await page.waitForLoadState();
+    await page.locator("#screen.title").waitFor();
+    const s = await kept(page);
+    assert.deepEqual([s.cycle, s.night, s.ashes, s.aside], [2, 1, 400, null]);
   },
 
   async "a fall leaves three ways out: start the act again, let the night end, or pay Algol"() {

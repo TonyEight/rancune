@@ -7,6 +7,7 @@
  *
  * Suri and Nova fly beside Ilan when the story puts them there. They become one more point of the constellation.
  */
+import { besides } from "./echoes.js";
 import { heat } from "./boosts.js";
 import { pry } from "./counter.js";
 import { chase, clamp, TAU } from "./math.js";
@@ -258,7 +259,7 @@ export const ALLIES = { side: { suri: -1, nova: 1 }, rest: 24, gift: 14, force: 
 export function escort(w, dt) {
   const { ally: a, me } = w;
   if (!a) return;
-  const x = clamp(me.x + ALLIES.side[a.who] * 1.7, -4.6, 4.6);
+  const x = clamp(me.x + besides(a, ALLIES.side[a.who]), -4.6, 4.6);
   const [ox, oy] = [a.x, a.y];
   a.x = chase(a.x, x, 3.2, dt);
   a.y = chase(a.y, Math.max(-8, me.y - 0.9), 3.2, dt);

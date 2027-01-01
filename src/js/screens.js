@@ -490,8 +490,9 @@ export function createScreens(game) {
     /**
      * Last page of a story: how it ended, how long it took, and the book it became.
      * @param {string} id
+     * @param {boolean} [back] whether it was a reopened night: the real story comes next
      */
-    theEnd: (id) =>
+    theEnd: (id, back = false) =>
       new Promise((done) => {
         const story = save.shelf.at(-1);
         const left = Object.keys(ENDINGS).length - save.endings.length;
@@ -514,12 +515,14 @@ export function createScreens(game) {
             h("p", { text: "Tout ce que tu as décidé tient dans un livre. Il reste dans ton carnet." }),
             main("Lire ton histoire", () => reader.read(story), { cue: "seal" }),
             h("p", {
-              text: `Tu peux recommencer avec ton niveau, tes rites et tes éclats. Les nuits seront plus dures et plus longues.${left ? ` Il reste ${left} ${left > 1 ? "fins" : "fin"} à trouver.` : " Tu as vu toutes les fins."}`,
+              text: back
+                ? "Cette nuit rouverte est finie. Ton histoire t'attend, telle que tu l'as laissée."
+                : `Tu peux recommencer avec ton niveau, tes rites et tes éclats. Les nuits seront plus dures et plus longues.${left ? ` Il reste ${left} ${left > 1 ? "fins" : "fin"} à trouver.` : " Tu as vu toutes les fins."}`,
             }),
             h(
               "div.choices",
               {},
-              button("Revenir au premier soir", () => (hide(), done()), { cue: "launch" }),
+              button(back ? "Reprendre mon histoire" : "Revenir au premier soir", () => (hide(), done()), { cue: "launch" }),
             ),
           ),
         );

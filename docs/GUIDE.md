@@ -2,7 +2,7 @@
 
 ## Le premier vol
 
-Une nouvelle partie commence par une légende en cinq images : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix. Une scène d'une minute environ suit, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
+Une nouvelle partie commence deux ans plus tôt, par un vol d'une demi-minute qui finit dans l'eau. Rien ne peut y être raté, et le jeu ne dit pas qui pilotait. Vient ensuite une légende en cinq images : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix. Une scène d'une minute environ suit, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
 
 "Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, onglet "Gestes", puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
 
@@ -386,11 +386,15 @@ Huit exploits débloquent chacun une peinture de coque, à porter en survie. Dan
 
 ## Tes réponses
 
-Le jeu n'annonce pas ce qu'une réponse changera plus tard. Elle peut ouvrir un lieu trois nuits après, le fermer, ou faire parler quelqu'un d'autre à ta place. Devant une étoile vaincue, dévorer ou apaiser est définitif. L'histoire a dix fins. Le carnet garde celles que tu as trouvées, sans dire où sont les autres.
+Le jeu n'annonce pas ce qu'une réponse changera plus tard. Elle peut ouvrir un lieu trois nuits après, le fermer, ou faire parler quelqu'un d'autre à ta place. Devant une étoile vaincue, dévorer ou apaiser est définitif. Cinq réponses reviennent dans le ciel : Suri vole plus près ou plus loin de toi, Nova passe devant ou regarde de loin, et trois autres font venir quelqu'un une fois dans un combat. L'histoire a dix fins. Le carnet garde celles que tu as trouvées, sans dire où sont les autres.
 
 ## Ton livre
 
 À la fin, ta partie devient un livre : chaque nuit, chaque lieu vu, chaque réponse et ce qu'elle a entraîné. Tu peux le lire tout de suite, l'enregistrer en une page qui s'ouvre et s'imprime partout, et le retrouver dans le carnet, qui garde les douze derniers. Il se lit aussi en cours de partie, jusqu'où tu en es.
+
+**Chaque nuit y devient une planche de manga**, faite de tes vrais instants : ta plus belle frappe, un visage, l'étoile, la ville. Un lieu perdu a sa page. Les planches restent sur cet appareil et partent avec le livre enregistré ; les trois dernières histoires gardent les leurs.
+
+**Rouvrir une nuit** : une fois l'histoire finie, le carnet te propose d'en reprendre une avec ce que tu avais alors, pour chercher une autre fin. Les répliques déjà lues défilent seules. Rien ne s'y gagne à part la fin et son livre, et ton histoire en cours t'attend telle quelle. Une histoire finie avant la version 5 ne peut pas être rouverte.
 
 Recommencer garde ton niveau, tes rites et tes éclats. Les nuits deviennent plus dures.
 
@@ -412,6 +416,10 @@ Trois réglages fins s'ajoutent à n'importe quel niveau : vitesse des tirs, nom
 ## La musique
 
 Réglages, onglet "Son" : la version originale, Shatta Bouyon, Drill, Reggae ou Soca. Les mélodies sont les mêmes, l'orchestre change aussitôt, même pendant une pause.
+
+**L'orchestre t'écoute.** Une frappe juste relance tout le monde sur ton coup. Une riposte appelle les cuivres, une percée des notes rapides, un rite une corde pincée, un pouvoir obscur le choeur. Une blessure ne laisse que le tambour pendant une mesure. Sans le son, regarde la ville : ses étages s'allument avec les instruments.
+
+**Chaque étoile a un refrain** : la musique monte, se tait un instant, puis le lâche quand l'étoile remplit le ciel.
 
 ## Ma partie
 

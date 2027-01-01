@@ -1,4 +1,5 @@
 /** Dialogs that can be opened at any time: how to play, settings, rites, notebook, oaths. */
+import { reopenable } from "./reopen.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { answers, cardView } from "./cards.js";
 import { $, h } from "./dom.js";
@@ -59,12 +60,12 @@ export const dressed = ({ text, side }) => {
 
 /**
  * Creates the dialogs.
- * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void>, replay: (fight: object) => Promise<void> }} game
+ * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void>, replay: (fight: object) => Promise<void>, reopenNight: (night: number | null) => void }} game
  * @param {object} panels
  * @param {object} keeper
  * @param {object} reader
  */
-export function createBooks({ save, audio, taste, lesson, trial, replay }, panels, keeper, reader) {
+export function createBooks({ save, audio, taste, lesson, trial, replay, reopenNight }, panels, keeper, reader) {
   const { button, dialog, keep, redraw, tabbed } = panels;
   const strong = (text) => h("strong", { text });
 
@@ -101,6 +102,37 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
     draw();
     box.append(h("p", { text: "Le rang compte les ripostes, les frappes justes et les blessures. Le temps ne compte pas." }), list);
     return box;
+  };
+
+  /** Nights of the last finished story, each one a way to another end, or the way back from one of them. */
+  const reopened = () => {
+    if (later()) return false;
+    if (save.aside)
+      return [
+        h("h3", { text: "Nuit rouverte" }),
+        h("p", { text: "Ce qui se passe ici ne rapporte rien, à part une autre fin. Ton histoire t'attend, telle que tu l'as laissée." }),
+        button("Revenir à mon histoire", () => reopenNight(null), { class: "raise" }),
+      ];
+    const nights = reopenable(save);
+    if (!nights.length) return false;
+    return [
+      h("h3", { text: "Rouvrir une nuit" }),
+      h("p", {
+        text: "Tu repars de cette nuit avec ce que tu avais alors, pour chercher une autre fin. Les répliques déjà lues défilent seules. Ton histoire en cours attend, et rien ne se gagne.",
+      }),
+      h(
+        "div.list",
+        {},
+        nights.map((n) =>
+          h(
+            "button.shard",
+            { type: "button", onclick: () => reopenNight(n) },
+            strong(nightAt(n).day ? "Le lendemain" : `Nuit ${n}`),
+            h("small", { text: nightAt(n).title }),
+          ),
+        ),
+      ),
+    ];
   };
 
   /** The eight feats: what to do, and the paint that comes with it. */
@@ -641,6 +673,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay }, panel
               save.endings.map((id) => h("li", {}, strong(ENDINGS[id].name))),
             ),
           ],
+          reopened(),
           save.shelf.length > 0 && [h("h3", { text: "Tes livres" }), h("div.list", {}, reader.shelf())],
         ],
         Pouvoirs: [

@@ -13,6 +13,16 @@ export const NAMES = {
   lou: "Lou Vesper",
 };
 
+/** What is told after the fall that opens the game. Who was flying is never said. */
+export const AFTER_FALL = {
+  lines: [
+    [null, "Cette nuit-là, le dernier vaisseau de Port-Sel tombe dans la rade."],
+    [null, "Au loin, sur l'eau, une lumière vient vers le quai."],
+    [null, "Personne ne dira qui pilotait."],
+  ],
+  recap: "Deux ans plus tôt, le dernier vaisseau de Port-Sel est tombé dans la rade. Personne ne dira qui pilotait.",
+};
+
 /**
  * The beginning, told in pieces between the moments when the player flies. recap: what is shown to whoever skips it.
  *
@@ -67,12 +77,12 @@ export const PROLOGUE = [
   },
   {
     lines: [
-      ["dorn tired", "Vos quarante et un, personne ne les a vus arriver en face. Et personne ne les réclame."],
-      ["ilan doubt", "Personne ? Ils avaient des familles."],
+      ["dorn tired", "Vos quarante et un, personne ne les a vus arriver en face. Et personne ne les réclame. Pas même leurs familles."],
       [
         "dorn",
         "Cherchez votre soeur. Elle avait une place, elle n'est pas montée. Elle a signé chez nous la même nuit, et elle ne répond plus.",
       ],
+      ["dorn away", "Cette nuit-là, mon dernier vaisseau est tombé dans la rade. Je ne vous dirai pas qui pilotait."],
       ["dorn doubt", "Et vous, Vesper ? Comment êtes-vous passé de l'autre côté ?"],
       ["ilan doubt", "À la nage, je crois. Je me suis réveillé sur la plage d'en face."],
       ["dorn away", "Vous croyez. Bien."],
@@ -321,6 +331,7 @@ export const STARS_SAY = {
         "dorn hard",
         "Un secouriste. Il avait cherché un bateau dans toute la ville, puis il avait signé, avec Algol. C'était vous, Vesper.",
       ],
+      [null, "Le vaisseau qui tombe. La lumière, sur l'eau. C'était toi."],
       ["ilan shock", "J'ai signé il y a trois jours."],
       ["dorn tired", "Vous avez signé deux fois. La première, vous l'avez oubliée, et je vous ai laissé recommencer."],
       ["algol", "Elle dit vrai."],

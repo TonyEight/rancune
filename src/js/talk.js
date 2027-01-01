@@ -11,6 +11,9 @@ import { NAMES } from "./story.js";
 /** Time between two letters at the ordinary pace, in milliseconds. */
 const LETTER = 15;
 
+/** Time given to a line already read, in milliseconds: at least, then for each letter. */
+const GLANCE = { least: 450, letter: 16 };
+
 /** Lines kept to be read again. */
 const KEPT = 160;
 
@@ -43,13 +46,13 @@ export function createTalk({ save, audio, director }, panels) {
      * Plays a dialogue.
      * @param {Array<[string | null, string]>} lines
      * @param {string} [recap] two sentences for whoever skips it
-     * @param {{ head?: string, seen?: (i: number) => void }} [more] head: where and when, written above the first line;
-     *   seen: called at each line, for whoever changes the picture
+     * @param {{ head?: string, seen?: (i: number) => void, read?: (text: string) => boolean }} [more] head: where and when, written above the first line;
+     *   seen: called at each line, for whoever changes the picture, read: whether a line was read in another story: it then goes by itself
      */
-    talk: (lines, recap, { head, seen } = {}) =>
+    talk: (lines, recap, { head, seen, read } = {}) =>
       new Promise((done) => {
         if (!lines.length) return done();
-        let [i, letters, timer, furthest] = [-1, 0, 0, -1];
+        let [i, letters, timer, furthest, turning] = [-1, 0, 0, -1, 0];
         const before = h("p.before", { "aria-hidden": "true" });
         const who = h("p.who");
         const words = h("p.words");
@@ -85,6 +88,14 @@ export function createTalk({ save, audio, director }, panels) {
             h("span.rest", { "aria-hidden": "true", text }),
           );
           clearInterval(timer);
+          clearTimeout(turning);
+          if (read?.(text) && i > furthest) {
+            furthest = i;
+            past.push(lines[i]);
+            whole();
+            turning = setTimeout(() => sheet.isConnected && i === n && next(), GLANCE.least + GLANCE.letter * text.length);
+            return;
+          }
           // A line already heard, or a reader in a hurry, does not wait for the letters.
           if (i <= furthest || !save.settings.pace) return whole();
           furthest = i;

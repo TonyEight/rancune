@@ -381,8 +381,9 @@ small {
 }
 #coach .step {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
+  gap: 0 10px;
 }
 #coach .step strong {
   font:
@@ -410,6 +411,9 @@ small {
   padding: 0 10px;
   font-weight: 600;
   pointer-events: auto;
+}
+#coach .step span:not(:empty) {
+  white-space: nowrap;
 }
 #coach kbd {
   display: block;
@@ -3073,4 +3077,13 @@ dialog .parts button {
   #rites button.ready::after {
     animation: none !important;
   }
+}
+/* A plate of the book: a page of manga, as large as the text allows. */
+.book .plate {
+  margin: 0 0 1.6em;
+}
+.book .plate img {
+  display: block;
+  width: 100%;
+  height: auto;
 }

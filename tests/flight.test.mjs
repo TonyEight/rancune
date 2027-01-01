@@ -2,9 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cardOf } from "../src/js/cards.js";
-import { gesture, HELP, LESSONS, newLesson } from "../src/js/practice.js";
+import { gesture, HELP, LESSONS, newFall, newLesson } from "../src/js/practice.js";
 import { ready } from "../src/js/counter.js";
-import { newWorld, step } from "../src/js/world.js";
+import { newWorld, step, STEP } from "../src/js/world.js";
 
 const page = new EventTarget();
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener: page.addEventListener.bind(page) });
@@ -155,4 +155,23 @@ test("whoever went past the wall without piercing finds it ahead again", () => {
   run(w, 11 * 60);
   assert.ok(w.me.y < w.drill.wall, "the wall is ahead again");
   assert.equal(gesture(w), "pierce");
+});
+
+test("the fall that opens the story lasts half a minute, whoever plays, and always ends in the water", () => {
+  for (const lifts of [false, true]) {
+    const w = newFall({});
+    let [t, hurt, most, diving] = [0, 0, 0, false];
+    for (; w.mode !== "won" && t < 60; t += STEP) {
+      const late = Math.floor(t * 60) % 90;
+      step(w, { x: Math.sin(t) * 3, y: -3, hold: lifts && w.drill.stage === "horde" && late < 30 });
+      hurt += w.events.filter((e) => e.type === "hurt").length;
+      most = Math.max(most, w.foes.filter((f) => !f.away).length);
+      diving ||= w.drill.stage === "dive";
+      assert.ok(w.me.lives > 0);
+      w.events.length = 0;
+    }
+    assert.ok(t > 24 && t < 40, `${t} s`);
+    assert.ok(diving && most > 12, `${most} enemies`);
+    assert.ok(w.me.y < -7, "the ship is in the water");
+  }
 });

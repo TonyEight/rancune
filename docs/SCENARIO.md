@@ -148,6 +148,7 @@ Une scène principale compte de 8 à 14 répliques, une secondaire de 4 à 8. Da
 
 | Moment | Qui veut quoi | Ce qui l'en empêche | Ce qui change |
 | --- | --- | --- | --- |
+| Deux ans plus tôt | quelqu'un veut rattraper une personne qui tombe | la rade | il plonge, et ne remonte pas. C'est Ilan, à 4 h 05 : le jeu ne le dit pas, et Dorn laisse croire à Nova |
 | La grille et le toit | Ilan veut entrer | Dorn garde la ville | il signe, et Dorn lui demande bizarrement s'il en est à sa première fois |
 | Après le premier vol | Ilan veut savoir pourquoi lui | Algol répond juste, et incomplet | il sait déjà voler, et personne ne le relève |
 | Sur le quai, à la radio | Dorn veut l'entendre le dire | il donne d'abord des chiffres | il avoue qu'il savait |
@@ -277,7 +278,7 @@ Une porte fermée dit ce qui manque, sans dire où le trouver. Trois fins resten
 
 ## Le livre
 
-À la fin, `book.js` réécrit la partie comme un roman : prologue, un chapitre par nuit, la phrase de chaque lieu vu, les dialogues entendus et la conséquence de chaque réponse. Lou le signe si son prénom a été retrouvé. Le joueur peut l'enregistrer en une page qui s'ouvre partout et s'imprime. Le carnet garde les douze derniers.
+À la fin, `book.js` réécrit la partie comme un roman : prologue, un chapitre par nuit, la phrase de chaque lieu vu, les dialogues entendus et la conséquence de chaque réponse. Lou le signe si son prénom a été retrouvé. Une planche de manga ouvre chaque nuit (`plates.js`), et un lieu perdu a la sienne. Le joueur peut l'enregistrer en une page qui s'ouvre partout et s'imprime. Le carnet garde les douze derniers.
 
 - Un lieu nouveau demande sa page dans `src/js/pages.js` : une phrase d'arrivée, puis une phrase par réponse. Il demande aussi son chemin dans `WAYS` (`src/js/links.js`).
 - Le livre dit "tu". C'est un indice, pas une habitude.

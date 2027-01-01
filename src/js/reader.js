@@ -3,6 +3,7 @@ import { plain, tell, words } from "./book.js";
 import { h } from "./dom.js";
 import { hand, lasted, stamp } from "./keeper.js";
 import { LEVELS } from "./levels.js";
+import { figure } from "./plates.js";
 import { ENDINGS } from "./story.js";
 
 /** Words read in a minute, to say how long a book takes. */
@@ -13,7 +14,7 @@ const SHEET = `body{max-width:34em;margin:0 auto;padding:3em 1.4em;background:#e
 h1{font-size:3.4em;line-height:1;margin:1.2em 0 .1em}h2{margin:4em 0 1.4em;font-size:1.9em;line-height:1.15;break-before:page}
 h2 small{display:block;font-size:.5em;letter-spacing:.02em;color:#a80d0e}h3{margin:2.4em 0 .8em;font-size:1.15em}
 p{margin:0;text-indent:1.4em}h3+p,h2+p{text-indent:0}p.sign{margin-top:2em;text-align:right}p.about{text-indent:0;color:#4f483d}
-@media print{body{background:none;padding:0}}`;
+figure{margin:0 0 2em}figure img{width:100%;height:auto}@media print{body{background:none;padding:0}}`;
 
 /**
  * Chapters of a book as elements.
@@ -21,8 +22,11 @@ p{margin:0;text-indent:1.4em}h3+p,h2+p{text-indent:0}p.sign{margin-top:2em;text-
  */
 const pages = (book) =>
   book.chapters.flatMap((c) => [
-    h("h2", {}, h("small", { text: c.number }), c.title),
-    ...c.scenes.flatMap((s) => [s.title && h("h3", { text: s.title }), ...s.parts.map((p) => h("p", { text: p.text }))]),
+    h("h2", { "data-n": c.n ?? null }, h("small", { text: c.number }), c.title),
+    ...c.scenes.flatMap((s) => [
+      s.title && h("h3", { "data-key": s.key ?? null, text: s.title }),
+      ...s.parts.map((p) => h("p", { text: p.text })),
+    ]),
     c.sign && h("p.sign", { text: c.sign }),
   ]);
 
@@ -31,7 +35,7 @@ const pages = (book) =>
  * @param {{ save: object, audio: object }} game
  * @param {object} panels
  */
-export function createReader({ save }, panels) {
+export function createReader({ save, album }, panels) {
   const { button, dialog, notice } = panels;
 
   /** Story in progress, in the shape of a finished one. */
@@ -44,7 +48,21 @@ export function createReader({ save }, panels) {
     known: save.known,
     level: save.settings.level,
     time: save.time.story,
+    tale: save.tale,
   });
+
+  /**
+   * Lays the plates of a story in its pages, as they come out of the storage.
+   * @param {{ tale?: number }} from
+   * @param {HTMLElement} article
+   */
+  const illustrate = async ({ tale }, article) => {
+    for (const el of article.querySelectorAll("[data-n], [data-key]")) {
+      const kept = await album.find(tale, el.dataset.n ?? el.dataset.key);
+      if (kept) el.after(figure(kept));
+    }
+    return article;
+  };
 
   /** What is said of a story under its title. */
   const about = (from, book) =>
@@ -60,7 +78,11 @@ export function createReader({ save }, panels) {
     file.documentElement.lang = "fr";
     file.head.prepend(h("meta", { charset: "utf-8" }));
     file.head.append(h("meta", { name: "viewport", content: "width=device-width, initial-scale=1" }));
-    file.body.append(h("h1", { text: "R4NCūN3" }), h("p.about", { text: about(from, book) }), ...pages(book).filter(Boolean));
+    file.body.append(
+      h("h1", { text: "R4NCūN3" }),
+      h("p.about", { text: about(from, book) }),
+      await illustrate(from, h("article", {}, pages(book).filter(Boolean))),
+    );
     const ok = await hand(
       `rancune-${stamp()}-livre.html`,
       "text/html",
@@ -76,6 +98,8 @@ export function createReader({ save }, panels) {
      */
     read(from = present()) {
       const book = tell(from);
+      const article = h("article.book", { tabindex: "0", "aria-label": "Le livre" }, pages(book).filter(Boolean));
+      illustrate(from, article);
       return dialog(
         from.end ? ENDINGS[from.end].name : "Ton histoire",
         h("p.note", { text: about(from, book) }),
@@ -90,7 +114,7 @@ export function createReader({ save }, panels) {
             ),
           ),
         ),
-        h("article.book", { tabindex: "0", "aria-label": "Le livre" }, pages(book).filter(Boolean)),
+        article,
       );
     },
 

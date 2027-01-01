@@ -3,6 +3,7 @@
  *
  * Nothing here draws or speaks. Everything decided is written in the save, and read again nights later.
  */
+import { goBack, photograph } from "./reopen.js";
 import { buildOf, SHARDS } from "./build.js";
 import { clamp } from "./math.js";
 import { NIGHTS, nightAt } from "./nights.js";
@@ -289,6 +290,7 @@ export const asks = (star) => star in HEIRLOOMS;
 export function openNight(save) {
   Object.assign(save, { hours: hoursOf(save.night, save.cycle), lives: null, grip: 0, scars: 0, step: "opening", place: null });
   save.best.night = Math.max(save.best.night, save.night);
+  photograph(save);
 }
 
 /**
@@ -323,8 +325,13 @@ export function finish(save, id) {
     known: save.known,
     level: save.settings.level,
     time: save.time.story,
+    tale: save.tale,
   });
   save.shelf = save.shelf.slice(-SHELF);
+  // A reopened night leaves a book and an ending, and nothing else: the real story comes back as it was.
+  if (save.aside) return goBack(save);
+  save.past = { photos: save.photos, tale: save.tale };
+  save.photos = {};
   save.time.story = 0;
   Object.assign(save, {
     cycle: save.cycle + 1,

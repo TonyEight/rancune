@@ -36,7 +36,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
 | | `losses.js` | le prix d'Algol et les lieux perdus : souvenirs vendus, rendus, et les scènes sans le joueur |
 | | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
-| | `practice.js` | le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
+| | `echoes.js` | cinq réponses de l'histoire qui reviennent en combat : la distance de Suri, Nova, et trois visiteurs |
+| | `practice.js` | la chute d'ouverture, le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |
 | | `boosts.js` | braises et ferveur, serments |
 | | `build.js`, `levels.js` | progression et difficulté, traduites en nombres pour les règles |
@@ -44,6 +45,8 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `story.js` | prologue, étoiles, voix, fins, faits connus et questions ouvertes |
 | | `links.js` | ce qui relie les scènes : la légende, la nuit d'avant, qui est l'étoile, pourquoi l'on va dans un lieu |
 | | `pages.js`, `book.js` | ce que le livre dit de chaque lieu, puis la partie réécrite en roman |
+| | `plates.js` | les planches du livre : photos prises en jeu, encre, trame et cases |
+| | `reopen.js` | la photo de chaque nuit, et le retour à l'une d'elles |
 | | `fate.js` | conditions, conséquences, heures, fins |
 | | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
@@ -136,7 +139,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 4. `audio.js` traduit les gestes en appels : `call("all")` pour une frappe juste, `"horn"` pour une riposte, `"glint"` pour une percée, `"pluck"` pour un rite, `"choir"` pour un pouvoir obscur, `wound()` pour une blessure. `replies` (`scores.js`) contient ce que chacun joue sur la mesure en cours. Rien dans les règles ne lit la musique.
 5. Au dernier acte d'une étoile, `climb()` fait monter les tambours, `song()` ouvre le refrain après deux temps de silence, `finale()` tombe sur la dernière note. `scale()` donne aux sons des gestes la gamme et la hauteur du moment ; `lit()` allume les étages de la ville.
 6. `desk.js` place chaque instrument de gauche à droite et l'envoie dans une petite pièce, un grand hall ou un écho. La grosse caisse et la basse restent au centre, sans réverbération. À chaque coup de grosse caisse, la basse baisse un instant.
-5. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
+7. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
 
 ## Un corps, un mur, une matière, une fumée : de Blender au jeu
 
@@ -264,6 +267,13 @@ Un seul objet, sous la clé `rancune` du navigateur, daté à chaque écriture (
 2. Au lancement, la plus récente des deux gagne.
 3. Un autre onglet qui écrit arrête celui-ci : deux pages ne se marchent jamais dessus.
 4. Avec Drive, `settleCopies()` compare trois dates : ici, là-bas, et la dernière copie commune. Si les deux ont avancé, le joueur choisit. La partie remplacée est toujours gardée.
+
+## Une planche, étape par étape
+
+1. `witness()` (`main.js`) photographie le combat juste après son dessin : la plus belle frappe, l'étoile à son dernier acte. `talk()` prend un visage, la carte prend la ville. Les mots de l'écran n'y sont jamais.
+2. `album.keep()` (`plates.js`) range chaque photo dans la base du navigateur : une page fermée en pleine nuit ne perd rien.
+3. À la fin de la nuit, `plate()` passe les photos à l'encre (`ink()`) : noir, papier, points de trame, et le rouge seul. Il choisit les cases selon le nombre de photos.
+4. `reader.js` pose chaque planche à sa place dans le livre. Les planches des trois dernières histoires restent, les autres s'effacent. Elles ne voyagent ni dans le fichier ni dans Drive.
 
 ## La page livrée
 

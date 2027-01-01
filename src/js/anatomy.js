@@ -159,6 +159,23 @@ export function createAnatomy(d, stage, { tints, crusts }) {
       g.wake.forEach(
         ([x, y], i) => i % 2 || fx.add(x, y, -0.3, 0.3 + i * 0.025, 0.3 + i * 0.025, i, 0, FX.glow, 0, HUE.violet, 0.05 * i, 0),
       );
+    // Those whom the answers of the player bring back: one crosses the field, another only watches from far away.
+    const e = w.echo;
+    if (e?.on && !e.done && e.id !== "hall") {
+      const who = e.id === "nova" ? "nova" : "watcher";
+      d.ship(who, [e.x, e.y, 0.1], [-0.3, 0, 0], 0.92, { dye: null, rim: [1.1, 1.2, 1.3] }, { rush: 1 });
+      d.exhaust(who, e.x, e.y, 0.92, 1.9);
+      fx.add(e.x, e.y - 1, 0, 2.6, 2.6, 0, 0, FX.glow, 0, HUE.pale, 0.5, 0);
+    }
+    if (e?.on && !e.done && e.id === "hall")
+      for (let i = 0; i < 5; i++)
+        fx.add(-4 + i * 2, -1, 0, 0.9, 9.5, (i - 2) * -0.09, 0, FX.glow, 0, HUE.gold, 1.6 * Math.sin(Math.min(1, e.t / 0.5) * Math.PI), 0);
+    if (w.aloof) {
+      const [x, y] = [2.9 + Math.sin(d.time * 0.3) * 0.2, 5.3];
+      const still = { dye: [0.1, 0.06, 0.06], glow: [3, 0.3, 0.16], rim: [1.3, 0.3, 0.25] };
+      d.ship("nova", [x, y, -1.5], [0.1, Math.sin(d.time * 0.5) * 0.15, -0.35], 0.42, still);
+      fx.add(x - 0.1, y - 0.5, -1.6, 0.7, 0.7, 0, 0, FX.glow, 0, HUE.red, 0.5, 0);
+    }
     if (!a) return;
     a.lean = chase(a.lean ?? 0, clamp(a.vx * -0.09, -0.8, 0.8), 8, dt);
     const at = [a.x, a.y + 0.06 * Math.sin(d.time * 2.1), -0.5];
