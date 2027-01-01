@@ -303,8 +303,8 @@ void main(){
   c+=bulb*(paint+.05)*1.7*exp(-dot(cell-.5,cell-.5)*5.)*on*face*(1.-glass);
   float top=vSeed.z-vLocal.y;c+=(1.-roof)*exp(-max(top,0.)*1.7)*(.25+run)*uCloud*.36*uHot*tone*2.;
   /* What the fights won have left on the walls: cracks filled with pale gold, as one mends a bowl. */
-  float seam=step(fract(s*57.7),uScars.x)*(1.-roof)*smoothstep(.030,.008,abs(N(vec2(q.x*.021+s*5.,q.y*.012+s)).b-.5))*smoothstep(0.,14.,up);
-  c=mix(c,vec3(1.25,.98,.56)*(.75+.25*uDay),seam*.85);c+=torn*exp(-max(edge_,0.)*2.6)*vec3(.95,.70,.38);
+  float crack=abs(N(vec2(q.x*.021+s*5.,q.y*.012+s)).b-.5),held=step(fract(s*57.7),uScars.x)*(1.-roof)*smoothstep(0.,14.,up);
+  c+=held*smoothstep(.13,.02,crack)*vec3(.34,.23,.10)*(.3+tone);c=mix(c,vec3(1.25,.98,.56)*(.75+.25*uDay),held*smoothstep(.046,.016,crack)*.9);c+=torn*exp(-max(edge_,0.)*2.6)*vec3(.95,.70,.38);
   /* Lamps, skylights and the signs that nobody reads any more. */
   vec2 g=q*vec2(3.1,2.6);vec4 h=N(floor(g)*.0831+s);float mark=step(.42,h.r)*step(.14,fract(g.x))*step(.16,fract(g.y));
   c=mix(c,mix(uNeon,uLamp,step(.5,k2))*(.35+.75*mark)*(.75+.25*step(.3,N(vec2(uTime*.7,s)).b))*(1.-uDay*.6),lamp);
@@ -463,6 +463,9 @@ void main(){
     vec3 g=page(kind==9?0.:1.,min(t,.999)*35.,p);a=smoothstep(.03,.62,g.r)*min(vLook.w,1.)*(1.-smoothstep(.75,1.,t));
     vec3 c=mix(uSoot*.30,uSoot*1.5,g.g*g.g)*(kind==9?.9:.75)+hue(vLook.z,g.g*.16*(1.-t));c=c*a+(kind==9?hue(vLook.z,pow(g.b,1.3)*2.6*vLook.w)+bone(pow(g.b,4.)*1.2):vec3(0.));color=vec4(c,a);return;}
   else if(kind==10){vec3 g=page(3.,min(t,.999)*35.,p);a=smoothstep(.04,.5,g.r)*vLook.w;color=vec4((uSoot*.7+bone(.95)*g.g*g.g)*a,a*.9);return;}
+  /* A bank of mist: pale, in shreds that slide, without an edge. */
+  else if(kind==11){float n=N(vec2(p.x*.22+vSeed+uTime*.006,p.y*.10+vSeed*3.)).r,m=N(vec2(p.x*.55-uTime*.010+vSeed,p.y*.28)).g;
+    a=pow(max(1.-dot(p,p),0.),1.4)*smoothstep(.34,.72,n*.65+m*.35)*vLook.w;color=vec4((uSoot*1.9+bone(.10))*a,a*.8);return;}
   else if(kind==2){
     float x=p.x,bend=p.y*1.;float along=smoothstep(-1.,1.,x)-t*1.35;
     float w=pow(max(1.-x*x,0.),.8);float br=N(vec2(x*.5+vSeed,p.y*.06+vSeed)).b;

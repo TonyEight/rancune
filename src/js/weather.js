@@ -44,7 +44,7 @@ export function createWeather(d, stage, taste) {
   const fall = (o, wind, high) =>
     Object.assign(o, { x: any(7.5, -7.5) - wind, y: high, v: any(30, 21), l: any(1.1, 0.55), p: any(0.95, 0.45) });
   const bank = (o, side) =>
-    Object.assign(o, { x: side, y: any(7, -6), r: any(3.6, 2.2), p: 0, a: any(6.28), s: any(1), vx: 0, vy: 0, torn: 0 });
+    Object.assign(o, { x: side, y: any(7, -6), r: any(3.6, 2.2), p: 0, a: any(0.25, -0.25), s: any(1), vx: 0, vy: 0, torn: 0 });
 
   return {
     /** Speed of the wind, for the smoke. */
@@ -113,9 +113,9 @@ export function createWeather(d, stage, taste) {
         b.vx *= 1 - Math.min(1, dt * 1.5);
         b.vy *= 1 - Math.min(1, dt * 1.5);
         b.torn = Math.max(0, b.torn - dt * 0.35);
-        b.p += ((b.torn > 0 ? 0 : 0.5) - b.p) * Math.min(1, dt * (b.torn > 0 ? 6 : 0.7));
+        b.p += ((b.torn > 0 ? 0 : 0.85) - b.p) * Math.min(1, dt * (b.torn > 0 ? 6 : 0.7));
         if (Math.abs(b.x) > 8.5 || b.y < -10) bank(b, wind > 0 ? -8 : 8);
-        stage.fx.add(b.x, b.y, -3.5, b.r * 1.5, b.r, b.a, 0, FX.smoke, 0.35, HUE.pale, b.p, b.s);
+        stage.fx.add(b.x, b.y, -3.5, b.r * 2.1, b.r * 0.8, b.a, 0, FX.mist, 0, HUE.pale, b.p, b.s);
       }
       if (!storm || taste.calm) return void (flash = 0);
       if ((next -= dt) < 0) {

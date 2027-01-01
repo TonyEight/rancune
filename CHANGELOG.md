@@ -24,8 +24,8 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 
 - **La survie a une aube** : abattre l'étoile de la vague 25 est une victoire. Si tu continues, les points doublent, mais seule une étoile abattue te permet de les garder.
 - **Changer de rite ne coûte plus rien** : le rang appartient à l'emplacement. Mue, Absence et Paume sont plus utiles, et la carte montre les ennemis connus qui attendent.
-- **La ville encaisse** : un géant qui tombe crève un toit, et la marque reste les nuits suivantes.
-- **Le temps qu'il fait** : pluie, vent, brume et orage lointain, toujours derrière le combat.
+- **La ville encaisse** : à partir de la troisième nuit, chaque combat gagné laisse des fissures réparées à l'or pâle sur les façades, et chaque étoile tombée un toit crevé. Un lieu perdu ne laisse rien.
+- **Le temps qu'il fait** : pluie, vent, brume que ta figure déchire et orage lointain, toujours derrière le combat.
 
 ### Corrections
 

@@ -21,7 +21,7 @@ export const FIELD_X = 4.8;
 export const FIELD_Y = 8.5;
 
 /** Codes of the light effects, in the order of the Effects program. */
-export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trail: 6, chip: 7, ink: 8, burst: 9, water: 10 };
+export const FX = { spark: 0, smoke: 1, cut: 2, wave: 3, flame: 4, glow: 5, trail: 6, chip: 7, ink: 8, burst: 9, water: 10, mist: 11 };
 
 /** Codes of the signs, in the order of the Signs program. */
 export const SIGN = { orb: 0, needle: 1, sigil: 2, line: 3, ring: 4, danger: 5, zone: 6, arc: 7, glyph: 8 };

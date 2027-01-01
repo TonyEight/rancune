@@ -219,7 +219,7 @@ export function raise(save, slot) {
 }
 
 /** Share of the towers that can wear a mark, then of the roofs that can be open: the city must stay a city. */
-const [SEAMS, ROOFS] = [0.5, 0.3];
+const [SEAMS, ROOFS] = [0.6, 0.35];
 
 /** Night from which the marks are shown: the first two already have enough to tell. */
 const MARKED = 3;
@@ -236,7 +236,7 @@ export function scarsOf(save) {
     const [n, id] = k.split(".");
     return NIGHTS[n - 1]?.places[id]?.fight && !save.lost.includes(k);
   }).length;
-  return [Math.min(SEAMS, won * 0.035), Math.min(ROOFS, (save.night - 1) * 0.05)];
+  return [Math.min(SEAMS, won * 0.06), Math.min(ROOFS, (save.night - 1) * 0.08)];
 }
 
 /** Ashes asked for one life. */

@@ -709,7 +709,7 @@ export function createDirector(stage, taste) {
       if (e.kind === "husk") return turmoil.shows.crumble(e);
       if (e.boss) {
         // She falls on the city: a roof gives way, and it will still be open the next nights.
-        if (w.star) d.scars = [d.scars[0], Math.min(0.3, d.scars[1] + 0.05)];
+        if (w.star) d.scars = [d.scars[0], Math.min(0.35, d.scars[1] + 0.08)];
         return fall(e, w);
       }
       const sharp = ["slash", "blow", "eclipse"].includes(e.how);

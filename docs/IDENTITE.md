@@ -96,6 +96,8 @@ Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les 
 - **Les vêtements** : une trame tissée, et deux rangs de points le long des bordures.
 - **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel.
 - **La ville** : cinq sortes de façades, avec balcons, tuyaux, volets et linge oublié. Des réservoirs et des antennes sur les toits, quelques fenêtres allumées qui éclairent leur mur, des enseignes pour personne. Le pied des tours est mouillé et se prolonge dans l'eau noire. La brume commence au loin.
+- **Ses marques** : les victoires laissent des fissures réparées à l'or pâle et des toits ouverts, jamais de rouge. Elles doivent se voir sur un téléphone, derrière le combat.
+- **La brume** : claire, en lambeaux, jamais de la couleur de la suie, qui disparaît sur un ciel de nuit.
 - **Le ciel** : des nuages peints à bords nets.
 
 ### Le vaisseau
