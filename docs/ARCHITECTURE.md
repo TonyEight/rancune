@@ -24,11 +24,15 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `dark.js` | les pouvoirs obscurs des quatre pilotes : degrés, seuils, effets |
 | | `skies.js` | le ciel de chaque étoile : sa loi, son noeud, et comment il se brise |
 | | `limbs.js` | les membres des étoiles, les greffes, Suri et Nova en vol |
+| | `giant.js` | le dernier acte d'une étoile : trois étages, deux passages, trois nerfs |
 | | `turns.js` | ce que chaque lieu fait à mi-combat : 27 retournements, un seul moteur |
 | | `horde.js` | les hordes, l'éclatement en chaîne et les assauts |
 | | `chiefs.js`, `bare.js` | l'attaque de plus des chefs, puis les étoiles privées de leurs membres |
 | | `accords.js` | deux pouvoirs de même couleur qui se répondent |
 | | `survival.js` | la survie : vagues, renforts, records, tentative en cours |
+| | `crossing.js` | la traversée : cinq rades, qui attend à quel quai, le registre, le lien d'une nuit |
+| | `boat.js` | le bac en combat : qui le vise, qui tombe à l'eau, les traits qui arrêtent les tirs |
+| | `passengers.js` | les quarante passagers, leurs douze pouvoirs et les huit paires qui se répondent |
 | | `surges.js` | ce que fait un renfort une fois complet |
 | | `interest.js` | les points de la survie et du défi, et le multiplicateur que nourrissent cinq gestes différents |
 | | `groups.js` | les petits groupes d'ennemis que tirent la survie et les assauts |
@@ -55,6 +59,9 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `cinema.js` | les scènes qui précèdent un pouvoir obscur ou le ciel d'une étoile : plans, visages, durées |
 | | `blows.js` | le coup que reçoit chaque ennemi, selon le pilote, et le temps entre deux coups |
 | | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
+| | `colossus.js` | l'étoile qui remplit le ciel : globe, passages, nerfs, croûte qui se ferme |
+| | `wake.js` | le bac, ses passagers, ceux qui sont à l'eau, la visée et les traits dorés |
+| | `weather.js` | pluie, vent, brume et orage, toujours derrière le combat |
 | | `armory.js` | l'image des quatre armes : tir, impact, recul |
 | | `ships.js` | les quatre vaisseaux, leurs peintures et ce que la coque d'Ilan garde de la partie |
 | | `textures.js` | ouvre les images rangées dans la page : corps, matières, murs, simulations |
@@ -80,6 +87,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `back.js` | le retour du téléphone et la touche Échap : une fenêtre, un écran, puis la pause |
 | | `screens.js`, `map.js`, `books.js` | écrans de l'histoire, carte et coque, fenêtres ouvertes à tout moment |
 | | `arena.js` | les écrans de la survie et du défi : préparation, évolution, renfort, bilan |
+| | `quay.js` | les pages de la traversée : porte, quai, confidence, question, arrivée, registre |
 | | `photo.js`, `card.js` | l'instant de la chute, puis l'image du défi du jour |
 | | `talk.js` | les dialogues : rythme, retour, relecture |
 | | `reader.js` | lire le livre, l'enregistrer, le ranger |
@@ -124,6 +132,13 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 4. Rien n'écrit hors de `save.survival`, sauf les exploits (`save.feats`) : l'histoire et la survie ne se touchent pas.
 5. `interest.js` compte les points pendant le vol, sans rien changer au combat : `w.due` n'existe que dans la survie et le défi. `count()` les ajoute à la tentative.
 6. Le défi du jour suit le même chemin, avec une partie inventée (`GUEST`, `daily.js`) à la place de celle du joueur. C'est ce qui le rend identique pour tous.
+
+## Une traversée, étape par étape
+
+1. `newNight()` tire une nuit d'un seul nombre : le même nombre donne le même ciel et les mêmes passagers à quelqu'un d'autre.
+2. Au quai, `waitingAt()` dit qui attend, `embark()` qui monte. `quay.js` montre, `crossing.js` décide.
+3. `legOf()` compose le combat de la rade, et `newBoat()` y met le bac. `world.js` appelle `boat.js` à chaque pas, et `passengers.js` au moment du geste qu'un pouvoir change.
+4. `berth()` ramène au quai ceux qui restent, `endNight()` écrit les noms. Rien ne touche l'histoire.
 
 ## Un vol sans danger, étape par étape
 
@@ -206,6 +221,9 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 - **Un ennemi** : ses valeurs et son comportement dans `foes.js`, la montée de son attaque dans `WINDS` (`counter.js`), son dessin dans la fonction `paint` de `director.js`. Un test vérifie que chaque ennemi annonce son attaque et peut être interrompu.
 - **Un retournement** : `TURNS` (`turns.js`), son image dans `turmoil.js`. Un test vérifie qu'il change vraiment le vol, puis remet tout en place.
 - **Un chef** : `CHIEFS` (`chiefs.js`). **Une étoile sans membres** : `BARE` (`bare.js`).
+- **Une étoile géante** : `GIANT` (`giant.js`), son image dans `colossus.js`. Lancer ensuite les robots.
+- **La traversée** : sa dureté dans `HARD` et `RUSH` (`crossing.js`), les attaques contre le bac dans `BOAT` et `SWIM` (`boat.js`), un passager ou un pouvoir dans `PEOPLE`, `GIFTS` et `DUOS` (`passengers.js`). Lancer ensuite `node tests/ferry.mjs 20 fair`.
+- **Le temps qu'il fait** : `WEATHER` (`weather.js`).
 - **Une arme ou une forme** : ses nombres dans `EDGE_OF`, ses mots dans `FORMS`, son comportement dans `WAYS` (`arms.js`), son image dans `armory.js`, sa façon d'être jouée dans `HANDS` (`tests/robot.mjs`).
 - **Le nom et la parade d'une attaque** : `ATTACKS` (`causes.js`). Un test joue tous les combats et refuse une attaque sans nom.
 - **Un rang** : ses seuils dans `STEPS` (`ranks.js`). **Un exploit** : `FEATS` (`feats.js`). **Les points et leur multiplicateur** : `WORTH`, `LASTS` et `GESTURES` (`interest.js`).
@@ -250,6 +268,8 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 | Des chefs et des retournements en données | un lieu nouveau s'écrit en vingt lignes, sans modèle 3D | tout retournement passe par les mêmes nombres |
 | Une survie faite des mêmes règles | rien à réapprendre, et les robots la mesurent aussi | un réglage de combat change aussi la survie |
 | Une arme qui part seule pour chaque pilote | le geste reste le même, et chaque renfort sert aux quatre | chaque arme demande son robot pour être équilibrée |
+| La forme de la figure compte | trois marques bien placées valent un choix, sans geste de plus | l'écran doit montrer la figure avant que le pouce se lève |
+| Le bac se joue avec les gestes du combat | rien à apprendre, et protéger devient une figure | le vaisseau et le bac se partagent le bas de l'écran |
 | Un défi du jour sans serveur | aucun compte, aucune donnée envoyée | la date et les scores ne sont pas vérifiés |
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |

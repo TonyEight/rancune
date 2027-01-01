@@ -6,8 +6,12 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 
 ### Évolutions
 
+- **La traversée** : après la troisième étoile, une nuit d'environ douze minutes où tu escortes un bac. Il y a toujours plus de monde que de places, et chaque passager apporte un pouvoir. Tes traits arrêtent les tirs qui visent le bac, qui tombe à l'eau se repêche, et qui reste à quai revient contre toi une autre nuit. Quarante noms à ramener, huit paires de pouvoirs à trouver, et un lien pour offrir la même nuit à quelqu'un.
 - **Ta figure a une forme qui compte** : un ennemi pris entre tes traits, même sans marque, compte comme une marque et te rend un peu de temps figé.
 - **Les étoiles remplissent le ciel** au dernier acte : tu montes le long de leur corps, étage par étage, entre un passage large et sûr et un passage étroit qui rapporte.
+- **Trois formes de dépouilles** : une pointe frappe, un bouclier protège, une goutte aide. Un seul effet par forme, donc tu sais aussi ce que tu vas perdre.
+- **Frôler se voit** : quand ta réserve est pleine, chaque tir frôlé élargit ton prochain instant juste de 10 %, jusqu'à 40 %.
+- **Tenir la bête** : à cent d'emprise, garde-la deux secondes et demie dans son cercle et elle ne prend pas de vie. Ta réserve, elle, tombe à zéro.
 - **Algol a un prix** : de la deuxième à la quatrième nuit, elle peut te relever sur place et te prêter un ciel jusqu'au matin. En échange, elle prend un souvenir : un visage, un air ou les couleurs de la ville. Tu le vois disparaître, et tu peux le reprendre à la place du rite d'une étoile.
 - **Perdre fait partie de l'histoire** : après une chute, tu reprends, tu paies, ou tu laisses la nuit finir sans toi. Le lieu se ferme, et sa scène montre ce que les vainqueurs ne voient pas.
 - Reprendre un combat rend les vies que tu avais au début du temps atteint, trois au moins, au lieu de les rendre toutes.
@@ -17,6 +21,11 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 - **Tes réponses se voient dans le ciel** : Suri vole plus près ou plus loin de toi selon ce que tu lui as dit, Nova passe devant ou regarde de loin, et trois autres réponses font venir quelqu'un en plein combat.
 - **Ton livre devient un manga** : chaque nuit a sa planche, à l'encre et au rouge, faite de ta plus belle frappe, d'un visage, de l'étoile et de la ville.
 - **Rouvrir une nuit** : une fois l'histoire finie, tu repars d'une nuit avec ce que tu avais, pour chercher une autre fin. Les répliques déjà lues défilent seules, et ton histoire en cours t'attend.
+
+- **La survie a une aube** : abattre l'étoile de la vague 25 est une victoire. Si tu continues, les points doublent, mais seule une étoile abattue te permet de les garder.
+- **Changer de rite ne coûte plus rien** : le rang appartient à l'emplacement. Mue, Absence et Paume sont plus utiles, et la carte montre les ennemis connus qui attendent.
+- **La ville encaisse** : un géant qui tombe crève un toit, et la marque reste les nuits suivantes.
+- **Le temps qu'il fait** : pluie, vent, brume et orage lointain, toujours derrière le combat.
 
 ### Corrections
 

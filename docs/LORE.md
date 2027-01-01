@@ -126,6 +126,14 @@ Une étoile garde toujours une nuit : celle où elle a commencé à mourir. Bles
 
 **Vesper** n'a pas de ciel à elle. Elle porte le nom de la famille d'Ilan, et elle recopie. Sa page est réglée comme un cahier d'écolière, et une main y écrit sans s'arrêter. C'est pour cela que le carnet ne lui donne pas de fiche : il dit seulement ce que le joueur a compris lui-même.
 
+## Les engloutis de la traversée
+
+Quarante inconnus que les étoiles ont pris, d'une côte ou d'une autre. Aucun n'appartient à l'histoire de Port-Sel, et aucun ne connaît Ilan. Ils attendent sur des quais qui n'existent que la nuit. Chacun a gardé son métier, et c'est ce métier qui devient un pouvoir.
+
+Ce qu'ils confient n'est jamais ce que les autres leur ont fait. C'est ce qu'ils ont fait, eux, et n'ont dit à personne. **Le dire ne pardonne rien. Ça permet seulement d'avoir un nom à l'arrivée.**
+
+Qui est resté à quai ne devient pas un ennemi : c'est quelqu'un en colère, et cette colère a de quoi. Le faire monter reste possible.
+
 ## Ce que le joueur en apprend, et quand
 
 | Moment | Ce qui est dit |

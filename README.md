@@ -10,7 +10,7 @@
   <a href="CHANGELOG.md"><strong>Version 5.0.0</strong></a> du 01/01/2027
 </p>
 
-**R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie à quatre pilotes pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
+**R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, une survie à quatre pilotes, et une traversée où l'on sauve enfin quelqu'un. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
   <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, l'usine des eaux, Mira en violet, le toit de la clinique, Algol en bleu pâle. Des dépouilles rondes tombent des ennemis. Les tirs ennemis restent rouges.">
@@ -52,10 +52,11 @@ Il y a 49 lieux et dix fins. Une partie dure environ une heure et quart, dont le
 
 Cinq gestes suffisent, et un premier vol sans danger te les apprend.
 
-- **Figer le temps** : lève le pouce, les ennemis marqués se relient en constellation. Repose-le à l'instant juste, elle tombe.
+- **Figer le temps** : lève le pouce, les ennemis marqués se relient en constellation. Repose-le à l'instant juste, elle tombe. Ce qu'elle entoure compte aussi.
 - **Riposter** : une fente dorée s'ouvre sur l'ennemi qui va attaquer. Fonce dedans, l'attaque est annulée.
 - **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se bat pour toi.
 - **Prendre les dépouilles** : chaque ennemi laisse son pouvoir, selon la façon de l'abattre.
+- **Monter le long d'une étoile** : au dernier acte, elle remplit le ciel. Un passage large et sûr, ou un passage étroit qui la blesse.
 - **Lancer des rites** : quinze pouvoirs occultes, deux à porter à la fois.
 - **Appeler un pouvoir obscur** : l'emprise d'Algol est ton carburant. Plus tu attends, plus il va loin. À cent, elle prend les commandes.
 
@@ -65,7 +66,7 @@ Cinq gestes suffisent, et un premier vol sans danger te les apprend.
 
 **Un pouvoir obscur arrête le combat** : le pilote paraît, le ciel change, puis chaque ennemi reçoit son coup. La scène grandit avec le degré, d'un éclair à cinq secondes, et raccourcit dès le deuxième appel.
 
-Chaque lieu se retourne à mi-combat : une grue tombe, la lumière se coupe, l'eau monte. Une défaite nomme l'attaque et donne sa parade. Quatre niveaux et trois réglages fins changent la difficulté à tout moment, sans fermer aucune fin. Tout est détaillé dans le [guide du joueur](docs/GUIDE.md).
+Chaque lieu se retourne à mi-combat : une grue tombe, la lumière se coupe, l'eau monte. Une défaite nomme l'attaque, donne sa parade, et te laisse trois issues : reprendre, payer Algol d'un souvenir, ou laisser la nuit finir sans toi. Quatre niveaux et trois réglages fins changent la difficulté à tout moment, sans fermer aucune fin. Tout est détaillé dans le [guide du joueur](docs/GUIDE.md).
 
 ## Ce qu'on voit, ce qu'on entend
 
@@ -73,7 +74,7 @@ Chaque lieu se retourne à mi-combat : une grue tombe, la lumière se coupe, l'e
 - **Une planche encrée en direct** : le moteur pose les ombres, le trait et la couleur sur ces volumes, douze fois par seconde.
 - **Un vaisseau qui se souvient** : la coque garde une pièce de chaque étoile dévorée, une couture d'or de chaque étoile apaisée, et les cicatrices de la nuit.
 - **Des visages qui jouent** : quatorze humeurs, des lèvres qui suivent le texte, un cadre et une lumière qui changent à chaque réplique.
-- **Un thème par étoile**, qui change à mesure que le combat avance, et cinq orchestres au choix : original, Shatta Bouyon, Drill, Reggae ou Soca.
+- **Une musique qui t'écoute** : chaque geste appelle un instrument, une blessure ne laisse que le tambour, et chaque étoile a son refrain. Cinq orchestres au choix : l'original, Shatta Bouyon, Drill, Reggae ou Soca.
 
 ## L'art book
 
@@ -104,11 +105,15 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 
 Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés : les aiguilles d'Ilan, la lame de Nova, le fil de Suri ou le rayon d'un Veilleur. Chaque combat de l'histoire a aussi son rang, de C à S, à améliorer depuis le carnet. **Varie tes gestes** : riposte, percée, frappe juste, rite et pouvoir obscur multiplient tes points jusqu'à six fois, tant que tu les entretiens. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
 
+## La traversée
+
+Un bac, quarante inconnus, et toujours plus de monde que de places. Chaque passager apporte un pouvoir, et le bac entre dans tes figures : tes traits arrêtent les tirs qui le visent. Qui tombe à l'eau se repêche. Qui reste à quai revient, une autre nuit, contre toi. Cinq rades, environ douze minutes, et un registre où les noms s'écrivent un par un. Elle s'ouvre après la troisième étoile, à part de l'histoire. Un lien permet d'offrir la même nuit à quelqu'un.
+
 ## Documentation
 
 | Document | Pour savoir |
 | --- | --- |
-| [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la survie, la difficulté |
+| [Guide du joueur](docs/GUIDE.md) | les gestes, les rites, les ennemis, les dépouilles, la survie, la traversée, la difficulté |
 | [Scénario](docs/SCENARIO.md) | l'histoire entière, les personnages, le plan de chaque scène et ce que change chaque choix (dévoile tout) |
 | [Lore](docs/LORE.md) | ce qu'est une étoile, le pacte, la rancune, la nuit de chaque pilote et le ciel de chaque étoile (dévoile tout) |
 | [Script](docs/SCRIPT.md) | tous les dialogues dans l'ordre du jeu, à lire et à annoter (dévoile tout) |

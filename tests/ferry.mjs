@@ -30,7 +30,7 @@ export function night(save, { seed, robot, level, pilot, mind = true }) {
     C.embark(run, crew);
     const w = C.seaOf(run, save);
     const act = brain(w, seed + run.leg, { ...LEVELS[robot], mind });
-    while (w.t < 300 && w.mode !== "over" && w.mode !== "won") {
+    while (w.t < 1500 && w.mode !== "over" && w.mode !== "won") {
       step(w, act());
       for (const e of w.events) {
         if (e.type === "raid") told.raids++;

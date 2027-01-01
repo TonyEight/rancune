@@ -25,7 +25,14 @@ export function saveOf(night) {
   for (let n = 1; n <= night; n++)
     for (const [id, p] of Object.entries(NIGHTS[n - 1].places)) if (p.fight && (n < night || p.first)) save.done[`${n}.${id}`] = 0;
   const hero = heroOf(night);
-  Object.assign(save.hero, { qualities: hero.qualities, worn: hero.worn, rites: hero.rites, set: hero.set, owned: hero.set });
+  Object.assign(save.hero, {
+    qualities: hero.qualities,
+    worn: hero.worn,
+    rites: hero.rites,
+    slots: hero.slots,
+    set: hero.set,
+    owned: hero.set,
+  });
   return save;
 }
 

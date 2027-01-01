@@ -65,6 +65,10 @@ Chaque ennemi touché porte une marque pendant huit secondes. Dès trois marques
 - **5 ou 6 marques, la Méduse** : tous les ennemis visibles deviennent pierre, tous les tirs tombent en cendre.
 - **7 marques ou plus, l'éclipse** : pendant cinq secondes et demie, chaque tir trouve sa cible et rien ne peut te toucher.
 
+**La forme compte.** Un trait fin montre ta figure avant que tu lèves le pouce. Un ennemi pris entre tes traits, même sans marque, compte comme une marque et te rend un peu de réserve. Trois marques bien placées autour d'un groupe valent donc mieux que cinq marques en ligne.
+
+**Frôler un tir** remplit ta réserve. Quand elle est pleine, chaque tir frôlé laisse un trait clair sur ta coque et élargit ton prochain instant juste de 10 %, jusqu'à 40 %. Quatre secondes sans frôler, et tout s'efface.
+
 Avec moins de trois marques, lever le pouce ralentit seulement le temps, et le reposer lance une percée pour s'échapper. La barre en bas de l'écran montre la réserve : elle remonte en jouant, en frôlant les tirs et avec chaque frappe juste.
 
 ## La percée et la riposte
@@ -102,7 +106,7 @@ Quinze pouvoirs à trouver, deux à porter à la fois. Huit viennent des étoile
 
 Quand tu en trouves un, "L'essayer" t'offre dix secondes de vol sans danger avec lui. Tu peux recommencer depuis sa fiche, dans "Rites" ou dans le carnet. En combat, son nom et son effet s'affichent quand tu l'appelles.
 
-Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouver l'élève aussi.
+**Le rang appartient à l'emplacement**, pas au rite. Chacun de tes deux emplacements a trois rangs, que les cendres élèvent. Tu peux donc changer de rite sans rien repayer. La carte montre les ennemis connus qui attendent dans un lieu, pour choisir avant d'y aller.
 
 | Rite | Effet |
 | --- | --- |
@@ -114,11 +118,11 @@ Un rite a trois rangs. Les cendres gagnées en combat l'élèvent, et le retrouv
 | Glas | Une onde s'élargit : les tirs tombent en cendres, les ennemis se figent. |
 | Témoin | Chaque ennemi est marqué. L'emprise monte. |
 | Couronne | Un cercle de feu explose autour de toi. |
-| Paume | Une main ouverte arrête les tirs et les renvoie. |
+| Paume | Une main ouverte arrête les tirs et les renvoie. Chaque tir renvoyé marque un ennemi. |
 | Dard | Un seul trait, droit devant, qui traverse tout. |
-| Mue | Tu laisses ta peau derrière toi. Les ennemis la visent, puis elle éclate. |
+| Mue | Tu laisses ta peau derrière toi. Les ennemis la visent, puis elle éclate. Ta coque neuve arrête un tir. |
 | Traîne | Une traîne de comète brûle au-dessus de toi pendant cinq secondes. |
-| Absence | Tu n'es plus là pendant trois secondes. Tu brûles ce que tu traverses, puis ton retour souffle tout autour. |
+| Absence | Tu n'es plus là pendant trois secondes. Tu marques ce que tu traverses, puis ton retour souffle tout autour. |
 | Quatre soleils | Quatre astres tournent autour de toi, arrêtent les tirs et brûlent ce qu'ils touchent. |
 | Balance | L'emprise devient un coup porté à tous, puis tombe de moitié. |
 
@@ -140,6 +144,14 @@ La façon d'abattre un ennemi décide de ce qu'il laisse :
 | avec une constellation | des braises et sa dépouille, deux dépouilles au plus par constellation |
 | pendant qu'une riposte le tient ouvert | des braises et sa dépouille renforcée, cerclée de deux anneaux : elle dure plus longtemps ou agit plus fort |
 
+**Trois formes suffisent à les lire en plein combat :**
+
+- **une pointe frappe** ;
+- **un bouclier protège** ;
+- **une goutte aide**.
+
+Un seul effet agit par forme. En prendre un autre de la même forme remplace le premier.
+
 | Dépouille | Laissée par | Effet | Durée |
 | --- | --- | --- | --- |
 | Os | Battant | absorbe le prochain tir (deux si renforcée) | jusqu'au tir |
@@ -158,11 +170,7 @@ La façon d'abattre un ennemi décide de ce qu'il laisse :
 | Rail | Wagon | les aiguilles traversent tout | 8 s |
 | Noeud | Amarrés | ce que tu blesses blesse les autres ennemis marqués | 8 s |
 
-Trois choses à savoir avant d'aller en chercher une :
-
-- **Trois effets à la fois, pas plus.** Le quatrième prend la place de celui qui allait finir le premier.
-- **Certaines s'annulent** : Sang et Silence, Mèche et Faux visage, Rail et Écaille. Quatre traits autour d'une dépouille préviennent qu'elle mettra fin à un effet en cours.
-- **Certaines se méritent** : la Poudre, le Rail et le Croc restent là-haut, où l'ennemi est tombé, pendant sept secondes. L'Obole brûle en moins de cinq secondes. Un arc montre le temps qui reste.
+**Certaines se méritent** : la Poudre, le Rail et le Croc restent là-haut, où l'ennemi est tombé, pendant sept secondes. L'Obole brûle en moins de cinq secondes. Un arc montre le temps qui reste.
 
 ## Les ennemis
 
@@ -213,6 +221,15 @@ Chaque étoile porte trois membres, et chaque membre porte une attaque. Celui qu
 
 La mort d'une étoile dure trois secondes. Une touche la passe.
 
+### Une étoile qui remplit le ciel
+
+Au dernier acte, l'étoile descend sur la ville et prend toute la largeur de l'écran. Tu montes le long de son corps, étage par étage.
+
+- **Deux passages s'ouvrent** dans sa croûte toutes les quelques secondes. Le large est sûr. L'étroit cache trois nerfs.
+- **Relier les trois nerfs** la blesse bien plus que tes tirs, que sa croûte arrête en grande partie.
+- **L'étroit se referme** : un signe prévient un peu plus d'une seconde avant. Ne reste pas dedans.
+- **Chaque membre tranché avant** élargit ce passage.
+
 ## Voler à deux
 
 Quand l'histoire met Suri ou Nova à tes côtés, elle vole un peu en arrière de toi. Elle ne peut pas être blessée. Ta constellation passe par elle : avec Suri, une frappe rend une vie, une fois toutes les 24 secondes. Avec Nova, elle brise ce qu'elle touche.
@@ -224,6 +241,8 @@ Ton vaisseau montre ta partie : une pièce de chaque étoile dévorée, une cout
 ## L'emprise d'Algol
 
 La colonne à droite monte à chaque frappe, moins vite si la frappe est juste. À cent, la bête pilote pendant sept secondes. Elle est invincible et déchire ce qu'elle approche. Elle rend ensuite les commandes et prend une vie, sauf si c'est la dernière.
+
+**Tenir la bête** : une fois par combat, un cercle apparaît. Garde le vaisseau dedans pendant deux secondes et demie, elle tire dans l'autre sens. Si tu y arrives, elle ne prend pas de vie, mais elle ne griffe rien et ta réserve tombe à zéro. À toi de voir : le carnage, ou une vie.
 
 Cette emprise se dépense aussi : c'est le carburant des pouvoirs obscurs.
 
@@ -295,6 +314,8 @@ Elle s'ouvre à l'accueil dès ta première étoile vaincue, et ne change rien �
 
 Après la vague 25, plus rien ne te soigne et aucun voile ne tient. Les étoiles n'ont plus davantage de vie : elles ajoutent une attaque à chaque retour.
 
+**L'aube** : abattre l'étoile de la vague 25 fait lever le jour, et c'est gagné. Tu peux rentrer, ou continuer. Après l'aube, les points comptent double, mais seule une étoile abattue te permet de les garder : tomber avant, c'est perdre ceux qui attendaient.
+
 ### Les points et leur multiplicateur
 
 Une rancune grossit tant qu'on la nourrit : ici, ce sont tes points. Cinq gestes comptent, et **chaque geste différent ajoute 1 au multiplicateur pendant huit secondes**. Avec les cinq à la fois, tout vaut six fois plus.
@@ -355,6 +376,31 @@ Les vies ne reviennent pas entre deux vagues, sauf après une étoile. "Garder p
 
 **Tes dix dernières survies** sont dans le carnet : pilote, vague, durée, ripostes, pouvoirs obscurs, renforts, et ce qui t'a arrêté. Quand la même attaque revient, le carnet rappelle sa parade. Tout reste sur ton appareil. Une survie finie avant la version 4.5.2 n'y figure pas.
 
+## La traversée
+
+Ilan est secouriste, et ici tu sauves quelqu'un. Une nuit d'environ douze minutes, à part de l'histoire : rien n'en sort, rien n'y entre, sauf tes pouvoirs. Elle s'ouvre à l'accueil après la troisième étoile.
+
+1. **Au quai**, plus de monde attend qu'il n'y a de places. Chaque personne apporte un pouvoir. Choisis qui monte, puis largue les amarres.
+2. **Cinq rades** à traverser. Le bac navigue près de toi, en bas du ciel, et toutes les quelques secondes un ennemi le vise. Un trait rouge le montre trois secondes avant.
+3. **À l'arrivée**, ceux qui sont encore à bord entrent au registre, par leur nom.
+
+**Protéger le bac**, de trois façons :
+
+- **Riposter** contre celui qui vise. L'abattre ne suffit pas : un autre prend sa place.
+- **Lever le pouce près du bac** : il devient un coin de ta figure, et ses traits dorés arrêtent les tirs pendant deux secondes et demie.
+- **Repêcher** : qui tombe à l'eau tient quatre secondes. Passe dessus et reste-y un instant.
+
+**Les passagers** ont trois couleurs de lumière : or pour frapper, pâle pour protéger, violet pour changer un geste. Douze pouvoirs, quarante personnes. Huit paires de pouvoirs se répondent et changent ta façon de jouer ; le registre les note quand tu les trouves.
+
+- **Après deux rades à bord**, quelqu'un te confie ce que personne ne sait. Son pouvoir prend alors sa seconde forme.
+- **Au quatrième quai**, quelqu'un te demande si on l'attend, là-bas. Tu réponds ce que tu veux.
+- **Qui reste à quai** revient une autre nuit, contre toi. Referme une figure autour de lui près du bac, et il monte à bord.
+- **Si tu tombes**, seuls ceux qui se sont confiés gardent leur nom.
+
+**Inviter quelqu'un** : à la fin d'une nuit, "Envoyer cette nuit" donne un lien. Il ouvre le même ciel, avec les mêmes personnes et le même vaisseau. Rien d'autre n'est transmis.
+
+Une nuit se met en pause et reprend plus tard, à la rade où tu en étais.
+
 ## Le défi du jour
 
 Dix vagues, les mêmes pour tout le monde : même vaisseau, mêmes rites, mêmes renforts proposés. Il se lance depuis la survie, sur la ligne du haut.
@@ -386,7 +432,7 @@ Huit exploits débloquent chacun une peinture de coque, à porter en survie. Dan
 
 ## Tes réponses
 
-Le jeu n'annonce pas ce qu'une réponse changera plus tard. Elle peut ouvrir un lieu trois nuits après, le fermer, ou faire parler quelqu'un d'autre à ta place. Devant une étoile vaincue, dévorer ou apaiser est définitif. Cinq réponses reviennent dans le ciel : Suri vole plus près ou plus loin de toi, Nova passe devant ou regarde de loin, et trois autres font venir quelqu'un une fois dans un combat. L'histoire a dix fins. Le carnet garde celles que tu as trouvées, sans dire où sont les autres.
+Le jeu n'annonce pas ce qu'une réponse changera plus tard. Elle peut ouvrir un lieu trois nuits après, le fermer, ou faire parler quelqu'un d'autre à ta place. Devant une étoile vaincue, dévorer ou apaiser est définitif. **La ville garde aussi tes victoires** : un géant tombé crève un toit, et les murs fendus sont recousus d'or pâle les nuits suivantes. Cinq réponses reviennent dans le ciel : Suri vole plus près ou plus loin de toi, Nova passe devant ou regarde de loin, et trois autres font venir quelqu'un une fois dans un combat. L'histoire a dix fins. Le carnet garde celles que tu as trouvées, sans dire où sont les autres.
 
 ## Ton livre
 

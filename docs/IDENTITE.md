@@ -157,6 +157,8 @@ Le vaisseau du Veilleur passé de ton côté porte du vert-de-gris, pour ne jama
 
 Tambours, basse saturée, cordes rapides, choeur sans paroles, métal. Tout est en ré, sur une gamme à deux pas étroits. Chaque marque monte d'une note : l'oreille compte pour le joueur. Le temps figé coupe la musique et laisse un battement de coeur. L'impact revient après un souffle.
 
+**L'orchestre écoute le joueur.** Frappe juste, riposte, percée, rite et pouvoir obscur ont chacun leur instrument, dans la gamme et à la hauteur du thème joué. Une blessure ne laisse que le tambour pendant une mesure. **Le relief vient du silence** : chaque étoile a un refrain, précédé de deux temps vides. Pousser la basse n'aurait rien donné sur un téléphone.
+
 **Cinq orchestres** jouent les mêmes mélodies, au choix du joueur. L'originale est celle du récit. La version Shatta Bouyon garde la basse qui glisse du shatta, puis part sur la grosse caisse à chaque temps et la caisse claire en 3-3-2 du bouyon. La version Drill est deux fois plus lente à l'oreille : piano sombre, basse 808, charleston en triolets. La version Reggae pose la caisse sur le troisième temps, la guitare à contretemps et la mélodie au mélodica. La version Soca saute sur chaque temps, avec le fer qui tinte sans arrêt et la mélodie au steel pan.
 
 Le mixage suit quatre règles. Une grosse caisse et une basse ne sonnent jamais au même niveau en même temps. Rien de grave n'entre dans la réverbération. Les tambours sonnent dans une petite pièce, les voix dans une grande. Le reggae traîne, la soca et le shatta balancent un peu, et la fin de chaque partie retire la grosse caisse et la basse pour que la suivante tombe plus fort.

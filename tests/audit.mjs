@@ -58,7 +58,8 @@ const rich = () =>
       points: 2,
       owned: ["tooth", "ash"],
       set: ["tooth"],
-      rites: { swarm: 1, crown: 2 },
+      rites: { swarm: 1, crown: 1 },
+      slots: [2, 1],
       worn: ["swarm", null],
     });
   });
@@ -72,7 +73,12 @@ for (const [name, how] of Object.entries({
   await check(first, `${name}, warning`);
   await first.locator("button.main").click();
   await first.getByRole("button", { name: "Signer" }).click();
+  await first.locator("#coach .step").waitFor();
+  await check(first, `${name}, the fall`);
+  await first.locator("#coach button").click();
   await screen(first, "dialogue");
+  await first.locator(".skip").click();
+  await first.locator(".recap .main").click();
   await check(first, `${name}, legend`);
   await first.locator(".skip").click();
   await first.locator(".recap").waitFor();
@@ -175,6 +181,36 @@ for (const [name, how] of Object.entries({
   await ferry.locator(".soul.speaks").first().click();
   await check(ferry, `${name}, crossing, quay`);
   await ferry.close();
+
+  // A ship that nobody flies, without touch because a raised thumb slows the time: the end of a crossing, then the three ways out of a defeat and the price of one of them.
+  const sunk = await open({
+    size: how.size,
+    save: saved((s) => {
+      Object.assign(s, { night: 4, best: { night: 4, hours: 8 }, step: "map" });
+      s.crossing.run = {
+        ...{ seed: 21, pool: 30, pilot: "ilan", level: "dawnless", worn: [null, null], set: [], leg: 5, behind: [], spoke: 4 },
+        ...{ aboard: [{ id: "talia", rode: 4, told: true }], answer: "lie", sailing: true, lives: 1 },
+      };
+    }),
+  });
+  await sunk.getByRole("button", { name: /La traversée/ }).click();
+  await sunk.getByRole("button", { name: /Reprendre la rade/ }).click();
+  await sunk.locator("#screen.over").waitFor({ timeout: 120000 });
+  await check(sunk, `${name}, crossing, names at the end`);
+  await sunk.close();
+  const fallen = await open({
+    size: how.size,
+    save: saved((s) => (Object.assign(s, { night: 2, step: "map", lives: 1 }), (s.settings.level = "dawnless"))),
+  });
+  await fallen.getByRole("button", { name: "Reprendre" }).click();
+  await skipTo(fallen, "night");
+  await fallen.getByRole("button", { name: "Y aller" }).click();
+  await fallen.getByRole("button", { name: "Passer" }).click();
+  await fallen.locator("#screen.defeat").waitFor({ timeout: 150000 });
+  await check(fallen, `${name}, three ways out`);
+  await fallen.getByRole("button", { name: /^Payer/ }).click();
+  await check(fallen, `${name}, the price`);
+  await fallen.close();
 
   // Survival: the choice after a wave, then the account of a lost attempt.
   const run = {

@@ -23,7 +23,8 @@ const strong = (more) =>
     Object.assign(s.hero, {
       level: 30,
       qualities: { power: 10, rate: 10, reflex: 10, will: 10 },
-      rites: { swarm: 3, grasp: 3 },
+      rites: { swarm: 1, grasp: 1 },
+      slots: [3, 3],
       worn: ["swarm", "grasp"],
     });
     s.settings.level = "tale";
@@ -244,6 +245,11 @@ const journeys = {
     await screen(page, "warning");
     await click(page, "Réduire les éclats");
     await click(page, "Signer");
+    await page.locator("#coach button").click();
+    await screen(page, "dialogue");
+    await click(page, "Passer");
+    assert.match(await page.locator(".recap").innerText(), /Personne ne dira qui pilotait/);
+    await click(page, "Continuer");
     await click(page, "Passer");
     assert.match(await page.locator(".recap").innerText(), /Les Veilleurs l'arrêtent en plein ciel/);
     await click(page, "Continuer");
@@ -713,7 +719,7 @@ const journeys = {
     await photo(page, "defeat");
     await clean(page);
     assert.equal(await page.getByRole("button", { name: /Passer en/ }).count(), 0);
-    await click(page, "Repartir");
+    await click(page, /^Reprendre/);
     await page.locator("#lives i").first().waitFor();
     await page.locator("#screen.defeat").waitFor({ timeout: 150000 });
     await click(page, /Passer en Cruel/);
@@ -972,11 +978,11 @@ const journeys = {
     await page.keyboard.press("Escape");
     await click(page, "Revenir à la carte");
     await click(page, "Rites");
-    await box.getByRole("button", { name: /^Rang.*Témoin/ }).click();
+    await box.getByRole("button", { name: /^Témoin/ }).click();
     assert.match(await box.locator(".note").innerText(), /deux rites/);
-    await box.getByRole("button", { name: /^Rang.*Suture/ }).click();
-    await box.getByRole("button", { name: /^Rang.*Témoin/ }).click();
-    await box.getByRole("button", { name: /Élever Essaim/ }).click();
+    await box.getByRole("button", { name: /^Suture/ }).click();
+    await box.getByRole("button", { name: /^Témoin/ }).click();
+    await box.getByRole("button", { name: /Élever le premier emplacement/ }).click();
     await page.keyboard.press("Escape");
     await click(page, "Prêter serment");
     await box.getByRole("button", { name: /Souffle court/ }).click();
@@ -986,7 +992,7 @@ const journeys = {
     await page.keyboard.press("Escape");
     const s = await kept(page);
     assert.deepEqual([s.hero.points, s.hero.qualities.power, s.hero.qualities.will, s.hero.set], [0, 1, 1, ["ash", "lid", "nail"]]);
-    assert.deepEqual([s.lives, s.ashes, s.hero.rites.swarm, s.hero.worn, s.settings.level], [3, 5, 2, ["swarm", "witness"], "cruel"]);
+    assert.deepEqual([s.lives, s.ashes, s.hero.slots[0], s.hero.worn, s.settings.level], [3, 5, 2, ["swarm", "witness"], "cruel"]);
     await click(page, "Y aller");
     await click(page, "Passer");
     await page.waitForTimeout(6000);
