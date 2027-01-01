@@ -2109,6 +2109,8 @@ export function createDirector(stage, taste) {
     d.cityFlash = chase(d.cityFlash || 0, 0, 5, dt);
     d.rise = chase(d.rise, d.rising || 0, 0.35, dt);
     const boss = w?.foes.find((f) => f.star);
+    // The windows of the city light up with the instruments that the player has called.
+    d.lights = (d.lights ?? [0, 0, 0, 0]).map((v, i) => chase(v, d.band?.[i] ?? 0, d.band?.[i] ? 9 : 2.5, dt));
     Object.assign(look.city, {
       x: (me?.x || 0) * 0.7 + cam.x * 2,
       travel: d.travel,
@@ -2123,6 +2125,7 @@ export function createDirector(stage, taste) {
           v * d.cityFlash + [0.85, 0.95, 1.1][i] * ((d.facade = i ? d.facade : chase(d.facade ?? 0, 0, 3.2, dt)) + (d.sheet ?? 0) * 0.7),
       ),
       scars: d.scars,
+      band: d.lights,
     });
     Object.assign(look.star, {
       x: -(me?.x || 0) * 0.012 - cam.x * 0.02,

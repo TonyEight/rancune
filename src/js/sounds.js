@@ -372,6 +372,28 @@ export const RECIPES = {
       return drive(d(x, 0.1 + 0.42 * Math.exp(-t * 9)) * Math.min(1, t * 160) * Math.exp(-t * 2.6), 1.6) * 0.5;
     });
   },
+  /** Low brass: the lips take a moment to open, and the sound gets brighter with them. */
+  horn(r) {
+    const [d, e] = [dull(), dull()];
+    let p = 0;
+    return fill(r, 2, (t) => {
+      const open = Math.min(1, t * 15) * (0.62 + 0.38 * Math.exp(-t * 3));
+      p += (D3 * (1 - 0.02 * Math.exp(-t * 34) + 0.003 * Math.min(1, t) * Math.sin(TAU * 5.2 * t))) / r;
+      const x = 2 * (p % 1) - 1 + 0.8 * (2 * ((p * 1.004) % 1) - 1) + 0.5 * (2 * ((p * 0.5) % 1) - 1);
+      return drive(e(d(x, 0.06 + 0.3 * open), 0.5) * Math.min(1, t * 40) * Math.min(1, (2 - t) * 7), 1.9) * 0.46;
+    });
+  },
+  /** A spark of glass: one short clear note, for the quick lines. */
+  glint: (r) =>
+    fill(
+      r,
+      0.42,
+      (t) =>
+        (Math.sin(TAU * D3 * 2 * t + 1.6 * Math.exp(-t * 24) * Math.sin(TAU * D3 * 6 * t)) * Math.exp(-t * 11) +
+          0.3 * Math.sin(TAU * D3 * 4.01 * t) * Math.exp(-t * 19)) *
+        Math.min(1, t * 900) *
+        0.5,
+    ),
   /** Muted chord of a guitar, cut short. */
   chop(r) {
     const [b, c] = [band(r), band(r)];

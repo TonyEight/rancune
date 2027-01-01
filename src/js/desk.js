@@ -33,6 +33,9 @@ const SEATS = {
   chop: ["voice", -0.36, 0.2, 0.3],
   stab: ["voice", 0.14, 0.16, 0.12],
   wire: ["voice", 0.3, 0.12, 0.18],
+  horn: ["voice", 0.2, 0.2, 0.06],
+  glint: ["voice", -0.3, 0.12, 0.2],
+  choir: ["voice", 0, 0.1, 0],
   keys: ["voice", -0.1, 0.16, 0.14],
   reed: ["voice", 0.08, 0.1, 0.24],
   pan: ["voice", 0.16, 0.2, 0.14],
@@ -106,7 +109,9 @@ export function createDesk(ctx, out, hall) {
   // A slow hand on the whole band: it holds the group together without crushing the blows.
   const glue = ctx.createDynamicsCompressor();
   Object.entries({ threshold: -20, knee: 14, ratio: 2, attack: 0.02, release: 0.18 }).forEach(([k, v]) => (glue[k].value = v));
-  glue.connect(out);
+  // After the slow hand, which would level everything: this is where a full band is louder than its base.
+  const swell = gain(1, out);
+  glue.connect(swell);
   const room = ctx.createConvolver();
   room.buffer = wood(ctx);
   room.connect(gain(2.6, glue));
@@ -115,6 +120,12 @@ export function createDesk(ctx, out, hall) {
   const toHall = filter("highpass", 260, 0, hall);
 
   return {
+    /**
+     * Raises or lowers the whole band.
+     * @param {number} force
+     * @param {number} [pace] seconds
+     */
+    swell: (force, pace = 0.12) => swell.gain.setTargetAtTime(force, ctx.currentTime, pace),
     /**
      * Prepares the seats for a theme.
      * @param {object} band entry of styles.js
@@ -178,6 +189,18 @@ export function createDesk(ctx, out, hall) {
             const rest = set.level[k] ?? 1;
             g.setTargetAtTime(rest * (1 - set.duck * share * Math.min(1, force)), Math.max(0, at - 0.004), 0.004);
             g.setTargetAtTime(rest, at + 0.045, set.back);
+          }
+        },
+        /**
+         * Keeps the whole band quiet for a moment: a silence is what makes the next blow large.
+         * @param {number} at
+         * @param {number} long in seconds
+         */
+        hush(at, long) {
+          for (const g of [main.gain, far.gain]) {
+            const rest = g === main.gain ? 1 : set.hall * 2;
+            g.setTargetAtTime(0, at, 0.02);
+            g.setTargetAtTime(rest, at + Math.max(0.05, long - 0.03), 0.004);
           }
         },
         /** Fades the theme out, then unplugs it. */

@@ -201,6 +201,7 @@ async function start() {
       hud.draw(world);
     }
     audio.follow(world && running ? world : null, director.away);
+    director.band = world ? audio.lit() : null;
     director.frame(world, director.flight ? dt : dt * flow, spare);
   };
   let paused = false;
@@ -415,8 +416,7 @@ async function start() {
       if (!world) return;
       const boss = world.foes.find((f) => f.boss);
       const { i } = world.beat;
-      audio.score(
-        score,
+      audio.warm(
         (boss?.star ? 1 - 0.35 * (boss.life / boss.full) : heat + 0.16 * world.act + 0.02 * Math.max(0, i)) +
           0.05 * world.tier +
           0.12 * world.spree,
@@ -855,6 +855,7 @@ async function start() {
     const gone = missing(save);
     director.forgotten = gone.includes("suri") ? "suri" : null;
     director.colourless = gone.includes("colour");
+    audio.forget(gone.includes("melody"));
   };
   const night = () => (dress(), open(nightAt(save.night).star));
   night();

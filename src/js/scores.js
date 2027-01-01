@@ -395,6 +395,16 @@ const steps = (line) => {
  */
 const degree = (c) => (c === "." ? null : c >= "a" ? c.charCodeAt(0) - 123 : Number(c));
 
+/** The instruments that the gestures of the player call, in the order of the lit floors of the city. */
+export const CALLED = ["horn", "glint", "pluck", "choir"];
+
+/** What each of them plays over two bars, in tones of the chord: 0 its root, 1 and 2 above, then an octave higher. */
+const REPLIES = {
+  horn: ["0..0..1. 2.......", "3..3..2. 1...2..."],
+  glint: ["0123 4323 0123 5432", "5432 3454 5432 1234"],
+  pluck: ["0...2... 3...2...", "0...2... 4.3.2.1."],
+};
+
 /** Hits of a drum inside one step, by sign: how many, and how strong. */
 const HITS = { X: [1, 1], x: [1, 0.5], o: [1, 0.2], r: [2, 0.5], R: [3, 0.6] };
 
@@ -520,9 +530,12 @@ export function writeOut(name, style = "first") {
       // The breath leaves the melody to a plucked string, whatever carries it elsewhere.
       if (quiet) sing("wire", 0.3, 0, pick(p.tunes, i), lift);
       else sing(sound, gain, slow ? 0 : 0.15, pick(p.tunes, i), high + lift);
+      layers.at(-1).voice = true;
+      const voices = layers.length;
       if (double && band)
         sing(band.double.sound, band.double.gain * (slow ? 0.6 : 1), 0, pick(p.tunes, i), lift + (DEEP.has(band.double.sound) ? 12 : 0));
       else if (double) sing(sound === "wire" ? "bow" : "wire", sound === "wire" ? 0.2 : 0.3, 0, pick(p.tunes, i), lift);
+      if (layers.length > voices) layers.at(-1).voice = true;
       if (arp && band) sing(band.arp.sound, band.arp.gain, 0.3, band.arp.bars[i % band.arp.bars.length], root + 12);
       else if (arp) sing("wire", 0.13, 0.4, ARPS[p.beat][i % ARPS[p.beat].length], root + 12);
       const span = slow ? 1 : 2;
@@ -538,7 +551,47 @@ export function writeOut(name, style = "first") {
       }
       return layers;
     });
-    return { quiet, bars };
+    const replies = bars.map((_, i) => {
+      const root = pick(p.roots, i) + lift;
+      const base = warm(root);
+      const chord = [base, base + third(root - lift, scale), base + 7];
+      const rung = (n) => chord[n % 3] + 12 * Math.floor(n / 3);
+      const say = (sound, gain, line, up, life) => ({
+        sound,
+        gain,
+        from: 0,
+        life: long * life,
+        notes: steps(line).map((c) => (degree(c) === null ? null : [[rung(degree(c)) + up, 1]])),
+      });
+      const { sound } = band ? band.lead : p.lead;
+      return {
+        // The melody an octave higher, and the cymbal that opens the part.
+        all: [
+          {
+            sound: sound === "bell" ? "wire" : sound,
+            gain: 0.26,
+            from: 0,
+            life: long * 7,
+            notes: steps(pick(p.tunes, i)).map((c) =>
+              degree(c) === null ? null : [[tone(degree(c)) + 12 + lift + (DEEP.has(sound) ? 12 : 0), 1]],
+            ),
+          },
+        ],
+        horn: [say("horn", 0.34, REPLIES.horn[i % 2], 0, 3.4)],
+        glint: [say("glint", 0.24, REPLIES.glint[i % 2], 12, 0.9)],
+        pluck: [say("wire", 0.46, REPLIES.pluck[i % 2], 0, 5)],
+        choir: [
+          {
+            sound: "choir",
+            gain: 0.3,
+            from: 0,
+            life: long * 15,
+            notes: steps("0.......").map((c) => (c === "." ? null : [...chord, base + 12].map((n) => [n, 1]))),
+          },
+        ],
+      };
+    });
+    return { quiet, bars, replies, lift };
   });
-  return { name, style, tempo, swing: band?.swing ?? 0, parts };
+  return { name, style, tempo, swing: band?.swing ?? 0, parts, scale };
 }

@@ -260,7 +260,7 @@ void main(){
 }`,
   fragment: `${LIGHT}
 in vec3 vWorld,vLocal;in float vDepth;flat in vec4 vSeed;flat in float vBlown,vMatter,vWall;out vec4 color;uniform sampler2DArray uWalls;uniform float uLite;
-uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec2 uScars;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
+uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec2 uScars;uniform vec4 uBand;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
 /* Size of each picture in the world: four windows across, four floors. */
 const vec2 TILE[6]=vec2[6](vec2(3.17,2.8),vec2(2.1,2.8),vec2(2.43,2.8),vec2(2.99,2.99),vec2(2.8,3.5),vec2(2.8,2.8));
 void main(){
@@ -295,6 +295,9 @@ void main(){
   vec3 pane=mix(uTop*1.2,uCloud*.62,smoothstep(.15,.95,cell.y+.35*(cell.x-.5))*(.35+.8*r.b))*(.45+.55*sun);pane=mix(pane,(uTop+uCloud)*.42,roof);
   vec3 bulb=mix(uLamp,uNeon,step(.80,r.g));pane=mix(pane,bulb*(.55+.6*r.r)*mix(.42,1.,blind)*(.55+.75*smoothstep(.1,.8,cell.y))*(.8+.2*flick),on*.95);
   c=mix(c,pane*(.45+1.5*tone),glass*.94);c=mix(c,vec3(.010,.009,.012)+uFlash*.5,shot*.94);
+  /* One floor in four for each instrument that the player has called: the city is the band. */
+  float row=mod(id.y,4.),part_=row<.5?uBand.x:row<1.5?uBand.y:row<2.5?uBand.z:uBand.w;part_*=(1.-roof)*(1.-uDay)*step(.5,fract(s*7.7+.3*r.g));
+  c=mix(c,mix(uLamp,vec3(1.1,.95,.70),.55)*(1.1+.4*r.r),part_*glass*(1.-shot)*.9);c+=part_*uLamp*(paint+.05)*1.3*exp(-dot(cell-.5,cell-.5)*5.)*face*(1.-glass);
   /* Wet walls give the horizon back, and a lit window warms the wall around it. */
   c+=(uLow*.55+uCloud*.25)*wet*(1.-glass)*(.08+.4*tone)*(.5+.5*day);
   c+=bulb*(paint+.05)*1.7*exp(-dot(cell-.5,cell-.5)*5.)*on*face*(1.-glass);

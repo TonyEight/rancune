@@ -11,6 +11,12 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 - **Algol a un prix** : de la deuxième à la quatrième nuit, elle peut te relever sur place et te prêter un ciel jusqu'au matin. En échange, elle prend un souvenir : un visage, un air ou les couleurs de la ville. Tu le vois disparaître, et tu peux le reprendre à la place du rite d'une étoile.
 - **Perdre fait partie de l'histoire** : après une chute, tu reprends, tu paies, ou tu laisses la nuit finir sans toi. Le lieu se ferme, et sa scène montre ce que les vainqueurs ne voient pas.
 - Reprendre un combat rend les vies que tu avais au début du temps atteint, trois au moins, au lieu de les rendre toutes.
+- **Le ciel joue ta musique** : une frappe juste relance l'orchestre entier sur ton coup, une riposte appelle les cuivres, une percée des notes rapides, un rite une corde pincée, un pouvoir obscur le choeur. Une blessure ne laisse que le tambour pendant une mesure. Sans le son, les étages de la ville s'allument avec les instruments.
+- **Chaque étoile a un refrain** : sa horde fait monter les tambours, deux temps de silence, puis son thème entier quand elle remplit le ciel. Le coup fatal tombe sur la dernière note.
+
+### Corrections
+
+- Les sons de tes gestes suivent la gamme et la hauteur du thème joué. Sur cinq étoiles, ils sonnaient en partie à côté.
 
 ## 31/12/2026 - Version 4.7.2, un combat qui ne tourne plus en boucle
 

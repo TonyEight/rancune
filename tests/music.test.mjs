@@ -6,6 +6,8 @@ import { createDesk } from "../src/js/desk.js";
 import { createMusic } from "../src/js/music.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { SCORES, THEMES, writeOut } from "../src/js/scores.js";
+import { newWorld, step } from "../src/js/world.js";
+import { newSave } from "../src/js/save.js";
 import { RECIPES } from "../src/js/sounds.js";
 import { STYLES } from "../src/js/styles.js";
 
@@ -174,4 +176,96 @@ test("before a new part, kick and bass of a band step back for half a bar", () =
       assert.ok(last.length && last.every((l) => l.notes.slice(8).every((n) => !n)), style);
     }
   }
+});
+
+/** A player whose notes are written down instead of played. */
+function listened(theme, style = "first") {
+  const ctx = card();
+  const notes = [];
+  const bank = Object.fromEntries(Object.keys(RECIPES).map((k) => [k, k]));
+  const plain = ctx.createBufferSource;
+  ctx.createBufferSource = () => {
+    const node = plain();
+    return Object.assign(node, { start: (at) => notes.push({ sound: node.buffer, at }) });
+  };
+  const music = createMusic(ctx, bank, {}, {});
+  music.band(style);
+  music.play(theme, 0);
+  const bar = 240 / writeOut(theme, style).tempo;
+  const pass = (bars) => {
+    notes.length = 0;
+    for (let t = 0; t < bars * bar; t += 0.02) ((ctx.currentTime += 0.02), music.tick());
+    return new Set(notes.map((n) => n.sound));
+  };
+  return { music, pass, notes, bar };
+}
+
+test("a right strike brings the whole band back, a riposte the brass, a rite a string, a dark power the choir", () => {
+  for (const style of Object.keys(STYLES)) {
+    const { music, pass } = listened("antares", style);
+    assert.ok(!pass(1).has("horn"));
+    music.call("horn");
+    assert.ok(pass(3).has("horn"), style);
+    music.miss();
+    pass(1);
+    assert.ok(!pass(2).has("horn"), `${style}: a strike that is not right only starts the base again`);
+    music.call("all");
+    const all = pass(2);
+    for (const k of ["horn", "glint", "choir"]) assert.ok(all.has(k), `${style} ${k}`);
+    assert.deepEqual(music.lit(), [1, 1, 1, 1, 1]);
+    pass(6);
+    assert.deepEqual(music.lit(), [0, 0, 0, 0, 0]);
+  }
+});
+
+test("a wound leaves the drums alone for a bar, then half of the others come back", () => {
+  const { music, pass } = listened("antares");
+  music.warm(0.3);
+  for (const k of ["horn", "glint", "pluck", "choir"]) music.call(k);
+  pass(2);
+  music.wound();
+  const alone = pass(0.8);
+  for (const k of alone) assert.ok(["taiko", "kick"].includes(k), k);
+  const back = pass(2);
+  assert.ok(back.has("bass") && back.has("bow") && back.has("horn") && !back.has("choir"));
+});
+
+test("the song of a star comes out of a silence of two beats, and lasts twelve to sixteen seconds", () => {
+  for (const { star } of NIGHTS) {
+    const { music, pass, bar } = listened(FIGHTS[star].score);
+    pass(1);
+    music.climb();
+    assert.ok(pass(3).has("taiko"));
+    music.song();
+    pass(0.4);
+    assert.ok(8 * bar >= 11.9 && 8 * bar <= 16.1, `${star}: ${8 * bar} s`);
+    const song = pass(4);
+    assert.ok(song.has("horn") && song.has("choir"), star);
+    music.finale();
+    assert.equal(music.playing(), null);
+    music.warm(1);
+    assert.equal(pass(1).size, 0, "nothing starts again after the last note");
+  }
+});
+
+test("the song plays as well when a fight starts again at the last act", () => {
+  for (const { star } of NIGHTS) {
+    const w = newWorld({ seed: 4, fight: star, night: 3, hero: newSave().hero, act: 2 });
+    let met = false;
+    for (let i = 0; i < 60 * 60 && !met && w.mode === "fight"; i++) {
+      step(w, {});
+      w.me.lives = 5;
+      met = w.events.some((e) => e.type === "giant");
+      w.events.length = 0;
+    }
+    assert.ok(met, star);
+  }
+});
+
+test("the town without its tune keeps its rhythm", () => {
+  const { music, pass } = listened("camp");
+  const whole = pass(4);
+  music.forget(true);
+  const left = pass(4);
+  assert.ok(whole.has(SCORES.camp.lead.sound) && !left.has(SCORES.camp.lead.sound) && left.size > 0);
 });

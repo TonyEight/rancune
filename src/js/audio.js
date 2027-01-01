@@ -5,6 +5,9 @@ import { RITES } from "./rites.js";
 import { SCALE } from "./scores.js";
 import { D3, RECIPES } from "./sounds.js";
 
+/** Sounds of the gestures that have a pitch: they take the scale of the theme. */
+const PITCHED = new Set(["bell", "wire", "choir", "mark", "lock"]);
+
 /** Strength of the music before the last compressor. */
 const SCORE = 0.62;
 
@@ -59,6 +62,17 @@ export function cook(ctx, recipe) {
 export function createAudio(levels) {
   let [ctx, bank, out] = [null, null, null];
   let music = null;
+
+  /**
+   * The nearest note of the theme being played, in its key.
+   * @param {number} n semitones from D
+   */
+  const inTune = (n) => {
+    const [scale, lift] = music?.scale() ?? [SCALE, 0];
+    const at = ((n % 12) + 12) % 12;
+    const [near] = [...scale, 12].sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
+    return n - at + near + lift;
+  };
   const last = {};
 
   const audio = {
@@ -78,6 +92,7 @@ export function createAudio(levels) {
       }
       music = createMusic(ctx, bank, out.score, out.hush);
       music.band(levels.band);
+      music.forget(!!audio.sold);
       audio.ready = true;
       if (audio.wanted) music.play(...audio.wanted);
     },
@@ -89,6 +104,18 @@ export function createAudio(levels) {
       out.music.gain.setTargetAtTime(levels.music, ctx.currentTime, 0.05);
       out.hush.gain.setTargetAtTime(levels.music * SCORE, ctx.currentTime, 0.05);
       music?.band(levels.band);
+    },
+
+    /** What the band is playing, for the windows of the city. */
+    lit: () => music?.lit() ?? null,
+
+    /**
+     * Takes the melody of the town away, or gives it back.
+     * @param {boolean} sold
+     */
+    forget(sold) {
+      audio.sold = sold;
+      music?.forget(sold);
     },
 
     /** Silences everything while the game is out of sight. */
@@ -106,7 +133,7 @@ export function createAudio(levels) {
       last[name] = now;
       const s = ctx.createBufferSource();
       s.buffer = bank[name];
-      s.playbackRate.value = rate * 2 ** (note / 12);
+      s.playbackRate.value = rate * 2 ** ((PITCHED.has(name) ? inTune(note) : note) / 12);
       const g = ctx.createGain();
       g.gain.value = gain;
       const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
@@ -129,6 +156,15 @@ export function createAudio(levels) {
     score(piece, heat = 0.5) {
       audio.wanted = [piece, heat];
       music?.play(piece, heat);
+    },
+
+    /**
+     * Changes the heat alone: a theme that has played its last note does not start again.
+     * @param {number} heat
+     */
+    warm(heat) {
+      audio.wanted = [audio.wanted?.[0] ?? null, heat];
+      music?.warm(heat);
     },
 
     /**
@@ -166,17 +202,41 @@ export function createAudio(levels) {
       if (
         w.events.some(
           (e) =>
-            ["act", "breath"].includes(e.type) || (e.type === "spree" && e.step > 1) || e.type === "phase" || (e.type === "rage" && e.boss),
+            ["act", "breath"].includes(e.type) ||
+            (e.type === "spree" && e.step > 1) ||
+            (e.type === "phase" && e.phase < 3) ||
+            (e.type === "rage" && e.boss),
         )
       )
         music.turn();
-      for (const e of w.events) heard[e.type]?.(e, w);
+      for (const e of w.events) {
+        answers[e.type]?.(e, w);
+        heard[e.type]?.(e, w);
+      }
     },
   };
 
   const side = (e) => (e.x || 0) / 6;
   const { play } = audio;
-  const note = (n) => SCALE[n % SCALE.length] + 12 * Math.floor(n / SCALE.length);
+  const note = (n) => {
+    const [scale] = music?.scale() ?? [SCALE];
+    return scale[n % scale.length] + 12 * Math.floor(n / scale.length);
+  };
+
+  /** What the band does of the gestures: see music.js. */
+  const answers = {
+    release: (e) => (e.perfect ? music.call("all") : music.miss()),
+    counter: () => music.call("horn"),
+    pierce: () => music.call("glint"),
+    rite: () => music.call("pluck"),
+    dark: () => music.call("choir"),
+    hurt: () => music.wound(),
+    // Four bars of her song when a star comes in, the whole of it when she fills the sky.
+    boss: (e) => e.star && music.song(4, 0),
+    phase: (e, w) => e.phase === 3 && !w.script.brief && music.climb(),
+    giant: () => music.song(),
+    kill: (e) => e.boss && !e.chief && music.finale(),
+  };
 
   /** What each event sounds like. */
   const heard = {

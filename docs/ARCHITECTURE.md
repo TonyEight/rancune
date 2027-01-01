@@ -133,7 +133,9 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 1. `scores.js` décrit chaque morceau : ses parties, leur ordre, sa mélodie. Un tambour est une ligne de "X" et de points.
 2. `styles.js` décrit les autres orchestres : tempo, tambours, basse, voix. `writeOut()` marie une mélodie et un orchestre. Un test vérifie que la mélodie reste la même.
 3. `music.js` joue une mesure d'avance. `turn()` demande la partie suivante : elle arrive à la mesure qui suit, sans couper une note.
-4. `desk.js` place chaque instrument de gauche à droite et l'envoie dans une petite pièce, un grand hall ou un écho. La grosse caisse et la basse restent au centre, sans réverbération. À chaque coup de grosse caisse, la basse baisse un instant.
+4. `audio.js` traduit les gestes en appels : `call("all")` pour une frappe juste, `"horn"` pour une riposte, `"glint"` pour une percée, `"pluck"` pour un rite, `"choir"` pour un pouvoir obscur, `wound()` pour une blessure. `replies` (`scores.js`) contient ce que chacun joue sur la mesure en cours. Rien dans les règles ne lit la musique.
+5. Au dernier acte d'une étoile, `climb()` fait monter les tambours, `song()` ouvre le refrain après deux temps de silence, `finale()` tombe sur la dernière note. `scale()` donne aux sons des gestes la gamme et la hauteur du moment ; `lit()` allume les étages de la ville.
+6. `desk.js` place chaque instrument de gauche à droite et l'envoie dans une petite pièce, un grand hall ou un écho. La grosse caisse et la basse restent au centre, sans réverbération. À chaque coup de grosse caisse, la basse baisse un instant.
 5. `audio.js` appelle `turn()` quand une vague arrive ou quand une étoile change de phase.
 
 ## Un corps, un mur, une matière, une fumée : de Blender au jeu
