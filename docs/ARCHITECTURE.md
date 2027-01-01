@@ -106,7 +106,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 1. Le ciel, la ville et l'étoile se dessinent avec les couleurs du lieu (`airs.js`).
 2. Les visages et les modèles s'éclairent. Un visage projette d'abord ses ombres sur lui-même : nez, mèches, lunettes. Ennemis, vaisseaux et membres portent chacun une image calculée dans Blender : couleur, relief, lumière cachée dans les plis. Les étoiles et quelques petits corps gardent une matière commune.
 3. Les effets s'ajoutent : flammes, fumée, coupures.
-4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Elle s'allège sur la peau, les vaisseaux et tous les corps gravés dans Blender. Un impact ne garde que deux tons.
+4. L'encre pose les noirs, les contours, la trame et les lignes de vitesse, en gardant la couleur. Elle s'allège sur la peau, les vaisseaux et tous les corps gravés dans Blender, qui portent leur propre trait. Un impact ne garde que deux tons.
 5. Les signes utiles au jeu (tirs ennemis, marques, dangers) se posent après l'encre pour rester lisibles.
 
 Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Aux paliers bas, les programmes de dessin passent au rendu allégé (`uLite`) : matière sans relief, moins de fumée. Si cela n'accélère rien, il revient au palier précédent et n'y touche plus.
@@ -165,6 +165,9 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 4. **Les matières.** `matters.py` en calcule dix : couleur, relief, usure, brillance. La peau et les mèches servent aux visages (`faces.js`).
 5. `books.py` simule fumée, feu, encre et eau avec le simulateur de fluides de Blender, Mantaflow, puis range chaque simulation en planche d'images.
 6. `pack.py` écrit `forge.bin` (les corps) et `textures.bin` (les images). Il garde ce qui n'a pas été refait. La finesse se règle à deux endroits : `FINE` et `LAMP` (`flesh.py`) pour le nombre de facettes, les qualités de `pack.py` pour les images.
+7. `engrave.py` calcule dans quel sens chaque corps se courbe (libigl), puis range ces directions dans de petites images (OpenCV), 44 Ko en tout. `pack.py` l'appelle à la fin. Lancé seul, `python tools/forge/engrave.py` regrave tout en quelques secondes, sans Blender.
+
+**Le trait de gravure.** La fabrication donne seulement le sens du trait. À l'ouverture, `COMB` (`textures.js`) étire un grain le long de ces directions, et le range avec le relief. Au dessin, `engrave()` (`shaders.js`) compare ce grain à l'ombre du moment : le trait naît au bord de l'ombre, s'épaissit, puis se ferme en noir. `rows()` fait de même avec des traits réguliers. Les ennemis, les vaisseaux, les membres, les étoiles, la ville, le ciel, les cheveux et les vêtements passent tous par ces deux fonctions. La peau n'en porte pas : des traits noirs sur un visage se lisent comme des griffures.
 
 **Un corps qui bouge de l'intérieur.** `tools/forge/joints.py` donne à chaque point sa part du mouvement et son retard, rangés dans deux octets de sa normale dont le dessin n'a pas besoin. `joints.js` dit où est la charnière, et de combien elle tourne au repos puis avant une attaque. Le programme `MESH` fait tourner les points et leur relief. Les deux fichiers portent les mêmes noms. Lancé seul, `python tools/forge/joints.py` réécrit ces octets sans Blender. Ce qui se touche ne change pas : un test refuse un élan qui élargit un corps de plus d'un dixième.
 

@@ -47,6 +47,21 @@ void main(){color=vec4(texture(uFrom,vec2(vUv.x,(uRow+vUv.y)/uRows)).rgb,1.);}`,
 };
 
 /**
+ * Program that pulls the strokes of the engraver along the directions written by tools/forge/engrave.py: a grain, spread
+ * the way the surface bends. What it writes is the turn of each point, the darkest first. See engrave() in shaders.js.
+ */
+const COMB = {
+  vertex: COPY.vertex,
+  fragment: `in vec2 vUv;out vec4 color;uniform sampler2D uFrom;
+float dust(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
+float grain(vec2 p){p*=58.;vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(dust(i),dust(i+vec2(1.,0.)),f.x),mix(dust(i+vec2(0.,1.)),dust(i+1.),f.x),f.y);}
+vec2 way(vec2 p){p=clamp(p,.011,.989);float a=atan(texture(uFrom,vec2(p.x,(p.y+1.)*.5)).g-.5,texture(uFrom,vec2(p.x,p.y*.5)).g-.5)*.5;return vec2(cos(a),sin(a));}
+void main(){float sum=grain(vUv);vec2 first=way(vUv);
+  for(int k=0;k<2;k++){vec2 p=vUv,go=k==0?first:-first;for(int i=0;i<12;i++){p+=go/230.;sum+=grain(p);vec2 w=way(p);go=dot(w,go)<0.?-w:w;}}
+  color=vec4(smoothstep(.29,.71,sum/25.));}`,
+};
+
+/**
  * Reads one picture without letting the browser touch its colours.
  * @param {Uint8Array} bytes
  */
@@ -89,7 +104,7 @@ export function loadTextures(gl, data) {
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-  const copy = program(gl, COPY.vertex, COPY.fragment);
+  const [copy, comb] = [COPY, COMB].map((p) => program(gl, p.vertex, p.fragment));
   const put = async ([name, layer, planes, start, length]) => {
     const image = await decode(data.subarray(4 + size + start, 4 + size + start + length));
     if (gl.isContextLost()) return;
@@ -101,18 +116,24 @@ export function loadTextures(gl, data) {
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     const side = STACKS[name][0];
+    // The strokes of the engraver go where a colour keeps its transparency.
+    const stroke = !planes;
+    if (stroke) for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    const use = stroke ? comb : copy;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, stacks[name].texture, 0, layer);
     gl.viewport(0, 0, side, side);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(copy.p);
-    gl.uniform1i(copy.u.uFrom, FREE);
-    gl.uniform1f(copy.u.uRows, planes);
+    gl.useProgram(use.p);
+    gl.uniform1i(use.u.uFrom, FREE);
+    if (!stroke) gl.uniform1f(copy.u.uRows, planes);
     gl.bindVertexArray(empty);
-    for (let i = 0; i < planes; i++) {
-      if (planes > 1) gl.colorMask(i === 0, i === 1, i === 2, false);
-      gl.uniform1f(copy.u.uRow, i);
+    for (let i = 0; i < (planes || 1); i++) {
+      if (stroke) gl.colorMask(false, false, false, true);
+      else if (planes > 1) gl.colorMask(i === 0, i === 1, i === 2, false);
+      else gl.colorMask(true, true, true, false);
+      if (!stroke) gl.uniform1f(copy.u.uRow, i);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.colorMask(true, true, true, true);

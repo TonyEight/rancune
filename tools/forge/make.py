@@ -1,6 +1,6 @@
 """Everything Blender makes for the game, from nothing to src/models/forge.bin and textures.bin.
 
-Usage: npm run forge, with bpy, numpy, scipy, scikit-image, fast-simplification and pillow installed in the python
+Usage: npm run forge, with bpy, numpy, scipy, scikit-image, fast-simplification, pillow, libigl and opencv-python-headless installed in the python
 that runs it, and MAKEHUMAN=folder of a clone of MakeHuman, whose bodies are the start of several enemies. Only its data
 are read, never its code. Another python: PYTHON=path/to/python npm run forge.
 About three quarters of an hour on four cores without a graphics card.

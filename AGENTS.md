@@ -16,6 +16,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Art book and pictures of the README: `node tools/artbook.mjs [part of a name]` after a change of the picture, then look at every plate. Fonts: `tools/fonts.py`, only for a missing letter.
 - Music: `node tools/music.mjs folder [name]` writes each theme of `src/js/scores.js` as an mp3 and counts the clipped samples (`CHROMIUM_PATH` when the browser of Playwright is missing).
 - Enemies, ships, limbs, walls, matters, smoke, fire and water: `MAKEHUMAN=folder PYTHON=python npm run forge -- [work folder]` with `bpy` (Blender 5) rebuilds `forge.bin` and `textures.bin`, about three quarters of an hour. One body alone: `python tools/forge/foes.py folder bell`, then `python tools/forge/pack.py folder`, which keeps the rest. Mantaflow is broken in the module of Blender until `tools/forge/fluid.py` repairs it: import it first.
+- Strokes of the engraver: `python tools/forge/engrave.py` (numpy, scipy, pillow, libigl, opencv-python-headless) engraves every body again in a few seconds, without Blender. `pack.py` calls it.
 - People, hair and coats: `MAKEHUMAN=folder npm run people -- [name]` (Python with numpy, scipy, scikit-image, fast-simplification and `bpy`, which is Blender, and a clone of MakeHuman). Never run code from that clone, only its data are read.
 
 ## Done means
@@ -65,7 +66,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - `brick()` of `tools/forge/flesh.py` takes one centre and one size: to bend a shape, bend the point instead.
 - `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.
-- Ink strokes on skin are straight and all go the same way: bent or level, they read as wrinkles and age the face.
+- Ink strokes on skin are straight and all go the same way: bent or level, they read as wrinkles and age the face. Strokes in the shadow of a face were tried on 01/01/2027: the owner saw scratches. Hair and clothes carry them, never skin.
 - Blending is off while faces are drawn: the alpha of their colour carries the matter for the ink.
 - The site serves only the files named in `_config.yml`: a new file that the game loads must be added there, or it answers 404 online while it works here.
 - The build refuses a page over 7.5 MB. Make room first; raising the limit is the owner's decision. Finer reliefs cost much and show little: spend the weight on the outline of the bodies.
@@ -99,6 +100,7 @@ Reopen one only for a new fact, and name that fact.
 - Look, 27/12/2026: painted colours under ink, several airs in one night, faces that act. The owner found the former picture monotonous and the bone ship soft.
 - Bodies, 30/12/2026: the owner asked for sharper and more realistic enemies, ships, people and cities, made with Blender. Fine sculptures are engraved on light ones, and the page may weigh 7.5 MB for it. The silhouettes, the names and the faces do not change.
 - Light, 30/12/2026: the owner saw no difference after finer sculptures, then approved realistic faces. Skin, hair, ships, limbs, stars and, at the owner's request, enemies have a soft light, their own relief and hardly any ink. The city follows since 31/12/2026: small parts wear a plain tone, never a picture, which made their edges look ragged. Judge a change of the picture at the size of a phone, in a real scene, before spending weight on details. Ink stays for shots, outlines and impacts.
+- Engraving, 01/01/2027: reopens the last sentence above, because the owner asked the production chain to lift everything at once. One pen for all, `engrave()` and `rows()` in `shaders.js`, led by the light of the moment: bodies, ships, limbs, stars, city, sky, hair, clothes. Change it there, never for one family alone. Skin stays out.
 - Ships, 28/12/2026: each one is built on what its pilot has lost, and the hull of Ilan carries every decision of the player. Recognisable by its black shape alone.
 - Limbs, 28/12/2026: three per star, one attack each. Cutting removes the attack, flying through grafts it until the next wound. One graft at a time, no new gesture. An ally cannot be hurt.
 - Dark powers, 29/12/2026: the hold is a fuel. The higher it is, the deeper the power, and calling it empties it: the player waits for enough, never for a hundred. Four degrees for each pilot (murmur, reverse, closed sky, bare sky), learnt with the stars beaten. The owner missed the feeling of a power that goes further than its limit.

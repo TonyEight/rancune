@@ -2,6 +2,14 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 01/01/2027 - Version 5.0.2, le ciel gravé à la plume
+
+### Évolutions
+
+- **Un ciel gravé** : les nuages sont faits de traits de plume, qui se referment en cercles autour de l'étoile.
+- **Des ombres à l'encre** : sur les ennemis, les vaisseaux et les étoiles, le trait suit la forme du corps et s'épaissit quand la lumière baisse. Les façades, les cheveux et les vêtements ont le même trait. La peau reste nette.
+- **Des couleurs plus franches** : à côté des noirs, le clair est plus vif. Les tirs ennemis gardent leur rouge cerné de noir.
+
 ## 01/01/2027 - Version 5.0.1, la ville prend feu avec toi
 
 ### Évolutions

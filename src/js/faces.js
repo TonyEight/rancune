@@ -220,8 +220,10 @@ void main(){
     float s1=sqrt(max(1.-pow(dot(T1,H),2.),0.)),s2=sqrt(max(1.-pow(dot(T2,H),2.),0.)),open_=1.-drop;
     vec3 tone=base*(.62+.42*strand)*(.86+.28*strand2);float wrap_=clamp(raw*.65+.35,0.,1.);
     c=tone*(key*wrap_*open_*1.25+mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.5)*(.25+.6*max(dot(n,uFillWay),0.))+.05)*(.25+.75*ao*ao);
+    c*=1.-.93*engrave(clamp((strand*.6+strand2*.4-.5)*2.1+.5,0.,1.),clamp(1.02-wrap_*open_*(.35+.65*ao),0.,1.));
     c+=(mix(key,vec3(dot(key,vec3(.33))),.6)*.20*pow(s1,60.)+(base*1.1+.02)*key*pow(s2,18.))*open_*smoothstep(-.1,.3,raw)*(.4+.6*ao)*(.35+1.2*strand*strand2);
   }else c=mix(shadow*(key*.52+mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.45*flesh)*mix(.85,.55,flesh)),base*key*(1.+.22*flesh)*(.80+.24*half_),lit);
+  if(cloth)c*=1.-.90*rows((r.x*.70-r.y*.72+r.z*.4)*17.,clamp(.95-smoothstep(-.45,.55,nl)*(.4+.6*ao),0.,1.));
   float inner=(head?vKind>.5:vKind>.5&&vKind<.585&&!gl_FrontFacing)?.12:1.;
   vec3 back=inner*mix(uFillLight,vec3(dot(uFillLight,vec3(.33))),.35*flesh+(hair?.45:0.));c+=(flesh>.5||hair&&uMarks.w<.5?0.:1.)*base*back*pow(max(dot(n,uFillWay),0.),1.4)*(1.-.6*lit)*(.4+.6*ao)*1.3;
   c*=flesh>.5||hair&&uMarks.w<.5?1.:mix(.42,1.,smoothstep(.05,.75,ao));

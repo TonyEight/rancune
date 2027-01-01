@@ -13,6 +13,8 @@ from pickle import load
 import numpy as np
 from PIL import Image
 
+import engrave
+
 from shapes import pack
 
 FOES = ["mask", "horned", "pilgrim", "palm", "lantern", "bell", "weaver", "buoy", "wagon", "mistress", "quill", "sting", "bearer", "thief", "ferrier", "eel", "moored", "soul", "limbs", "barge"]
@@ -52,7 +54,7 @@ def main(folder):
     head, body = opened("src/models/forge.bin")
     models = {k: v for k, v in corners(head, body) if len(head[k]) < 6}
     sheets, pixels = opened("src/models/textures.bin")
-    kept = {(stack, layer): (planes, pixels[at : at + size]) for stack, layer, planes, at, size in sheets}
+    kept = {(stack, layer): (planes, pixels[at : at + size]) for stack, layer, planes, at, size in sheets if planes}
     for f in sorted(os.listdir(folder)):
         if f.endswith(".pickle"):
             with open(path(f), "rb") as file:
@@ -120,6 +122,8 @@ def main(folder):
     with open("src/models/textures.bin", "wb") as f:
         f.write(struct.pack("<I", len(head)) + head + body)
     print("textures", len(body) + len(head) + 4)
+    # A body that has changed bends another way: the hand of the engraver follows by itself.
+    engrave.main([])
 
 
 if __name__ == "__main__":
