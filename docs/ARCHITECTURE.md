@@ -73,6 +73,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
 | | `faces.js` | humeurs, lèvres, peau, et ce qui distingue chaque personnage |
 | | `people.js` | les sept têtes et leurs douze muscles, lissés une fois par le navigateur |
+| | `joints.js` | les huit ennemis qui bougent de l'intérieur : leur charnière, leur balancement, leur élan |
 | | `airs.js`, `pigments.js` | couleurs de chaque lieu, puis matière de chaque corps |
 | | `render.js`, `shaders.js`, `gl.js` | moteur de dessin et programmes de la carte graphique |
 | | `squeeze.js` | range les modèles pour le transport et les rend au navigateur |
@@ -164,6 +165,10 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 4. **Les matières.** `matters.py` en calcule dix : couleur, relief, usure, brillance. La peau et les mèches servent aux visages (`faces.js`).
 5. `books.py` simule fumée, feu, encre et eau avec le simulateur de fluides de Blender, Mantaflow, puis range chaque simulation en planche d'images.
 6. `pack.py` écrit `forge.bin` (les corps) et `textures.bin` (les images). Il garde ce qui n'a pas été refait. La finesse se règle à deux endroits : `FINE` et `LAMP` (`flesh.py`) pour le nombre de facettes, les qualités de `pack.py` pour les images.
+
+**Un corps qui bouge de l'intérieur.** `tools/forge/joints.py` donne à chaque point sa part du mouvement et son retard, rangés dans deux octets de sa normale dont le dessin n'a pas besoin. `joints.js` dit où est la charnière, et de combien elle tourne au repos puis avant une attaque. Le programme `MESH` fait tourner les points et leur relief. Les deux fichiers portent les mêmes noms. Lancé seul, `python tools/forge/joints.py` réécrit ces octets sans Blender. Ce qui se touche ne change pas : un test refuse un élan qui élargit un corps de plus d'un dixième.
+
+**La lumière du combat sur la ville.** `lamp()` (`director.js`) éclaire les corps, et nourrit aussi `gleams` : trois feux au plus, trois allumages par seconde au plus, plus la lueur du vaisseau. Les programmes `CITY` et `WATER` les posent sur les murs, la brume et l'eau. Un appareil lent s'en passe.
 
 **Le transport.** Dans la page, les données sont écrites avec presque tous les caractères simples au lieu de soixante-quatre (`squeeze.js`) : sept bits par lettre, soit un septième de poids en moins. Un corps qui porte une image ne transporte plus la direction de ses facettes, le jeu la retrouve.
 

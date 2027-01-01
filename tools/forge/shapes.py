@@ -6,6 +6,8 @@ import struct
 import bpy
 import numpy as np
 
+from joints import JOINTS, joints
+
 
 class Shape:
     """A solid as points and faces, that remembers its paint, its shine and its light."""
@@ -320,6 +322,8 @@ def pack(models, path, hides=None, dressed=()):
             c = c.copy()
             c[:, 3:5], c[:, 5] = 0, np.round(c[:, 5] * 7) / 7
         raw["n"][:, :3], raw["n"][:, 3] = np.round(c[:, 3:6] * 127), np.round(np.clip(c[:, 8], 0, 1) * 127)
+        if name in JOINTS:
+            raw["n"][:, :2] = joints(name, c[:, :3])
         raw["u"] = np.round(np.clip(np.stack([c[:, 6], 1 - c[:, 7]], 1), 0, 1) * 65535)
         only, index = np.unique(raw, return_inverse=True)
         if len(only) > 65535:

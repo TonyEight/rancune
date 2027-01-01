@@ -2,6 +2,14 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 01/01/2027 - Version 5.0.1, la ville prend feu avec toi
+
+### Évolutions
+
+- **Des ennemis qui bougent de l'intérieur** : la Fileuse marche, la Murène ouvre la mâchoire, le Pèlerin referme ses côtes, le Naufrageur lève ses pinces. Huit ennemis respirent au repos, retiennent leur souffle, puis se tendent juste avant d'attaquer. Un ennemi pétrifié garde sa pose.
+- **La lumière du combat tombe sur la ville** : ton vaisseau éclaire les toits qu'il survole, et chaque impact embrase les façades, la brume et l'eau. Le rouge pur reste réservé aux tirs ennemis.
+- **Plus calme si tu le demandes** : avec "Réduire les éclats", les corps ne se balancent plus et les lueurs sur la ville s'allument plus doucement. Les gestes qui annoncent une attaque restent.
+
 ## 01/01/2027 - Version 5.0.0, quelque chose à perdre
 
 ### Évolutions

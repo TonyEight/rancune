@@ -571,8 +571,8 @@ export function createCinema(d, stage, taste) {
   /** Puts the effects of the field aside, or brings them back. */
   const leave = (gone) => {
     if (gone && !kept) {
-      kept = { bits: d.bits, halves: d.halves, ghosts: d.ghosts, shocks: d.shocks, lamps: d.lamps };
-      Object.assign(d, { bits: [], halves: [], ghosts: [], shocks: [], lamps: [] });
+      kept = { bits: d.bits, halves: d.halves, ghosts: d.ghosts, shocks: d.shocks, lamps: d.lamps, gleams: d.gleams };
+      Object.assign(d, { bits: [], halves: [], ghosts: [], shocks: [], lamps: [], gleams: [] });
       d.show?.("scene", true);
     } else if (!gone && kept) {
       Object.assign(d, kept);

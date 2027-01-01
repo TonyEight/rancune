@@ -61,7 +61,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Everybody on the ferry is counted: whoever leaves a list of `crossing.js` or `boat.js` must enter another one.
 - The giant star (`giant.js`) and her nerves are in `STARS`, not in `KINDS`: a table indexed by kind must know `nerve` and `stayed`.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
-- A body that wears a picture has no normals in `forge.bin`: only the sign of their depth is kept. A new body needs its name in `FOES` or `SMALL` of `pack.py`.
+- A body that wears a picture has no normals in `forge.bin`: only the sign of their depth is kept. A new body needs its name in `FOES` or `SMALL` of `pack.py`. The first two bytes of these normals carry the joints of the eight bodies of `joints.js`, and must stay empty for the others: `tools/forge/joints.py` writes them, under the same names.
 - `brick()` of `tools/forge/flesh.py` takes one centre and one size: to bend a shape, bend the point instead.
 - `MUSCLES` in `faces.js` and in `tools/people.py` have the same order. The hairline is written twice, in `faces.js` and in `Dummy.line` of `tools/wardrobe.py`: change both.
 - The paint of a face is placed on the average face (`vRest`), not on the person: a mark drawn from someone's own shape slides on the others.

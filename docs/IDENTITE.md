@@ -94,8 +94,8 @@ Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les 
 - **Les étoiles, leurs membres, les ennemis et les vaisseaux** suivent la même règle : une lumière douce, un relief réel, presque pas de traits. Un ennemi garde la couleur de sa matière dans tous les lieux, pour se détacher du ciel. L'encre reste aux tirs, aux contours et aux impacts.
 - **Les cheveux** : des brins dans le sens où ils poussent ou tombent, avec un reflet cassé.
 - **Les vêtements** : une trame tissée, et deux rangs de points le long des bordures.
-- **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel.
-- **La ville** : cinq sortes de façades, avec balcons, tuyaux, volets et linge oublié. Des réservoirs et des antennes sur les toits, quelques fenêtres allumées qui éclairent leur mur, des enseignes pour personne. Le pied des tours est mouillé et se prolonge dans l'eau noire. La brume commence au loin.
+- **Les ennemis** : sculptés pièce par pièce, et chaque pièce a sa matière et ce que le temps en a fait. Porcelaine fendue, corne brûlée, bronze verdi, tissu usé, métal mangé par le sel. Huit d'entre eux bougent de l'intérieur : ils respirent, retiennent leur souffle, puis se tendent avant de frapper.
+- **La ville** : cinq sortes de façades, avec balcons, tuyaux, volets et linge oublié. Des réservoirs et des antennes sur les toits, quelques fenêtres allumées qui éclairent leur mur, des enseignes pour personne. Le pied des tours est mouillé et se prolonge dans l'eau noire. La brume commence au loin. Le combat l'éclaire : la lueur du vaisseau suit les toits, un impact embrase les façades. Ces feux sont chauds, jamais rouge pur.
 - **Ses marques** : les victoires laissent des fissures réparées à l'or pâle et des toits ouverts, jamais de rouge. Elles doivent se voir sur un téléphone, derrière le combat.
 - **La brume** : claire, en lambeaux, jamais de la couleur de la suie, qui disparaît sur un ciel de nuit.
 - **Le ciel** : des nuages peints à bords nets.

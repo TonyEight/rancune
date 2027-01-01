@@ -12,6 +12,7 @@ import { batch, glyphTexture, loadModels, shadowTarget, noiseTexture, open, prog
 import { BLUR, CITY, DISC, EFFECTS, GAZE, INK, MESH, REALM, SIGNS, SKY, WATER } from "./shaders.js";
 import { loadTextures, MATTER } from "./textures.js";
 import { POINT, towerFor, TOWERS } from "./towers.js";
+import { bend } from "./joints.js";
 import { chance, clamp, lookAt, multiply, newChance, perspective, place, project, TAU } from "./math.js";
 
 /** Half width of the battlefield, in units of the world. */
@@ -47,6 +48,8 @@ const PLAIN = {
   wave: 0,
   /** From -1 to 1: the body springs, or gathers. */
   coil: 0,
+  age: 0,
+  sway: 0,
   /** From 0 to 1: how much of its life the body has lost. */
   wear: 0,
   /** What the body is made of, or the skin it wears when it has one. */
@@ -81,6 +84,8 @@ export const restingLook = () => ({
   /** Colours of the sky, of the walls and of the lamps. */
   air: airCopy("dusk"),
   lamps: [],
+  /** Fires of the fight that light the city: place on the field, reach in heights of the picture, strength and colour. */
+  gleams: [],
   shocks: [],
   /** Hot air: place on the field, width and force. */
   heat: null,
@@ -440,6 +445,17 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         uLite: lite,
         uMirror: 0,
       });
+      const gleams = new Float32Array(16);
+      const gleamLight = new Float32Array(12);
+      // A weak machine does without.
+      (lite ? [] : look.gleams.slice(0, 4)).forEach((g, i) => {
+        const [gx, gy] = stage.seen(g.x, g.y);
+        gleams.set([gx * stage.aspect, gy, g.reach, g.power], i * 4);
+        gleamLight.set(g.light, i * 3);
+      });
+      gl.uniform2f(city.u.uPicture, main.w, main.h);
+      gl.uniform4fv(city.u.uGleam, gleams);
+      gl.uniform3fv(city.u.uGleamLight, gleamLight);
       const blows = stage.smashes.map(([x, y, force]) => [...stage.seen(x, y), force]);
       for (const t of plan) {
         const lap = Math.floor((t.z - town.travel) / depth);
@@ -485,6 +501,8 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         uPicture: [main.w, main.h],
       });
       gl.uniform4fv(water.u.uShock, shocks);
+      gl.uniform4fv(water.u.uGleam, gleams);
+      gl.uniform3fv(water.u.uGleamLight, gleamLight);
       gl.bindVertexArray(empty);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -635,6 +653,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
           uBump: m.bump,
           uWave: m.wave,
           uCoil: m.coil,
+          ...bend(name, m),
           uWear: m.wear,
         });
         gl.bindVertexArray(models[name].vao);

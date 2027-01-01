@@ -26,17 +26,20 @@ export const MESH = {
   attributes: ["aAt", "aShade", "aNormal", "aSkin"],
   vertex: `
 in vec3 aAt;in vec2 aShade;in vec4 aNormal;in vec2 aSkin;
-uniform mat4 uView,uModel;uniform float uScale,uTime,uWave,uCoil;
-out vec3 vAt,vWorld,vNormal,vRaw;out vec2 vShade,vSkin;out float vKind;
+uniform mat4 uView,uModel;uniform float uScale,uTime,uWave,uCoil;uniform vec3 uJoint,uBend;
+out vec3 vAt,vWorld,vNormal,vRaw;out vec2 vShade,vSkin,vTurn;out float vKind;
 void main(){
-  vAt=aAt*uScale;vec3 p=vAt;
+  vAt=aAt*uScale;vec3 p=vAt,own=aNormal.xyz;vTurn=vec2(1.,0.);
+  /* A limb turns around its hinge. What says how much is written where its normal would be: see joints.js. */
+  if(uJoint.z>0.){own.xy=vec2(0.);vec2 o=vec2(aNormal.x<0.?-uJoint.x:uJoint.x,uJoint.y);float a=aNormal.x*(uBend.x*sin(uBend.y+aNormal.y*6.2832)+uBend.z);
+    vTurn=vec2(cos(a),sin(a));p.xy=o+mat2(vTurn.x,vTurn.y,-vTurn.y,vTurn.x)*(p.xy-o);}
   p.x+=uWave*sin(uTime*3.+p.y*2.)*p.y*p.y*.05;
   /* Above zero the body gathers: shorter, wider, head and tail toward the eye. Below zero it springs. */
   p*=vec3(1.+.20*uCoil,1.-.26*uCoil,1.+.20*uCoil);p.z+=uCoil*.20*p.y*p.y;
-  vec4 w=uModel*vec4(p,1.);vWorld=w.xyz;vRaw=aNormal.xyz;vNormal=mat3(uModel)*aNormal.xyz;vShade=aShade;vKind=aNormal.w;vSkin=aSkin;gl_Position=uView*w;
+  vec4 w=uModel*vec4(p,1.);vWorld=w.xyz;vRaw=own;vNormal=mat3(uModel)*own;vShade=aShade;vKind=aNormal.w;vSkin=aSkin;gl_Position=uView*w;
 }`,
   fragment: `${LIGHT}
-in vec3 vAt,vWorld,vNormal,vRaw;in vec2 vShade,vSkin;in float vKind;
+in vec3 vAt,vWorld,vNormal,vRaw;in vec2 vShade,vSkin,vTurn;in float vKind;
 uniform sampler2DArray uSkins,uMatters,uHides,uReliefs;uniform mat4 uModel;
 uniform vec3 uCloth,uLacquer,uEye,uTint,uStain,uSky,uTop,uLow,uCloud,uKeyWay,uKeyLight,uFillWay,uFillLight,uRim,uGlow;
 uniform vec4 uLamp[4];uniform vec3 uLampLight[4];
@@ -60,7 +63,7 @@ void main(){
   }else if(uHide>=0.){
     /* An enemy: colour, relief and light engraved in Blender from a mesh a hundred times finer. */
     base=texture(uHides,vec3(vSkin,uHide)).rgb;base*=base;base=mix(base,vec3(dot(base,vec3(.32,.5,.18))),uBleach)*uTint;vec3 k=texture(uReliefs,vec3(vSkin,uHide)).rgb;
-    vec2 e=k.rg*2.-1.;n=normalize(mat3(uModel)*vec3(e,sqrt(max(1.-dot(e,e),0.))*(vRaw.z<0.?-1.:1.)));ao=k.b;gloss=vKind;rough=dot(base,vec3(.4));
+    vec2 e=mat2(vTurn.x,vTurn.y,-vTurn.y,vTurn.x)*(k.rg*2.-1.);n=normalize(mat3(uModel)*vec3(e,sqrt(max(1.-dot(e,e),0.))*(vRaw.z<0.?-1.:1.)));ao=k.b;gloss=vKind;rough=dot(base,vec3(.4));
   }else{
     float layer=vKind>.5?6.:vKind<-.5?5.:uMatter;
     vec3 w=abs(vRaw);w*=w*w;w/=w.x+w.y+w.z;
@@ -261,6 +264,8 @@ void main(){
   fragment: `${LIGHT}
 in vec3 vWorld,vLocal;in float vDepth;flat in vec4 vSeed;flat in float vBlown,vMatter,vWall;out vec4 color;uniform sampler2DArray uWalls;uniform float uLite;
 uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec2 uScars;uniform vec4 uBand;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
+/* What burns in the sky lights what is under it: place in the picture, reach, strength. See gleams in director.js. */
+uniform vec4 uGleam[4];uniform vec3 uGleamLight[4];uniform vec2 uPicture;
 /* Size of each picture in the world: four windows across, four floors. */
 const vec2 TILE[6]=vec2[6](vec2(3.17,2.8),vec2(2.1,2.8),vec2(2.43,2.8),vec2(2.99,2.99),vec2(2.8,3.5),vec2(2.8,2.8));
 void main(){
@@ -312,10 +317,15 @@ void main(){
   c+=step(.84,k1)*exp(-up*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay)*(.4+tone);
   c+=uLamp*.30*exp(-up*.34)*(.3+1.4*tone)*(1.-uDay);
   c+=uFlash*(.25+.75*day)*.8;
+  /* A fire above: the walls and the roofs turned to it take its colour, wet ones shine, and the mist glows around. */
+  vec3 air_=vec3(0.);if(uMirror<.5)for(int i=0;i<4;i++){if(uGleam[i].w<=0.)continue;
+    vec2 d=uGleam[i].xy-gl_FragCoord.xy/uPicture.y;float r=dot(d,d)/(uGleam[i].z*uGleam[i].z);if(r>1.)continue;
+    float near=(1.-r)*(1.-r)*uGleam[i].w,turned=max(dot(vec3(n.x,abs(n.y),abs(n.z)),normalize(vec3(d,.10))),0.);vec3 g=uGleamLight[i]*near;
+    c+=g*((paint*3.+.10)*tone*(.5+2.4*turned)+(.25+wet+1.6*glass)*.14*(.3+turned));air_+=g;}
   float smoke=N(vWorld.xz*.016+vec2(0.,uTime*.004)).r,haze=1.-exp(-pow(vDepth/uFar,1.9)*(1.+1.5*uHaze));
   /* The mist lies far away, between the rows: what is near stands clear of it, down to the water. */
   haze=clamp(haze+exp(-up*.13)*(smoke*1.3-.10)*(.45+.7*uHaze)*smoothstep(38.,125.,vDepth),0.,1.);
-  color=vec4(mix(c,uLow*(.62+.55*smoke)+hue(uTint,.05),haze),1.);
+  color=vec4(mix(c,uLow*(.62+.55*smoke)+hue(uTint,.05)+air_*(.05+.20*smoke),haze),1.);
 }`,
 };
 
@@ -325,7 +335,7 @@ export const WATER = {
 uniform mat4 uView;uniform vec4 uBox;out vec3 vWorld;out float vDepth;
 void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vWorld=vec3(uBox.x+p.x*uBox.z,.35,uBox.y+p.y*uBox.w);gl_Position=uView*vec4(vWorld,1.);vDepth=gl_Position.w;}`,
   fragment: `${LIGHT}
-in vec3 vWorld;in float vDepth;out vec4 color;uniform vec3 uTop,uLow,uCloud,uLamp,uNeon,uFlash,uFrom;uniform float uTime,uTint,uHaze,uFar,uDay,uTravel,uLite;uniform vec4 uShock[3];uniform vec2 uPicture;
+in vec3 vWorld;in float vDepth;out vec4 color;uniform vec3 uTop,uLow,uCloud,uLamp,uNeon,uFlash,uFrom;uniform float uTime,uTint,uHaze,uFar,uDay,uTravel,uLite;uniform vec4 uShock[3],uGleam[4];uniform vec3 uGleamLight[4];uniform vec2 uPicture;
 void main(){
   vec2 w=vWorld.xz+vec2(0.,-uTravel);vec3 v=normalize(uFrom-vWorld);
   vec2 a=N(w*.021+vec2(uTime*.010,uTime*.004)).rg-.5,b=N(w*.067-vec2(uTime*.021,uTime*.013)).gb-.5,push=vec2(0.);float foam=0.;
@@ -338,6 +348,9 @@ void main(){
   vec2 lane=vec2(floor(w.x*.42+a.x*2.2),floor(w.y*.05));vec4 h=N(lane*.0831+.5/256.);float cut=smoothstep(.0,.25,b.x+a.y+.12);
   c+=mix(uLamp,uNeon,step(.62,h.g))*step(.60,h.a)*cut*exp(-pow((fract(w.x*.42+a.x*2.2)-.5)*3.2,2.))*(.30+.5*h.r)*(1.-uDay)*smoothstep(120.,30.,vDepth)*smoothstep(46.,14.,abs(vWorld.x-uFrom.x));
   c+=hue(uTint,.10*f)+uFlash*(.25+f)+(uCloud+.12)*foam;
+  /* The same fire on the water: a long broken streak under it. */
+  for(int i=0;i<4;i++){if(uGleam[i].w<=0.)continue;vec2 d=(uGleam[i].xy-gl_FragCoord.xy/uPicture.y+(a+b).xy*.16)*vec2(2.2,.8);float r=dot(d,d)/(uGleam[i].z*uGleam[i].z);
+    c+=uGleamLight[i]*uGleam[i].w*max(1.-r,0.)*max(1.-r,0.)*(.14+.9*smoothstep(-.02,.16,b.x+a.y));}
   float haze=1.-exp(-pow(vDepth/uFar,1.9)*(1.+1.5*uHaze));
   /* Far away it melts into the sky: no edge on the horizon. */
   float shore=1.-smoothstep(90.,290.,vDepth);

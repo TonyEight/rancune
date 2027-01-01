@@ -92,7 +92,7 @@ Les deux bouées orange viennent du bac d'Ilan. C'est la seule partie du vaissea
 
 ![Douze ennemis, chacun sur sa couleur](10-ennemis.webp)
 
-La rancune habite ce qu'on a laissé : un masque, une cloche, une lanterne, une bouée, un wagon. Chacun se reconnaît à sa forme avant de tirer. Chacun est fait de plusieurs pièces, et chaque pièce a sa matière et ce que le temps en a fait : porcelaine fendue, corne brûlée, métal mangé par le sel.
+La rancune habite ce qu'on a laissé : un masque, une cloche, une lanterne, une bouée, un wagon. Chacun se reconnaît à sa forme avant de tirer. Chacun est fait de plusieurs pièces, et chaque pièce a sa matière et ce que le temps en a fait : porcelaine fendue, corne brûlée, métal mangé par le sel. Huit d'entre eux bougent de l'intérieur, et se tendent avant d'attaquer.
 
 ## 11. Cinq nuits, cinq couleurs
 

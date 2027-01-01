@@ -15,7 +15,7 @@ import { createCues } from "./cues.js";
 import { LOOKS } from "./faces.js";
 import { LIGHT } from "./foes.js";
 import { along, chase, clamp, easeBack, easeIn, easeOut, mix, multiply, place, smooth, TAU } from "./math.js";
-import { PIGMENTS } from "./pigments.js";
+import { FIRES, PIGMENTS } from "./pigments.js";
 import { drawShip, engines, FIRE } from "./ships.js";
 import { MATTER, SKIN } from "./textures.js";
 import { FX, HUE, restingLook, SIGN } from "./render.js";
@@ -217,6 +217,7 @@ export function createDirector(stage, taste) {
     marks: new Map(),
     shocks: [],
     lamps: [],
+    gleams: [],
     plan: [],
     impact: [],
     flashes: [],
@@ -435,7 +436,32 @@ export function createDirector(stage, taste) {
   };
 
   const shock = (x, y, force = 1, speed = 1.7) => d.shocks.push({ x, y, radius: 0, force, speed });
-  const lamp = (x, y, power, light, life = 0.3) => d.lamps.push({ x, y, power, light, life, t: 0 });
+  const lamp = (x, y, power, light, life = 0.3) => {
+    d.lamps.push({ x, y, power, light, life, t: 0 });
+    // The city keeps the glow longer than the bodies, and never blinks: what comes next near it feeds the same fire.
+    // Three a second at most, for the eyes that a flicker hurts.
+    if (d.time - (d.litAt ?? -1) < 0.34) return;
+    d.litAt = d.time;
+    const same = d.gleams.find((g) => Math.hypot(g.x - x, g.y - y) < 3);
+    // A fire is never pure red: that colour belongs to what can hit.
+    const fire = {
+      x,
+      y,
+      light: light.map((v, i) => v * 0.62 + [0.95, 0.62, 0.32][i] * 0.7),
+      power: Math.min(1.35, 0.45 + power * 0.27),
+      life: 0.55 + life,
+      t: 0,
+    };
+    const left = (g) => g.power * (1 - g.t / g.life);
+    if (same) return void (fire.power > left(same) && Object.assign(same, fire));
+    // Three fires at once: a new one takes the place of the weakest, or is not seen.
+    if (d.gleams.length > 2) {
+      const weak = d.gleams.reduce((a, b) => (left(a) < left(b) ? a : b));
+      if (left(weak) > fire.power) return;
+      d.gleams.splice(d.gleams.indexOf(weak), 1);
+    }
+    d.gleams.push({ ...fire, lit: 0 });
+  };
   const freeze = (s) => (d.stop = Math.max(d.stop, s));
 
   /** Shakes the camera, less when the player asked for calm. */
@@ -1353,6 +1379,16 @@ export function createDirector(stage, taste) {
     });
   };
 
+  /**
+   * The light of its engines on the city, in the colour of the pilot, stronger when the ship rushes.
+   * @param {object | undefined} w
+   * @param {object} me
+   */
+  const engine = (w, me) => {
+    const light = { [HUE.pale]: [0.75, 1.15, 1.6] }[FLAME[w?.pilot ?? me.pilot ?? "ilan"]] ?? FIRES[FLAME[w?.pilot ?? me.pilot]].glow;
+    return { x: me.x, y: me.y - 1.1, reach: 0.3, power: 0.42 + 0.4 * (d.rush ?? 0), light };
+  };
+
   /** Occult energy around a body: flames that lick upwards. */
   const aura = (x, y, r, n, hue, power, seed) => {
     for (let i = 0; i < n; i++) {
@@ -1383,9 +1419,13 @@ export function createDirector(stage, taste) {
    */
   const muscle = (w, f, dt) => {
     let m = d.muscles.get(f.id);
-    if (!m) d.muscles.set(f.id, (m = { coil: 0, v: 0, x: 0, y: 0, lean: 0, wound: 0, life: f.life }));
+    if (!m) d.muscles.set(f.id, (m = { coil: 0, v: 0, x: 0, y: 0, lean: 0, wound: 0, life: f.life, age: f.id * 1.7, t: f.t }));
     m.seen = d.time;
+    // Its own clock stops with it: a body of stone keeps the pose it was taken in.
+    const since = f.t - m.t;
+    m.t = f.t;
     if (f.stone > 0) return m;
+    m.age += since * (f.raging ? 1.6 : 1);
     const wound = windup(w, f);
     // The attack has just left: everything that was held is let go at once.
     if (m.wound > 0.6 && wound < 0.1 && !(f.open > 0)) m.v = -15;
@@ -1475,6 +1515,8 @@ export function createDirector(stage, taste) {
       glow: own.glow.map((v) => v * heat),
       rim: own.rim,
       coil: m.coil,
+      age: m.age,
+      sway: taste.calm ? 0 : 1,
       wear,
     };
     if (f.raging && !stone && !f.away && !f.star) aura(f.x, f.y + 0.2, 0.75 * (f.size ?? 1), 4, hue, 1.1, d.time * 2 + f.id);
@@ -2223,6 +2265,17 @@ export function createDirector(stage, taste) {
     look.lamps = d.lamps.map((l) => ({ ...l, power: l.power * (1 - l.t / l.life) }));
     d.lamps.forEach((l) => (l.t += dt));
     d.lamps = d.lamps.filter((l) => l.t < l.life).slice(-4);
+    // The ship carries its own light over the roofs, and the last three fires burn with it.
+    const own = me && !d.still && w?.mode !== "over" ? [engine(w, me)] : [];
+    for (const g of d.gleams) {
+      g.t += dt;
+      g.lit = chase(g.lit, g.power * Math.max(0, 1 - g.t / g.life), taste.calm ? 5 : 16, dt);
+    }
+    d.gleams = d.gleams.filter((g) => g.t < g.life || g.lit > 0.02);
+    look.gleams = [
+      ...own,
+      ...d.gleams.map((g) => ({ x: g.x, y: g.y, reach: 0.5 + 0.25 * g.power, power: g.lit * (taste.calm ? 0.6 : 1), light: g.light })),
+    ];
     d.shocks.forEach((x) => (x.radius += dt * x.speed));
     d.shocks = d.shocks.filter((x) => x.radius < 1.5);
     look.shocks = d.shocks.map((x) => ({ ...x, force: x.force * (1 - x.radius / 1.5) }));

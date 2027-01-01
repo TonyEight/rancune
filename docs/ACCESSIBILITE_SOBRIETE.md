@@ -7,7 +7,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 ### Ce qui est en place
 
 - Un premier écran annonce les éclats lumineux et propose de les réduire, avant toute image rapide. Il prévient aussi que le récit parle de deuil et de culpabilité. Si l'appareil demande déjà moins de mouvement, le jeu commence dans ce mode.
-- Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire.
+- Les images d'impact sont limitées à trois par seconde. Le réglage "Réduire les éclats" les retire. Les lueurs du combat sur la ville ne s'allument pas plus de trois fois par seconde non plus. Ce réglage les adoucit, et arrête le balancement des ennemis sans toucher aux gestes qui annoncent une attaque.
 - Les scènes des pouvoirs arrêtent le combat : rien ne peut toucher le joueur pendant ce temps. "Réduire les éclats" ne garde que leur version courte.
 - Les secousses se dosent de zéro au maximum. Les vibrations se coupent dans les réglages, et aucune information n'en dépend.
 - Un combat se joue avec un seul geste au pouce, à la souris ou au clavier : aucun mouvement rapide, aucun second doigt n'est demandé, sauf pour appeler un rite. La riposte se fait pouce posé, en volant vers l'ennemi. Le clic droit et la touche majuscule sont des raccourcis : rien ne les exige.
@@ -57,6 +57,8 @@ La page ne peut pas dépasser 7,5 Mo, contrôle fait à chaque assemblage. Le pr
 ### Le coût d'une image
 
 Le coût de dessin de la version livrée n'a pas été mesuré en détail. Sur l'écran d'accueil, une machine sans carte graphique est passée de 5,5 à 4 images par seconde. Le tableau qui suit date de la version 4.
+
+Les ennemis articulés et la lumière du combat sur la ville, comparés à la version 5.0.0 sur la même machine : environ 3 % de temps en plus pour dessiner un combat dense ou Bételgeuse, et 40 Ko de plus dans la page. Le rendu allégé retire cette lumière.
 
 Neuf scènes de combat, comparées à la version 3.8.0 sur une machine sans carte graphique. Ces chiffres comparent deux versions et ne disent rien de la fluidité sur un téléphone.
 
