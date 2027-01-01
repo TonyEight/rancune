@@ -34,6 +34,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `groups.js` | les petits groupes d'ennemis que tirent la survie et les assauts |
 | | `ranks.js`, `feats.js`, `daily.js` | rang d'un combat, exploits et peintures, défi du jour |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
+| | `losses.js` | le prix d'Algol et les lieux perdus : souvenirs vendus, rendus, et les scènes sans le joueur |
 | | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
 | | `practice.js` | le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |

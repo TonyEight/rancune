@@ -65,7 +65,7 @@ precision highp sampler2DShadow;precision mediump sampler2DArray;uniform sampler
 in vec3 vRest,vWorld,vNormal,vRound,vSun;in vec2 vShade;in float vKind;
 uniform vec3 uEye,uKeyWay,uKeyLight,uFillWay,uFillLight,uRimLight;uniform float uTime;
 uniform vec3 uSkin,uHair,uTips,uCloth,uTrim,uIris,uIris2,uLips,uBrowInk;
-uniform vec3 uInk;uniform vec2 uSkull;uniform vec4 uLids,uBrow,uPaint,uGaze,uMarks;uniform float uChild,uCrease,uLine,uLash,uHead,uSlot;uniform sampler2DShadow uShade;
+uniform vec3 uInk;uniform vec2 uSkull;uniform vec4 uLids,uBrow,uPaint,uGaze,uMarks;uniform float uGone,uChild,uCrease,uLine,uLash,uHead,uSlot;uniform sampler2DShadow uShade;
 layout(location=0) out vec4 color;layout(location=1) out vec4 form;
 ${CUT}float stroke(float d,float w){return smoothstep(w,w*.25,abs(d));}
 /* Strokes side by side. a: across them, one unit for each; w: how thick, up to a half. They fade when too thin to be drawn. */
@@ -83,6 +83,12 @@ void main(){
   vec3 r=vRest,n=normalize(vNormal),v=normalize(uEye-vWorld);float way=r.x<0.?-1.:1.,x=abs(r.x),ao=vShade.x;
   vec3 e=vec3(x,r.y,r.z)-vec3(.216,.018,.405);float R=length(e);
   bool head=uHead>.5,hair=!head&&vKind>.5,cloth=!head&&vKind<-.4,ball=head&&vKind>5.5&&vKind<6.5;
+  /* A face that was sold: somebody has wiped it with the flat of the hand, and the skin is smooth underneath. */
+  float gone=0.;vec3 wiped=vec3(0.);
+  if(uGone>0.&&head&&r.z>.05){float b=N(vec2(r.x*.10+r.y*.05,r.y*.62-r.x*.12)).a,b2=N(vec2(r.x*.05,r.y*1.9-r.x*.36+.3)).b;
+    gone=uGone*smoothstep(1.03,.84,length(vec2(x/.56,(r.y+.07)/.60))+.22*(b-.5));
+    wiped=mix(uSkin,vec3(dot(uSkin,vec3(.4))),.45)*(.74+.34*b+.16*b2)*(uKeyLight*(.30+.62*clamp(dot(normalize(vec3(r.x*.9,r.y*.5,.75)),uKeyWay)+.25,0.,1.))+uFillLight*.45);}
+  if(gone>.5&&(ball||vKind>.5)){color=vec4(wiped,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),.86);return;}
   /* Lashes: ink, cut in points. */
   if(head&&vKind>6.5){color=vec4(uBrowInk*.12,1.);form=vec4(normalize(vNormal).xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),.86);return;}
   vec4 g=N(r.xy*.55+.13)*.6+N(r.zy*.55+.4)*.4;float fine=N(r.xy*2.3).a*.5+N(r.zy*2.3+.2).a*.5;
@@ -221,7 +227,7 @@ void main(){
   c*=flesh>.5||hair&&uMarks.w<.5?1.:mix(.42,1.,smoothstep(.05,.75,ao));
   float s=pow(max(dot(n,normalize(uKeyWay+v)),0.),sharp);c+=(flesh>.5||hair&&uMarks.w<.5?0.:1.)*uKeyLight*gloss*smoothstep(.25,.6,s)*lit*.8;
   float rim=pow(1.-max(dot(n,v),0.),2.6)*smoothstep(-.15,.45,dot(n,normalize(uFillWay*vec3(1.,.2,-.6)))) ;c+=(flesh>.5?.35:hair?.5:1.)*inner*uRimLight*smoothstep(.10,.85,rim)*(.45+.55*ao)*(hair?.12+.55*smoothstep(.45,.70,gloss_):1.);
-  c+=hair&&uMarks.w<.5?vec3(0.):add;color=vec4(c,1.);vec3 z=normalize(vNormal);form=vec4(z.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),flesh>.0?.86:1.);
+  c+=hair&&uMarks.w<.5?vec3(0.):add;c=mix(c,wiped,gone);color=vec4(c,1.);vec3 z=normalize(vNormal);form=vec4(z.xy*.5+.5,clamp(vWorld.z*.16+.5,0.,1.),flesh>.0?.86:1.);
 }`,
 };
 
@@ -236,6 +242,8 @@ const COMMON = {
   uIris2: [0, 0, 0],
   /* How much of a child is left in the face. */
   uChild: 0,
+  /* Whether the face was sold: nothing is left of it. */
+  uGone: 0,
   /* Height of the hairline painted on the skull. */
   uLine: 0.55,
   /* Length of the lashes. */

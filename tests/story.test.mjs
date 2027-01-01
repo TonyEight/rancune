@@ -23,6 +23,7 @@ import {
 } from "../src/js/fate.js";
 import { FIGHTS } from "../src/js/fights.js";
 import { chance, newChance } from "../src/js/math.js";
+import { asked, canLeave, letGo, redeemable, sell, tempts } from "../src/js/losses.js";
 import { NIGHTS, nightAt } from "../src/js/nights.js";
 import { RITES } from "../src/js/rites.js";
 import { newSave, repair } from "../src/js/save.js";
@@ -83,6 +84,14 @@ function wander(seed, seen) {
     if (open.length && chance(luck) > haste) {
       const { id } = pick(open);
       const place = night.places[id];
+      // Some fall, and let the night end without them: the place is closed, and nothing of it has been learnt.
+      if (place.fight && canLeave(save, id) && chance(luck) < 0.08) {
+        const facts = thread(save).facts.length;
+        seen.add(letGo(save, id));
+        assert.equal(placesOf(save).find((p) => p.id === id).state, "lost");
+        assert.equal(thread(save).facts.length, facts);
+        continue;
+      }
       seen.add(place);
       say(place.intro);
       say(place.after);
@@ -103,6 +112,11 @@ function wander(seed, seen) {
       continue;
     }
     rest(save);
+    if (tempts(save) && chance(luck) < 0.4) {
+      save.tempted = save.night;
+      sell(save, pick(asked(save)));
+      assert.deepEqual(repair(JSON.parse(JSON.stringify(save))), save, "the save keeps the price");
+    }
     const words = story.STARS_SAY[night.star];
     say(words.before);
     say(words.beaten);
@@ -113,7 +127,8 @@ function wander(seed, seen) {
     }
     const choice = asks(night.star) ? pick([tooth, tooth, tooth, "soothe"]) : null;
     if (choice) say(words[choice]);
-    for (const g of decide(save, choice)) seen.add(`got ${g.kind}`);
+    const back = choice && redeemable(save).length && chance(luck) < 0.3 ? pick(redeemable(save)) : null;
+    for (const g of decide(save, choice, back)) seen.add(`got ${g.kind}`);
     for (const id of Object.keys(save.hero.rites)) seen.add(`rite ${id}`);
   }
   assert.fail(`story ${seed} never ends`);
@@ -151,7 +166,7 @@ test("nobody can see a whole night", () => {
 });
 
 test("conditions only name what an answer can write", () => {
-  const written = new Set(["roll", "early", "devoured", "knows", ...Object.keys(HEIRLOOMS)]);
+  const written = new Set(["roll", "early", "devoured", "knows", "faceless", "tuneless", ...Object.keys(HEIRLOOMS)]);
   const uses = [];
   const read = (o) => {
     if (Array.isArray(o) && typeof o[2] === "string") uses.push(o[2]);

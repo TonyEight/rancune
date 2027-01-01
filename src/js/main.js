@@ -11,6 +11,7 @@ import { listen } from "./home.js";
 import { createHud } from "./hud.js";
 import { createStage } from "./render.js";
 import {
+  HEIRLOOMS,
   scarsOf,
   apply,
   asks,
@@ -26,6 +27,7 @@ import {
   rest,
   thread,
 } from "./fate.js";
+import { canLeave, letGo, LOAN, missing, redeemable, sell, STARE, tempts, TEMPTING } from "./losses.js";
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
 import { nightAt, NIGHTS } from "./nights.js";
@@ -62,7 +64,7 @@ import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { lasting, reflection } from "./vault.js";
 import { AIRS, airOfHour, airOfPlace, TOUR } from "./airs.js";
 import { bytesOf, inflate, rows } from "./squeeze.js";
-import { newWorld, step, STEP } from "./world.js";
+import { rally, newWorld, step, STEP } from "./world.js";
 
 /** Longest slice of time handled at once: after a slow picture, the fight slows down instead of jumping. */
 const LONGEST = 0.05;
@@ -325,9 +327,9 @@ async function start() {
    */
   const fight = (name, title) => {
     const { night } = save;
-    const { score, heat } = FIGHTS[name];
     // After a defeat, the fight starts from the act that was reached.
     const again = save.again?.where === `${night}.${name}` ? save.again : null;
+    const lent = save.lent === night;
     const w = newWorld({
       act: again?.act,
       lost: again?.lost,
@@ -336,17 +338,23 @@ async function start() {
       night,
       hero: save.hero,
       lives: save.lives ?? undefined,
-      grip: save.grip,
+      grip: lent ? Math.max(save.grip, LOAN.grip) : save.grip,
       level: save.settings.level,
       fine: save.settings.fine,
       oaths: save.oaths,
       cycle: save.cycle,
       ally: allyOf(save, name),
       forms: save.hero.forms,
-      depth: depthOf(met(save).stars.length),
+      depth: Math.max(depthOf(met(save).stars.length), lent ? LOAN.depth : 0),
       green: isGreen(save),
     });
-    return fly(w, { star: nightAt(night).star, place: name, over: nightName(night), title, score, heat });
+    return fly(w, flown(name, title));
+  };
+
+  /** How the present fight is announced and accompanied. */
+  const flown = (name, title) => {
+    const { score, heat } = FIGHTS[name];
+    return { star: nightAt(save.night).star, place: name, over: nightName(save.night), title, score, heat };
   };
 
   /**
@@ -495,6 +503,12 @@ async function start() {
    */
   const talk = async (lines, air, recap, more) => {
     if (!lines.length) return;
+    // She notices, once, the first time he looks at her without finding her.
+    const at = lines.findIndex(([who]) => who?.startsWith("suri"));
+    if (director.forgotten && at >= 0 && !save.flags.includes("stared")) {
+      save.flags.push("stared");
+      lines = [...lines.slice(0, at + 1), ...STARE, ...lines.slice(at + 1)];
+    }
     pose("talk");
     if (air) director.enter(air);
     await screens.talk(lines, recap, more);
@@ -548,15 +562,35 @@ async function start() {
    * @param {string | null} place null for the star
    */
   const beat = async (name, title, place) => {
+    let risen = null;
     for (let falls = 0; ;) {
-      const [how, w] = await fight(name, title);
+      // Whoever has paid stands up in the same fight.
+      const [how, w] = risen ? await fly(risen, { ...flown(name, title), quick: true }) : await fight(name, title);
+      risen = null;
       if (how === "leave") return false;
       if (how === "over") {
         falls++;
         const { levels } = fall(save, w);
         screens.keep();
         pose("map");
-        if (await screens.defeat(w, levels, DEFEAT[save.best.falls % DEFEAT.length], falls)) continue;
+        const what = await screens.defeat(w, levels, DEFEAT[save.best.falls % DEFEAT.length], falls, canLeave(save, place));
+        if (what === "again") continue;
+        if (what.sell) {
+          sell(save, what.sell);
+          [save.again, save.lives] = [null, 3];
+          // Half of this has just been kept, and its dead have been counted.
+          Object.assign(w.tally, { xp: w.tally.xp / 2, kills: 0, saved: 0 });
+          rally(w, LOAN);
+          dress();
+          screens.keep();
+          risen = w;
+          continue;
+        }
+        if (what === "leave") {
+          const { star, places } = nightAt(save.night);
+          await talk(letGo(save, place), airOfPlace(star, place, name), undefined, { head: `${places[place].name}, sans toi` });
+          screens.keep();
+        }
         return false;
       }
       const where = `${save.night}.${place ?? name}`;
@@ -603,6 +637,8 @@ async function start() {
     const { star, places } = nightAt(save.night);
     const air = airOfPlace(star, id, places[id].fight);
     if (id === "quay") await recount(3, air);
+    // Among the names, her face comes back, for as long as one looks for her mother.
+    if (id === "archives") director.forgotten = null;
     // A place without a fight begins here: the way that leads to it comes first.
     if (places[id].fight) await talk(lines, air);
     else await talk([[null, WAYS[`${save.night}.${id}`]], ...lines], air, undefined, { head: headOf(places[id].name) });
@@ -617,6 +653,7 @@ async function start() {
       if (got.length) (pose("map"), await screens.gains(got));
     }
     leavePlace(save, id, answer?.i);
+    dress();
     learned = thread(save).facts.findLast((text) => !known.has(text));
     if (answer?.do?.end) return close(answer.do.end);
     screens.keep();
@@ -638,6 +675,13 @@ async function start() {
       await talk([...first, ...heard(save, STARS_SAY[star].before)], undefined, STARS_SAY[star].recap, { head: `Devant ${name}` });
     }
     told = star;
+    if (tempts(save)) {
+      save.tempted = save.night;
+      pose("talk");
+      const id = await screens.price("Algol te fait une offre", TEMPTING);
+      if (id) (sell(save, id), dress());
+      screens.keep();
+    }
     await beat(star, name, null);
   };
   let told = "";
@@ -666,7 +710,9 @@ async function start() {
     }
     const choice = await screens.verdict();
     const lines = heard(save, words[choice]);
-    const got = decide(save, choice);
+    const back = redeemable(save).length ? await screens.ransom(HEIRLOOMS[star][choice]) : null;
+    const got = decide(save, choice, back);
+    dress();
     screens.keep();
     director.strike(choice === "devour" ? 2 : 3, 1);
     director.tremble(1);
@@ -805,6 +851,10 @@ async function start() {
   const dress = (n = save.night) => {
     $("html").classList.toggle("day", Boolean(nightAt(n).day));
     director.scars = scarsOf(save);
+    // What was sold to Algol: a face, a tune, the colours.
+    const gone = missing(save);
+    director.forgotten = gone.includes("suri") ? "suri" : null;
+    director.colourless = gone.includes("colour");
   };
   const night = () => (dress(), open(nightAt(save.night).star));
   night();

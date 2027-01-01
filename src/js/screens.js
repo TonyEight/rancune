@@ -9,12 +9,15 @@ import { nightAt } from "./nights.js";
 import { createPanels } from "./panels.js";
 import { FORMS } from "./arms.js";
 import { answers, autopsy, featLines, forms } from "./cards.js";
+import { RITES } from "./rites.js";
 import { home, installable, putHome } from "./home.js";
 import { slashes } from "./cuts.js";
 import { linked } from "./drive.js";
 import { createKeeper, lasted } from "./keeper.js";
 import { wordmark } from "./mark.js";
 import { createReader } from "./reader.js";
+import { asked, MEMORIES, redeemable } from "./losses.js";
+import { POWERS } from "./dark.js";
 import { ENDINGS, FALSE_END } from "./story.js";
 import { open as survives } from "./survival.js";
 import { createTalk } from "./talk.js";
@@ -50,6 +53,74 @@ export function createScreens(game) {
   const keeper = createKeeper(game, panels);
   const reader = createReader(game, panels);
   const books = createBooks(game, panels, keeper, reader);
+
+  /** One way out of a defeat, with what it costs. */
+  const way = (name, text, act, more = {}) =>
+    h(
+      "button.answer",
+      { type: "button", onclick: () => (audio.cue("seal"), act()), ...more },
+      h("strong", { text: name }),
+      h("small", { text }),
+    );
+
+  /** The screen of a defeat. Resolves with "again", "map", "leave" or "pay". */
+  const fallen = (w, levels, words, times, leaves) =>
+    new Promise((done) => {
+      const go = (what) => () => (hide(), done(what));
+      const lower = times > 1 && easier(save.settings.level);
+      const most = buildOf(save.hero, save.settings.level, save.settings.fine).lives;
+      const lives = Math.min(save.lives ?? most, most);
+      const sells = asked(save).length > 0;
+      const where = save.again ? `du ${ACTS[save.again.act]} temps` : "du début";
+      show(
+        "defeat",
+        h(
+          "div.panel",
+          {},
+          h("h1.small", { text: "Tu es tombé" }),
+          autopsy(w),
+          h("p.said", { text: words }),
+          h(
+            "p.xp-line",
+            {},
+            `+${Math.round(w.tally.xp / 2)} d'expérience gardée`,
+            levels ? h("strong", { text: ` Niveau ${save.hero.level}` }) : "",
+          ),
+          h(
+            "div.answers.ways",
+            {},
+            way("Reprendre", `Tu repars ${where}, avec ${lives} vies. Aucune heure perdue.`, go("again"), {
+              class: "answer earned",
+              "data-first": true,
+            }),
+            sells &&
+              way(
+                "Payer Algol",
+                "Tu te relèves ici, tout de suite. Elle te prête un ciel jusqu'au matin, et elle prend un souvenir.",
+                go("pay"),
+                { class: "answer price" },
+              ),
+            leaves &&
+              way(
+                "Laisser la nuit finir sans toi",
+                "Le lieu se ferme et l'heure passe. Tu verras ce que les vainqueurs ne voient pas.",
+                go("leave"),
+              ),
+          ),
+          h(
+            "div.choices",
+            {},
+            lower &&
+              button(`Passer en ${LEVELS[lower].name} et repartir`, () => {
+                save.settings.level = lower;
+                keep();
+                go("again")();
+              }),
+            button("Revenir à la carte", go("map")),
+          ),
+        ),
+      );
+    });
 
   const screens = {
     ...panels,
@@ -317,45 +388,84 @@ export function createScreens(game) {
       ),
 
     /**
-     * After a defeat. Resolves with true to try again, false to go back to the map.
+     * After a defeat: three ways out, each with what it costs. Resolves with "again", "map", "leave" to let the night end
+     * without the player, or { sell } with the memory given to stand up on the spot.
      * @param {object} w
      * @param {number} levels
      * @param {string} words
      * @param {number} times defeats in a row in this place
+     * @param {boolean} leaves whether the night can end without the player here
      */
-    defeat: (w, levels, words, times) =>
+    defeat: async function (w, levels, words, times, leaves) {
+      const what = await fallen(w, levels, words, times, leaves);
+      if (what !== "pay") return what;
+      const id = await this.price("Qu'est-ce que tu lui donnes ?");
+      return id ? { sell: id } : this.defeat(w, 0, words, times, leaves);
+    },
+
+    /**
+     * What Algol asks for a closed sky until the morning. Resolves with a memory, or null.
+     * @param {string} ask
+     * @param {string[]} [said] what she says first
+     */
+    price: (ask, said = []) =>
       new Promise((done) => {
-        const go = (again) => () => (hide(), done(again));
-        const lower = times > 1 && easier(save.settings.level);
-        const lives = buildOf(save.hero, save.settings.level, save.settings.fine).lives;
+        const go = (id) => () => (audio.cue(id ? "fall" : "seal"), hide(), done(id));
         show(
-          "defeat",
+          "choice",
+          h("h1.ask", { text: ask }),
+          said.map((text) => h("p.said", { text })),
+          h("p.note", {
+            text: `Jusqu'au matin, elle te prête ${POWERS.ilan[2].name}, prêt dès le début de chaque combat : touche l'oeil, et tes ennemis deviennent pierre.`,
+          }),
           h(
-            "div.panel",
+            "div.answers",
             {},
-            h("h1.small", { text: "Tu es tombé" }),
-            autopsy(w),
-            h("p.said", { text: words }),
-            h(
-              "p.xp-line",
-              {},
-              `+${Math.round(w.tally.xp / 2)} d'expérience gardée`,
-              levels ? h("strong", { text: ` Niveau ${save.hero.level}` }) : "",
+            asked(save).map((id) =>
+              h(
+                "button.answer",
+                { type: "button", class: "answer price", onclick: go(id) },
+                h("strong", { text: MEMORIES[id].name }),
+                h("small", { text: MEMORIES[id].text }),
+              ),
             ),
-            h("p.note", {
-              text: `Aucune heure perdue. Tu repars ${save.again ? `du ${ACTS[save.again.act]} temps, ` : ""}avec ${lives} vies.`,
-            }),
             h(
-              "div.choices",
-              {},
-              main(save.again ? `Reprendre au ${ACTS[save.again.act]} temps` : "Repartir", go(true), { cue: "launch" }),
-              lower &&
-                button(`Passer en ${LEVELS[lower].name} et repartir`, () => {
-                  save.settings.level = lower;
-                  keep();
-                  go(true)();
-                }),
-              button("Revenir à la carte", go(false)),
+              "button.answer",
+              { type: "button", "data-back": true, onclick: go(null) },
+              h("strong", { text: "Rien" }),
+              h("small", { text: "Tu gardes tout." }),
+            ),
+          ),
+        );
+      }),
+
+    /**
+     * In front of a beaten star: her rite, or a memory that Algol gives back. Resolves with the memory, or null.
+     * @param {string} rite
+     */
+    ransom: (rite) =>
+      new Promise((done) => {
+        const go = (id) => () => (audio.cue("seal"), hide(), done(id));
+        show(
+          "choice",
+          h("h1.ask", { text: "Son rite, ou ton souvenir" }),
+          h("p.said", { text: "Algol veut bien te rendre ce que tu lui as vendu, si tu laisses ce que cette étoile te donne." }),
+          h(
+            "div.answers",
+            {},
+            redeemable(save).map((id) =>
+              h(
+                "button.answer",
+                { type: "button", class: "answer price", onclick: go(id) },
+                h("strong", { text: `Reprendre ${MEMORIES[id].name.replace(/^L/, "l")}` }),
+                h("small", { text: MEMORIES[id].back }),
+              ),
+            ),
+            h(
+              "button.answer",
+              { type: "button", onclick: go(null) },
+              h("strong", { text: `Prendre son rite : ${RITES[rite].name}` }),
+              h("small", { text: answers("rite", rite) }),
             ),
           ),
         );

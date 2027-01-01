@@ -8,6 +8,7 @@ import { fall, fromCode, gain, harvest, newSave, repair, toCode, win } from "../
 const ended = (more = {}) => ({
   grip: 31.6,
   me: { lives: 2 },
+  stand: 2,
   oaths: new Set(),
   reward: 1,
   tally: { xp: 200, best: 3, longest: 12, kills: 20, saved: 2, embers: 50 },
@@ -151,7 +152,7 @@ test("a lost fight keeps half of the experience and no hour", () => {
   const s = newSave();
   const hours = s.hours;
   fall(s, ended());
-  assert.deepEqual([s.hours, s.lives, s.best.falls, s.place, s.ashes], [hours, null, 1, null, 0]);
+  assert.deepEqual([s.hours, s.lives, s.best.falls, s.place, s.ashes, s.fell], [hours, 3, 1, null, 0, 1]);
   assert.ok(s.hero.level > 1 && s.grip === 10);
 });
 

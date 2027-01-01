@@ -592,6 +592,7 @@ export function actStar(w, s, dt) {
     // A phase is an act: a life falls, and a defeat starts again from here.
     if (!w.script.brief) {
       w.act = phase - 1;
+      w.stand = w.me.lives;
       w.gift = { x: between(w, -2.6, 2.6), y: 4.5, t: 0 };
     }
     go(s, w.script.brief ? "rest" : "call");

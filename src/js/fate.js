@@ -46,6 +46,9 @@ export function holds(save, when) {
     if (FOUR.includes(word)) return save.hero.pacts[word] === "devour";
     // Whether Suri knows that Ilan lied: he told her, or someone else did.
     if (word === "knows") return one("early") || ["awa", "exposed", "late", "public"].some((f) => save.flags.includes(f));
+    // Memories sold to Algol, even on the day when they are there again.
+    if (word === "faceless") return "suri" in save.sold;
+    if (word === "tuneless") return "melody" in save.sold;
     // Told on the very first evening, before anything asked for it.
     if (word === "early") return save.flags.includes("confessed") && save.done[`1.quay`] === 2;
     return save.flags.includes(word);
@@ -87,7 +90,15 @@ export function placesOf(save) {
   return entries.map(([id, p]) => {
     const cost = p.hours ?? 1;
     const done = `${save.night}.${id}` in save.done;
-    const state = done ? "done" : first && first[0] !== id ? "locked" : cost > save.hours ? "closed" : "open";
+    const state = done
+      ? "done"
+      : save.lost.includes(`${save.night}.${id}`)
+        ? "lost"
+        : first && first[0] !== id
+          ? "locked"
+          : cost > save.hours
+            ? "closed"
+            : "open";
     return { id, ...p, cost, state };
   });
 }
@@ -222,7 +233,7 @@ export function scarsOf(save) {
   if (save.night < MARKED) return [0, 0];
   const won = Object.keys(save.done).filter((k) => {
     const [n, id] = k.split(".");
-    return NIGHTS[n - 1]?.places[id]?.fight && !save.lost?.[k];
+    return NIGHTS[n - 1]?.places[id]?.fight && !save.lost.includes(k);
   }).length;
   return [Math.min(SEAMS, won * 0.035), Math.min(ROOFS, (save.night - 1) * 0.05)];
 }
@@ -246,13 +257,17 @@ export function mend(save) {
  * Leaves a beaten star and opens the next night. Only the first four stars ask for a choice.
  * @param {object} save
  * @param {"devour" | "soothe" | null} choice
+ * @param {string | null} [back] memory taken back from Algol instead of the rite of the star
  */
-export function decide(save, choice) {
+export function decide(save, choice, back = null) {
   const { star } = nightAt(save.night);
   const got = [];
   if (choice) {
     save.hero.pacts[star] = choice;
-    got.push(learn(save, HEIRLOOMS[star][choice]));
+    if (back) {
+      delete save.sold[back];
+      got.push({ kind: "back", id: back });
+    } else got.push(learn(save, HEIRLOOMS[star][choice]));
     // Devouring also swallows a name.
     if (choice === "devour") got.push(...forget(save));
   }
@@ -303,6 +318,7 @@ export function finish(save, id) {
     night: save.night,
     done: save.done,
     trips: save.trips,
+    lost: save.lost,
     pacts: { ...save.hero.pacts },
     known: save.known,
     level: save.settings.level,
@@ -315,6 +331,11 @@ export function finish(save, id) {
     trips: {},
     night: 1,
     done: {},
+    sold: {},
+    lent: 0,
+    fell: 0,
+    tempted: 0,
+    lost: [],
     flags: [],
     trust: { suri: 0, nova: 0, dorn: 0 },
     // Giving the names away to the day means having to find them again.

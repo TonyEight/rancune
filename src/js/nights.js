@@ -824,6 +824,7 @@ export const NIGHTS = [
         after: [
           [null, "Des milliers de fiches, par ordre alphabétique. Celles qu'on a données aux étoiles sont blanches."],
           ["suri ask", "Tu y es ? Cherche à K, comme Kanté. On ne sait jamais."],
+          [null, "Une seconde, à cause de sa voix, son visage te revient en entier.", "faceless"],
           ["ilan", "Je cherche."],
           ["ilan shock", "Il y en a une à moitié blanche. 'Awa Kan... 57 ans, couturière. Une fille, infirm...'"],
           ["algol", "Un manteau bleu, une boîte à couture sous le bras. Tu te souviens d'elle ?"],
@@ -1740,6 +1741,8 @@ export const NIGHTS = [
     opening: [
       [null, "Il fait jour. Des volets qu'on ouvre, des mouettes, une odeur de pain. Port-Sel est plein de monde."],
       ["suri smile", "Tu as dormi tard ! Viens, ma mère a fait à manger."],
+      [null, "Son visage. Tu l'avais vendu, et il est là, avec tous ses traits.", "faceless"],
+      [null, "En bas, quelqu'un siffle l'air que tu avais donné.", "tuneless"],
       ["ilan doubt", "Ta mère."],
       ["nova smile", "Tu parlais, cette nuit. Tu comptais des gens."],
       ["ilan tired", "J'ai rêvé qu'il n'y avait qu'un seul bac."],
@@ -1947,6 +1950,7 @@ export const NIGHTS = [
           ["algol", "La journée peut durer aussi longtemps que tu voudras, Ilan. Je la tiens."],
           ["ilan ask", "Et dehors ?"],
           ["algol", "Il fera nuit, et tu ne le sauras pas."],
+          ["algol", "Ici, je te laisse tout ce que tu m'as vendu.", "faceless|tuneless"],
         ],
         ask: "Si tu t'assieds, l'histoire s'arrête ici.",
         answers: [
@@ -1973,6 +1977,7 @@ export const NIGHTS = [
     hours: 4,
     opening: [
       [null, "Vingt-trois heures quarante. Il pleut un peu. C'est le quai, il y a deux ans."],
+      [null, "Ce que tu avais vendu est reparti avec le jour.", "faceless|tuneless"],
       ["algol", "Voilà ce que j'ai vu. Tu peux leur parler, et aller d'une heure à l'autre. Mais ça finira pareil."],
       ["ilan sad", "Cent deux personnes, avec ma fille. Et un homme en gilet orange, qui les compte."],
       ["algol", "Regarde comme il est seul."],

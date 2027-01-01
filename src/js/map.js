@@ -11,6 +11,7 @@ import { rising, VEILED, YESTERDAY } from "./links.js";
 import { nightAt } from "./nights.js";
 import { icon, ICONS } from "./panels.js";
 import { RITES } from "./rites.js";
+import { MEMORIES } from "./losses.js";
 import { LEFT, SPOILS } from "./spoils.js";
 import { waiting } from "./survival.js";
 import { BODIES } from "./causes.js";
@@ -156,7 +157,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
               h("i"),
               h("span", {}, name, note && h("small", { text: note })),
             );
-          const notes = { done: "Vu", closed: "Trop tard", locked: "Plus tard", open: "" };
+          const notes = { done: "Vu", closed: "Trop tard", lost: "Perdu", locked: "Plus tard", open: "" };
           const oaths = save.oaths.map((o) => OATHS[o].name).join(", ");
           redraw(
             root,
@@ -466,6 +467,7 @@ export function createMap({ save, audio, director, pose, trial }, panels, books)
           ],
           voice: ({ id }) => [...VOICES[id], "Un nom", "bone"],
           lost: ({ id }) => ["Un nom s'efface", `${VOICES[id][0].split(",")[0]}. Tu l'avais écrit. La page est blanche.`, "Perdu", "red"],
+          back: ({ id }) => [MEMORIES[id].name, MEMORIES[id].back, "Rendu", "bone"],
           shard: ({ id }) => [SHARDS[id].name, answers("shard", id), "Éclat", "pale"],
           ashes: ({ n }) => [many(n, "cendre"), "Pour élever un rite ou recoudre une vie.", "Cendres", "gold"],
           heal: () => ["Coque réparée", "Toutes tes vies sont revenues.", "Repos", "pale"],

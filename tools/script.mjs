@@ -6,6 +6,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { LEGEND, PORTRAITS, WAYS, YESTERDAY } from "../src/js/links.js";
+import { LOST, MEMORIES, STARE, TEMPTING } from "../src/js/losses.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { ENDINGS, NAMES, PROLOGUE, STARS_SAY } from "../src/js/story.js";
 
@@ -49,6 +50,8 @@ const MEANS = {
   offered: "il a proposé son nom",
   dornName: "le nom de Dorn a été demandé",
   seen: "les phares ont été allumés",
+  faceless: "le visage de Suri a été vendu",
+  tuneless: "l'air de Port-Sel a été vendu",
 };
 /** The moods, as an actor would be told. */
 const PLAYED = {
@@ -117,6 +120,16 @@ export function script() {
   ];
   const when = ["Avant le premier vol", "Après le premier vol", "Sur le quai, une fois le combat gagné", "En route vers le lieu suivant"];
   PROLOGUE.forEach((p, i) => out.push(`### ${when[i]}`, talk(p.lines), `Pour qui passe : ${p.recap}`));
+  out.push(
+    "## Le prix",
+    "Après une chute, de la deuxième à la quatrième nuit, ou devant l'étoile quand il n'est pas tombé :",
+    TEMPTING.map((text) => `- **Algol** : ${text}`).join("\n"),
+    Object.values(MEMORIES)
+      .map((m) => `- *${m.name}* : ${m.text}`)
+      .join("\n"),
+    "La première fois que Suri parle, une fois son visage vendu :",
+    talk(STARE),
+  );
   NIGHTS.forEach((n, i) => {
     out.push(
       `## Nuit ${i + 1}. ${n.title}`,
@@ -137,6 +150,8 @@ export function script() {
         out.push(`**Réponse : ${a.name}.** ${a.text}${a.need ? ` *[si ${means(a.need)}]*` : ""}`);
         if (a.after.length) out.push(talk(a.after));
       }
+      const lost = LOST[`${i + 1}.${id}`];
+      if (lost) out.push("**Si la nuit finit sans lui**, après une défaite", talk(lost));
     }
     const s = STARS_SAY[n.star];
     out.push(

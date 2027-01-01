@@ -62,7 +62,7 @@ const tools = (look) => {
       Object.assign(look, { back: BACKS[name], seed, focus: name === "city" ? 0 : 1 });
       if (name !== "city") ((look.city.shown = 0), (look.star.power = 0));
     },
-    face(who, mood, x, y, k, { turn = 0.3, nod = 0.02, roll = 0, jaw, round, wide: broad, gaze, words, at = 0, z = 0 } = {}) {
+    face(who, mood, x, y, k, { turn = 0.3, nod = 0.02, roll = 0, jaw, round, wide: broad, gaze, words, at = 0, z = 0, gone = 0 } = {}) {
       const f = createFace();
       f.say(who, mood, words ?? "");
       f.settle();
@@ -76,7 +76,7 @@ const tools = (look) => {
       if (broad !== undefined) f.wide = broad;
       const base = place(spot(x, y, z), [nod, turn, roll], k * stage.half);
       const pose = f.pose();
-      stage.faces.push([MODEL[who] ?? who, base, { ...LOOKS[who], ...pose }]);
+      stage.faces.push([MODEL[who] ?? who, base, { ...LOOKS[who], ...pose, uGone: gone }]);
       if ((who === "ilan" || who === "nova") && Math.abs(turn) < 1.1) {
         const [nx, ny, nz] = pose.uNeck;
         const eye = multiply(base, multiply(place([0, -0.72, -0.16], [nx, ny, nz], 1), place([0.215, 0.74, 0.7], [0, 0, 0], 1)));

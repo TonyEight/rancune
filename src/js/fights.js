@@ -960,6 +960,7 @@ export function advance(w, dt) {
   if (!now || turns) {
     // A star counts her acts herself, from the one where the player left her.
     w.act = w.script.star ? w.from : (next.act ?? 0);
+    w.stand = w.me.lives;
     if (w.act && !w.script.chased) say(w, "act", { act: w.act, n: actsOf(w.script) });
     if (w.act && !next.still && !w.script.star) turnOver(w, w.script.turn === undefined ? w.fight : w.script.turn);
   }

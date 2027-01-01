@@ -1,4 +1,5 @@
 /** The save: written at each place in the browser, and carried to another device by a file, a text or a Drive. */
+import { mendLost, mendSold } from "./losses.js";
 import { FORMS } from "./arms.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
@@ -126,6 +127,13 @@ export const newSave = () => ({
     level: "fair",
     fine: plainFine(),
   },
+  /** Price paid to Algol: memories sold and the night of each, night of her loan, of the last fall, of her last offer. */
+  sold: {},
+  lent: 0,
+  fell: 0,
+  tempted: 0,
+  /** Places where the night ended without the player: ["2.tunnel"]. */
+  lost: [],
   /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
   again: null,
   /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished, the last ones. */
@@ -255,6 +263,9 @@ export function repair(from) {
   s.ashes = whole(from.ashes, 0, 99999, 0);
   s.done = placed(from.done, -1, 9);
   s.trips = placed(from.trips, 0, 99, true);
+  s.sold = mendSold(from.sold);
+  for (const k of ["lent", "fell", "tempted"]) s[k] = whole(from[k], 0, NIGHTS.length, 0);
+  s.lost = mendLost(from.lost);
   s.known = known(from.known, VOICES);
   for (const k of Object.keys(s.time)) s.time[k] = whole(time[k], 0, 1e8, 0);
   s.at = whole(from.at, 0, 1e14, 0);
@@ -268,6 +279,7 @@ export function repair(from) {
         night: whole(b.night, 1, NIGHTS.length, NIGHTS.length),
         done: placed(b.done, -1, 9),
         trips: placed(b.trips, 0, 99, true),
+        lost: mendLost(b.lost),
         pacts: sealed(b.pacts),
         known: known(b.known, VOICES),
         level: Object.hasOwn(LEVELS, b.level ?? "") ? b.level : "fair",
@@ -525,10 +537,12 @@ export function fall(save, w) {
   // The next try starts from the act that was reached.
   const lost = w.foes?.find((f) => f.star)?.lost ?? [];
   save.again = w.act ? { where, act: w.act, lost: [...lost] } : null;
+  save.fell = save.night;
   const levels = gain(save.hero, w.tally.xp / 2);
   record(save, w);
   save.best.falls++;
-  save.lives = null;
+  // With the lives of that moment, and three at least: a fall costs something, and never locks the way.
+  if (!w.oaths.has("one")) save.lives = Math.max(3, w.stand);
   save.grip = Math.min(60, save.grip + 10);
   return { levels, ashes: 0 };
 }

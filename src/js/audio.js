@@ -267,6 +267,10 @@ export function createAudio(levels) {
       play("roar", { gain: 0.8, rate: 0.7, wait: 0.9, wet: 0.7 }),
       play("impact", { gain: 1, wait: 0.95, wet: 0.6 })
     ),
+    stood: () => (
+      play("roar", { gain: 0.6, rate: 0.5, wet: 0.9 }),
+      [0, 2, 4, 7].forEach((n, i) => play("wire", { gain: 0.5, note: note(n), wait: 0.15 + i * 0.1, wet: 0.7 }))
+    ),
     freed: () => play("roar", { gain: 0.5, rate: 0.55, wet: 0.8 }),
     claw: (e) => play("slash", { gain: 0.5, pan: side(e), rate: 1.2 + Math.random() * 0.3, every: 0.05 }),
     crown: () => play("beam", { gain: 0.28, rate: 1.6, wet: 0.3 }),

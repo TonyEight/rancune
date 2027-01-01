@@ -302,6 +302,21 @@ Une porte fermée dit ce qui manque, sans dire où le trouver. Trois fins resten
 
 Dix-huit voix du quai peuvent être retrouvées. Elles se gagnent en prenant le temps de recopier des noms plutôt que des ressources.
 
+### Le prix, de la nuit 2 à la nuit 7
+
+- **Nuits 2 à 4** : après une chute, Algol propose de relever Ilan contre un souvenir. S'il n'est pas tombé, elle vient d'elle-même, une fois par nuit, devant l'étoile. Elle ne vend qu'une fois par nuit et propose deux souvenirs parmi trois.
+- **Le visage de Suri** : il la reconnaît, il ne voit plus ses traits. Elle s'en aperçoit une fois, et il ne sait pas le lui dire. Aux archives, pendant qu'elle parle de sa mère, son visage revient le temps de la scène.
+- **L'air de Port-Sel** : entre deux lieux, il n'en reste que le rythme.
+- **Les couleurs** : pour la nuit en cours.
+- **Le rachat** : devant une étoile vaincue, il choisit son rite ou son souvenir. La décision de dévorer ou d'apaiser reste la même.
+- **Nuit 6** : tout ce qu'il a vendu est là, parce que le jour est faux. Algol s'en sert pour le retenir. **Nuit 7** : tout est reparti.
+
+Le prix ne donne aucun fait nouveau. Il montre ce qu'un prénom effacé veut dire, sur quelqu'un que le joueur connaît.
+
+### Les lieux où la nuit finit sans lui
+
+Vingt lieux de combat sur vingt-sept ont une scène d'absence, jouée si le joueur abandonne le lieu après une défaite. Les cinq de la première nuit, le bac et la file n'en ont pas : le joueur débute, ou le fil principal y passe. Ces scènes ne donnent aucune réponse de l'enquête, et le lieu ne compte pas comme vu.
+
 ## Les règles d'une bonne décision
 
 1. **Elle coûte quelque chose des deux côtés.** Une réponse sans perte est une réplique, pas une décision.

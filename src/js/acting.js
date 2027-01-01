@@ -70,8 +70,8 @@ const WARM = [1.9, 1.3, 0.55];
  */
 export function createActing(stage, taste) {
   const troupe = {};
-  /** taken: line from which a star owns an eye of Ilan and Nova. Never in the dream, at the end of the prologue. */
-  const a = { shot: null, t: 0, taken: 0, owned: true };
+  /** forgotten: whose face was sold to Algol. taken: line from which a star owns an eye of Ilan and Nova. Never in the dream, at the end of the prologue. */
+  const a = { shot: null, t: 0, taken: 0, owned: true, forgotten: null };
   let [lines, shots] = [null, []];
 
   const face = (name) => (troupe[name] ??= createFace());
@@ -124,7 +124,11 @@ export function createActing(stage, taste) {
     pose.uNeck[1] *= -side;
     pose.uNeck[2] *= side;
     const [, ...rest] = LOOKS[who].uMarks;
-    stage.faces.push([MODEL[who] ?? who, base, { ...LOOKS[who], ...pose, ...(a.owned ? {} : { uMarks: [0, ...rest] }) }]);
+    stage.faces.push([
+      MODEL[who] ?? who,
+      base,
+      { ...LOOKS[who], ...pose, ...(a.owned ? {} : { uMarks: [0, ...rest] }), uGone: who === a.forgotten ? 1 : 0 },
+    ]);
     // The eye taken by a star keeps burning.
     if (a.owned && (who === "ilan" || who === "nova") && Math.abs(f.turn) < 1.1) {
       const [nx, ny] = pose.uNeck;

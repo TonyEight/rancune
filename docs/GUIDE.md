@@ -46,7 +46,8 @@ Chaque lieu se joue en trois temps, comptés en haut de l'écran.
 3. **Le final** : tout se resserre. Les lieux importants finissent sur un chef, un ennemi connu, plus coriace, avec une attaque de plus et des hordes en renfort.
 
 - **Entre deux temps, un souffle** : le ciel se vide et une vie descend lentement. Va la chercher. Si tu n'as rien perdu, elle devient un voile qui prend un coup à ta place, et ta réserve est pleine.
-- **Après une défaite**, tu reprends au dernier temps atteint. Face à une étoile, les membres tranchés le restent.
+- **Après une défaite**, tu as trois issues. Reprendre au dernier temps atteint, avec les vies que tu avais à ce moment-là, trois au moins ; face à une étoile, les membres tranchés le restent. Payer Algol, de la deuxième à la quatrième nuit : tu te relèves sur place avec un pouvoir obscur prêt jusqu'au matin, et elle prend un souvenir. Ou laisser la nuit finir sans toi : le lieu se ferme, ses heures passent, et tu vois ce qui s'y passe en ton absence.
+- **Un souvenir vendu** peut se reprendre devant une étoile vaincue, à la place de son rite. Les couleurs de la ville, elles, reviennent au matin.
 
 ## Les hordes et l'enchaînement
 
@@ -277,7 +278,7 @@ Un ciel brisé laisse l'étoile ouverte pendant quatre secondes. Frappe à ce mo
 - **Les vies et l'emprise** ne reviennent pas d'elles-mêmes pendant la nuit. Arriver devant l'étoile avec trois vies est un choix.
 - **Le carnet** garde les noms retrouvés, les fins déjà vues et la fiche de chaque pouvoir que tu as trouvé : ce qu'il fait, combien ou combien de temps, et quand t'en servir. Il s'ouvre depuis la carte et depuis la pause.
 
-Une défaite fait reprendre le combat au dernier temps atteint, sans perdre la nuit. L'écran montre l'instant figé, nomme l'attaque qui t'a touché et donne sa parade en une ligne.
+Une défaite laisse trois issues, sans perdre la nuit : reprendre au dernier temps atteint, payer Algol, ou laisser la nuit finir sans toi. L'écran montre l'instant figé, nomme l'attaque qui t'a touché et donne sa parade en une ligne.
 
 ## Les aiguilles d'Ilan
 

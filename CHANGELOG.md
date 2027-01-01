@@ -8,6 +8,9 @@ Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des
 
 - **Ta figure a une forme qui compte** : un ennemi pris entre tes traits, même sans marque, compte comme une marque et te rend un peu de temps figé.
 - **Les étoiles remplissent le ciel** au dernier acte : tu montes le long de leur corps, étage par étage, entre un passage large et sûr et un passage étroit qui rapporte.
+- **Algol a un prix** : de la deuxième à la quatrième nuit, elle peut te relever sur place et te prêter un ciel jusqu'au matin. En échange, elle prend un souvenir : un visage, un air ou les couleurs de la ville. Tu le vois disparaître, et tu peux le reprendre à la place du rite d'une étoile.
+- **Perdre fait partie de l'histoire** : après une chute, tu reprends, tu paies, ou tu laisses la nuit finir sans toi. Le lieu se ferme, et sa scène montre ce que les vainqueurs ne voient pas.
+- Reprendre un combat rend les vies que tu avais au début du temps atteint, trois au moins, au lieu de les rendre toutes.
 
 ## 31/12/2026 - Version 4.7.2, un combat qui ne tourne plus en boucle
 

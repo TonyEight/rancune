@@ -812,6 +812,15 @@ export function createDirector(stage, taste) {
       for (const k of [1.2, 2.4]) bit(FX.wave, e.x, e.y, { w: 1, h: 1, life: 0.5, grow: k * 3, hue: HUE.pale, power: 1.6, z: 1 });
       d.show?.("accord", "Tenue", { text: "Elle ne t'a rien pris. Ta réserve est vide.", hue: "pale" });
     },
+    stood(e) {
+      // She holds him up where he was falling: the sky closes its eye, then opens it again.
+      d.hurt = 0;
+      d.eye = { t: 0, life: 1.1, x: 0, y: 1.6 };
+      shock(e.x, e.y, 2, 1.8);
+      lamp(e.x, e.y, 2.4, [0.6, 1.2, 1.6], 0.9);
+      for (let i = 0; i < 9; i++) lightning(e.x, e.y, any(5, 2), { angle: (i / 9) * TAU, hue: HUE.pale, life: 0.3 });
+      d.show?.("turn", "Un ciel jusqu'au matin", "Touche l'oeil : il est prêt.");
+    },
     freed(e, w) {
       shock(w.me.x, w.me.y, 1.6);
       strike(3);
@@ -2129,7 +2138,12 @@ export function createDirector(stage, taste) {
     // The colours of the place, reached little by little when the ship goes from one to another.
     if (d.tour) d.air = d.tour[Math.floor(d.time / 9 + d.first) % d.tour.length];
     const goal = AIRS[d.air];
-    for (const k in goal) look.air[k] = look.air[k].map((v, i) => chase(v, goal[k][i], d.airSpeed ?? 1.6, dt));
+    d.grey = chase(d.grey ?? 0, d.colourless ? 1 : 0, 1.2, dt);
+    for (const k in goal) {
+      // Once the colours are sold, only the light and the dark of the place are left.
+      const mean = goal[k][0] * 0.33 + goal[k][1] * 0.5 + goal[k][2] * 0.17;
+      look.air[k] = look.air[k].map((v, i) => chase(v, mix(goal[k][i], mean, d.grey * 0.94), d.airSpeed ?? 1.6, dt));
+    }
     look.key.light = look.air.key;
     look.key.way = [-0.62, 0.66, 0.3];
     look.fill.light = look.air.fill;
@@ -2255,6 +2269,7 @@ export function createDirector(stage, taste) {
    */
   d.speak = (lines, i, sheet) => {
     acting.sheet = sheet;
+    acting.forgotten = d.forgotten ?? null;
     acting.taken = d.taken ?? (d.day ? Infinity : 0);
     acting.play(lines, i);
   };

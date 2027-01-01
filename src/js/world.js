@@ -148,6 +148,8 @@ export function newWorld({
     reward: l.reward * (1 + 0.5 * sworn.size),
     luck: newChance(seed),
     build,
+    /** Lives when the act in progress began: what a defeat gives back. */
+    stand: Math.min(lives ?? max, max),
     me: {
       x: 0,
       y: -5,
@@ -564,6 +566,22 @@ export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
     w.fatal = { ...cause, x, y };
     say(w, "over", { x: me.x, y: me.y });
   }
+}
+
+/**
+ * Stands the ship up where it has fallen: the price has been paid, and the loan is at hand.
+ * @param {object} w
+ * @param {{ depth: number, grip: number }} loan
+ */
+export function rally(w, loan) {
+  const { me } = w;
+  orbless(w, () => true);
+  w.zones = [];
+  Object.assign(me, { lives: Math.min(me.max, 3), safe: 3 });
+  Object.assign(w, { mode: "fight", fatal: null, tired: 0, seized: 0, stand: me.lives });
+  w.depth = Math.max(w.depth, loan.depth);
+  w.grip = Math.max(Math.min(w.grip, 90), loan.grip);
+  say(w, "stood", { x: me.x, y: me.y });
 }
 
 /**

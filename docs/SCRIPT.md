@@ -68,6 +68,23 @@ Pour qui passe : La nuit où l'on a vidé la ville, Ilan avait soixante places p
 
 Pour qui passe : Personne n'a revu les quarante et un du quai, et personne ne les réclame. Nova avait une place et n'est pas montée : elle a signé la même nuit, et elle ne répond plus.
 
+## Le prix
+
+Après une chute, de la deuxième à la quatrième nuit, ou devant l'étoile quand il n'est pas tombé :
+
+- **Algol** : Tu n'es pas tombé, ce soir. Tu pourrais encore.
+- **Algol** : Donne-moi un souvenir. Je te prête un ciel.
+
+- *Le visage de Suri* : Tu sauras toujours que c'est elle. Tu ne verras plus ses traits.
+- *L'air de Port-Sel* : La mélodie que tu entends entre deux lieux. Il n'en restera que le rythme.
+- *Les couleurs de la ville* : Pour cette nuit seulement. Elle te les rend au matin.
+
+La première fois que Suri parle, une fois son visage vendu :
+
+- **Suri Kanté** (dubitatif) : Pourquoi tu me regardes comme ça ?
+- **Ilan Vesper** (regard ailleurs) : Comme quoi ?
+- **Suri Kanté** : Comme si tu cherchais quelqu'un derrière moi.
+
 ## Nuit 1. Le suivant arrive
 
 But affiché : Retrouver ta soeur Nova, restée quelque part dans Port-Sel.
@@ -407,6 +424,14 @@ Après le combat
 - **Algol** : Ils n'iront plus nulle part. Sers-toi.
 - **Ilan Vesper** (fatigué) : Ne me donne pas raison.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu es couché sur le capot d'une voiture. Les Cornus sont passés au-dessus de toi, vers le port.
+- *Récit* : Suri a coupé son moteur. Elle a fait les derniers mètres à pied, dans le noir, en parlant tout haut.
+- **Suri Kanté** (doux) : Je leur disais d'avancer doucement. Comme à mes malades.
+- **Ilan Vesper** (curieux) : Et qu'est-ce qu'ils ont fait ?
+- **Suri Kanté** : Ils se sont écartés.
+
 ### Les grues
 
 En chemin : Des fils barrent le port. Quelqu'un les tend toutes les nuits, et Suri veut savoir qui.
@@ -436,6 +461,13 @@ Après le combat
 
 - **Ilan Vesper** (regard ailleurs) : Viens. Tu tiens à peine debout.
 - **Algol** : Elle allait s'en souvenir, et tu as changé de sujet. Tu l'as fait exprès ?
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Quand tu ouvres l'oeil, ta coque est recousue. De petits points serrés, tous pareils.
+- **Ilan Vesper** (dubitatif) : C'est toi qui as fait ça ?
+- **Suri Kanté** (inquiet) : Non. Je t'ai trouvé comme ça, pendu au-dessus de l'eau. Un fil te tenait.
+- **Suri Kanté** (doux) : Celle qui a cousu a pris son temps. On ne fait pas ça pour quelqu'un qu'on veut tuer.
 
 ### La salle des signatures
 
@@ -467,6 +499,13 @@ Après le combat
 
 - **Capella Dorn** : Vous avez regardé, et vous avez tout remis droit. J'aurais fait pareil.
 - **Ilan Vesper** (dur) : C'est bien ce qui m'inquiète.
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Des talons dans l'escalier. Suri te tire sous la table, une main sur ta bouche.
+- *Récit* : Dorn ouvre le livre. Elle ne tourne pas les pages. Elle pose la main dessus, à plat, longtemps.
+- **Capella Dorn** (fatigué) : Bonne nuit.
+- *Récit* : Elle éteint la lampe. Vous n'avez rien lu.
 
 ### La tour (scène principale)
 
@@ -566,6 +605,13 @@ Après le combat
 - **Algol** : C'est exactement ce que tu avais dit, la première fois.
 - **Ilan Vesper** (curieux) : Quelle première fois ?
 - **Algol** : Tu viens de me demander d'arrêter.
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu flottes sur le dos, au milieu d'un bassin. L'eau est noire. Elle ne te rend rien, pas même ta tête.
+- **Algol** : Tu es tombé avant l'image. Je l'ai regardée toute seule.
+- **Ilan Vesper** (curieux) : Qu'est-ce qu'on y voyait ?
+- **Algol** : Quelqu'un qui attendait que tu te retournes.
 
 ### Le dortoir
 
@@ -723,12 +769,20 @@ Après le combat
 - **Ilan Vesper** (fatigué) : Il n'y aura pas de sortie.
 - **Algol** : Ça soulage, d'effacer. Dorn a commencé comme ça.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu te réveilles au fond de la classe, sous un porte-manteau trop bas pour toi.
+- *Récit* : Les petites rancunes sont assises à leur place. Elles ont baissé la voix parce que tu dormais.
+- **Suri Kanté** : La cloche a sonné, elles sont sorties en rang. La dernière s'est retournée pour fermer la porte.
+- **Ilan Vesper** (triste) : Pour ne pas faire de bruit.
+
 ### Les archives (scène principale)
 
 En chemin : Suri a pris la clé, mais elle n'ose pas entrer. C'est toi qui cherches. Elle attend à la radio.
 
 - *Récit* : Des milliers de fiches, par ordre alphabétique. Celles qu'on a données aux étoiles sont blanches.
 - **Suri Kanté** (curieux) : Tu y es ? Cherche à K, comme Kanté. On ne sait jamais.
+- *Récit* : Une seconde, à cause de sa voix, son visage te revient en entier. *[si le visage de Suri a été vendu]*
 - **Ilan Vesper** : Je cherche.
 - **Ilan Vesper** (stupéfait) : Il y en a une à moitié blanche. 'Awa Kan... 57 ans, couturière. Une fille, infirm...'
 - **Algol** : Un manteau bleu, une boîte à couture sous le bras. Tu te souviens d'elle ?
@@ -842,6 +896,14 @@ Après le combat
 - **Suri Kanté** (triste) : Elle m'a attendue au quai. Elle ne savait pas que j'étais déjà partie. *[si Suri sait qui était sa mère]*
 - **Suri Kanté** (inquiet) : Et si quelqu'un m'avait attendue au mauvais endroit ? *[si pas "Suri sait qui était sa mère"]*
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : On t'a allongé sur un lit de camp, à la place de quelqu'un.
+- *Récit* : Ils tombent encore, tout autour, sans un bruit. Suri court d'un lit à l'autre, les bras vides.
+- **Suri Kanté** (fatigué) : J'en ai manqué un parce que je te regardais, toi.
+- **Ilan Vesper** (triste) : Pardon.
+- **Suri Kanté** : Reste couché. Et compte avec moi.
+
 ### L'aire de jeux
 
 En chemin : Vous cherchez de rue en rue. Dans le parc, quelque chose bouge encore.
@@ -895,6 +957,14 @@ Après le combat
 
 - **Suri Kanté** (dur) : Pars devant. J'en ai quarante et une à refaire.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Ta chute a soufflé toutes les bougies.
+- *Récit* : Quelqu'un est revenu les rallumer, une par une. Tu entendais les allumettes. Tu ne pouvais pas tourner la tête.
+- *Récit* : Il y a une couverture sur toi. Elle sent le moteur et la mer.
+- **Ilan Vesper** (dubitatif) : Qui est là ?
+- *Récit* : Personne ne répond. Mais quelqu'un attend un peu, avant de partir.
+
 ### L'îlot
 
 En chemin : Au large, une bouée sonne depuis la nuit du bac. Personne n'est jamais allé voir pourquoi.
@@ -914,6 +984,13 @@ Après le combat
 - **Ilan Vesper** (stupéfait) : Il est revenu. Il y a eu un second bac. *[si pas "Le bac (nuit 3) : vu"]*
 - **Ilan Vesper** (stupéfait) : Nova avait raison. Et ils étaient encore là. *[si Le bac (nuit 3) : vu]*
 - **Algol** : Entre les deux, il manque une minute.
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : La Main t'a ramassé. Elle te tient au-dessus de l'eau, dans sa paume, sans serrer.
+- **Capella Dorn** : Ne bougez pas, Vesper. Ce qu'elles gardent, elles ne le lâchent plus.
+- *Récit* : Une heure plus tard, elle te pose sur un rocher, la tête hors de l'eau. Puis elle reprend sa bouée.
+- **Ilan Vesper** (dubitatif) : Elle m'a gardé au sec.
 
 ### Devant Mira (scène principale, obligatoire)
 
@@ -1052,6 +1129,13 @@ Après le combat
 - **Ilan Vesper** (curieux) : Lequel ?
 - **Algol** : Trop tard.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Ton vaisseau fume au milieu du hangar. Un pilote descend du sien et te vise. Il a dix-neuf ans, peut-être.
+- *Récit* : Il baisse son arme, et il remet ton casque droit.
+- *Récit* : 'Partez avant que les autres se posent. Je dirai que je n'ai vu personne.'
+- **Suri Kanté** (triste) : Il t'a laissé sa gourde. Il n'en avait qu'une.
+
 ### Sous la tour
 
 En chemin : Les noms que Dorn a donnés sont rangés sous la tour. Ceux du quai y sont peut-être.
@@ -1080,6 +1164,12 @@ Après le combat
 
 - **Algol** : Elle espérait que quelqu'un le ferait à sa place. Depuis deux ans.
 - **Ilan Vesper** (fatigué) : Je sais. Moi aussi, j'aurais aimé.
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu es passé à travers le plafond, au milieu des casiers. Des milliers de fiches sont descendues sur toi, comme de la neige.
+- **Capella Dorn** (fatigué) : Ne les lisez pas à voix haute, Vesper.
+- *Récit* : Elle s'est mise à genoux pour les ramasser. Elle sait où va chacune, sans regarder.
 
 ### Le quai, encore
 
@@ -1231,6 +1321,13 @@ Après le combat
 - **Ilan Vesper** (fatigué) : Une ville entière dort, au bout. Je n'ai pas voulu la réveiller.
 - **Capella Dorn** (triste) : Vous apprenez vite. J'aurais préféré que non.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Le convoi est passé. Tu l'as regardé d'en bas, couché dans les herbes.
+- **Nova Vesper** : Quarante wagons. J'ai compté tout haut, pour que tu entendes.
+- **Ilan Vesper** (fatigué) : Je n'ai pas pu.
+- **Nova Vesper** (doux) : Je sais. Moi, je n'ai même pas essayé toute seule.
+
 ### Devant Capella (scène principale, obligatoire)
 
 En chemin : Dorn avait promis de répondre ici, devant son étoile. Elle est venue.
@@ -1325,6 +1422,13 @@ Après le combat
 - **Ilan Vesper** (triste) : Il n'y a plus personne ici.
 - **Algol** : Si tu le dis.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu es tombé dans le jardin. D'ici, on voit la lumière du couloir, et une ombre qui passe devant.
+- *Récit* : Elle s'arrête à la fenêtre et regarde dehors, comme votre père quand vous rentriez tard.
+- **Ilan Vesper** (doux) : Je suis là.
+- *Récit* : La lumière reste allumée. Tu n'es pas entré.
+
 ### L'eau
 
 En chemin : Avant le dernier combat, Suri veut voir où sont ceux du quai. Pas leurs voix. Eux.
@@ -1342,6 +1446,13 @@ Après le combat
 - *Récit* : 'Vous nous avez dit d'attendre, monsieur. C'était gentil.'
 - **Ilan Vesper** (bouleversé) : Ce n'était pas gentil. Je croyais vous mentir.
 - *Récit* : 'On l'avait compris. Vous aviez l'air tellement fatigué.'
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu coules. Doucement, les yeux ouverts, au milieu d'eux.
+- *Récit* : Des mains te prennent par les bras et te passent à d'autres mains. Elles te font remonter toute la file, jusqu'à l'air.
+- **Suri Kanté** (stupéfait) : Qui est-ce qui t'a remonté ?
+- **Ilan Vesper** (bouleversé) : Des gens bien rangés.
 
 ### Le micro du port
 
@@ -1441,6 +1552,13 @@ Après le combat
 
 - **Suri Kanté** (fatigué) : Je sais. C'est toujours vrai, ce que tu demandes. C'est ça qui est fatigant.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Suri a fini sans toi. Elle est assise au bord du toit, les jambes dans le vide, à côté de ta tête.
+- **Suri Kanté** : Tu as dormi. J'ai dit ce que j'avais à dire.
+- **Ilan Vesper** (curieux) : Et c'était quoi ?
+- **Suri Kanté** (souriant) : Je te le redirai quand tu seras debout. C'était plus facile comme ça.
+
 ### La fosse
 
 En chemin : Nova veut descendre sous le quai. Quelque chose y garde un souvenir qu'elle n'a plus.
@@ -1459,6 +1577,13 @@ Après le combat
 - **Nova Vesper** (bouleversé) : Je ne sais plus. C'est ça qui me réveille, la nuit.
 - **Ilan Vesper** (doux) : À Lou. Ma fille. Elle est en vie, Nova. Tu l'as fait monter. *[si le prénom de Lou est retrouvé]*
 - **Ilan Vesper** (dubitatif) : À quelqu'un qui est arrivé de l'autre côté. *[si pas "le prénom de Lou est retrouvé"]*
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : La Main a refermé ses doigts. Tu n'as vu qu'un coin de papier, tout blanc, avec un chiffre.
+- **Nova Vesper** : Laisse. J'ai vécu deux ans sans savoir ce que c'était.
+- **Ilan Vesper** : Tu voulais l'ouvrir.
+- **Nova Vesper** (fatigué) : Je voulais que quelqu'un d'autre l'ait vu. Maintenant, on est deux.
 
 ### Devant Algol (scène principale, obligatoire)
 
@@ -1498,6 +1623,8 @@ But affiché : Il fait beau. Profiter de la journée.
 
 - *Récit* : Il fait jour. Des volets qu'on ouvre, des mouettes, une odeur de pain. Port-Sel est plein de monde.
 - **Suri Kanté** (souriant) : Tu as dormi tard ! Viens, ma mère a fait à manger.
+- *Récit* : Son visage. Tu l'avais vendu, et il est là, avec tous ses traits. *[si le visage de Suri a été vendu]*
+- *Récit* : En bas, quelqu'un siffle l'air que tu avais donné. *[si l'air de Port-Sel a été vendu]*
 - **Ilan Vesper** (dubitatif) : Ta mère.
 - **Nova Vesper** (souriant) : Tu parlais, cette nuit. Tu comptais des gens.
 - **Ilan Vesper** (fatigué) : J'ai rêvé qu'il n'y avait qu'un seul bac.
@@ -1567,6 +1694,13 @@ Après le combat
 - **Ilan Vesper** (stupéfait) : L'oeil d'Algol. Je ne l'ai pas arrêtée. Elle m'a endormi. *[si pas "il a appelé Algol"]*
 - **Ilan Vesper** (fatigué) : Son oeil. Elle me l'a dit, et je suis encore là. *[si il a appelé Algol]*
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu te réveilles sur une serviette. Quelqu'un t'a mis un chapeau sur les yeux.
+- *Récit* : Ton ombre est assise au bord de l'eau. Elle ne te regarde pas. Elle fait des ricochets.
+- **Ilan Vesper** (fatigué) : Reviens.
+- *Récit* : Elle lève la main, sans se retourner : attends.
+
 ### La clinique, ouverte
 
 En chemin : Suri veut regarder ton oeil. Elle dit que c'est juste pour être tranquille.
@@ -1627,6 +1761,12 @@ Après le combat
 - **Ilan Vesper** (bouleversé) : C'est moi qui te l'ai dit.
 - **Une enfant** (dubitatif) : Oui. Alors, tu l'as pris ?
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu t'es endormi contre un mur. La classe est repassée en rang, sur la pointe des pieds.
+- *Récit* : Vingt-trois enfants. Puis une autre, un peu en retrait, qui pose quelque chose dans ta main.
+- *Récit* : C'est un galet, avec deux yeux dessinés au crayon de couleur.
+
 ### La sortie de la ville
 
 En chemin : Tu veux voir ce qu'il y a après la ville. Personne ne comprend pourquoi.
@@ -1644,6 +1784,12 @@ Après le combat
 - **Ilan Vesper** (curieux) : Qui écrit ça ? Qui raconte tout ça ?
 - *Récit* : Bonne question.
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : La route t'a ramené au port pendant que tu dormais. Il n'y a pas une égratignure sur la coque.
+- **Ilan Vesper** (dubitatif) : Je suis tombé. Je m'en souviens.
+- *Récit* : Un voisin te sourit en passant. Personne, ici, n'est jamais tombé.
+
 ### La septième chaise (si il a demandé pour qui est la septième assiette ou il a mangé ou l'enfant a été rencontrée ou il a recompté)
 
 En chemin : Le soir devrait tomber. Il ne tombe pas, et la table est toujours mise.
@@ -1654,6 +1800,7 @@ En chemin : Le soir devrait tomber. Il ne tombe pas, et la table est toujours mi
 - **Algol** : La journée peut durer aussi longtemps que tu voudras, Ilan. Je la tiens.
 - **Ilan Vesper** (curieux) : Et dehors ?
 - **Algol** : Il fera nuit, et tu ne le sauras pas.
+- **Algol** : Ici, je te laisse tout ce que tu m'as vendu. *[si le visage de Suri a été vendu ou l'air de Port-Sel a été vendu]*
 
 > Si tu t'assieds, l'histoire s'arrête ici.
 
@@ -1696,6 +1843,7 @@ Rappel : Cette journée n'existait pas. Algol te gardait endormi dans son oeil. 
 ### Début de la nuit
 
 - *Récit* : Vingt-trois heures quarante. Il pleut un peu. C'est le quai, il y a deux ans.
+- *Récit* : Ce que tu avais vendu est reparti avec le jour. *[si le visage de Suri a été vendu ou l'air de Port-Sel a été vendu]*
 - **Algol** : Voilà ce que j'ai vu. Tu peux leur parler, et aller d'une heure à l'autre. Mais ça finira pareil.
 - **Ilan Vesper** (triste) : Cent deux personnes, avec ma fille. Et un homme en gilet orange, qui les compte.
 - **Algol** : Regarde comme il est seul.
@@ -1806,6 +1954,13 @@ Après le combat
 
 - *Récit* : 'Il nous a vus, non ?' demande le garçon. 'Il nous a forcément vus.'
 
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu es tombé dans la rade, à côté de celui que tu étais.
+- *Récit* : De l'eau, on entend très bien le moteur. Il approche, il ralentit, il repart.
+- **Ilan Vesper** (bouleversé) : Il était à deux cents mètres.
+- **Algol** : Tu le savais. Maintenant, tu l'as entendu.
+
 ### La tour, quatre heures onze
 
 En chemin : Quatre heures onze. Dorn est seule devant son livre, et tu sais ce qu'elle va écrire.
@@ -1842,6 +1997,13 @@ Après le combat
 
 - **Capella Dorn** : Lisez-les avec moi, alors. Qu'on soit deux à les avoir lus.
 - *Récit* : Quarante et un noms. Vous mettez toute la minute.
+
+**Si la nuit finit sans lui**, après une défaite
+
+- *Récit* : Tu es tombé au pied de la tour. Là-haut, la fenêtre est allumée.
+- *Récit* : Tu vois son ombre poser le stylo. Puis le reprendre. Puis le poser.
+- *Récit* : Quatre heures onze. La lampe s'éteint.
+- **Ilan Vesper** (triste) : Elle a hésité. Ça, personne ne me l'avait dit.
 
 ### Devant Vesper (scène principale, obligatoire)
 

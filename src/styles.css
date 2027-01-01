@@ -1253,7 +1253,7 @@ dialog .file {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 38vh;
+  max-height: 21vh;
   object-fit: cover;
   border: 2px solid var(--line);
 }

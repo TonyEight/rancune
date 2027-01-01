@@ -714,6 +714,50 @@ const journeys = {
     assert.deepEqual([s.best.falls, s.settings.level, s.step], [2, "cruel", "map"]);
   },
 
+  async "a fall leaves three ways out: start the act again, let the night end, or pay Algol"() {
+    const page = await open({ save: saved((s) => Object.assign(s, { night: 2, hours: 6, step: "map", lives: 1 })) });
+    await click(page, "Reprendre");
+    await skipTo(page, "night");
+    const fly = async () => {
+      await page.locator('[data-key="tunnel"]').click();
+      await click(page, "Y aller");
+      await page.locator("#screen.dialogue").waitFor();
+      await page.locator(".skip").click();
+      await page.locator("#lives i").first().waitFor();
+      await page.mouse.move(195, 120);
+      await page.locator("#screen.defeat").waitFor({ timeout: 150000 });
+    };
+    await fly();
+    await photo(page, "ways-out");
+    await click(page, /Payer Algol/);
+    await photo(page, "price");
+    await click(page, /Rien/);
+    await click(page, /Payer Algol/);
+    await click(page, /Le visage de Suri/);
+    // The same fight goes on, and the loan is there.
+    await page.locator("#lives i").nth(2).waitFor();
+    await page.waitForTimeout(500);
+    await photo(page, "stood");
+    assert.deepEqual([(await kept(page)).sold, (await kept(page)).lent], [{ suri: 2 }, 2]);
+    await page.mouse.move(195, 120);
+    await page.locator("#screen.defeat").waitFor({ timeout: 150000 });
+    assert.equal(await page.getByRole("button", { name: /Payer Algol/ }).count(), 0);
+    await click(page, /Laisser la nuit finir/);
+    await page.locator("#screen.dialogue").waitFor();
+    await page.waitForTimeout(700);
+    await photo(page, "without-you");
+    for (let i = 0; i < 40 && !/regardes comme ça/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
+      await click(page, "Suite");
+    assert.match(await page.locator(".words .sr").textContent(), /regardes comme ça/);
+    await page.waitForTimeout(900);
+    await photo(page, "faceless");
+    await skipTo(page, "night");
+    await photo(page, "map-lost");
+    const s = await kept(page);
+    assert.deepEqual([s.lost, s.hours, "2.tunnel" in s.done], [["2.tunnel"], 5, false]);
+    await clean(page);
+  },
+
   async "the choice in front of a star is final and opens the next night"() {
     const page = await open({ save: saved((s) => Object.assign(s, { step: "verdict", hours: 0, voices: ["serac"] })) });
     await click(page, "Reprendre");
