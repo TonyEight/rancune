@@ -24,6 +24,16 @@ export function createQuay({ save, audio, director }, panels, { arena }) {
   const log = () => save.crossing;
   const strong = (text) => h("strong", { text });
   const powerOf = (id) => GIFTS[PEOPLE[id].gift];
+
+  /**
+   * What a power does. A second form that only adds to the first one is told with it.
+   * @param {string} id
+   * @param {boolean} deep
+   */
+  const does = (id, deep) => {
+    const { one, two } = powerOf(id);
+    return !deep ? one : two.startsWith("Et ") ? `${one} ${two}` : two;
+  };
   const hueOf = (id) => FAMILIES[powerOf(id).family].hue;
 
   /** Puts these people on the ferry that waits behind the page. */
@@ -129,7 +139,7 @@ export function createQuay({ save, audio, director }, panels, { arena }) {
           PEOPLE[id].mute ? "Sans un mot" : "À voix basse",
           PEOPLE[id].tells,
           "Garder ça pour toi",
-          `${powerOf(id).name}, seconde forme. ${powerOf(id).two}`,
+          `${powerOf(id).name}, seconde forme. ${does(id, true)}`,
         );
       }
       const who = asking(run);
@@ -192,7 +202,7 @@ export function createQuay({ save, audio, director }, panels, { arena }) {
             },
             h("b", {}, name, speaks && h("i", { text: `, ${trade}` })),
             speaks && h("q", { text: says }),
-            h("small", {}, h("em", { text: powerOf(k).name }), speaks && ` ${told(k) ? powerOf(k).two : powerOf(k).one}`),
+            h("small", {}, h("em", { text: powerOf(k).name }), speaks && ` ${does(k, told(k))}`),
           );
         };
 
@@ -203,7 +213,7 @@ export function createQuay({ save, audio, director }, panels, { arena }) {
           const says = full
             ? `Plus de place. Fais descendre quelqu'un, puis reprends ${PEOPLE[read].name}.`
             : read
-              ? `${PEOPLE[read].name} ${going.includes(read) ? "monte" : "reste à quai"}. ${powerOf(read).name} : ${gifts[PEOPLE[read].gift] === 2 ? powerOf(read).two : powerOf(read).one}`
+              ? `${PEOPLE[read].name} ${going.includes(read) ? "monte" : "reste à quai"}. ${powerOf(read).name} : ${does(read, gifts[PEOPLE[read].gift] === 2)}`
               : run.soaked?.length
                 ? `${run.soaked.map((k) => PEOPLE[k].name).join(", ")} : l'eau les a rendus au quai.`
                 : "Touche un nom pour le faire monter ou descendre.";

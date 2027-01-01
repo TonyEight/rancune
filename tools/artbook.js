@@ -127,6 +127,60 @@ window.studio = {
     stage.draw(look);
     return keep();
   },
+  /**
+   * Five moments of a crossing: the departure, the attack that takes aim, somebody in the water, the lines that stop the
+   * shots, the last stretch.
+   * @param {number} w
+   * @param {number} h
+   */
+  crossing(w, h) {
+    const ids = ["talia", "mireille", "marguerite", "firmin", "jumelles", "rene", "octave", "blanche"];
+    const night = (leg, n) => ({
+      ...{ seed: 21, pool: 30, pilot: "ilan", level: "fair", leg, worn: ["crown", "palm"], set: [], lives: null, grip: 20, charge: 70 },
+      aboard: ids.slice(0, n).map((id) => ({ id, rode: 0, told: false })),
+      claim: null,
+    });
+    // The ship never hides the ferry.
+    const beside = (world) => Math.abs(world.me.x - world.boat.x) > 1.7;
+    // Without a strike, the ferry and the sky stay in sight.
+    const at = (leg, n, when) =>
+      window.studio.fight(
+        w * 2,
+        h * 2,
+        "cranes",
+        5,
+        (world, d) => {
+          Object.assign(world, { charge: 0, grip: 0 });
+          world.me.lives = 4;
+          return world.mode === "fight" && d.stop <= 0 && !d.busy && beside(world) && when(world);
+        },
+        { run: night(leg, n) },
+      );
+    let fenced = 0;
+    const near = (world) => world.foes.filter((f) => !f.away && f.y < 8);
+    return [
+      ["Le départ", at(1, 4, (world) => world.t > 3)],
+      ["Quelqu'un vise le bac", at(3, 5, (world) => world.t > 9 && world.boat.raid?.t > 1.6)],
+      ["À l'eau", at(3, 5, (world) => world.boat.swimmers.some((s) => s.t > 0.2))],
+      [
+        "Tes traits arrêtent les tirs",
+        at(3, 5, (world) => {
+          if (!fenced && world.t > 9 && near(world).length > 4) {
+            fenced = 1;
+            const corners = near(world).slice(0, 4);
+            world.boat.fence = { points: [...corners.map((f) => [f.x, f.y]), [world.boat.x, world.boat.y]], t: 2 };
+            return false;
+          }
+          return fenced && ++fenced > 3;
+        }),
+      ],
+      [
+        "La cinquième rade",
+        at(5, 8, (world) => world.t > 9 && near(world).length > 5 && world.boat.raid?.t > 1 && !world.foes.some((f) => f.y < 1)),
+      ],
+    ];
+  },
+
   /** One instant of a real fight, played by a robot until the condition is true. dark: degree of the power called after a while. */
   fight(w, h, fight, seed, until, { dark = 0, ...more } = {}) {
     size(w, h);

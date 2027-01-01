@@ -434,7 +434,7 @@ export function createScreens(game) {
           h("h1.ask", { text: ask }),
           said.map((text) => h("p.said", { text })),
           h("p.note", {
-            text: `Jusqu'au matin, elle te prête ${POWERS.ilan[2].name}, prêt dès le début de chaque combat : touche l'oeil, et tes ennemis deviennent pierre.`,
+            text: `Jusqu'au matin, elle te prête un ciel, "${POWERS.ilan[2].name}", prêt dès le début de chaque combat : touche l'oeil, et tes ennemis deviennent pierre.`,
           }),
           h(
             "div.answers",

@@ -13,7 +13,7 @@
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, une survie à quatre pilotes, et une traversée où l'on sauve enfin quelqu'un. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
 
 <p align="center">
-  <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, l'usine des eaux, Mira en violet, le toit de la clinique, Algol en bleu pâle. Des dépouilles rondes tombent des ennemis. Les tirs ennemis restent rouges.">
+  <img src="docs/images/combat.webp" width="100%" alt="Cinq combats : Bételgeuse en orange, l'usine des eaux, Mira en violet, le toit de la clinique, Algol en bleu pâle. Des dépouilles en forme de pointe, de bouclier ou de goutte tombent des ennemis. Les tirs ennemis restent rouges.">
 </p>
 
 ## L'histoire
@@ -83,7 +83,7 @@ Chaque lieu se retourne à mi-combat : une grue tombe, la lumière se coupe, l'e
   <a href="docs/artbook/README.md"><img src="docs/artbook/07-emotions.webp" width="49%" alt="Quatorze humeurs et six formes de bouche."></a>
 </p>
 
-Vingt-six planches sur la légende, les lettres, les visages, les vaisseaux, les pouvoirs, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
+Vingt-huit planches sur la légende, les lettres, les visages, les vaisseaux, les pouvoirs, les ennemis, leurs dépouilles, les étoiles, leurs membres et les ciels de Port-Sel, toutes dessinées par le moteur du jeu : **[ouvrir le carnet de direction artistique](docs/artbook/README.md)**.
 
 ## Jouer
 
@@ -106,6 +106,10 @@ Le jeu contient des éclats lumineux et des secousses : un premier écran propos
 Elle s'ouvre dès la première étoile vaincue. Aucun dialogue : deux touches, et ça commence. Les lieux, les ennemis et les étoiles sont ceux que tu as déjà rencontrés. Tu choisis ton pilote parmi ceux que tu as croisés : les aiguilles d'Ilan, la lame de Nova, le fil de Suri ou le rayon d'un Veilleur. Chaque combat de l'histoire a aussi son rang, de C à S, à améliorer depuis le carnet. **Varie tes gestes** : riposte, percée, frappe juste, rite et pouvoir obscur multiplient tes points jusqu'à six fois, tant que tu les entretiens. Une tentative se met en pause et se reprend plus tard, et l'histoire n'en garde aucune trace. Le défi du jour s'y lance aussi.
 
 ## La traversée
+
+<p align="center">
+  <img src="docs/images/traversee.webp" width="100%" alt="Cinq instants de la traversée : le départ du bac, un ennemi qui le vise, quelqu'un à l'eau, des traits dorés qui arrêtent les tirs, la dernière rade.">
+</p>
 
 Un bac, quarante inconnus, et toujours plus de monde que de places. Chaque passager apporte un pouvoir, et le bac entre dans tes figures : tes traits arrêtent les tirs qui le visent. Qui tombe à l'eau se repêche. Qui reste à quai revient, une autre nuit, contre toi. Cinq rades, environ douze minutes, et un registre où les noms s'écrivent un par un. Elle s'ouvre après la troisième étoile, à part de l'histoire. Un lien permet d'offrir la même nuit à quelqu'un.
 

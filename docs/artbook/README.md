@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-six planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-huit planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -132,9 +132,9 @@ Ils ont gardé leur métier. Le docker tient encore sa porte, le passeur sa rame
 
 ## 16. Ce qu'ils laissent
 
-![Quinze dépouilles dessinées en grand, chacune sur un disque d'encre cerclé de sa couleur](16-depouilles.webp)
+![Quinze dépouilles en trois rangées : sept pointes qui frappent, quatre boucliers qui protègent, quatre gouttes qui aident](16-depouilles.webp)
 
-Un ennemi laisse son pouvoir, pas de l'or. Un dessin plein, une couleur, jamais de rouge : à pleine vitesse, ce qui se ramasse ne doit pas ressembler à ce qui blesse.
+Un ennemi laisse son pouvoir, pas de l'or. **La forme se lit avant le dessin** : une pointe frappe, un bouclier protège, une goutte aide. Jamais de rouge : à pleine vitesse, ce qui se ramasse ne doit pas ressembler à ce qui blesse.
 
 ## 17. Les vaisseaux
 
@@ -190,12 +190,24 @@ Rien n'est plaqué au hasard : la rouille part des soudures, le bronze verdit l�
 
 Avant le coup, le combat s'arrête. Le regard dit qui frappe, le vaisseau dit avec quoi, le ciel dit pourquoi. Le Veilleur n'a pas de regard : une seule lumière traverse son masque, comme un phare.
 
+## 26. Une étoile remplit le ciel
+
+![Bételgeuse, Antarès, Mira et Capella en géantes, avec leur passage étroit bordé de deux traits clairs et ses nerfs](26-geantes.webp)
+
+Le globe grandit, pas le reste : un membre vu de trop près devient lisse et vide. Son halo baisse, pour que les tirs restent devant. Le rouge barre le passage seulement quand il va se fermer.
+
+## 27. La traversée
+
+![Quatre instants : le départ du bac, un ennemi qui le vise d'un trait rouge, quelqu'un à l'eau, les traits dorés qui arrêtent les tirs](27-traversee.webp)
+
+Le bac est le seul corps blanc du jeu : il se retrouve d'un coup d'oeil sous le combat. Chaque passager est une petite lumière, de la couleur de ce qu'il apporte. L'or protège, le rouge vise.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les vingt-six planches et cinq images du README
+node tools/artbook.mjs            # les vingt-huit planches et six images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

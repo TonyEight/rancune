@@ -1957,7 +1957,7 @@ export function createDirector(stage, taste) {
       // Grazed shots leave a stroke on each side of the hull, until the next strike uses them.
       for (let i = 0; i < w.keen.n; i++)
         for (const k of [-1, 1])
-          stage.signs.add(me.x + k * (0.62 + i * 0.13), me.y + 0.15 - i * 0.1, 0.3, 0.34, 0.045, Math.PI / 2 - k * 0.3, 0, SIGN.needle, 0, HUE.bone, clamp(w.keen.t * 1.5), 0.3); // prettier-ignore
+          stage.signs.add(me.x + k * (1.12 + i * 0.2), me.y - 0.1 - i * 0.07, 0.3, 0.62 - i * 0.07, 0.1, Math.PI / 2 - k * 0.3, 0, SIGN.needle, 0, HUE.bone, clamp(w.keen.t * 1.5), 0.3); // prettier-ignore
       if (w.reins) {
         const { x, y, t } = w.reins;
         stage.signs.add(x, y, 0.3, REINS.r, REINS.r, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.02);

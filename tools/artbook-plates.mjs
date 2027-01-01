@@ -491,38 +491,27 @@ export const PLATES = {
         ["moored", "Amarrés"],
       ];
       const hues = { pale: "#cce0f0", bone: "#ece4d5", gold: "#e8a93a", violet: "#b592f0", jade: "#56c9a5" };
-      const card = ([foe, who], i) => {
-        const s = S.spoil(foe);
-        const c = hues[s.hue];
-        return (
-          '<div class="abs" style="left:' +
-          (80 + (i % 5) * 330) +
-          "px;top:" +
-          (232 + Math.floor(i / 5) * 300) +
-          'px;width:318px;text-align:center">' +
-          '<svg width="150" height="150" viewBox="-20 -20 40 40"><circle r="19" fill="' +
-          c +
-          '" opacity=".16"/><circle r="16" fill="#070708"/><circle r="14.6" fill="none" stroke="' +
-          c +
-          '" stroke-width="1.7"/><path transform="translate(-9 -9) scale(.75)" fill="' +
-          c +
-          '" fill-rule="evenodd" d="' +
-          s.glyph +
-          '"/></svg>' +
-          '<h2 style="color:' +
-          c +
-          ';margin:2px 0 5px">' +
-          s.name +
-          '</h2><p class="small" style="padding:0 14px">' +
-          s.text +
-          '</p><p class="small" style="opacity:.72">' +
-          who +
-          "</p></div>"
-        );
+      // The shape says what the spoil does: a point strikes, a shield protects, a drop helps.
+      const shapes = {
+        point: ["Une pointe frappe", "M0-18 18 14H-18Z", 5, 0.56],
+        shield: ["Un bouclier protège", "M-15-15H15V4L0 17-15 4Z", -2, 0.68],
+        drop: ["Une goutte aide", "M0-19C6-9 14-3 14 5A14 14 0 0 1-14 5C-14-3-6-9 0-19Z", 4, 0.66],
+      };
+      const row = ([family, [title, shape, low, k]], n) => {
+        const top = 190 + n * 318;
+        const cards = all
+          .map(([foe, who]) => ({ who, ...S.spoil(foe) }))
+          .filter((s) => s.family === family)
+          .map((s, i) => {
+            const c = hues[s.hue];
+            return `<div class="abs" style="left:${60 + i * 242}px;top:${top + 44}px;width:232px;text-align:center"><svg width="124" height="124" viewBox="-20 -20 40 40"><path d="${shape}" fill="#070708" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path transform="translate(${-12 * k} ${low - 12 * k}) scale(${k})" fill="${c}" fill-rule="evenodd" d="${s.glyph}"/></svg><h2 style="color:${c};margin:2px 0 5px">${s.name}</h2><p class="small" style="padding:0 8px">${s.text}</p><p class="small" style="opacity:.72">${s.who}</p></div>`;
+          })
+          .join("");
+        return `<p class="kicker abs" style="left:80px;top:${top}px">${title}</p>${cards}`;
       };
       return (
         '<div class="abs" style="left:80px;top:52px;width:1640px"><p class="kicker">Bestiaire</p><h1 style="margin-top:14px">Ce qu\'ils laissent</h1><p class="small" style="position:absolute;right:0;top:8px;width:640px">Un ennemi pris dans une constellation laisse son pouvoir, et il agit dès qu\'on le touche. Un dessin plein, une couleur, jamais de rouge : ce qui se ramasse ne ressemble pas à ce qui blesse.</p></div>' +
-        all.map(card).join("") +
+        Object.entries(shapes).map(row).join("") +
         folio("16")
       );
     },
@@ -889,6 +878,45 @@ export const PLATES = {
       );
     },
     { tone: "ink" },
+  ),
+  "26-geantes": plate(
+    (S) => {
+      const giant = (w) => w.foes.find((f) => f.giant)?.giant;
+      const stars = [
+        ["betelgeuse", "Bételgeuse"],
+        ["antares", "Antarès"],
+        ["mira", "Mira"],
+        ["capella", "Capella"],
+      ];
+      return (
+        '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Le dernier acte</p><h1 style="margin-top:10px">Une étoile remplit le ciel</h1></div>' +
+        stars
+          .map(([id, name], i) => {
+            const open = (w) => giant(w)?.floor >= 1 && giant(w).k > 1.6 && giant(w).k < 2.4;
+            return box(60 + i * 424, 170, 408, 860, S.fight(408, 860, id, 3, open, { act: 2 }), name);
+          })
+          .join("") +
+        folio("26")
+      );
+    },
+    { tone: "ink" },
+  ),
+  "27-traversee": plate(
+    (S) =>
+      '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">La traversée</p><h1 style="margin-top:10px">Plus de monde que de places</h1></div>' +
+      S.crossing(408, 860)
+        .slice(0, 4)
+        .map(([name, picture], i) => box(60 + i * 424, 170, 408, 860, picture, name))
+        .join("") +
+      folio("27"),
+    { tone: "ink" },
+  ),
+  "traversee-large": plate(
+    (S) =>
+      S.crossing(356, 640)
+        .map(([, picture], i) => box(i * 361, 0, 356, 640, picture))
+        .join(""),
+    { tone: "ink", size: [1800, 640], file: "../images/traversee.webp" },
   ),
   "pouvoirs-large": plate(
     (S) => {
