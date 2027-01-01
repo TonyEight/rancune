@@ -79,7 +79,7 @@ test("a murmur and a reversal end on a picture of their own", () => {
       [60, true],
     ]) {
       const f = film({ pilot }, calm);
-      f.until((w) => w.mode === "fight" && w.t > 6 && w.foes.length > 2 && !w.sky);
+      f.until((w) => w.mode === "fight" && w.t > 6 && w.foes.filter((e) => !e.dead).length > 2 && !w.sky);
       let crowned = 0;
       const crown = f.d.crown;
       f.d.crown = (...a) => (crowned++, crown(...a));

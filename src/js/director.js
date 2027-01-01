@@ -22,12 +22,14 @@ import { FX, HUE, restingLook, SIGN } from "./render.js";
 import { RITES } from "./rites.js";
 import { createAnatomy, DEATH } from "./anatomy.js";
 import { createArmory, FLAME, lightOf } from "./armory.js";
+import { moored } from "./boat.js";
+import { createColossus } from "./colossus.js";
 import { createDrowned } from "./drowned.js";
 import { createHeavens } from "./heavens.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
-import { charged, constellation, LANDING, left, within } from "./world.js";
+import { charged, constellation, figure, LANDING, left, within } from "./world.js";
 
 /** Colour of each star: its fire, its flares and the light of its edges. The places have their own, in airs.js. */
 export const TINTS = {
@@ -460,6 +462,7 @@ export function createDirector(stage, taste) {
   d.crusts = CRUSTS;
   /** Enemies that wear the golden crack in this image. */
   d.golden = new Set();
+  const colossus = createColossus(d, stage, TINTS);
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
   const cinema = createCinema(d, stage, taste);
@@ -473,6 +476,7 @@ export function createDirector(stage, taste) {
     ...drowned.shows,
     ...turmoil.shows,
     ...anatomy.shows,
+    ...colossus.shows,
     ...armory.shows,
     ...heavens.shows,
     touch(e, w) {
@@ -837,7 +841,8 @@ export function createDirector(stage, taste) {
       strike(3);
       smoke(e.x, e.y, 5, 2.1, { speed: 9, up: 1.5 });
       blast(e.x, e.y, 3);
-      for (const k of [-2, 0, 2]) splash(e.x + k, e.y - 2.5, 3.4 - Math.abs(k) * 0.5, { wait: Math.abs(k) * 0.05 });
+      // Under a star that fills the sky, the water is far below.
+      if (!e.soft) for (const k of [-2, 0, 2]) splash(e.x + k, e.y - 2.5, 3.4 - Math.abs(k) * 0.5, { wait: Math.abs(k) * 0.05 });
       sparks(e.x, e.y, 40, 20, { size: 1.6 });
       for (let i = 0; i < 9; i++) cut(e.x, e.y, (i / 9) * Math.PI + any(0.2), any(5, 2.4), 0.16, { hue: HUE.bone, life: 0.35 });
       d.cityFlash = 1;
@@ -845,6 +850,7 @@ export function createDirector(stage, taste) {
     zone(e) {
       const z = e.zone;
       if (z.turn && turmoil.bites(z)) return;
+      if (z.crust) return colossus.slam(z);
       if (z.slash) {
         cut((z.x + z.x2) / 2, (z.y + z.y2) / 2, Math.atan2(z.y2 - z.y, z.x2 - z.x), 10, 0.7, { hue: HUE.red, power: 2.2, life: 0.45 });
         tremble(0.45);
@@ -1495,6 +1501,7 @@ export function createDirector(stage, taste) {
       );
       if (f.state === "cuts" || any() < 0.06) lightning(f.x, f.y, 2.2, { life: 0.1 });
     } else if (f.kind === "limb") anatomy.limb(f, look);
+    else if (f.kind === "nerve") colossus.nerve(f);
     else if (STARS[f.kind]) {
       const beat = 1 + Math.sin(t * 2.2) * 0.012 + (f.charge || 0) * 0.05;
       const suck = f.state === "collapse" && f.step < 2 ? smooth(0, 1, f.charge) : 0;
@@ -1531,6 +1538,7 @@ export function createDirector(stage, taste) {
           uTint: stone ? HUE.pale : d.tint,
           uCrusted: 1,
           ...CRUSTS[f.kind],
+          ...colossus.skin(f),
         },
       });
     }
@@ -1867,6 +1875,7 @@ export function createDirector(stage, taste) {
       drowned.draw(w, me);
       turmoil.draw(w, me);
       anatomy.draw(w, me, dt * flow);
+      colossus.draw(w);
       heavens.draw(w, me, dt * (frozen ? 0.4 : 1));
       if (me && !(w.mode === "over" && !d.still)) armory.draw(w, me, lead);
       for (const o of w.orbs) {
@@ -2348,11 +2357,49 @@ export function createDirector(stage, taste) {
     if (goal) d.cues.nose(me, goal, ready(w, goal) ? HUE.gold : HUE.pale);
   };
 
+  /**
+   * The figure that a raised thumb would close right now: a thin line between the marks, and a ring around each enemy
+   * it would catch without a mark. Seen before it is drawn, it can be chosen.
+   * @param {object} w
+   */
+  const sketch = (w) => {
+    const f = figure(w);
+    d.sketch = chase(d.sketch ?? 0, f.blow && !w.seized ? 1 : 0, 9, 1 / 60);
+    if (!f.blow) return;
+    const strong = { blade: 0.42, medusa: 0.62, eclipse: 0.85 }[f.blow] * d.sketch;
+    f.points.forEach(([x, y], i) => {
+      const [x2, y2] = f.points[(i + 1) % f.points.length];
+      const long = Math.hypot(x2 - x, y2 - y) / 2;
+      stage.signs.add(
+        (x + x2) / 2,
+        (y + y2) / 2,
+        0.4,
+        long,
+        0.035,
+        Math.atan2(y2 - y, x2 - x),
+        0,
+        SIGN.line,
+        1,
+        HUE.pale,
+        strong,
+        i * 0.31,
+      );
+    });
+    for (const o of f.inside) {
+      const r = 0.55 + 0.35 * (o.size ?? 1);
+      stage.signs.add(o.x, o.y, 0.5, r, r, 0, 0, SIGN.ring, 0, HUE.pale, 0.75 * d.sketch, 0.03);
+    }
+  };
+
   /** Marks, lines of the constellation and the circle that closes. */
   const signs = (w) => {
     const linked = w.mode === "held" ? w.held.links : w.mode === "strike" ? w.strike.links : [];
     // Whoever flies beside the ship is the last point of the drawing.
-    const list = linked.length && w.ally ? [...linked, w.ally] : linked;
+    const list = [
+      ...linked,
+      ...(linked.length && w.ally ? [w.ally] : []),
+      ...(linked.length && (w.mode === "held" ? moored(w) : w.strike.boat) ? [w.boat] : []),
+    ];
     for (const f of w.foes) {
       // The golden crack stands alone: the mark comes back with the end of the attack.
       if (!(f.mark > 0) || f.away || d.golden.has(f.id)) continue;
@@ -2361,6 +2408,7 @@ export function createDirector(stage, taste) {
       const size = (0.35 + 0.92 * (f.size ?? 1)) * mix(1.7, 1, easeOut(k)) * (f.mark < 1.6 && Math.floor(d.time * 9) % 2 ? 0.88 : 1);
       stage.signs.add(f.x, f.y, 0.6, size, size, 0, 0, SIGN.sigil, 0, HUE.pale, Math.min(1, k * 2), f.id * 0.17);
     }
+    if (w.mode === "fight" && !w.drill) sketch(w);
     if (!list.length) return;
     const rite = w.mode === "held" ? w.rites[w.held.rite] : w.strike.rite;
     const tone = rite ? HUE[RITES[rite.id].hue] : HUE.pale;

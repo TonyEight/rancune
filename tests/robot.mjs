@@ -22,6 +22,21 @@ const HANDS = {
   beam: { line: 1.5, brave: 1 },
 };
 
+/**
+ * What a place costs to a robot that looks after the ferry: people in the water first, then the ferry itself when
+ * something aims at it and there are enough marks to close a figure around it.
+ * @param {object} w
+ * @param {number} x
+ * @param {number} y
+ * @param {number} marked
+ */
+function minding(w, x, y, marked) {
+  const swimmer = w.boat.swimmers[0];
+  if (swimmer) return Math.hypot(swimmer.x - x, swimmer.y - y) * 5;
+  const danger = w.boat.raid || w.orbs.some((o) => o.boat);
+  return danger && marked >= 2 ? Math.max(0, Math.hypot(w.boat.x - x, w.boat.y - y) - 1.6) * 3 : 0;
+}
+
 /** The enemy that a hand at rest would go for: a player sees it wherever the ship is going. */
 const nearest = (w) => target({ ...w, me: { ...w.me, push: [0, 0] } });
 
@@ -32,7 +47,7 @@ const nearest = (w) => target({ ...w, me: { ...w.me, push: [0, 0] } });
  * @param {string} level
  */
 export function brain(w, seed, level = "usual") {
-  const skill = LEVELS[level];
+  const skill = typeof level === "string" ? LEVELS[level] : level;
   const luck = newChance(seed + 99);
   const hand = HANDS[w.arm?.kind ?? "needles"];
   let [goal, tick, will] = [[0, -5], 0, 0];
@@ -50,15 +65,26 @@ export function brain(w, seed, level = "usual") {
       if (w.rites.length && tick % 20 === 0) {
         // Rites leave when many enemies are there, or many shots are close.
         const [crowd, danger] = [
-          w.foes.filter((f) => !f.away && f.kind !== "soul").length,
+          w.foes.filter((f) => !f.away && f.kind !== "soul" && f.kind !== "nerve").length,
           w.orbs.filter((o) => Math.hypot(o.x - w.me.x, o.y - w.me.y) < 2.6).length,
         ];
         const slot = tick % 40 === 0 ? 0 : 1;
         if (w.charge > 55 && (crowd > 3 || danger > 5) && chance(luck) < skill.aim) input.rite = slot;
       }
       const marked = w.foes.filter((f) => f.mark > 0 && !f.dead && !f.away).length;
-      const many = Math.min(skill.marks, Math.max(3, w.foes.filter((f) => !f.dead && !f.away && !f.unmarked && !guarded(f)).length));
-      if (marked >= many && w.charge > 22 && w.seized <= 0) input.hold = false;
+      const many = Math.min(
+        skill.marks,
+        Math.max(
+          3,
+          w.foes.filter((f) => !f.dead && !f.away && !f.unmarked && !guarded(f) && (f.kind !== "nerve" || !f.shut || f.mark > 0)).length,
+        ),
+      );
+      // A robot may have its own reason to lift the thumb: see figure.mjs.
+      if (skill.mind && w.boat && marked >= 2 && w.charge > 15 && w.seized <= 0) {
+        const danger = w.boat.raid?.t > 1.2 || w.orbs.some((o) => o.boat);
+        if (danger && marked >= 3 && Math.hypot(w.boat.x - w.me.x, w.boat.y - w.me.y) < 2.4) input.hold = false;
+      }
+      if ((skill.lift ? skill.lift(w, marked) : marked >= many) && w.charge > 22 && w.seized <= 0) input.hold = false;
       if (tick % 15 === 7) {
         // The eye: a sky of her own is the best answer to the one of a star, and the beast is never far above ninety.
         const degree = degreeOf(w);
@@ -95,17 +121,22 @@ export function brain(w, seed, level = "usual") {
           }
           for (const z of w.zones) if (z.t < z.warn + z.last && inZone(z, x, y, 0.45)) c += 20 * skill.see;
           for (const f of w.foes)
-            if (!f.away && f.kind !== "soul" && (!hand.near || f.rush || f.star))
+            if (!f.away && f.kind !== "soul" && f.kind !== "nerve" && !f.giant && (!hand.near || f.rush || f.star))
               c += Math.max(0, (hand.near ? f.r + 0.5 : 1.9) - Math.hypot(f.x - x, f.y - y)) * 8;
           const prey =
+            skill.prey?.(w) ??
             w.sky?.knot ??
             w.foes
-              .filter((f) => !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0) && !guarded(f))
+              .filter(
+                (f) =>
+                  !f.away && !f.mark && f.kind !== "soul" && !(f.lit > 0) && !guarded(f) && !f.giant && (f.kind !== "nerve" || !f.shut),
+              )
               .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] ??
             w.foes[0];
           // People in the air and embers are worth a detour, not a wound.
           const soul = w.foes.find((f) => f.kind === "soul" && f.y < 3);
           if (soul) c += Math.hypot(soul.x - x, soul.y - y) * 0.9 * skill.see;
+          if (skill.mind && w.boat) c += minding(w, x, y, marked);
           if (spoil) c += Math.hypot(spoil.x - x, spoil.y - y) * 0.5 * skill.see;
           if (close) {
             // Just under it, or behind the door of a bearer.
@@ -129,7 +160,7 @@ export function brain(w, seed, level = "usual") {
         if (w.me.dashWait <= 0 && !lean && !at) {
           if (best > 14 && chance(luck) < skill.see) {
             if (marked < 3) lean = 1;
-            else if (w.charge > 22 && w.seized <= 0) input.hold = false;
+            else if (w.charge > 22 && w.seized <= 0 && !skill.lift) input.hold = false;
           } else if (chance(luck) < skill.aim && nearest(w)) [at, given] = [nearest(w), tick + 40];
         }
       }

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><strong>Version 4.7.2</strong></a> du 31/12/2026
+  <a href="CHANGELOG.md"><strong>Version 5.0.0</strong></a> du 01/01/2027
 </p>
 
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, et une survie à quatre pilotes pour le plaisir de se battre. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.

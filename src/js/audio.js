@@ -273,7 +273,8 @@ export function createAudio(levels) {
     rush: (e) => play("dash", { gain: 0.7, rate: 0.7, pan: side(e) }),
     slam: () => (play("impact", { gain: 1, rate: 0.75, wet: 0.7 }), play("taiko", { gain: 1, rate: 0.7, wet: 0.5 })),
     zone: ({ zone: z }) => {
-      if (z.beam) play("beam", { gain: 0.8, wet: 0.4, every: 0.06 });
+      if (z.crust) (play("impact", { gain: 1, rate: 0.7, wet: 0.5 }), play("break", { gain: 0.8, rate: 0.7, wet: 0.4 }));
+      else if (z.beam) play("beam", { gain: 0.8, wet: 0.4, every: 0.06 });
       else if (z.slash) (play("slash", { gain: 0.9, rate: 0.75, wet: 0.4 }), play("metal", { gain: 0.3, note: -7 }));
       else if (z.claw) (play("impact", { gain: 0.6, rate: 1.4 }), play("break", { gain: 0.3 }));
       else if (z.mast) (play("impact", { gain: 1, rate: 0.55, wet: 0.8 }), play("metal", { gain: 0.6, note: -15, wet: 0.7 }));
@@ -282,6 +283,19 @@ export function createAudio(levels) {
       else if (z.blot) return;
       else if (z.points) (play("slash", { gain: 0.8, wet: 0.4 }), play("impact", { gain: 0.45, rate: 1.4 }));
     },
+    // She comes down: the floor of the sky gives way, then one enormous breath.
+    giant: () => (
+      play("impact", { gain: 1, rate: 0.5, wet: 0.9 }),
+      play("roar", { gain: 1, rate: 0.38, wet: 0.9 }),
+      play("taiko", { gain: 1, rate: 0.55, wait: 0.12, wet: 0.7 })
+    ),
+    ways: (e) => play("breath", { gain: 0.45, rate: 0.55, pan: 0.5 * e.side, wet: 0.7 }),
+    closing: (e) => (
+      play("break", { gain: 0.5, rate: 0.5, pan: 0.5 * e.side, wet: 0.5 }),
+      play("taiko", { gain: 0.6, rate: 1.1, pan: 0.5 * e.side, wet: 0.3 })
+    ),
+    jammed: (e) => (play("metal", { gain: 0.7, note: 7, pan: side(e), wet: 0.6 }), play("bell", { gain: 0.5, note: 12, wet: 0.7 })),
+    floor: () => (play("impact", { gain: 0.9, rate: 0.62, wet: 0.8 }), play("break", { gain: 0.6, rate: 0.7, wet: 0.6 })),
     boss: (e) => (
       play("choir", { gain: 0.8, note: -12, wet: 0.9 }),
       play("roar", { gain: 0.6, rate: e.kind === "nova" ? 1.25 : 0.6, wait: 1.1, wet: 0.8 }),

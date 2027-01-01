@@ -44,7 +44,7 @@ export const SKIES = {
  * hold: hold gained per second under it. open: seconds during which a star whose sky breaks stays open.
  * at: shares of her life where she opens it. brief: the same in the survival. duel: the same for a pilot.
  */
-export const SKY = { wait: 2.1, sealed: 1.8, last: 12.5, hold: 1.8, open: 4.2, at: [0.52, 0.18], brief: [0.5], duel: [0.6] };
+export const SKY = { wait: 2.1, sealed: 1.8, last: 12.5, hold: 1.8, open: 4.2, at: [0.56, 0.37], brief: [0.5], duel: [0.6] };
 
 /** Radius of the heart of Betelgeuse, size of the still place under Algol, of the shadow that walks. */
 const REACH = { heart: 7.6, still: 0.75, shade: 1.7 };
@@ -188,8 +188,10 @@ export function closesIn(w, s) {
   if (w.sky) return true;
   const share = s.life / s.full;
   const moments = momentsOf(w, s);
+  // Nothing closes a sky that she already fills.
+  if (s.giant) return false;
   // A fight taken back from a later act does not go through the skies of the ones before.
-  s.skies ??= moments.filter((m) => share < m - 0.08).length;
+  s.skies ??= s.phase === 3 ? moments.length : moments.filter((m) => share < m - 0.08).length;
   if (s.dead || !(share < moments[s.skies]) || w.realm || w.domain > 0 || w.seized > 0) return false;
   s.skies++;
   orbless(w, () => false);

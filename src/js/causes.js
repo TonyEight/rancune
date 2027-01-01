@@ -65,6 +65,8 @@ export const ATTACKS = {
   figure: ["La figure de Vesper", "Trois côtés, cinq, puis sept : sors à chaque fois dès qu'elle apparaît."],
   mirror: ["Ton rite, renvoyé", "Elle lance ce que tu portes. Garde ta percée pour ce moment."],
   call: ["La horde de l'étoile", "Elle est derrière ses visages vides. Fais-les éclater en chaîne."],
+  crust: ["La croûte qui se referme", "Le passage étroit se referme après une alerte : prends ce que tu peux, puis sors vers le large."],
+  raid: ["Un tir qui visait le bac", "Coupe celui qui vise par une riposte, ou frappe à côté du bac : ses traits arrêtent les tirs."],
   limb: ["Le membre d'une étoile", "Tranche-le : l'étoile perd l'attaque qu'il porte."],
   moon: ["Un corps lié à l'étoile", "Coupe-le d'une constellation, elle en souffrira aussi."],
 
@@ -133,6 +135,7 @@ const BODIES = {
   nova: "Nova",
   shade: "ton ombre",
   limb: "un membre de l'étoile",
+  nerve: "un nerf de l'étoile",
   knot: "le noeud d'un ciel",
   moon: "un corps de l'étoile",
 };

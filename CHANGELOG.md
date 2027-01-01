@@ -2,6 +2,13 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 01/01/2027 - Version 5.0.0, quelque chose à perdre
+
+### Évolutions
+
+- **Ta figure a une forme qui compte** : un ennemi pris entre tes traits, même sans marque, compte comme une marque et te rend un peu de temps figé.
+- **Les étoiles remplissent le ciel** au dernier acte : tu montes le long de leur corps, étage par étage, entre un passage large et sûr et un passage étroit qui rapporte.
+
 ## 31/12/2026 - Version 4.7.2, un combat qui ne tourne plus en boucle
 
 ### Corrections

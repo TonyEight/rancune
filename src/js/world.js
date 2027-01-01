@@ -7,6 +7,7 @@
  */
 import { armed, armOf, shoot } from "./arms.js";
 import { cool, gather, heat, scatter, TIERS } from "./boosts.js";
+import { BOAT, fetching, moored, sail } from "./boat.js";
 import { buildOf } from "./build.js";
 import { actorOf } from "./causes.js";
 import { counter, pry, RAGE, ready, strikes } from "./counter.js";
@@ -22,6 +23,7 @@ import { felled, forgive, lapse, vary } from "./interest.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
+import { GIANT } from "./giant.js";
 import { HOLDS, underSky } from "./skies.js";
 import { collect, strip } from "./spoils.js";
 import { cutting, fell, grazed, landed, rises, shattered, snaps, swell, trailed } from "./surges.js";
@@ -44,6 +46,9 @@ export const BLADE = 3;
 export const MEDUSA = 5;
 /** Marks needed to erase the sky. */
 export const ECLIPSE = 7;
+
+/** Frozen time that each enemy held by a figure gives back, and the most that one figure can give. */
+export const HELD = { breath: 11, most: 44 };
 
 /** Time for the circle to close on the constellation. */
 export const RING = 0.85;
@@ -192,6 +197,8 @@ export function newWorld({
     /** Limbs cut from a star, then the one that the ship wears. */
     severed: [],
     graft: null,
+    /** The ferry of the crossing, see boat.js. */
+    boat: null,
     /** Who flies beside the ship. wait: seconds before Suri can heal again, lent: seconds since she was part of a drawing. */
     ally: ally && { who: ally, x: ALLIES.side[ally] * 1.7, y: -9, vx: 0, vy: 0, wait: 0, lent: 0 },
     /** Rites worn, and those at work. */
@@ -227,6 +234,8 @@ export function newWorld({
     tally: {
       kills: 0,
       strikes: 0,
+      /** Enemies caught between the lines of a figure. */
+      enclosed: 0,
       perfect: 0,
       best: 0,
       xp: 0,
@@ -393,6 +402,9 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
     if (armed(how)) say(w, "clang", { x: f.x, y: f.y, id: f.id });
     amount *= armed(how) ? 0 : f.shut ? 0.35 : 0.6;
   }
+  // Under her crust, a star that fills the sky hardly feels the needles. Struck by a constellation, a nerve goes out.
+  if (f.giant && armed(how)) amount *= GIANT.crust;
+  if (f.kind === "nerve" && (how === "slash" || how === "back") && w.mode === "strike") [f.out, f.away] = [GIANT.dark, true];
   // The door of a bearer: nothing comes through from the front, and a blow that falls from above is halved.
   if (guarded(f)) {
     // Needles that keep falling on it end up splitting it: see crew.js.
@@ -418,6 +430,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   f.life -= amount;
   // A duel is short: she holds until she has shown her sky.
   if (HOLDS[f.kind] && !f.skies) f.life = Math.max(f.life, f.full * HOLDS[f.kind]);
+  if (f.holds) f.life = Math.max(f.life, f.holds);
   f.hit = how === "burn" ? Math.max(f.hit, 0.3) : 1;
   // A constellation that bites one of a shoal bites them all.
   if (f.school && (how === "slash" || how === "blow") && w.mode === "strike")
@@ -564,6 +577,38 @@ export function addGrip(w, amount) {
 }
 
 /**
+ * Enemies that a figure touches or surrounds, without a mark of their own. Each one counts as a mark: three corners
+ * around two enemies are worth five. Empty faces count for nothing, they come by dozens.
+ * @param {object} w
+ * @param {number[][]} points corners of the figure
+ * @param {object[]} links enemies that are corners
+ */
+export const enclosed = (w, points, links) =>
+  points.length < BLADE
+    ? []
+    : w.foes.filter(
+        (f) =>
+          !f.dead &&
+          !f.away &&
+          !f.unmarked &&
+          f.kind !== "husk" &&
+          f.kind !== "soul" &&
+          !links.includes(f) &&
+          reach(points, f.x, f.y) <= f.r * 0.8,
+      );
+
+/**
+ * The figure that a raised thumb would close right now: corners, enemies inside, and the blow it is worth.
+ * @param {object} w
+ */
+export function figure(w) {
+  const links = constellation(w).slice(0, w.build.links);
+  const points = pointsOf(w, { links, boat: moored(w) });
+  const inside = enclosed(w, points, links);
+  return { links, points, inside, blow: links.length < BLADE ? null : blowOf(points.length + inside.length) };
+}
+
+/**
  * Starts the blow that links the marks.
  * @param {object} w
  * @param {boolean} perfect
@@ -571,7 +616,9 @@ export function addGrip(w, amount) {
  */
 function release(w, perfect, forced = false) {
   const links = w.held.links.filter((f) => !f.dead);
-  const count = links.length + (w.ally ? 1 : 0);
+  const boat = moored(w);
+  const count = links.length + (w.ally ? 1 : 0) + (boat ? 1 : 0);
+  const inside = enclosed(w, pointsOf(w, { links, boat }), links);
   const { me } = w;
   const rite = w.rites[w.held.rite] ?? null;
   if (rite) pay(w, rite, w.build.has("setting") ? 0.5 : 1);
@@ -581,7 +628,10 @@ function release(w, perfect, forced = false) {
     links,
     rite,
     ally: !!w.ally,
-    blow: blowOf(count),
+    /** Whether the ferry is a corner of this figure. */
+    boat,
+    blow: blowOf(count + inside.length),
+    inside: inside.length,
     perfect,
     i: 0,
     t: 0,
@@ -591,6 +641,8 @@ function release(w, perfect, forced = false) {
     wait: 0,
   };
   w.tally.strikes++;
+  w.tally.enclosed += inside.length;
+  w.charge = Math.min(100, w.charge + Math.min(HELD.most, inside.length * HELD.breath));
   if (perfect) {
     w.chain++;
     w.tally.perfect++;
@@ -598,7 +650,7 @@ function release(w, perfect, forced = false) {
     vary(w, "strike");
     if ((w.oaths.has("short") || (w.build.has("ash") && !w.healed)) && relive(w)) w.healed = true;
   } else w.chain = 0;
-  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count, forced });
+  say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count, inside: inside.map((f) => [f.x, f.y]), forced });
 }
 
 /**
@@ -689,6 +741,10 @@ function strike(w, dt) {
 function land(w, s, force) {
   const alive = w.foes.filter((f) => !f.dead && !f.away);
   const points = pointsOf(w, s);
+  if (s.boat) {
+    w.boat.fence = { points, t: BOAT.fence };
+    if (w.boat.raid) w.boat.raid.cut = true;
+  }
   if (s.blow === "blade") {
     for (const f of alive) {
       if (reach(points, f.x, f.y) >= 0.8) continue;
@@ -698,8 +754,8 @@ function land(w, s, force) {
     w.orbs = w.orbs.filter((o) => reach(points, o.x, o.y) > 1.3 || (say(w, "ash", { x: o.x, y: o.y }), false));
     return;
   }
-  for (const o of w.orbs) say(w, "ash", { x: o.x, y: o.y, stone: s.blow === "medusa" });
-  w.orbs = [];
+  // What is already on its way to the ferry does not stop for so little.
+  w.orbs = w.orbs.filter((o) => o.boat || void say(w, "ash", { x: o.x, y: o.y, stone: s.blow === "medusa" }));
   for (const f of alive) counter(w, f);
   w.zones = w.zones.filter((z) => z.lasting);
   for (const f of alive) {
@@ -715,11 +771,15 @@ function land(w, s, force) {
 }
 
 /**
- * Corners of a constellation: the enemies, then whoever flies beside the ship.
+ * Corners of a constellation: the enemies, whoever flies beside the ship, then the ferry when it is close enough.
  * @param {object} w
  * @param {{ links: object[] }} s
  */
-export const pointsOf = (w, s) => [...s.links.map((f) => [f.x, f.y]), ...(w.ally ? [[w.ally.x, w.ally.y]] : [])];
+export const pointsOf = (w, s) => [
+  ...s.links.map((f) => [f.x, f.y]),
+  ...(w.ally ? [[w.ally.x, w.ally.y]] : []),
+  ...(s.boat ? [[w.boat.x, w.boat.y]] : []),
+];
 
 /**
  * Distance from a point to a closed drawing, zero inside.
@@ -1125,7 +1185,7 @@ function live(w, input, dt) {
     w.mode = "held";
     Object.assign(w.me, { leap: null, dash: 0 });
     w.held = { t: 0, ring: 0, links: links.slice(0, w.build.links), rite: null };
-    const n = w.held.links.length + (w.ally ? 1 : 0);
+    const n = w.held.links.length + (w.ally ? 1 : 0) + (moored(w) ? 1 : 0);
     say(w, "hold", { n, blow: blowOf(n) });
     return;
   }
@@ -1147,7 +1207,7 @@ function live(w, input, dt) {
   else if (input.hold) charge(w);
   heed(w);
   pilot(w, input, dt);
-  shoot(w, input.hold || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5));
+  shoot(w, (input.hold && !fetching(w)) || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5));
   const flow = dt * w.flow;
   turning(w, flow);
   swell(w, flow);
@@ -1183,6 +1243,7 @@ function live(w, input, dt) {
   gather(w, flow);
   collect(w, flow);
   escort(w, dt * Math.max(w.flow, 0.3));
+  if (w.boat) sail(w, flow);
   fallen(w, flow);
   wield(w, flow);
   w.still = Math.max(0, w.still - flow);
@@ -1194,6 +1255,8 @@ function live(w, input, dt) {
     if (f.dead) continue;
     f.hit = Math.max(0, f.hit - dt * 7);
     if (f.mark > 0 && (f.mark -= flow) <= 0) say(w, "fade", { id: f.id });
+    // A body as wide as the sky does not turn to stone, and its nerves follow it.
+    if (f.giant || f.kind === "nerve") f.stone = 0;
     if (f.stone > 0) {
       f.stone -= flow;
       if (f.stone <= 0) say(w, "thaw", { id: f.id, x: f.x, y: f.y });

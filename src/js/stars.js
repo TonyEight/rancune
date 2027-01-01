@@ -7,6 +7,7 @@
  */
 import { bareStar } from "./bare.js";
 import { crown, fan } from "./foes.js";
+import { actGiant } from "./giant.js";
 import { besiege, horde } from "./horde.js";
 import { hold, left } from "./limbs.js";
 import { closesIn } from "./skies.js";
@@ -124,6 +125,8 @@ export const STARS = {
   limb: { ...LIMB, limb: true },
   /** What holds the sky of a star together: see skies.js. */
   knot: { life: 1150, r: 0.6, size: 0.8, xp: 30, embers: 6, touch: false },
+  /** What shows between two plates of crust when a star fills the sky: see giant.js. It is linked, never killed. */
+  nerve: { life: 1e9, r: 0.5, size: 0.7, share: 0.9, xp: 0, embers: 0, limb: true, touch: false },
   /** A body bound to a star: mask, vertebra, sting, sun or echo. */
   moon: { life: 125, r: 0.57, xp: 6, size: 0.7, share: 0.24, limb: true, embers: 2 },
 };
@@ -566,7 +569,7 @@ const ORBITS = {
  * @param {number} dt
  */
 export function actStar(w, s, dt) {
-  if (s.kind === "moon" || s.kind === "limb" || s.kind === "knot") return;
+  if (["moon", "limb", "knot", "nerve"].includes(s.kind)) return;
   const law = STARS[s.kind];
   s.clock += dt * Math.sqrt(w.hard) * (s.fury ?? 1);
   s.phase ??= 1;
@@ -593,6 +596,8 @@ export function actStar(w, s, dt) {
     }
     go(s, w.script.brief ? "rest" : "call");
   }
+  // The last act: she fills the sky.
+  if (s.phase === 3 && !under && !w.sky && !["wake", "call"].includes(s.state)) return actGiant(w, s, dt);
   const naked = s.lost?.length === 3 && s.state !== "call" && !under && !w.sky;
   if (naked) s.free = true;
   if (!s.free) s.x = chase(s.x, Math.sin(s.t * 0.35) * (phase === 3 ? 1.3 : 0.7), 1.5, dt);

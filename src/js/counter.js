@@ -44,6 +44,8 @@ const WINDS = {
   moored: (f) => (f.t > 0.7 ? f.charge : 0),
   hand: (h) => (h.state === "slam" && h.step < 2 && h.clock < 0.56 ? (h.step + h.clock / 0.56) / 2 : 0),
   nova: (n) => (n.state === "drift" ? clamp((n.step - 6) / 3) : 0),
+  // A nerve only carries the crust that closes: see giant.js.
+  nerve: () => 0,
   shade: (s) => (s.back > 0 ? 1 - s.back / 0.7 : s.count % 14 > 5 && s.count % 14 < 9 ? ((s.count % 14) - 5) / 3 : 0),
 };
 
@@ -71,6 +73,8 @@ export const strikes = (f) => f.kind in WINDS || f.kind in STARS;
 export function windup(w, f) {
   if (f.dead || f.away || f.shut || f.stone > 0 || f.open > 0) return 0;
   let k = f.bare && f.star ? f.charge : clamp((WINDS[f.kind] ?? GATHERS[STARS[f.kind] && f.state])?.(f) || 0);
+  // Whoever aims at the ferry gathers itself for everybody to see.
+  if (f.raid > 0) k = Math.max(k, f.raid, READY);
   for (const z of w.zones) if (z.by === f.id && z.t < z.warn) k = Math.max(k, z.t / z.warn, READY);
   return k;
 }
@@ -108,6 +112,8 @@ export function counter(w, f) {
   // A star only catches its breath: its rest is almost over when it closes again.
   Object.assign(f, { clock: 0, charge: 0 }, f.star ? { state: "rest", clock: 1.1, step: 0, whip: null } : FORGETS[f.kind]);
   w.zones = w.zones.filter((z) => z.by !== f.id);
+  // Aiming at the ferry: only a ship that flies there stops it.
+  if (f.raid > 0 && w.me.leap && w.boat?.raid) w.boat.raid.cut = true;
   loosen(w, f);
   if (f.guard) breach(w, f);
   f.open = f.boss ? OPEN.boss : OPEN.foe;
