@@ -1257,6 +1257,73 @@ const journeys = {
     site.stop();
   },
 
+  async "the crossing: a night sent by a link, a quay, a confidence, a stretch kept for later, names at the end"() {
+    const ready = (crossing = {}) =>
+      saved((s) => {
+        Object.assign(s, { night: 4, best: { night: 4, hours: 8 }, step: "map" });
+        s.hero.rites = { crown: 1, palm: 1 };
+        Object.assign(s.crossing, crossing);
+      });
+    const night = { seed: 21, pool: 30, pilot: "ilan", level: "tale", worn: ["crown", null], set: [] };
+    const crew = (told) => ["talia", "mireille", "solange"].map((id, i) => ({ id, rode: 3 - i, told }));
+    // A door that nobody sees before the third star. The night that was sent waits behind it.
+    const early = await open({ save: saved(), url: `${address}#bac=l_30_ilan_crown_` });
+    await screen(early, "title");
+    await early.locator("#notice.on", { hasText: "troisième étoile" }).waitFor();
+    assert.equal(await early.getByRole("button", { name: "La traversée" }).count(), 0);
+    assert.equal((await kept(early)).crossing.invite, "bac=l_30_ilan_crown_");
+    await early.close();
+
+    const page = await open({ touch: true, save: ready() });
+    await click(page, /La traversée/);
+    await click(page, /Nouvelle nuit/);
+    await screen(page, "wharf");
+    // Two on board, four who wait, four seats: the third one who steps on finds no room.
+    for (let i = 0; i < 3; i++) await page.locator(".soul.speaks").nth(i).click();
+    await page.locator(".told.full").waitFor();
+    assert.equal(await page.locator('.soul[aria-pressed="true"]').count(), 4);
+    await click(page, "Larguer les amarres");
+    await page.locator("#wave", { hasText: "Rade 1 sur 5, 4 à bord" }).waitFor();
+    await page.waitForTimeout(6500);
+    await page.locator("#pause").click();
+    await click(page, "Garder pour plus tard");
+    await screen(page, "title");
+    await clean(page);
+    await click(page, /Rade 1 sur 5/);
+    await page.getByRole("button", { name: /Reprendre la rade 1/ }).waitFor();
+    await page.close();
+
+    // The fourth quay: somebody confides, then asks. The truth loses them.
+    const late = await open({
+      save: ready({ run: { ...night, leg: 4, aboard: crew(false), behind: [], answer: null, spoke: 0, sailing: false } }),
+    });
+    await click(late, /La traversée/);
+    await click(late, /Revenir au quai 4/);
+    await late.getByText("J'en ai sorti un").waitFor();
+    await click(late, "Garder ça pour toi");
+    await click(late, /Personne ne sait/);
+    await click(late, "Continuer");
+    await screen(late, "wharf");
+    const { run, heard } = (await kept(late)).crossing;
+    assert.deepEqual([run.answer, run.aboard.map((p) => p.id), heard], ["truth", ["mireille", "solange"], ["talia"]]);
+    await late.close();
+
+    // A ship with one life, that nobody flies: only those who have confided keep their name.
+    const fallen = { ...night, level: "dawnless", leg: 5, aboard: crew(true).slice(0, 2), sailing: true, lives: 1 };
+    const end = await open({ save: ready({ run: fallen, heard: ["talia", "mireille"] }) });
+    await click(end, /La traversée/);
+    await click(end, /Reprendre la rade 5/);
+    await screen(end, "over");
+    await end.getByText("2 sur 40 au registre").waitFor();
+    await clean(end);
+    const s = await kept(end);
+    assert.deepEqual([s.crossing.names, s.crossing.run, s.crossing.nights], [["talia", "mireille"], null, 1]);
+    assert.deepEqual(Object.keys(s.done), [], "nothing goes to the story");
+    await click(end, "Changer d'équipement");
+    await end.getByRole("tab", { name: /^Noms/ }).click();
+    await end.getByText("J'ai signé le contrôle").waitFor();
+  },
+
   async "a damaged save, a closed storage and an old browser do not lock the door"() {
     const damaged = await open({ raw: "{oops" });
     await screen(damaged, "warning");

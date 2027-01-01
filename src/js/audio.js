@@ -277,6 +277,16 @@ export function createAudio(levels) {
     // Each new mark climbs the scale: the ear counts for the player.
     mark: (e) => play("mark", { gain: 0.34, note: note(e.n - 1), pan: side(e), wet: 0.5 }),
     graze: (e) => play("tick", { gain: 0.3 + 0.08 * e.n, pan: side(e), rate: 1.4 + 0.18 * e.n, every: 0.04 }),
+    // The ferry: a bell that tolls while somebody takes aim, the water, then whoever is back.
+    raid: (e) => (play("bell", { gain: 0.34, note: note(0) - 12, pan: side(e), wet: 0.7 }), play("bell", { gain: 0.24, note: note(0) - 12, pan: side(e), wait: 0.35, wet: 0.7 })), // prettier-ignore
+    raidCut: (e) => play("metal", { gain: 0.4, note: 5, pan: side(e), wet: 0.5 }),
+    fenced: (e) => play("wire", { gain: 0.26, note: note(3), pan: side(e), wet: 0.4, every: 0.06 }),
+    boatHit: (e) => (play("impact", { gain: 0.8, rate: 0.7, pan: side(e), wet: 0.5 }), play("breath", { gain: 0.7, rate: 0.7, pan: side(e), wet: 0.6 })), // prettier-ignore
+    aboard: (e) => [0, 2].forEach((n, i) => play("wire", { gain: 0.5, note: note(n), wait: i * 0.09, pan: side(e), wet: 0.6 })),
+    drowned: (e) => (play("breath", { gain: 0.8, rate: 0.5, pan: side(e), wet: 0.9 }), play("bell", { gain: 0.3, note: -17, wet: 0.9 })), // prettier-ignore
+    claims: () => (play("choir", { gain: 0.5, note: -12, wet: 1 }), play("bell", { gain: 0.4, note: -12, wait: 0.3, wet: 0.9 })),
+    rejoined: () => [0, 2, 4, 7].forEach((n, i) => play("bell", { gain: 0.45, note: note(n), wait: i * 0.1, wet: 0.9 })),
+    lent: (e) => play("wire", { gain: 0.16, note: note(4), pan: side(e), wet: 0.5, every: 0.2 }),
     reined: (e) => (play("bell", { gain: 0.6, note: 5, pan: side(e), wet: 0.8 }), play("breath", { gain: 0.6, rate: 0.6, wet: 0.8 })),
     pierce: (e) => (
       play("dash", { gain: 0.6, pan: side(e) }),

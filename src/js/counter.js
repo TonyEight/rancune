@@ -10,6 +10,7 @@ import { clamp } from "./math.js";
 import { STARS } from "./stars.js";
 import { cutting } from "./surges.js";
 import { say, wound } from "./world.js";
+import { passed } from "./passengers.js";
 
 /** From this share of the movement on, the attack can be cut. */
 export const READY = 0.12;
@@ -44,6 +45,7 @@ const WINDS = {
   moored: (f) => (f.t > 0.7 ? f.charge : 0),
   hand: (h) => (h.state === "slam" && h.step < 2 && h.clock < 0.56 ? (h.step + h.clock / 0.56) / 2 : 0),
   nova: (n) => (n.state === "drift" ? clamp((n.step - 6) / 3) : 0),
+  stayed: (f) => (f.t > 1.5 ? f.charge : 0),
   // A nerve only carries the crust that closes: see giant.js.
   nerve: () => 0,
   shade: (s) => (s.back > 0 ? 1 - s.back / 0.7 : s.count % 14 > 5 && s.count % 14 < 9 ? ((s.count % 14) - 5) / 3 : 0),
@@ -130,6 +132,7 @@ export function counter(w, f) {
   w.charge = Math.min(100, w.charge + 10);
   say(w, "counter", { x: f.x, y: f.y, id: f.id, boss: !!f.boss, leap: !!w.me.leap });
   cutting(w, f, counter);
+  passed(w, f);
   if (w.build.burst)
     for (const o of w.foes)
       if (o !== f && !o.dead && !o.away && Math.hypot(o.x - f.x, o.y - f.y) < 3.2)

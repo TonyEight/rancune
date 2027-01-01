@@ -349,4 +349,26 @@ export const CREW = {
     });
     say(w, "lock", { x: f.x, y: f.y });
   },
+
+  /**
+   * Somebody left on a quay another night. No blow brings them down: only a figure that leans on the ferry brings them
+   * back. They strike with the family of the power that they would have lent.
+   */
+  stayed(w, f, dt) {
+    f.x = chase(f.x, f.tx + Math.sin(f.t * 0.45) * 1.9, 1.5, dt);
+    f.y = chase(f.y, f.ty + Math.sin(f.t * 0.7) * 0.5, 1.5, dt);
+    f.life = f.full;
+    if (f.t < 1.5) return;
+    f.clock += dt;
+    f.charge = clamp((f.clock - 2.6) / 0.9);
+    if (f.clock < 3.5) return;
+    f.clock = f.charge = 0;
+    const a = toward(w, f.x, f.y);
+    if (f.family === "strike") for (let i = -3; i < 4; i++) orb(w, f.x, f.y, a + i * 0.17, 3.2, { from: "stayed" });
+    else if (f.family === "guard") {
+      for (const o of w.foes) if (o !== f && !o.dead && !o.boss) o.lit = Math.max(o.lit ?? 0, 2.2);
+      for (let i = 0; i < 10; i++) orb(w, f.x, f.y, a + (i / 10) * TAU + 0.3, 2.5, { from: "stayed" });
+    } else threat(w, { by: f.id, shape: "disc", x: w.me.x, y: w.me.y, r: 1.3, warn: 1, last: 0.25 });
+    say(w, "fire", { x: f.x, y: f.y });
+  },
 };

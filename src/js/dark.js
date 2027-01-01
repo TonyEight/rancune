@@ -11,6 +11,7 @@
 import { counter } from "./counter.js";
 import { between, mark, orbless, relive, say, wound } from "./world.js";
 import { vary } from "./interest.js";
+import { cheaper } from "./passengers.js";
 import { clamp, TAU } from "./math.js";
 import { breakSky } from "./skies.js";
 
@@ -276,7 +277,7 @@ export function callDark(w) {
   const law = DEGREES[degree - 1];
   // Frozen time breaks at once: the power is the answer.
   if (w.mode === "held") [w.mode, w.held] = ["fight", null];
-  w.grip = Math.max(w.build.gripStart, w.grip - law.cost);
+  w.grip = Math.max(w.build.gripStart, w.grip - law.cost * cheaper(w));
   w.tired = law.tired * w.build.darkWait + law.lasts;
   w.tally.dark++;
   vary(w, "dark");
@@ -295,6 +296,15 @@ export function callDark(w) {
     say(w, "realm", { who: pilot, degree, x: me.x, y: me.y, clash: under });
   }
   return degree;
+}
+
+/**
+ * The first degree, called by itself: it costs nothing and tires nobody.
+ * @param {object} w
+ */
+export function callFree(w) {
+  CALLS[w.pilot][0](w, forceOf(w));
+  say(w, "lent", { gift: "watch", x: w.me.x, y: w.me.y });
 }
 
 /**

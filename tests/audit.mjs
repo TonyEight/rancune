@@ -150,6 +150,32 @@ for (const [name, how] of Object.entries({
   await check(asks, `${name}, question`);
   await asks.close();
 
+  // The crossing: its door and its register, then a quay with the question.
+  const ferry = await open({
+    ...how,
+    save: saved((s) => {
+      Object.assign(s, { night: 4, best: { night: 4, hours: 8 }, step: "map" });
+      Object.assign(s.crossing, {
+        ...{ names: ["talia", "rene"], heard: ["talia"], nights: 1 },
+        run: {
+          ...{ seed: 21, pool: 30, pilot: "ilan", level: "fair", worn: [null, null], set: [], leg: 4, behind: [], spoke: 4 },
+          aboard: ["talia", "mireille", "solange", "firmin"].map((id, i) => ({ id, rode: 3 - i, told: false })),
+        },
+      });
+    }),
+  });
+  await ferry.getByRole("button", { name: /La traversée/ }).click();
+  await tabs(ferry, `${name}, crossing`);
+  await ferry.getByRole("button", { name: /Revenir au quai/ }).click();
+  await ferry.locator(".answer").first().waitFor();
+  await check(ferry, `${name}, crossing, the question`);
+  await ferry.locator(".answer").nth(1).click();
+  await ferry.getByRole("button", { name: "Continuer" }).click();
+  await screen(ferry, "wharf");
+  await ferry.locator(".soul.speaks").first().click();
+  await check(ferry, `${name}, crossing, quay`);
+  await ferry.close();
+
   // Survival: the choice after a wave, then the account of a lost attempt.
   const run = {
     ...{

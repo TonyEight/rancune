@@ -83,7 +83,8 @@ export async function open({
   page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("favicon.ico") && problems.push(`console: ${m.text()}`));
   page.on(
     "request",
-    (r) => /^(data|blob):/.test(r.url()) || r.url().startsWith(url) || friends(r.url()) || problems.push(`request: ${r.url()}`),
+    (r) =>
+      /^(data|blob):/.test(r.url()) || r.url().startsWith(url.split("#")[0]) || friends(r.url()) || problems.push(`request: ${r.url()}`),
   );
   if (!drawn && !process.env.PHOTOS)
     await page.addInitScript(() => {

@@ -15,7 +15,7 @@ from PIL import Image
 
 from shapes import pack
 
-FOES = ["mask", "horned", "pilgrim", "palm", "lantern", "bell", "weaver", "buoy", "wagon", "mistress", "quill", "sting", "bearer", "thief", "ferrier", "eel", "moored", "soul", "limbs"]
+FOES = ["mask", "horned", "pilgrim", "palm", "lantern", "bell", "weaver", "buoy", "wagon", "mistress", "quill", "sting", "bearer", "thief", "ferrier", "eel", "moored", "soul", "limbs", "barge"]
 #: These four share one picture.
 SMALL = ["phalanx", "claw", "vertebra", "fry"]
 SHIPS = ["ilan", "nova", "suri", "watcher"]

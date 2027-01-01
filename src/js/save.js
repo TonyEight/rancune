@@ -16,6 +16,7 @@ import { SPOILS } from "./spoils.js";
 import { GRAFTS, LIMBS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
 import { STYLES } from "./styles.js";
+import { mendCrossing, newLog } from "./crossing.js";
 import { mendLog, mendRun, noBest, open as openSurvival, pilotsOf } from "./survival.js";
 
 /** Place of the save in the browser. */
@@ -105,6 +106,10 @@ export const newSave = () => ({
     graze: 0,
     reins: 0,
     ways: 0,
+    /** Times the ferry has explained an attack, then somebody in the water, and whether its rules were opened. */
+    raid: 0,
+    swim: 0,
+    ferry: 0,
   },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
@@ -143,6 +148,8 @@ export const newSave = () => ({
   aside: null,
   /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
   again: null,
+  /** The crossings: names brought back, people who still wait, pairs, night in progress. See crossing.js. */
+  crossing: newLog(),
   /** The survival: records by level, attempt in progress, what the ship wears there, attempts finished, the last ones. */
   survival: { best: {}, run: null, kit: null, runs: 0, dawns: 0, level: null, log: [] },
   /** Best rank of each fight, whatever the story: { "1.quay": "B" }. */
@@ -356,6 +363,7 @@ export function repair(from) {
   s.feats = known(from.feats, FEATS);
   s.daily = mendDaily(from.daily);
   mendSurvival(s, from.survival);
+  s.crossing = mendCrossing(from.crossing, s);
   if (/^\d+\.\d+\.\d+$/.test(from.seen)) s.seen = from.seen;
   return s;
 }

@@ -7,7 +7,7 @@
  */
 import { armed, armOf, shoot } from "./arms.js";
 import { cool, gather, heat, scatter, TIERS } from "./boosts.js";
-import { BOAT, fetching, moored, sail } from "./boat.js";
+import { fence, fetching, lean, moored, sail } from "./boat.js";
 import { buildOf } from "./build.js";
 import { actorOf } from "./causes.js";
 import { counter, pry, RAGE, ready, strikes } from "./counter.js";
@@ -21,6 +21,7 @@ import { ALLIES, escort, fallen, lend, sever, wield } from "./limbs.js";
 import { reap } from "./horde.js";
 import { felled, forgive, lapse, vary } from "./interest.js";
 import { chance, clamp, mix, newChance, TAU } from "./math.js";
+import { counted, doubleOf, duo, gift, pierced, rung, slower, wider } from "./passengers.js";
 import { newVisit, visit } from "./echoes.js";
 import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
@@ -348,6 +349,9 @@ export function orb(w, x, y, angle, speed, more = {}) {
   w.orbs.push({ x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s, r: 0.17, t: 0, grazed: false, shape: 0, from, ...more });
 }
 
+/** Whether a fight has nothing to do with the story: survival, challenge of the day, crossing. @param {object} w */
+export const outside = (w) => !!(w.survival || w.crossing);
+
 /**
  * Direction from a point to the ship, or to the skin or the face it left behind.
  * @param {object} w
@@ -470,6 +474,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   if (f.kind !== "husk") w.charge = Math.min(100, w.charge + REGEN.kill);
   if (f.chief) w.tally.chiefs++;
   felled(w, f);
+  counted(w);
   // What was brought down in the former waves counts too.
   if (w.build.leech && (w.before + w.tally.kills) % (100 - 18 * w.build.leech) === 0) relive(w);
   w.tally.longest = Math.max(w.tally.longest, w.combo);
@@ -597,7 +602,7 @@ export function rally(w, loan) {
 export function addGrip(w, amount) {
   if (w.seized > 0 || w.drill) return;
   // A calm hunger stays at the door: the hold is kept for the dark powers.
-  w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, w.build.has("hunger") ? 99 : 100);
+  w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, w.build.has("hunger") || gift(w, "watch") ? 99 : 100);
   if (w.grip >= 100) {
     w.seized = SEIZED * (w.build.surge.has("leash") ? 1.7 : 1);
     w.reins = w.reined ? null : { x: clamp(w.me.x, -2.6, 2.6), y: clamp(w.me.y, EDGE.low + REINS.r, 0), t: 0 };
@@ -677,6 +682,9 @@ export function figure(w) {
   return { links, points, inside, blow: links.length < BLADE ? null : blowOf(points.length + inside.length) };
 }
 
+/** Corners of a figure that are not enemies: who flies beside the ship, the ferry, the double. @param {object} w @param {boolean} boat */
+const others = (w, boat) => (w.ally ? 1 : 0) + (boat ? 1 : 0) + (doubleOf(w) ? 1 : 0);
+
 /**
  * Starts the blow that links the marks.
  * @param {object} w
@@ -686,7 +694,7 @@ export function figure(w) {
 function release(w, perfect, forced = false) {
   const links = w.held.links.filter((f) => !f.dead);
   const boat = moored(w);
-  const count = links.length + (w.ally ? 1 : 0) + (boat ? 1 : 0);
+  const count = links.length + others(w, boat);
   const inside = enclosed(w, pointsOf(w, { links, boat }), links);
   const { me } = w;
   const rite = w.rites[w.held.rite] ?? null;
@@ -736,7 +744,7 @@ export const KEEN = { share: 0.1, most: 4, last: 4 };
  * Half of the right moment of the next strike, in seconds.
  * @param {object} w
  */
-export const windowOf = (w) => w.build.window * (1 + KEEN.share * w.keen.n);
+export const windowOf = (w) => w.build.window * (1 + KEEN.share * w.keen.n) * wider(w);
 
 /** Seconds the last picture of each blow is held. */
 export const LANDING = { blade: 0.42, medusa: 1.55, eclipse: 1.5 };
@@ -778,7 +786,7 @@ function strike(w, dt) {
     say(w, "blow", { blow: s.blow, perfect: s.perfect, points: pointsOf(w, s), chain: w.chain });
     land(w, s, force);
     landed(w, pointsOf(w, s), s.links.length + (w.ally ? 1 : 0));
-    if (w.build.echo) s.echo = w.build.echo;
+    if (w.build.echo) s.echo = Math.max(s.echo ?? 0, w.build.echo);
     if (s.rite) {
       const n = s.links.length;
       unleash(
@@ -820,10 +828,9 @@ function strike(w, dt) {
 function land(w, s, force) {
   const alive = w.foes.filter((f) => !f.dead && !f.away);
   const points = pointsOf(w, s);
-  if (s.boat) {
-    w.boat.fence = { points, t: BOAT.fence };
-    if (w.boat.raid) w.boat.raid.cut = true;
-  }
+  if (w.boat && (s.boat || gift(w, "seam"))) fence(w, points);
+  if (s.boat) lean(w, points);
+  rung(w, s);
   if (s.blow === "blade") {
     for (const f of alive) {
       if (reach(points, f.x, f.y) >= 0.8) continue;
@@ -858,6 +865,7 @@ export const pointsOf = (w, s) => [
   ...s.links.map((f) => [f.x, f.y]),
   ...(w.ally ? [[w.ally.x, w.ally.y]] : []),
   ...(s.boat ? [[w.boat.x, w.boat.y]] : []),
+  ...(s.links.length && doubleOf(w) ? [[doubleOf(w).x, doubleOf(w).y]] : []),
 ];
 
 /**
@@ -1083,6 +1091,7 @@ function leap(w, dx, dy, dt) {
   if (w.boons.ink > 0) orbless(w, (o) => away(...l.from, ...at, o.x, o.y) < 0.9);
   if (back < 1) return;
   trailed(w, l.from, l.to);
+  pierced(w, l.from, l.to);
   me.leap = null;
   me.vx = me.vy = 0;
   me.safe = Math.max(me.safe, PIERCE.grace);
@@ -1252,7 +1261,7 @@ function live(w, input, dt) {
     const h = w.held;
     h.t += dt;
     w.flow = 0;
-    if (w.boons.breath <= 0) w.charge -= w.build.drain * dt;
+    if (w.boons.breath <= 0) w.charge -= w.build.drain * slower(w) * dt;
     // The circle closes, waits a little, then starts again.
     const turn = (h.t - 0.12) % (RING + 0.28);
     h.ring = turn / RING;
@@ -1271,7 +1280,7 @@ function live(w, input, dt) {
     w.mode = "held";
     Object.assign(w.me, { leap: null, dash: 0 });
     w.held = { t: 0, ring: 0, links: links.slice(0, w.build.links), rite: null };
-    const n = w.held.links.length + (w.ally ? 1 : 0) + (moored(w) ? 1 : 0);
+    const n = w.held.links.length + others(w, moored(w));
     say(w, "hold", { n, blow: blowOf(n) });
     return;
   }
@@ -1281,7 +1290,7 @@ function live(w, input, dt) {
   if (input.hold || w.seized > 0) w.spent = false;
   if (!input.hold && w.seized <= 0 && !w.spent) {
     wanted = 0.22;
-    if (w.boons.breath <= 0) w.charge = Math.max(0, w.charge - w.build.drain * 0.55 * dt);
+    if (w.boons.breath <= 0) w.charge = Math.max(0, w.charge - w.build.drain * slower(w) * 0.55 * dt);
     w.spent = w.charge === 0;
   } else w.charge = Math.min(100, w.charge + REGEN.flow * w.build.regen * dt);
   if (w.slow > 0) wanted = Math.min(wanted, 0.25);
@@ -1327,7 +1336,7 @@ function live(w, input, dt) {
   for (const f of w.foes) {
     if (f.dead) continue;
     f.hit = Math.max(0, f.hit - dt * 7);
-    if (f.mark > 0 && (f.mark -= flow) <= 0) say(w, "fade", { id: f.id });
+    if (f.mark > 0 && !duo(w, "open") && (f.mark -= flow) <= 0) say(w, "fade", { id: f.id });
     // A body as wide as the sky does not turn to stone, and its nerves follow it.
     if (f.giant || f.kind === "nerve") f.stone = 0;
     if (f.stone > 0) {

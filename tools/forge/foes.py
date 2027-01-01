@@ -831,11 +831,91 @@ def soul():
     return [man, wrap, mane]
 
 
+def barge():
+    """The ferry of the crossing: a flat working boat, its deck open to the rain, a wheelhouse with its lamp on, tyres along the hull."""
+    half = lambda x: 0.36 * np.clip(1 - np.clip((np.abs(x) - 0.72) / 0.62, 0, 1) ** 2.2, 0.02, 1)
+    sheer = lambda x: -0.10 + 0.13 * np.clip((np.abs(x) - 0.45) / 0.8, 0, 1) ** 1.6
+
+    def hull(p):
+        x, y, z = p[..., 0], p[..., 1], np.abs(p[..., 2])
+        keel = -0.52 + 0.30 * np.clip((np.abs(x) - 0.62) / 0.66, 0, 1) ** 1.5
+        wide = half(x) * (0.72 + 0.28 * np.clip((y + 0.52) / 0.30, 0, 1))
+        f = np.maximum(np.maximum(z - wide, keel - y) * 0.8, y - sheer(x))
+        f = np.maximum(f, np.abs(x) - 1.24)
+        # A deck sunk behind the bulwark, where people sit.
+        f = smax(f, -np.maximum(np.maximum(z - wide + 0.035, sheer(x) - 0.13 - y), np.abs(x) - 1.10), 0.01)
+        # The rubbing strake: a thick band of wood all around.
+        return np.minimum(f, np.maximum(np.hypot((y - sheer(x) + 0.05) * 1.1, z - wide - 0.004) - 0.026, np.abs(x) - 1.22))
+
+    def house(p):
+        x, y, z = p[..., 0] + 0.66, p[..., 1], np.abs(p[..., 2])
+        q = np.stack([np.abs(x), y, z], -1)
+        f = brick(q, (0, 0.10, 0), (0.25, 0.28, 0.215), 0.02)
+        for j in (0.0, 0.16):
+            f = smax(f, -brick(q, (j, 0.19, 0.2), (0.062, 0.10, 0.06), 0.01), 0.004)
+        f = np.minimum(f, brick(q, (0, 0.395, 0), (0.33, 0.022, 0.275), 0.012))
+        f = np.minimum(f, brick(q, (0, 0.425, 0), (0.20, 0.022, 0.16), 0.012))
+        # A funnel, a mast and its stay, a rail of pipes around the deck.
+        f = np.minimum(f, np.maximum(np.hypot(x + 0.02, p[..., 2] + 0.06) - 0.062, np.abs(y - 0.58) - 0.16))
+        f = np.minimum(f, np.maximum(np.hypot(x + 0.02, p[..., 2] + 0.06) - 0.078, np.abs(y - 0.70) - 0.02))
+        mast = blade(p, bezier((0.40, -0.2, 0), (0.41, 0.4, 0), (0.42, 0.86, 0)), 0.018, 1)
+        mast = np.minimum(mast, blade(p, bezier((0.42, 0.82, 0), (0.1, 0.52, 0), (-0.50, 0.44, 0)), 0.006, 1))
+        return np.minimum(f, mast)
+
+    def rail(p):
+        x, y, z = p[..., 0], p[..., 1], np.abs(p[..., 2])
+        edge = half(x) - 0.02
+        bars = np.minimum(np.hypot(y - sheer(x) - 0.13, z - edge), np.hypot(y - sheer(x) - 0.065, z - edge)) - 0.0095
+        cell = np.abs(((x / 0.19 + 0.5) % 1) - 0.5) * 0.19
+        posts = np.maximum(np.hypot(cell, z - edge) - 0.0105, np.abs(y - sheer(x) - 0.06) - 0.075)
+        return np.maximum(np.minimum(bars, posts), np.maximum(-0.36 - x, x - 1.08))
+
+    def tyres(p):
+        f = np.full(p.shape[:-1], 9.0)
+        for j in (-0.78, -0.26, 0.26, 0.78):
+            x, y, z = p[..., 0] - j, p[..., 1] + 0.27, np.abs(p[..., 2]) - half(np.array(j)) - 0.015
+            f = np.minimum(f, np.hypot(np.hypot(x, y) - 0.092, z * 1.2) - 0.036)
+            f = np.minimum(f, np.maximum(np.hypot(x, z) - 0.006, np.abs(y - 0.15) - 0.07))
+        return f
+
+    def benches(p):
+        x, y, z = p[..., 0], p[..., 1], np.abs(p[..., 2])
+        q = np.stack([x, y, z], -1)
+        f = brick(q, (0.36, -0.135, 0.20), (0.62, 0.014, 0.062), 0.006)
+        cell = np.abs(((x / 0.30 + 0.5) % 1) - 0.5) * 0.30
+        f = np.minimum(f, np.maximum(brick(np.stack([cell, y, z], -1), (0, -0.19, 0.20), (0.012, 0.05, 0.05), 0.004), np.abs(x - 0.36) - 0.6))
+        # A bollard at each end, a coil of rope.
+        f = np.minimum(f, np.maximum(np.hypot(np.abs(x) - 1.13, z) - 0.030, np.abs(y - 0.08) - 0.07))
+        return np.minimum(f, np.hypot(np.hypot(x - 1.0, p[..., 2]) - 0.075, (np.abs(y + 0.10) % 0.045) - 0.022 + 9 * (np.abs(y + 0.12) > 0.06)) - 0.020)
+
+    body = solid(hull, (-1.34, -0.60, -0.48), (1.34, 0.14, 0.48), 0.0115, 0.3, shine=0.6, keep=1500, detail=1.2)
+    x, y, z = body.v.T
+    enamel(body, (0.07, 0.20, 0.24), 7, 0.55)
+    low = step(-0.30, -0.36, y + 0.03 * fbm(body.v, 6, 3, 2))
+    body.paint((0.36, 0.075, 0.05), 0.85 * low).paint((0.60, 0.58, 0.46), 0.8 * step(0.018, 0.010, np.abs(y + 0.315)))
+    wood = (np.hypot((y - sheer(x) + 0.05) * 1.1, np.abs(z) - half(x)) < 0.05) | (y > sheer(x) - 0.14) & (np.abs(z) < half(x) - 0.05)
+    body.paint(mix(vec(0.20, 0.13, 0.09), vec(0.50, 0.38, 0.26), fbm(body.v * (1, 5, 5), 5, 4, 3)), 0.9 * wood)
+    body.carve(-0.006 * step(0.05, 0.01, np.abs((z * 14) % 1 - 0.5)) * wood)
+    top = solid(house, (-1.10, -0.24, -0.34), (1.10, 0.92, 0.34), 0.0110, 0.3, shine=0.55, keep=1400, detail=1.0)
+    enamel(top, (0.72, 0.69, 0.58), 9, 0.45)
+    top.paint((0.62, 0.10, 0.07), 0.9 * step(0.53, 0.55, top.v[:, 1]) * step(0.66, 0.64, top.v[:, 1]) * (top.v[:, 0] < -0.5))
+    pipes = steel(solid(rail, (-0.42, -0.14, -0.42), (1.14, 0.26, 0.42), 0.0095, 0.25, shine=0.7, keep=800, detail=0.5), (0.62, 0.60, 0.52), 0.45, 5)
+    rubber = solid(tyres, (-0.95, -0.44, -0.46), (0.95, 0.02, 0.46), 0.0105, 0.3, shine=0.35, keep=500, detail=0.6)
+    rubber.colour[:] = mix(vec(0.030, 0.028, 0.030), vec(0.12, 0.11, 0.11), fbm(rubber.v, 9, 3, 4))
+    seats = solid(benches, (-1.20, -0.26, -0.30), (1.20, 0.17, 0.30), 0.0105, 0.3, shine=0.3, keep=420, detail=0.7)
+    seats.colour[:] = mix(vec(0.24, 0.16, 0.10), vec(0.56, 0.43, 0.28), fbm(seats.v * (1, 4, 4), 7, 4, 6))
+    glow = solid(lambda p: brick(p, (-0.66, 0.16, 0), (0.215, 0.17, 0.19), 0.03), (-0.92, -0.04, -0.22), (-0.42, 0.36, 0.22), 0.020, shine=0, glow=1.0, keep=70, detail=0.7)
+    glow.colour[:] = vec(1, 0.80, 0.42)
+    lamp = solid(lambda p: ball(p, (0.42, 0.90, 0), (0.05, 0.06, 0.05)), (0.32, 0.80, -0.1), (0.52, 1.0, 0.1), 0.014, shine=0, glow=1.0, keep=50, detail=0.5)
+    lamp.colour[:] = vec(1, 0.72, 0.34)
+    return [body, top, pipes, rubber, seats, glow, lamp]
+
+
 # ------------------------------------------------------------------ all of them
 
 #: These bodies are small on the screen: a quarter of a picture is enough.
 SMALL = {"phalanx", "claw", "vertebra", "fry"}
-FOES = [mask, horned, palm, phalanx, claw, pilgrim, lantern, bell, weaver, buoy, wagon, mistress, quill, soul, sting, vertebra, bearer, thief, ferrier, fry, eel, moored]
+FOES = [mask, horned, palm, phalanx, claw, pilgrim, lantern, bell, weaver, buoy, wagon, mistress, quill, soul, sting, vertebra, bearer, thief, ferrier, fry, eel, moored, barge]
 
 
 def main(maker, out):

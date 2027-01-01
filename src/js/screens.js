@@ -1,6 +1,9 @@
 /** Menus of the whole game. Each screen is a promise kept by the player. */
 import { buildOf, SHARDS } from "./build.js";
 import { createArena } from "./arena.js";
+import { LEGS, sails } from "./crossing.js";
+import { createQuay } from "./quay.js";
+import { NAMES } from "./passengers.js";
 import { createBooks } from "./books.js";
 import { h } from "./dom.js";
 import { easier, LEVELS } from "./levels.js";
@@ -122,12 +125,14 @@ export function createScreens(game) {
       );
     });
 
+  const arena = createArena(game, panels);
   const screens = {
     ...panels,
     ...books,
     ...createMap(game, panels, books),
     ...createTalk(game, panels),
-    ...createArena(game, panels),
+    ...arena,
+    ...createQuay(game, panels, arena),
     whisper: keeper.whisper,
     sync: keeper.sync,
 
@@ -269,6 +274,19 @@ export function createScreens(game) {
                       : "Des vagues, tes pouvoirs, un défi par jour. Aucun récit.",
                 { disabled: !free },
               ),
+              // Nothing says that it exists before the third star: the player finds it.
+              sails(save) &&
+                way(
+                  "crossing",
+                  "La traversée",
+                  save.crossing.run
+                    ? `${save.crossing.run.sailing ? "Rade" : "Quai"} ${save.crossing.run.leg} sur ${LEGS}. Noms : ${save.crossing.names.length} sur ${NAMES.length}.`
+                    : save.crossing.invite
+                      ? "On t'envoie une nuit."
+                      : save.crossing.nights
+                        ? `Noms : ${save.crossing.names.length} sur ${NAMES.length}.`
+                        : "Un bac, et toujours plus de monde que de places.",
+                ),
             ),
             !save.started && button("J'ai déjà une partie", keeper.resume),
             linked() && button("Synchroniser avec Drive", () => keeper.sync()),
@@ -546,11 +564,18 @@ export function createScreens(game) {
             button("Carnet", books.notebook),
             button("Réglages", books.settings),
             button(
-              { drill: "Passer", fight: "Quitter le combat", survival: "Garder pour plus tard", replay: "Revenir au carnet" }[kind],
+              {
+                drill: "Passer",
+                fight: "Quitter le combat",
+                survival: "Garder pour plus tard",
+                crossing: "Garder pour plus tard",
+                replay: "Revenir au carnet",
+              }[kind],
               go("leave"),
             ),
           ),
           kind === "fight" && h("p.note", { text: "Quitter le combat ramène à la carte, sans rien gagner ni perdre." }),
+          kind === "crossing" && h("p.note", { text: "La nuit t'attend au début de cette rade, avec les vies qu'il te reste." }),
           kind === "survival" && h("p.note", { text: "La tentative t'attend au début de cette vague, avec les vies qu'il te reste." }),
         );
       }),

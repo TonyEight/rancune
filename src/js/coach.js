@@ -36,6 +36,8 @@ export const HINTS = {
   clad: "Des plaques tournent autour de lui. Riposte pour les briser.",
   breath: "Un souffle. Va chercher la lumière avant la suite.",
   accord: "Lance deux rites de même couleur à la suite : ils se répondent, et le second frappe plus fort.",
+  raid: "Trait rouge : on vise le bac. Riposte, ou frappe à côté de lui : tes traits arrêtent les tirs.",
+  swim: "À l'eau ! Va sur sa lumière et restes-y un instant.",
   rite: "Un rite t'attend en bas de l'écran. Touché pendant le temps figé, il frappe deux fois plus fort.",
 };
 

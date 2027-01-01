@@ -109,8 +109,11 @@ export function createArena({ save, audio, director, stage }, panels) {
   };
 
   return {
-    /** What the ship wears. Resolves with "new", "resume", "daily" or "home". */
-    arena: () =>
+    /**
+     * What the ship wears, for the survival or for the crossing. Resolves with "new", "resume", "home", or what the page adds.
+     * @param {object | null} [page] what the crossing says instead of the survival, see quay.js
+     */
+    arena: (page = null) =>
       new Promise((done) => {
         const { hero, survival } = save;
         const kit = kitOf(save);
@@ -129,8 +132,9 @@ export function createArena({ save, audio, director, stage }, panels) {
         const body = h("div.deck");
         let tab = "pilot";
         // The rules open by themselves the first time only.
-        let rules = !save.learned.arena;
-        save.learned.arena = 1;
+        const first = page ? "ferry" : "arena";
+        let rules = !save.learned[first];
+        save.learned[first] = 1;
         /** Last rite and last shard touched: the one whose words are shown. */
         const read = { rites: kit.worn[0], shards: kit.set[0] };
         const toggle = (list, k, most) => {
@@ -238,6 +242,7 @@ export function createArena({ save, audio, director, stage }, panels) {
             ],
           ],
         };
+        if (page) (delete TABS.paint, (TABS.names = page.register(kit, pick, read)));
         const names = Object.keys(TABS);
         const open = (k) => (audio.cue("touch"), (tab = k), draw(`tab-${k}`));
         /** Left and right go from one tab to the next, as everywhere else. */
@@ -248,7 +253,7 @@ export function createArena({ save, audio, director, stage }, panels) {
 
         const draw = (focus) => {
           const best = survival.best[survival.level] ?? noBest();
-          const { run } = survival;
+          const { run } = page ? save.crossing : survival;
           const coat = kit.coat ? COATS[kit.coat].name : "D'origine";
           wear(kit);
           showcase.setAttribute("aria-label", `Ton vaisseau : ${PILOTS[kit.pilot].name}, peinture ${coat}`);
@@ -271,7 +276,7 @@ export function createArena({ save, audio, director, stage }, panels) {
                 },
                 icon(ICONS.back),
               ),
-              h("h1", { text: "Survie" }),
+              h("h1", { text: page ? "La traversée" : "Survie" }),
               h(
                 "button.ask",
                 {
@@ -284,23 +289,24 @@ export function createArena({ save, audio, director, stage }, panels) {
                 "?",
               ),
             ),
-            challenge(go),
+            page ? page.line(go) : challenge(go),
             showcase,
             rules &&
-              h(
-                "div.brief",
-                {},
-                h("p", {
-                  text: `Des vagues de plus en plus dures. Une étoile déjà vaincue revient toutes les ${EVERY} vagues. Après la vague ${LATE}, plus rien ne te soigne.`,
-                }),
-                h("p", {
-                  text: `Riposte, percée, frappe juste, rite, pouvoir obscur : chacun ajoute 1 au multiplicateur de points pendant ${LASTS} secondes.`,
-                }),
-                best.wave > 0 &&
+              (page?.brief() ??
+                h(
+                  "div.brief",
+                  {},
                   h("p", {
-                    text: `Record : ${best.points ? `${spaced(best.points)} points, ` : ""}${best.kills} abattus, ${best.longest} à la suite.`,
+                    text: `Des vagues de plus en plus dures. Une étoile déjà vaincue revient toutes les ${EVERY} vagues. Après la vague ${LATE}, plus rien ne te soigne.`,
                   }),
-              ),
+                  h("p", {
+                    text: `Riposte, percée, frappe juste, rite, pouvoir obscur : chacun ajoute 1 au multiplicateur de points pendant ${LASTS} secondes.`,
+                  }),
+                  best.wave > 0 &&
+                    h("p", {
+                      text: `Record : ${best.points ? `${spaced(best.points)} points, ` : ""}${best.kills} abattus, ${best.longest} à la suite.`,
+                    }),
+                )),
             h(
               "div.tabs",
               { role: "tablist", "aria-label": "Préparer le vaisseau", onkeydown: slide },
@@ -342,18 +348,23 @@ export function createArena({ save, audio, director, stage }, panels) {
               run &&
                 main("", go("resume"), {
                   cue: "launch",
-                  inside: [`Continuer à la vague ${run.wave}`, h("small", { text: `Niveau ${LEVELS[run.level].name}` })],
+                  inside: [
+                    page ? page.resume(run) : `Continuer à la vague ${run.wave}`,
+                    h("small", { text: `Niveau ${LEVELS[run.level].name}` }),
+                  ],
                 }),
               (run ? button : main)("", go("new"), {
                 cue: "launch",
                 inside: [
-                  run ? "Nouvelle tentative" : "Se lancer",
+                  page ? "Nouvelle nuit" : run ? "Nouvelle tentative" : "Se lancer",
                   h("small.record", {
                     text: run
                       ? "Elle efface celle-ci"
-                      : best.wave
-                        ? `Record : vague ${best.wave}${flowed(best.flow)}`
-                        : "Aucun record à ce niveau",
+                      : page
+                        ? "Cinq rades, douze minutes"
+                        : best.wave
+                          ? `Record : vague ${best.wave}${flowed(best.flow)}`
+                          : "Aucun record à ce niveau",
                   }),
                 ],
               }),

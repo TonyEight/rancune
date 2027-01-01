@@ -2405,6 +2405,17 @@ output {
 .way.survival:focus-visible {
   outline-color: #f4ecdd;
 }
+.way.crossing {
+  background: #12303a;
+  color: #f4ecdd;
+  box-shadow: inset 5px 0 #eda82e;
+}
+.way.crossing:hover {
+  background: #0b222a;
+}
+.way.crossing:focus-visible {
+  outline-color: #f4ecdd;
+}
 .way:disabled,
 .way:disabled:hover {
   background: rgb(var(--night) / 82%);
@@ -2669,6 +2680,118 @@ dialog .parts button {
   }
 }
 
+q {
+  quotes: '"' '"';
+}
+/* A quay of the crossing: the ferry above, those who wait and those who are on board under it. */
+#screen.wharf {
+  padding: 0;
+  background: linear-gradient(transparent 14%, rgb(var(--night) / 90%) 32%);
+}
+.pier {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: max(27vh, 170px) 14px 0;
+  display: grid;
+  gap: 8px;
+}
+.pier header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pier header .ask {
+  font-size: 1.5rem;
+}
+.pier h2 {
+  margin-top: 4px;
+  font-size: 1rem;
+}
+.pier .told {
+  min-height: 2.7em;
+}
+.pier .told.full {
+  color: var(--pale);
+  font-weight: 600;
+}
+.souls {
+  display: grid;
+  gap: 6px;
+}
+.souls.crew {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.soul {
+  min-height: 48px;
+  padding: 6px 12px;
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  line-height: 1.25;
+  background: rgb(var(--night) / 86%);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--hue);
+}
+.soul b {
+  font-weight: 600;
+}
+.soul i,
+.soul em {
+  font-style: normal;
+}
+.soul i {
+  font-weight: 400;
+  color: var(--ash);
+}
+.soul small {
+  font-size: 0.9375rem;
+  color: var(--ash);
+}
+.soul em {
+  color: var(--hue);
+  font-weight: 600;
+}
+.soul[aria-pressed="true"] {
+  background: var(--bone);
+  color: var(--ink);
+}
+.soul[aria-pressed="true"] :is(i, small, em) {
+  color: inherit;
+}
+.soul:not(.speaks)[aria-pressed="false"] b {
+  text-decoration: line-through;
+}
+.pairs {
+  padding: 8px 12px;
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  border-left: 5px solid var(--gold, #eda82e);
+  background: rgb(var(--night) / 86%);
+  font-size: 0.9375rem;
+}
+.pier > button {
+  min-height: 48px;
+  margin-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.pier footer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 4px;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(var(--night)) 12px);
+}
+.pier footer button {
+  min-height: 48px;
+}
+.quay .said {
+  display: grid;
+  gap: 10px;
+  max-width: 34ch;
+}
+
 .over {
   background: linear-gradient(rgb(var(--night) / 60%), rgb(var(--night) / 90%) 45%);
 }
@@ -2893,6 +3016,13 @@ dialog .parts button {
   text-shadow:
     0 0 6px var(--ink),
     0 0 2px var(--ink);
+}
+#wave.crew {
+  top: calc(env(safe-area-inset-top) + 48px);
+}
+#wave.urgent {
+  color: var(--pale);
+  font-size: 1.25rem;
 }
 /* What the attempt is worth, and what multiplies it: the word of each gesture, lit while it counts. */
 #due {

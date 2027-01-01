@@ -126,6 +126,8 @@ export const STARS = {
   /** What holds the sky of a star together: see skies.js. */
   knot: { life: 1150, r: 0.6, size: 0.8, xp: 30, embers: 6, touch: false },
   /** What shows between two plates of crust when a star fills the sky: see giant.js. It is linked, never killed. */
+  /** Somebody left on a quay of the crossing: see crew.js. */
+  stayed: { life: 1e9, r: 0.8, size: 1.2, xp: 0, embers: 0 },
   nerve: { life: 1e9, r: 0.5, size: 0.7, share: 0.9, xp: 0, embers: 0, limb: true, touch: false },
   /** A body bound to a star: mask, vertebra, sting, sun or echo. */
   moon: { life: 125, r: 0.57, xp: 6, size: 0.7, share: 0.24, limb: true, embers: 2 },

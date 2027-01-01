@@ -3,6 +3,7 @@
  *
  * Nothing here is drawn for the book alone: every body, face, sky and letter comes from the files of the game.
  */
+import { seaOf } from "../src/js/crossing.js";
 import { AIRS, airCopy, swatch } from "../src/js/airs.js";
 import { cuts } from "../src/js/cuts.js";
 import { GLYPHS } from "../src/js/glyphs.js";
@@ -133,7 +134,10 @@ window.studio = {
     const night = nightOf(fight);
     d.open(NIGHTS[night - 1].star, fight);
     const hero = { ...heroOf(night, true), ...more.hero };
-    const world = newWorld({ seed, fight, night, ...(dark && { depth: dark }), ...more, hero });
+    const world = more.run
+      ? seaOf(more.run, { settings: { fine: {} } })
+      : newWorld({ seed, fight, night, ...(dark && { depth: dark }), ...more, hero });
+    if (more.run) d.open(NIGHTS[Number(world.crossing.place[0]) - 1].star, world.fight);
     const play = brain(world, seed, "usual");
     const draw = stage.draw;
     let quiet = true;

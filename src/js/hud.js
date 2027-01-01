@@ -2,6 +2,9 @@
 import { $, h, replay } from "./dom.js";
 import { TIER_NAMES, TIERS } from "./boosts.js";
 import { BRIEF, drawing } from "./cards.js";
+import { SWIM } from "./boat.js";
+import { LEGS } from "./crossing.js";
+import { afloat } from "./passengers.js";
 import { ADVICE, createCoach, HINTS, MISSED } from "./coach.js";
 import { DEGREES, degreeOf, POWERS } from "./dark.js";
 import { GESTURES, LASTS, spaced, times } from "./interest.js";
@@ -13,7 +16,7 @@ import { SKIES } from "./skies.js";
 import { SPOILS } from "./spoils.js";
 import { WHISPERS } from "./story.js";
 import { DAYLIGHT } from "./survival.js";
-import { blowOf } from "./world.js";
+import { blowOf, outside } from "./world.js";
 
 /** Names shouted by the staging. */
 const CRIES = {
@@ -138,10 +141,11 @@ export function createHud(controls, save, lens) {
       el.grip.replaceChildren(h("b"), ...DEGREES.slice(0, w.drill ? 0 : w.depth).map(({ need }) => h("i", { "--at": need / 100 })));
       el.boss.hidden = true;
       // The survival has no words, Algol's included.
-      wordless = !!w.survival;
-      const acts = w.survival || w.drill ? 0 : w.script.acts;
+      wordless = outside(w);
+      const acts = outside(w) || w.drill ? 0 : w.script.acts;
       el.acts.replaceChildren(...Array.from({ length: acts }, (_, i) => h(i <= w.act ? "i.on" : "i")));
       el.wave.textContent = w.survival ? `Vague ${w.survival.wave}` : "";
+      el.wave.classList.toggle("crew", !!w.crossing);
       el.due.hidden = !w.due;
       ticks = Object.fromEntries(Object.entries(GESTURES).map(([k, { name, hue }]) => [k, h("i", { "data-hue": hue, text: name })]));
       el.due.children[2].replaceChildren(...Object.values(ticks));
@@ -288,6 +292,13 @@ export function createHud(controls, save, lens) {
         if (e.type === "graze" && e.n === 1 && save.learned.graze < 2 && now > adviceEnd)
           (save.learned.graze++, ([advice, adviceEnd] = ["graze", now + 4500]));
         if (e.type === "ways" && save.learned.ways < 2) (save.learned.ways++, ([advice, adviceEnd] = ["ways", now + 5000]));
+        // The ferry explains itself the first times: what it risks, how to save it, who is in the water.
+        for (const [type, name] of [
+          ["raid", "raid"],
+          ["boatHit", "swim"],
+        ])
+          if (e.type === type && save.learned[name] < 3 && now > adviceEnd)
+            (save.learned[name]++, ([advice, adviceEnd] = [name, now + 5000]));
         if (e.type === "freed") ((quiet = 0), hud.whisper("freed"));
         if (e.type === "release" && e.perfect) hud.whisper("syzygy", 0.35);
         if (e.type === "blow" && e.blow !== "blade") hud.whisper(e.blow, 0.45);
@@ -309,12 +320,12 @@ export function createHud(controls, save, lens) {
         if (e.type === "first") [advice, adviceEnd] = ["counter", performance.now() + 4500];
         if (e.type === "spoil") {
           save.learned.spoil++;
-          if (!w.survival && !w.replay && !save.found.includes(e.kind)) save.found.push(e.kind);
+          if (!outside(w) && !w.replay && !save.found.includes(e.kind)) save.found.push(e.kind);
         }
         if (e.type === "sever" && !save.learned.graft) [advice, adviceEnd] = ["graft", performance.now() + 6000];
         if (e.type === "graft") {
           save.learned.graft++;
-          if (!w.survival && !save.grafts.includes(e.star)) save.grafts.push(e.star);
+          if (!outside(w) && !save.grafts.includes(e.star)) save.grafts.push(e.star);
         }
         if (e.type === "rite") {
           save.learned[e.set ? "set" : "rite"]++;
@@ -392,6 +403,15 @@ export function createHud(controls, save, lens) {
       const { me } = w;
       const now = performance.now();
       if (w.drill) coach.draw(w);
+      if (w.boat) {
+        // Who is there, or how long whoever is in the water still has.
+        const { aboard, swimmers, seats } = w.boat;
+        const left = swimmers.length && Math.ceil(Math.min(...swimmers.map((s) => s.left ?? 1)) * afloat(w, SWIM.life).life);
+        put("crew", left ? `À l'eau : ${left} s` : `Rade ${w.crossing.leg} sur ${LEGS}, ${aboard.length} à bord`, (v) => {
+          el.wave.textContent = v;
+          el.wave.classList.toggle("urgent", !!left);
+        });
+      }
       put("lives", `${me.lives}/${me.max}${me.veil ? "v" : ""}`, () => {
         el.lives.replaceChildren(...Array.from({ length: me.max }, (_, i) => h(i < me.lives ? "i" : "i.gone")), me.veil ? h("i.veil") : "");
         el.lives.setAttribute("aria-label", `${me.lives} vies sur ${me.max}`);

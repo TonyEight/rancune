@@ -68,7 +68,8 @@ import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { lasting, reflection } from "./vault.js";
 import { AIRS, airOfHour, airOfPlace, TOUR } from "./airs.js";
 import { bytesOf, inflate, rows } from "./squeeze.js";
-import { rally, newWorld, step, STEP } from "./world.js";
+import { outside, rally, newWorld, step, STEP } from "./world.js";
+import { berth, endNight, LEGS, newNight, nightOf, readLink, sails, seaOf, wait } from "./crossing.js";
 
 /** Longest slice of time handled at once: after a slow picture, the fight slows down instead of jumping. */
 const LONGEST = 0.05;
@@ -191,7 +192,7 @@ async function start() {
       take();
     }
     const w = world;
-    if (!w || !running || w.drill || w.survival || w.replay) return;
+    if (!w || !running || w.drill || outside(w) || w.replay) return;
     const s = w.mode === "strike" && w.strike;
     if (s && s !== taken && s.links.length > 2 && s.i >= s.links.length - 1) {
       taken = s;
@@ -218,7 +219,7 @@ async function start() {
     const dt = Math.min(LONGEST, Math.max(0.001, real));
     if (real < 0.2) adapt(real, now);
     if (save.started && real < 1 && now - touched < IDLE)
-      for (const k of world?.survival ? ["all"] : ["story", "all"]) save.time[k] += real;
+      for (const k of world && outside(world) ? ["all"] : ["story", "all"]) save.time[k] += real;
     let flow = 1;
     if (world && running) {
       const waiting = director.flight || !controls.ready;
@@ -262,7 +263,10 @@ async function start() {
     audio.sleep();
     hud.close();
     if (world.survival) (suspend(attempted, world), screens.keep());
-    const what = await screens.paused(world.drill ? "drill" : world.survival ? "survival" : world.replay ? "replay" : "fight");
+    if (world.crossing) (wait(save.crossing.run, world), screens.keep());
+    const what = await screens.paused(
+      world.drill ? "drill" : world.survival ? "survival" : world.crossing ? "crossing" : world.replay ? "replay" : "fight",
+    );
     audio.wake();
     paused = false;
     if (what === "leave") return end?.("leave");
@@ -329,6 +333,7 @@ async function start() {
     const wide = stage.aspect > 1;
     director.hideShip = false;
     director.tour = null;
+    director.berth = null;
     director.scripted = true;
     director.fade = 1;
     if (place === "title") {
@@ -336,6 +341,13 @@ async function start() {
       Object.assign(director.aim, { x: 0, y: 1.2, zoom: 1.08, roll: 0.06, yaw: 0.2, pitch: -0.25, speed: 1.2 });
       Object.assign(director, { starSize: wide ? 0.27 : 0.2, starAt: wide ? 0.62 : 0.33, starOpen: 1 });
       director.tour = nightAt(save.night).day ? null : TOUR;
+    } else if (place === "quay") {
+      // The ferry waits on the black water, in the part of the picture that the page leaves free.
+      director.hideShip = true;
+      Object.assign(director.aim, { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 1.4 });
+      Object.assign(director, { starSize: wide ? 0.14 : 0.1, starAt: 0.84, starOpen: 1 });
+      const reach = stage.half * stage.aspect;
+      director.berth = { x: wide ? -reach * 0.55 : -0.3, y: wide ? 0.6 : 6.1, size: wide ? 2.2 : 2, crew: [] };
     } else if (place !== "hull") {
       // The map and the dialogues: the city of the night, and its star that rises as the hours go.
       const near = 1 - Math.min(1, save.hours / nightAt(save.night).hours);
@@ -486,13 +498,13 @@ async function start() {
       for (const type of ["pointerdown", "keydown"]) addEventListener(type, skip);
       while (director.busy) await pause(0.1);
       for (const type of ["pointerdown", "keydown"]) removeEventListener(type, skip);
-      if (!w.drill && !w.survival && !w.replay) audio.score("camp", 0.5);
-      await pause(w.drill ? 0.4 : w.survival ? 0.6 : 0.9);
+      if (!w.drill && !outside(w) && !w.replay) audio.score("camp", 0.5);
+      await pause(w.drill ? 0.4 : outside(w) ? 0.6 : 0.9);
     }
     running = false;
     world = null;
     hud.close();
-    if (!w.survival) open(star);
+    if (!outside(w)) open(star);
     return [how, ended];
   };
 
@@ -966,17 +978,93 @@ async function start() {
     screens.whisper();
   };
 
+  /** The crossing, from its door to its door: a quay, a stretch of water, five times. */
+  const cross = async () => {
+    const log = save.crossing;
+    let what = "door";
+    const sky = (leg) => dress(Number(nightOf(log.run.seed, log.run.pool).places[leg - 1].split(".")[0]));
+    while (what !== "home") {
+      if (what === "door") {
+        night();
+        audio.score("title", 0.6);
+        pose("hull");
+        what = await screens.ferry();
+        if (what === "home") break;
+      }
+      if (what !== "resume") {
+        const invited = what === "invite" && readLink(log.invite);
+        const kit = kitOf(save);
+        log.run = invited
+          ? newNight(save, { ...invited, level: save.survival.level, shared: true })
+          : newNight(save, { ...kit, seed: (Date.now() % 1e8) + 1, level: save.survival.level });
+        if (invited) log.invite = null;
+      }
+      screens.keep();
+      const { run } = log;
+      let from = null;
+      what = "home";
+      for (;;) {
+        sky(run.leg);
+        if (!run.sailing) {
+          pose("quay");
+          audio.score("camp", 0.45);
+          if (!(await screens.quay(run))) break;
+          screens.keep();
+        }
+        const w = seaOf(run, save);
+        if (from) Object.assign(w.me, { x: from.x, y: from.y });
+        const [n, id] = w.crossing.place.split(".");
+        const { star, places } = nightAt(Number(n));
+        const [how, ended] = await fly(w, {
+          star,
+          place: places[id].fight,
+          over: `La traversée, rade ${run.leg} sur ${LEGS}`,
+          title: places[id].name,
+          score: w.script.score,
+          heat: 0.35 + 0.08 * run.leg,
+        });
+        if (how === "leave") break;
+        if (how === "won") berth(run, ended);
+        from = ended.me;
+        if (how === "won" && run.leg <= LEGS) {
+          screens.keep();
+          continue;
+        }
+        const end = endNight(save, run, how === "won" ? null : ended);
+        screens.keep();
+        pose("quay");
+        audio.score(how === "won" ? "title" : "camp", 0.5);
+        what = await screens.ashore(run, end, how === "won" ? null : ended);
+        break;
+      }
+    }
+    director.berth = null;
+    screens.whisper();
+  };
+
   /**
    * The title, until the player goes into the story.
    * @param {string} [said]
    */
   const welcome = async (said) => {
+    if (readLink(location.hash)) {
+      // Somebody has sent a night of the crossing: it waits behind its door, even when that door is still closed.
+      save.crossing.invite = location.hash.slice(1);
+      history.replaceState(history.state, "", location.pathname + location.search);
+      screens.keep();
+      screens.notice(
+        sails(save)
+          ? "On t'envoie une nuit. Elle t'attend dans La traversée."
+          : "On t'envoie une nuit. Elle t'attendra ici quand ta troisième étoile sera tombée.",
+      );
+    }
     for (;;) {
       night();
       pose("title");
       audio.score("title", 0.5);
-      if ((await screens.title(said)) === "story") return;
-      await survive();
+      const way = await screens.title(said);
+      if (way === "story") return;
+      await (way === "crossing" ? cross() : survive());
     }
   };
 

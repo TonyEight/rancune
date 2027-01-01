@@ -23,8 +23,10 @@ import { RITES } from "./rites.js";
 import { createAnatomy, DEATH } from "./anatomy.js";
 import { createArmory, FLAME, lightOf } from "./armory.js";
 import { moored } from "./boat.js";
+import { doubleOf } from "./passengers.js";
 import { createWeather } from "./weather.js";
 import { createColossus } from "./colossus.js";
+import { createWake } from "./wake.js";
 import { createDrowned } from "./drowned.js";
 import { createHeavens } from "./heavens.js";
 import { createTurmoil } from "./turmoil.js";
@@ -232,6 +234,8 @@ export function createDirector(stage, taste) {
     shatter: 0,
     /** Position of the ship when a scene moves it, or null when the fight does. */
     puppet: null,
+    /** The ferry at the quay, behind a page: where it is, its size, who is on it. */
+    berth: null,
     hideShip: false,
     travel: 0,
     pace: 24,
@@ -466,6 +470,7 @@ export function createDirector(stage, taste) {
   /** Enemies that wear the golden crack in this image. */
   d.golden = new Set();
   const colossus = createColossus(d, stage, TINTS);
+  const wake = createWake(d, stage);
   const weather = createWeather(d, stage, taste);
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
@@ -481,6 +486,7 @@ export function createDirector(stage, taste) {
     ...turmoil.shows,
     ...anatomy.shows,
     ...colossus.shows,
+    ...wake.shows,
     ...armory.shows,
     ...heavens.shows,
     touch(e, w) {
@@ -1277,6 +1283,7 @@ export function createDirector(stage, taste) {
     d.air = FIGHT_AIR[fight] ?? STAR_AIR[star];
     acting.play(null);
     cinema.clear();
+    wake.open();
     Object.assign(d, { due: null, blows: [], before: [], ease: 1 });
     d.glints.clear();
     d.day = star === "sol" ? 1 : 0;
@@ -1668,6 +1675,9 @@ export function createDirector(stage, taste) {
       const k = (f.t * 0.7) % 1;
       stage.signs.add(f.x, f.y, 0.3, 1.25 - k * 0.35, 1.25 - k * 0.35, 0, 0, SIGN.ring, 0, HUE.bone, k, 0.02);
     },
+    stayed(w, f, look) {
+      wake.stayed(f, look);
+    },
     watcher(w, f, look) {
       if (!look.stone) exhaust("watcher", f.x, f.y, f.size, 0.9, Math.PI + f.turn);
       ship("watcher", [f.x, f.y, 0], [0.2, clamp(f.turn * 1.6, -0.8, 0.8), Math.PI + f.turn], f.size, look);
@@ -1917,6 +1927,7 @@ export function createDirector(stage, taste) {
     // The fight ------------------------------------------------------------------------------------
     if (d.flight) fly(dt);
     let me = d.puppet;
+    if (d.berth && !w) wake.dock(d.berth);
     if (w) {
       me = d.puppet || w.me;
       const lead = ahead * w.flow * (frozen ? 0 : 1);
@@ -1931,6 +1942,7 @@ export function createDirector(stage, taste) {
       turmoil.draw(w, me);
       anatomy.draw(w, me, dt * flow);
       colossus.draw(w);
+      wake.draw(w);
       heavens.draw(w, me, dt * (frozen ? 0.4 : 1));
       if (me && !(w.mode === "over" && !d.still)) armory.draw(w, me, lead);
       for (const o of w.orbs) {
@@ -2513,6 +2525,7 @@ export function createDirector(stage, taste) {
     const list = [
       ...linked,
       ...(linked.length && w.ally ? [w.ally] : []),
+      ...(linked.length && doubleOf(w) ? [doubleOf(w)] : []),
       ...(linked.length && (w.mode === "held" ? moored(w) : w.strike.boat) ? [w.boat] : []),
     ];
     for (const f of w.foes) {
