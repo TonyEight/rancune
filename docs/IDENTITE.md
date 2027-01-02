@@ -12,10 +12,10 @@
 
 ![Le titre et l'oeil de sa quatrième lettre](artbook/01-titre.webp)
 
-Des lettres hautes et serrées, taillées à la lame : pleins épais, fins en pointe, bords ébréchés.
+Des lettres hautes et serrées, taillées à la lame : pleins épais, longues pointes, bords ébréchés. La première et la dernière sont plus grandes et tiennent les autres entre elles.
 
-- Dégradé du noir vers le sang, de haut en bas. Autour, un liseré d'os, puis un trait noir : le titre se lit sur n'importe quel ciel.
-- Les lettres sont calculées par `tools/lettering.py`. Aucune police ne les contient, et aucune ne doit les imiter dans le texte courant.
+- Dégradé du noir vers le sang, de haut en bas. Des hachures d'os gravent la tête des lettres, comme elles gravent le ciel du jeu. Autour, un liseré d'os, un trait noir, puis une ombre de sang tranchée : le titre se lit sur n'importe quel ciel.
+- Les lettres sont calculées par `tools/lettering.py`, qui taille aussi l'alphabet du jeu, décrit plus bas.
 - Sur les écrans sans danger (accueil, rappel de la nuit, couverture), des entailles rouges tranchent l'image à angle droit. Jamais en combat, où le rouge blesse. Une seule exception : l'oeil du bouton des pouvoirs obscurs, qui est celui du titre et ne bouge pas.
 
 ## L'icône
@@ -121,7 +121,13 @@ La coque d'Ilan garde les décisions du joueur : pièces d'étoiles dévorées, 
 - Le caractère 怨 (rancune) couvre l'écran à la mort d'un boss, à ce moment seulement.
 - **Le jour** échange l'encre et l'os dans l'interface : fond clair, texte noir. Le rouge du danger ne bouge pas, et le bleu pâle du joueur devient un bleu profond pour rester lisible.
 
-Titres et noms en Shippori Mincho B1, dialogues et textes en Barlow. Shippori n'a pas de "ū" : `tools/fonts.py` le construit avec son propre "u".
+Trois écritures, chacune à sa place :
+
+- **La lame**, celle du titre, pour ce qui se nomme ou se crie : modes, écrans, lieux, étoiles, pouvoirs, coups réussis, vagues. Que des capitales, avec deux tailles différentes de chaque lettre pour que deux voisines ne soient jamais identiques. Jamais pour une phrase : elle se lit moins vite qu'un texte.
+- **Shippori Mincho B1** pour ce que le joueur répond, les questions et les mots forts dans une phrase.
+- **Barlow** pour les dialogues et les textes.
+
+`tools/lettering.py` taille la lame (`src/fonts/lame.woff2`, 11 Ko) à partir de traits écrits à la main, avec la même fonction que le titre. Une lettre qui manque s'ajoute dans `ALPHABET`. Shippori n'a pas de "ū" : `tools/fonts.py` le construit avec son propre "u".
 
 ## Les visages
 

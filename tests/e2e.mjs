@@ -1278,6 +1278,8 @@ const journeys = {
   async "the game explains how to install itself on this device"() {
     const agent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Version/18.0 Mobile/15E148 Safari/604.1";
     const page = await open({ save: saved((s) => (s.done = { "1.quay": 0 })), touch: true, options: { userAgent: agent } });
+    // One thing at a time: what the version brings, then the offer.
+    await click(page, "Compris");
     await click(page, "Installer le jeu");
     assert.match(
       await page.locator("dialog").innerText(),

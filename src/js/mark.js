@@ -5,7 +5,7 @@
  * eye that does not close. The letters go from ink to blood, as a blade that has been put away too early. The same
  * drawing makes the title, the icon of the tab and the one of the phone.
  */
-import { HULL, LETTERS, LID, NAME } from "./lettering.js";
+import { CUTS, HULL, LETTERS, LID, NAME } from "./lettering.js";
 
 export { HULL, LID };
 /** The eye, partly behind the lid. */
@@ -72,7 +72,8 @@ export function awake() {
 }
 
 /**
- * The whole name as a drawing of the page. Every letter wears two borders, bone then ink, and bleeds downwards.
+ * The whole name as a drawing of the page. Every letter wears two borders, bone then ink, and bleeds downwards. Short cuts
+ * light its head, a hard shadow of blood stands behind it, and the eye is larger than its hull.
  * @param {string} name class of the drawing
  */
 export function wordmark(name) {
@@ -82,20 +83,22 @@ export function wordmark(name) {
   ];
   const blood = make(
     "linearGradient",
-    { id: "blood", gradientUnits: "userSpaceOnUse", x1: 0, y1: 30, x2: 0, y2: 122 },
+    { id: "blood", gradientUnits: "userSpaceOnUse", x1: 0, y1: 18, x2: 0, y2: 118 },
     make("stop", { offset: 0, class: "ink" }),
-    make("stop", { offset: 0.5, class: "dark" }),
+    make("stop", { offset: 0.42, class: "dark" }),
     make("stop", { offset: 1, class: "red" }),
   );
-  const eye = make("g", { transform: `translate(${NAME.mark} 0)` });
+  const eye = make("g", { transform: `translate(${NAME.mark + 37.5} 50) scale(1.16) translate(-37.5 -50)` });
   for (const [part, d] of parts().slice(0, -1)) eye.append(make("path", { class: part, d }));
   return make(
     "svg",
-    { viewBox: `-16 -28 ${NAME.wide + 26} 168`, class: name, "aria-hidden": "true" },
+    { viewBox: `-22 -50 ${NAME.wide + 42} 220`, class: name, "aria-hidden": "true" },
     make("defs", {}, blood),
+    make("g", { class: "echo", transform: "translate(7 8)" }, ...letters("far")),
     ...letters("far"),
     eye,
     ...letters("near"),
     ...letters("face"),
+    make("path", { class: "cuts", d: CUTS }),
   );
 }

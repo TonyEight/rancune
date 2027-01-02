@@ -195,7 +195,7 @@ function wrap(c, text, most) {
  * @param {{ x: number, y: number, most: number, size: number, right?: boolean, said?: boolean }} where
  */
 function box(c, text, { x, y, most, size, right = false, said = false }) {
-  c.font = said ? `600 ${size}px Barlow, sans-serif` : `800 ${size}px Shippori, serif`;
+  c.font = said ? `600 ${size}px Barlow, sans-serif` : `800 ${size}px Lame, Shippori, serif`;
   const lines = wrap(c, text, most);
   const wide = Math.max(...lines.map((l) => c.measureText(l).width)) + size * 1.3;
   const tall = lines.length * size * 1.25 + size * 0.9;

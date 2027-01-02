@@ -24,9 +24,11 @@
 
 ## 1. Le nom
 
-![Le titre R4NCūN3 en grand sur fond d'os, et l'oeil de la lettre u en détail](01-titre.webp)
+![Le titre R4NCūN3 en grand sur fond d'os, l'oeil de la lettre u en détail, et l'alphabet taillé dans la même lame](01-titre.webp)
 
 Des lettres hautes et serrées, qui s'écartent en pointes comme des entailles. Elles partent du noir et finissent dans le sang. Le liseré d'os est ébréché coup par coup : aucun bord n'est droit, aucun n'est répété.
+
+Des hachures éclairent leur tête, une ombre de sang les détache du ciel. La même lame taille un alphabet entier, pour tous les noms du jeu : modes, lieux, étoiles, pouvoirs.
 
 Le "ū" porte tout le jeu. Le "u" est la coque du bac, le trait au-dessus une paupière, et l'oeil reste ouvert. C'est aussi l'icône.
 

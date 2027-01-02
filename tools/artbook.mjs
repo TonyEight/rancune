@@ -19,6 +19,7 @@ await mkdir(out, { recursive: true });
 const font = async (name) => (await readFile(new URL(`src/fonts/${name}.woff2`, root))).toString("base64");
 const faces = [
   ["Shippori", 800, "shippori"],
+  ["Lame", 800, "lame"],
   ["Barlow", 400, "barlow-400"],
   ["Barlow", 600, "barlow-600"],
 ];

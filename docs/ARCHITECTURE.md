@@ -276,7 +276,7 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 - **La légende, un rappel, la présentation d'une étoile** : `links.js`.
 - **Un niveau de difficulté** : `levels.js`, voir [Équilibrage](EQUILIBRAGE.md).
 - **L'icône** : `mark.js`, puis `node tools/icons.mjs`.
-- **Une lettre qui manque dans une police** : `tools/fonts.py`.
+- **Une lettre qui manque** : `tools/fonts.py` pour les textes, `ALPHABET` dans `tools/lettering.py` pour les noms.
 - **Un orchestre** : une entrée de `STYLES` dans `styles.js`, et ses instruments dans `sounds.js`. Le réglage l'affiche tout seul.
 - **Une musique** : `scores.js`. `node tools/music.mjs dossier [nom] [orchestre]` l'écrit en fichier mp3 et compte les échantillons saturés. Les tests refusent un thème de combat qui se répète avant soixante secondes.
 - **Un ennemi, un vaisseau, un membre, un mur, une matière, une fumée** : le fichier concerné de `tools/forge/`. Chaque script accepte un nom : `python tools/forge/foes.py dossier bell`, puis `python tools/forge/pack.py dossier`. Regarder ensuite la planche de l'art book.
@@ -287,7 +287,7 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.
 - **Une expression** : `MOODS` (`faces.js`) pour les muscles et pour l'encre (`weary` sous les yeux et dans l'ombre, `gloom` sur le front, `flush` sur les joues), `FRAMES` et `LIGHTS` (`shots.js`) pour le cadre et la lumière.
 - **Un personnage** : ses traits dans `PEOPLE` (`tools/people.py`), ses cheveux et ses vêtements dans `tools/wardrobe.py`, ses couleurs dans `LOOKS` (`faces.js`). Puis `MAKEHUMAN=dossier npm run people -- nom`, environ trois minutes pour tout le monde. Il faut une copie de MakeHuman et le module `bpy` de Blender : les commandes sont en tête du fichier.
-- **Les lettres du titre** : `python3 tools/lettering.py` (Python avec numpy et shapely), puis `node tools/icons.mjs`.
+- **Les lettres du titre et l'alphabet des noms** : `python3 tools/lettering.py` (Python avec numpy, shapely, fonttools et brotli), puis `node tools/icons.mjs`.
 - **L'art book et les images du README** : `node tools/artbook.mjs`, planches décrites dans `tools/artbook-plates.mjs`.
 
 ## Décisions

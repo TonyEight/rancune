@@ -29,7 +29,7 @@ const person = (n, who, air, name, line, text, moods) => ({
     return img(big,"position:absolute;left:0;top:0;width:1080px;height:1200px")+cut(${n * 5 + 1},11,"clip-path:inset(0 720px 0 0);mask:radial-gradient(ellipse 380px 470px at 520px 520px,transparent 70%,#000)")+small.join("")
       +${JSON.stringify(`<div class="abs" style="left:1130px;top:58px;width:620px"><p class="kicker">Personnages</p><h1 style="margin:14px 0 16px">${name}</h1><p class="lead" style="margin-bottom:14px">${line}</p><p class="small">${text}</p></div>`)}
       +'<div class="abs" style="left:1130px;top:504px">'+chips([rgb(l.uSkin),rgb(l.uHair),rgb(l.uTips),rgb(l.uCloth),rgb(l.uTrim),rgb(l.uIris2[0]?l.uIris2:l.uIris,l.uIris2[0]?.8:1.6),rgb(l.uLips)])+'</div>'
-      +'<div class="abs" style="left:34px;bottom:26px;font:800 40px/1 Shippori">${String(n).padStart(2, "0")}</div>'}`,
+      +'<div class="abs" style="left:34px;bottom:26px;font:800 40px/1 Lame,Shippori">${String(n).padStart(2, "0")}</div>'}`,
 });
 
 /** Every plate, by the name of its file. */
@@ -61,16 +61,17 @@ export const PLATES = {
   ),
   "01-titre": plate((S) => {
     const eye = (style) =>
-      `<div class="abs" style="overflow:hidden;${style}"><div style="position:absolute;width:2900px;left:-1660px;top:-110px">${S.wordmark()}</div></div>`;
+      `<div class="abs" style="overflow:hidden;${style}"><div style="position:absolute;width:3150px;left:-1730px;top:-235px">${S.wordmark()}</div></div>`;
     return (
       '<div class="abs" style="left:80px;top:56px;width:1500px"><p class="kicker">Le nom</p><h1 style="margin-top:14px">Sept lettres taillées à la lame</h1></div>' +
-      '<div class="abs" style="left:230px;top:196px;width:1500px">' +
+      '<div class="abs" style="left:420px;top:196px;width:1340px">' +
       S.wordmark() +
       "</div>" +
       '<div class="abs" style="left:0;bottom:0;width:100%;height:392px;background:#0a090b"></div>' +
       eye("left:80px;bottom:46px;width:430px;height:470px;background:#8e0d10") +
       '<div class="abs" style="left:560px;bottom:62px;width:540px;color:#ece4d5"><h2>L\'oeil dans la coque</h2><p class="small" style="margin-top:10px">Le "ū" est la coque d\'un bac vue de face. Le trait au-dessus est une paupière qui tombe. Entre les deux, l\'oeil rouge reste ouvert. Il manque toujours une place dans ce bac.</p></div>' +
       '<div class="abs" style="left:1150px;bottom:62px;width:570px;color:#ece4d5"><h2>De l\'encre au sang</h2><p class="small" style="margin-top:10px">Chaque lettre part du noir et finit dans le rouge, comme une lame rangée trop vite. Le liseré d\'os est ébréché coup par coup. Le 4 et le 3 prennent la place de deux voyelles : un numéro de billet à la place d\'un nom.</p></div>' +
+      '<div class="abs" style="left:560px;bottom:312px;width:1180px;color:#ece4d5;font:800 50px/1 Lame;letter-spacing:.05em;white-space:nowrap">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789</div>' +
       cut(3, 8, "mask:linear-gradient(#000 0 14%,transparent 18%)") +
       `<div class="folio light">01</div>`
     );
@@ -366,7 +367,7 @@ export const PLATES = {
               }),
             ) +
             `<div class="abs" style="left:${x}px;top:${y + 218}px;width:400px;height:20px;display:flex">${[a.top, a.low, a.cloud, a.wall, a.lamp, a.neon, a.key, a.fill].map((c) => `<i style="flex:1;background:${rgb(c)}"></i>`).join("")}</div>` +
-            `<p class="abs small" style="left:${x}px;top:${y + 244}px;width:400px"><b style="font:800 25px/1 Shippori">${name}</b> - ${line}</p>`
+            `<p class="abs small" style="left:${x}px;top:${y + 244}px;width:400px"><b style="font:800 25px/1 Lame,Shippori">${name}</b> - ${line}</p>`
           );
         })
         .join("") +
@@ -659,7 +660,7 @@ export const PLATES = {
   jouer: plate(
     () =>
       '<div class="abs play" style="inset:0;background:#7e0b0e;transform:translate(6px,8px)"></div>' +
-      '<div class="abs play" style="inset:0;display:grid;place-items:center;background:#cc1213;color:#ece4d5;font:800 50px/1 Shippori;padding-bottom:10px">Jouer maintenant</div>',
+      '<div class="abs play" style="inset:0;display:grid;place-items:center;background:#cc1213;color:#ece4d5;font:800 50px/1 Lame,Shippori;padding-bottom:10px">Jouer maintenant</div>',
     { tone: "clear", size: [560, 132], file: "../images/jouer.webp", quality: 0.92 },
   ),
   combat: plate(

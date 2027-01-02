@@ -73,7 +73,7 @@ export async function scoreCard(run, score, picture) {
   };
   write("Défi du jour", W - 56, 78, "600 34px Barlow, sans-serif", ASH, "right");
   write(readable(run.day), W - 56, 122, "600 38px Barlow, sans-serif", BONE, "right");
-  write(spaced(score), 56, 1020, "800 180px Shippori, serif");
+  write(spaced(score), 56, 1020, "800 200px Lame, Shippori, serif");
   write(`points, jusqu'à ×${run.peak}`, 62, 1068, "600 38px Barlow, sans-serif", ASH);
   // Ten marks: the waves held are full.
   for (let i = 0; i < LENGTH; i++) {

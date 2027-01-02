@@ -2,6 +2,18 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 02/01/2027 - Version 5.1.2, l'écriture de la lame
+
+### Évolutions
+
+- **Le titre frappe plus fort** : lettres plus épaisses, longues pointes, hachures gravées et ombre de sang.
+- **La même écriture partout** : modes, lieux, étoiles, pouvoirs, ripostes et vagues sont taillés dans la même lame.
+- **Ton vaisseau retrouve sa place** : sur l'accueil, les modes tiennent en un bloc bas, et le vaisseau se voit en entier.
+
+### Corrections
+
+- Sur un petit téléphone, les règles de la survie ne recouvrent plus le pilote ni les onglets.
+
 ## 02/01/2027 - Version 5.1.1, recommencer en connaissance de cause
 
 ### Évolutions

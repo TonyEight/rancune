@@ -5,6 +5,13 @@
   font-display: block;
   src: url("fonts/shippori.woff2") format("woff2");
 }
+/* The blade that cut the name of the game, for every other name. See tools/lettering.py. */
+@font-face {
+  font-family: Lame;
+  font-weight: 800;
+  font-display: block;
+  src: url("fonts/lame.woff2") format("woff2");
+}
 @font-face {
   font-family: Barlow;
   font-weight: 400;
@@ -89,11 +96,26 @@ canvas {
   -webkit-user-select: none;
   outline: 0;
 }
+/* Names and shouts are cut with the blade of the title. A sentence never is: it has to be read without effort. */
 h1,
 h2,
 strong {
-  font-family: Shippori, serif;
+  font-family: Lame, Shippori, serif;
   font-weight: 800;
+  letter-spacing: 0.02em;
+}
+/* Its capitals are narrow: a name in a list needs a little more height than the words around it. */
+strong {
+  font-size: 1.18em;
+}
+p strong,
+.choice .answer strong,
+#radio .answers .light strong {
+  font-family: Shippori, serif;
+  letter-spacing: 0;
+}
+p strong {
+  font-size: 1em;
 }
 button,
 input,
@@ -185,7 +207,8 @@ small {
 }
 #boss span {
   font:
-    800 1.05rem/1.2 Shippori,
+    800 1.05rem/1.2 Lame,
+    Shippori,
     serif;
   text-shadow:
     0 0 6px var(--ink),
@@ -387,7 +410,8 @@ small {
 }
 #coach .step strong {
   font:
-    800 calc(var(--text) * 1.35rem) / 1.2 Shippori,
+    800 calc(var(--text) * 1.35rem) / 1.2 Lame,
+    Shippori,
     serif;
   color: var(--pale);
 }
@@ -572,13 +596,11 @@ small {
 }
 h1 {
   font-size: clamp(4rem, 21vmin, 11rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  line-height: 1;
 }
 h1.small {
   font-size: clamp(2.1rem, 9vmin, 3.2rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 .sub {
   font-weight: 600;
@@ -619,7 +641,8 @@ dialog button:not(.main, .close, .shard) {
   background: var(--bone);
   color: var(--ink);
   font:
-    800 1.35rem/1.1 Shippori,
+    800 1.35rem/1.1 Lame,
+    Shippori,
     serif !important;
   clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
   transition: background-color 0.12s;
@@ -713,17 +736,25 @@ button:active {
   stroke: #ece4d5;
   stroke-width: 6.5;
 }
+.wordmark .echo .far {
+  fill: #cc1213;
+  stroke: #cc1213;
+}
 .wordmark .face {
   fill: url("#blood");
+}
+.wordmark .cuts {
+  fill: #ece4d5;
+  opacity: 0.62;
 }
 .wordmark .ink {
   stop-color: #0a090b;
 }
 .wordmark .dark {
-  stop-color: #2a0708;
+  stop-color: #5a0a0c;
 }
 .wordmark .red {
-  stop-color: #c81314;
+  stop-color: #ee1f1c;
 }
 .wordmark .eye {
   fill: #e01a18;
@@ -841,7 +872,8 @@ button:active {
 .who {
   padding-top: 12px;
   font:
-    800 calc(var(--text) * 1.2rem) / 1.3 Shippori,
+    800 calc(var(--text) * 1.2rem) / 1.3 Lame,
+    Shippori,
     serif;
   color: var(--voice);
 }
@@ -974,7 +1006,8 @@ button:active {
 }
 dialog .aim strong {
   display: block;
-  font-size: 1.4rem;
+  font-family: Lame, Shippori, serif;
+  font-size: 1.6rem;
 }
 
 /* The book */
@@ -1258,7 +1291,8 @@ dialog .file {
 }
 .autopsy strong {
   font:
-    800 1.35rem/1.2 Shippori,
+    800 1.35rem/1.2 Lame,
+    Shippori,
     serif;
 }
 
@@ -1914,7 +1948,8 @@ dialog .powers h4 {
   margin: 22px 0 4px;
   color: var(--pale);
   font:
-    800 1.25rem/1.2 Shippori,
+    800 1.25rem/1.2 Lame,
+    Shippori,
     serif;
 }
 
@@ -2027,7 +2062,8 @@ dialog .raise,
 dialog h3 {
   margin-top: 20px;
   font:
-    800 1.25rem/1.3 Shippori,
+    800 1.25rem/1.3 Lame,
+    Shippori,
     serif;
 }
 .names {
@@ -2053,7 +2089,8 @@ dialog h3 {
 }
 .levels legend {
   font:
-    800 1.25rem/1.3 Shippori,
+    800 1.25rem/1.3 Lame,
+    Shippori,
     serif;
 }
 .levels label {
@@ -2186,7 +2223,8 @@ output {
 .way strong {
   display: block;
   font:
-    800 1.6rem/1.1 Shippori,
+    800 1.6rem/1.1 Lame,
+    Shippori,
     serif;
 }
 .way small {
@@ -2229,6 +2267,62 @@ output {
 }
 .choices .way {
   text-decoration: none !important;
+}
+/* On the home screen they stay low and share a line, so that the ship is seen whole above them. */
+.title .choices {
+  width: min(100%, 400px);
+  gap: 4px;
+}
+.title .news {
+  width: min(100%, 400px);
+  margin: 0 auto;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.title .name p {
+  max-width: 15em;
+}
+.title .news button {
+  min-height: 44px;
+  padding: 0 14px 0 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--blood);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.title .news p {
+  max-width: none;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  text-wrap: wrap;
+}
+@media (max-width: 359px) {
+  .title .way strong {
+    font-size: 1.2rem;
+    letter-spacing: 0;
+  }
+  .title .way {
+    padding-inline: 20px 8px !important;
+  }
+}
+.title .ways {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 2px;
+}
+.title .way {
+  min-height: 60px;
+  padding: 7px 10px 8px 24px !important;
+}
+.title .way small {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.title .way.story,
+.title .way.survival:last-child {
+  grid-column: 1 / -1;
 }
 
 /* What the ship wears in the survival: the ship stands in the empty part, always in sight. */
@@ -2311,7 +2405,8 @@ output {
 }
 .showcase strong {
   font:
-    800 1.75rem/1.1 Shippori,
+    800 1.75rem/1.1 Lame,
+    Shippori,
     serif;
 }
 .brief {
@@ -2485,6 +2580,17 @@ dialog .parts button {
   }
 }
 
+/* On a short phone, the rules push what follows down instead of lying over it. */
+@media (max-height: 640px) and (max-aspect-ratio: 1/1) {
+  .deck:has(.brief:not([hidden])) {
+    height: auto;
+    grid-template-rows: auto auto max-content auto minmax(132px, auto) auto;
+  }
+  .deck:has(.brief:not([hidden])) .showcase {
+    visibility: hidden;
+  }
+}
+
 q {
   quotes: '"' '"';
 }
@@ -2624,7 +2730,8 @@ q {
 .kit legend {
   margin-bottom: 6px;
   font:
-    800 1.25rem/1.3 Shippori,
+    800 1.25rem/1.3 Lame,
+    Shippori,
     serif;
 }
 .chip {
@@ -2723,7 +2830,8 @@ q {
   min-width: 64px;
   text-align: center;
   font:
-    800 4rem/1 Shippori,
+    800 4rem/1 Lame,
+    Shippori,
     serif;
 }
 .rank[data-rank="S"] strong,
@@ -2755,7 +2863,8 @@ q {
 .fights b {
   text-align: center;
   font:
-    800 1.6rem/1 Shippori,
+    800 1.6rem/1 Lame,
+    Shippori,
     serif;
 }
 .fights button {
@@ -2902,7 +3011,7 @@ q {
 #turn strong {
   display: block;
   font-size: clamp(1.9rem, 9vmin, 3.6rem);
-  line-height: 1.05;
+  line-height: 1.2;
   text-wrap: balance;
   -webkit-text-stroke: 9px var(--ink);
   paint-order: stroke fill;
@@ -2948,7 +3057,6 @@ q {
     sans-serif;
 }
 #turn.ultimate strong {
-  font-family: Shippori, serif;
   font-weight: 800;
   font-size: clamp(3.1rem, 16vmin, 6.6rem);
   line-height: 0.98;
@@ -3051,7 +3159,7 @@ q {
 }
 #radio .voice strong {
   display: block;
-  font-size: calc(var(--text) * 0.9375rem);
+  font-size: calc(var(--text) * 1.0625rem);
   color: var(--gold);
 }
 #radio .voice[data-who="algol"] {

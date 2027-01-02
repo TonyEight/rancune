@@ -198,6 +198,7 @@ export function createScreens(game) {
       new Promise((done) => {
         const night = nightAt(save.night);
         const where = `${nightName(save.night)}, ${save.step === "verdict" ? "devant l'étoile" : `${save.hours} h avant ${night.day ? "le soir" : night.name}`}`;
+        const words = h("p", { text: said });
         const news = h("div.news");
         /** A newer version online, or what this one brings to someone who knew the previous one. */
         const tell = () => {
@@ -209,13 +210,16 @@ export function createScreens(game) {
           else if (save.started && save.seen !== NUMBER)
             news.replaceChildren(
               h("p", {}, h("strong", { text: `Version ${NUMBER} : ` }), `${NEWS}.`),
-              button("Compris", () => ((save.seen = NUMBER), keep(), news.replaceChildren())),
+              button("Compris", () => ((save.seen = NUMBER), keep(), news.replaceChildren(), tell(), offer())),
             );
+          // It takes the place of the motto: the star and the ship stay in sight, and one thing is asked at a time.
+          words.hidden = news.childElementCount > 0;
         };
         /** Offered after the first place, never again once refused. */
         const invite = h("div.invite");
         const offer = () => {
-          const wanted = installable() && save.settings.home && Object.keys(save.done).length + save.endings.length > 0;
+          const wanted =
+            installable() && save.settings.home && Object.keys(save.done).length + save.endings.length > 0 && !news.childElementCount;
           invite.replaceChildren(
             ...(wanted
               ? [
@@ -228,8 +232,7 @@ export function createScreens(game) {
           );
         };
         home.change = offer;
-        offer();
-        state.change = tell;
+        state.change = () => (tell(), offer());
         const go = (what) => () => {
           state.change = home.change = () => 0;
           save.seen = NUMBER;
@@ -242,36 +245,41 @@ export function createScreens(game) {
             "button.way",
             { type: "button", class: `way ${what}`, onclick: () => (audio.cue("seal"), go(what)()), ...more },
             h("strong", { text: name }),
-            h("small", { text }),
+            h("small", {}, text),
           );
         const { run, best } = save.survival;
         const record = Math.max(0, ...Object.values(best).map((b) => b.wave));
         const free = survives(save);
         tell();
+        offer();
         show(
           "title",
           slashes(4),
-          h("div.name", {}, logo(), h("p", { text: said })),
+          h("div.name", {}, logo(), words, news),
           h(
             "div.choices",
             {},
-            news,
             h(
               "div.ways",
               {},
-              way("story", "Histoire", save.started ? `Reprendre. ${where}. Niveau ${save.hero.level}.` : "Signer et commencer.", {
-                "data-first": true,
-              }),
+              way(
+                "story",
+                "Histoire",
+                save.started ? [h("span.sr", { text: "Reprendre. " }), `${where}. Niveau ${save.hero.level}.`] : "Signer et commencer.",
+                {
+                  "data-first": true,
+                },
+              ),
               way(
                 "survival",
                 "Survie",
                 !free
                   ? "S'ouvre quand ta première étoile sera tombée."
                   : run
-                    ? `Continuer à la vague ${run.wave}.${record ? ` Record : ${record}.` : ""}`
+                    ? `Vague ${run.wave}.${record ? ` Record : ${record}.` : ""}`
                     : record
-                      ? `Un défi par jour. Record : vague ${record}.`
-                      : "Des vagues, tes pouvoirs, un défi par jour. Aucun récit.",
+                      ? `Record : vague ${record}.`
+                      : "Des vagues, sans récit.",
                 { disabled: !free },
               ),
               // Nothing says that it exists before the third star: the player finds it.
@@ -280,12 +288,12 @@ export function createScreens(game) {
                   "crossing",
                   "La traversée",
                   save.crossing.run
-                    ? `${save.crossing.run.sailing ? "Rade" : "Quai"} ${save.crossing.run.leg} sur ${LEGS}. Noms : ${save.crossing.names.length} sur ${NAMES.length}.`
+                    ? `${save.crossing.run.sailing ? "Rade" : "Quai"} ${save.crossing.run.leg} sur ${LEGS}.`
                     : save.crossing.invite
                       ? "On t'envoie une nuit."
                       : save.crossing.nights
                         ? `Noms : ${save.crossing.names.length} sur ${NAMES.length}.`
-                        : "Un bac, et toujours plus de monde que de places.",
+                        : "Un bac à escorter.",
                 ),
             ),
             !save.started && button("J'ai déjà une partie", keeper.resume),

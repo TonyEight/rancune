@@ -96,6 +96,8 @@ for (const [name, how] of Object.entries({
   const page = await open({ ...how, save: rich() });
   await screen(page, "title");
   await check(page, `${name}, title`);
+  // The offer to install waits until the news has been read.
+  await page.getByRole("button", { name: "Compris" }).click();
   for (const label of ["Comment jouer", "Réglages", "Installer le jeu"]) {
     await page.getByRole("button", { name: label }).click();
     await tabs(page, `${name}, ${label}`);

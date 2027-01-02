@@ -373,7 +373,18 @@ async function start() {
     director.scripted = true;
     director.fade = 1;
     if (place === "title") {
-      director.puppet = { x: 0, y: -1.4, size: 1.15, safe: 0, grip: 45, vx: 0, vy: 0, form: 1 };
+      // A tall phone leaves a whole sky to the ship, a short one much less.
+      const tall = innerWidth / innerHeight < 0.53;
+      director.puppet = {
+        x: 0,
+        y: tall ? -1 : wide ? -1.4 : 0,
+        size: tall ? 1.3 : wide ? 1.15 : 0.95,
+        safe: 0,
+        grip: 45,
+        vx: 0,
+        vy: 0,
+        form: 1,
+      };
       Object.assign(director.aim, { x: 0, y: 1.2, zoom: 1.08, roll: 0.06, yaw: 0.2, pitch: -0.25, speed: 1.2 });
       Object.assign(director, { starSize: wide ? 0.27 : 0.2, starAt: wide ? 0.62 : 0.33, starOpen: 1 });
       director.tour = nightAt(save.night).day ? null : TOUR;
