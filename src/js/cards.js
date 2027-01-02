@@ -54,7 +54,7 @@ export const BRIEF = {
   scales: "L'emprise frappe, puis tombe de moitié",
 };
 
-/** How much or how long, then when, for each power. A spoil that lasts takes its seconds from the rules. */
+/** How much or how long, then when, for each power. A spoil says what each of its steps gives. */
 const CARDS = {
   rite: {
     swarm: ["11 aiguilles, plus à chaque rang.", "Quand les ennemis sont dispersés, ou de côté."],
@@ -77,23 +77,23 @@ const CARDS = {
     scales: ["L'emprise divisée par 2. Plus elle était haute, plus le coup est fort.", "Quand l'emprise dépasse la moitié."],
   },
   spoil: {
-    bone: ["1 tir, 2 si elle est renforcée.", "Avant de traverser une salve."],
-    blood: [null, "Frappe aussitôt, le plus solide d'abord."],
-    breath: [null, "Fige le temps autant que tu veux."],
-    hush: [null, "Profite du calme pour t'approcher."],
-    face: [null, "Écarte-toi du masque : ils tirent dessus."],
-    wick: [null, "Avance dans les tirs. Chacun use un peu la mèche."],
-    thread: [null, "Tire dans les groupes : sept marques viennent vite."],
-    wing: [null, "Enchaîne les percées et les ripostes."],
-    powder: ["Presque 2 fois la vie d'un masque, une seule fois.", "Va la chercher au milieu des ennemis."],
-    rail: [null, "Aligne-toi sur une file d'ennemis."],
-    gaze: ["1,6 seconde, 2,6 si elle est renforcée.", "Place-toi pour ta prochaine frappe."],
-    ink: [null, "Perce à travers les tirs : ils brûlent sur ton passage."],
-    purse: [null, "Évite les coups : ta ferveur monte vite."],
-    obol: ["25 d'emprise en moins, une seule fois.", "Va la chercher quand l'emprise est haute."],
-    scale: [null, "Occupe-toi d'esquiver, ton arme vise seule."],
-    fang: [null, "Perce le plus solide en premier."],
-    knot: [null, "Marque tout le monde, puis vise le plus proche."],
+    bone: ["1, 2 ou 3 tirs arrêtés.", "Avant de traverser une salve."],
+    blood: ["Dégâts multipliés par 1,6, 2,1 puis 2,7.", "Frappe aussitôt, le plus solide d'abord."],
+    breath: ["Elle baisse 2 fois, 4 fois moins vite, puis plus du tout.", "Fige le temps et lance tes rites."],
+    hush: ["35, 50, puis 65 % de vitesse en moins.", "Profite du calme pour t'approcher."],
+    face: ["4, 5 ou 6 secondes, et de nouveau à chaque riposte.", "Écarte-toi du masque : ils tirent dessus."],
+    wick: ["Jusqu'à 2 longueurs du vaisseau au troisième cran.", "Avance dans les tirs. Chacun use un peu l'horloge."],
+    thread: ["1, 2 ou 3 ennemis de plus à chaque touche.", "Tire dans les groupes : sept marques viennent vite."],
+    wing: ["Attente divisée par 2, 2,5, puis 4.", "Enchaîne les percées et les ripostes."],
+    powder: ["Toutes les 4, 3,2 puis 2,4 secondes.", "Reste au milieu des ennemis."],
+    rail: ["Ton arme s'élargit de 40, 70, puis 100 %.", "Aligne-toi sur une file d'ennemis."],
+    gaze: ["1,4, 1,9 ou 2,4 secondes, puis un peu à chaque riposte.", "Place-toi pour ta prochaine frappe."],
+    ink: ["Percée multipliée par 1,8, 2,4 puis 3.", "Perce à travers les tirs : ils brûlent sur ton passage."],
+    purse: ["Elles valent 2, 3 puis 4.", "Évite les coups : ta ferveur monte vite."],
+    obol: ["25 d'emprise en moins à chaque fois.", "Va la chercher quand l'emprise est haute."],
+    scale: ["1 ou 2 forces d'arme en plus, aux crans suivants.", "Occupe-toi d'esquiver, ton arme vise seule."],
+    fang: ["Ouvert 1,3, 1,5 ou 1,7 fois plus longtemps.", "Perce le plus solide en premier."],
+    knot: ["30, 45 puis 60 % du coup.", "Marque tout le monde, puis vise le plus proche."],
   },
   shard: {
     tooth: ["3 aiguilles au lieu de 2. Les autres armes frappent plus large.", "Tout le temps. Encore mieux avec de la Cadence."],
@@ -180,12 +180,7 @@ export function cardOf(kind, id) {
     name: power.name,
     hue: power.hue ?? "pale",
     does: kind === "spoil" ? `${SHAPES[power.family].name} : ${SHAPES[power.family].text}. ${power.text}.` : power.text,
-    much:
-      kind === "graft"
-        ? graftMuch(power)
-        : kind === "dark"
-          ? darkMuch(power)
-          : (much ?? `${written(power.last)} secondes, ${written(power.last * 1.6)} si elle est renforcée.`),
+    much: kind === "graft" ? graftMuch(power) : kind === "dark" ? darkMuch(power) : much,
     when,
   };
 }

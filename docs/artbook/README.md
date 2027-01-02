@@ -136,6 +136,10 @@ Ils ont gardé leur métier. Le docker tient encore sa porte, le passeur sa rame
 
 Un ennemi laisse son pouvoir, pas de l'or. **La forme se lit avant le dessin** : une pointe frappe, un bouclier protège, une goutte aide. Jamais de rouge : à pleine vitesse, ce qui se ramasse ne doit pas ressembler à ce qui blesse.
 
+**Le vaisseau la porte.** La pointe change l'arme, le bouclier pose des plaques sur la coque, la goutte ajoute des rubans au sillage. Chacune a trois crans, qui se comptent à l'oeil. Les trois formes réunies lui donnent des ailes.
+
+![Cinq vaisseaux qui portent des dépouilles : une pointe au premier cran, la même au troisième avec des lances d'or, un bouclier de plaques dorées, un sillage de rubans, et la pleine parure avec ses ailes](../images/depouilles.webp)
+
 ## 17. Les vaisseaux
 
 ![Quatre vaisseaux, en silhouette puis en matière : Ilan, Nova, Suri et les Veilleurs](17-flotte.webp)

@@ -1,6 +1,6 @@
 # Accessibilité et sobriété
 
-Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni un audit externe, ni une déclaration de conformité au RGAA ou au RGESN.
+Autoévaluation du 02/01/2027, faite par l'équipe du jeu. Ce document n'est ni un audit externe, ni une déclaration de conformité au RGAA ou au RGESN.
 
 ## Accessibilité
 
@@ -20,8 +20,9 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - La difficulté se règle à tout moment : quatre niveaux, puis la vitesse des tirs, leur nombre et des vies en plus. Aucun réglage ne ferme une partie du jeu.
 - **La vitesse du jeu se règle** de 70 à 100 %, même pendant une pause. Tout le combat ralentit, sauf la main : il reste plus de temps pour réagir. Seul le défi du jour l'ignore, parce que tout le monde y a le même ciel.
 - **L'écran d'un téléphone reste lisible** : les corps et les aiguilles du joueur y occupent 30 % de surface en moins qu'en 4.1.0, et les tirs ennemis gardent leur taille.
-- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle 64 écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
+- Les menus se parcourent au clavier et sont décrits aux lecteurs d'écran. `npm run test:a11y` contrôle 61 écrans en trois tailles avec axe, de nuit et de jour : règles A et AA, taille des boutons (44 pixels au moins), largeur de 320 pixels, présence du focus.
 - Aucune information n'est donnée par la couleur seule : les tirs ennemis ont une forme et un contour, les dangers des hachures, les marques un dessin d'oeil, les ennemis jurés une auréole. La couleur d'une nuit ne change jamais celle du danger.
+- **Les voix en vol** passent quand rien ne menace, sur un fond uni. Un toucher appelle la suivante, et tout se relit dans le carnet. Chaque lumière où voler est aussi un vrai bouton : le clavier et un lecteur d'écran choisissent sans piloter.
 - Les dialogues avancent au rythme du joueur, sur un fond uni. On peut revenir d'une réplique, tout relire, passer, changer la taille du texte (de 85 à 160 %) et sa vitesse, jusqu'à l'affichage immédiat.
 - Chaque pouvoir a une fiche courte de même forme, toujours dans le même ordre, à relire dans le carnet.
 - Le but de la nuit et les faits déjà appris se relisent à tout moment : reprendre après une longue pause ne demande pas de mémoire.
@@ -31,6 +32,7 @@ Autoévaluation du 28/12/2026, faite par l'équipe du jeu. Ce document n'est ni 
 - Le combat demande de voir l'écran et de réagir vite. Il n'est pas jouable avec un lecteur d'écran.
 - Les touches du clavier ne se changent pas et la manette n'est pas gérée.
 - Les éclats n'ont pas été mesurés avec un outil spécialisé dans l'épilepsie photosensible. La limite de trois par seconde vient du code, pas d'une mesure de l'image.
+- Une réplique en vol avance seule. Le réglage de la vitesse du texte la garde plus longtemps à l'écran, mais aucun n'attend une touche du joueur.
 - Aucun essai n'a été fait avec des personnes en situation de handicap.
 
 ## Sobriété

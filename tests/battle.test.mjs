@@ -226,11 +226,12 @@ test("two powers of the same colour answer each other", () => {
   take(w, { kind: spoil, x: 0, y: 0 });
   assert.ok(answering(w, "sting").found);
   w.charge = 100;
-  const left = w.boons[spoil];
+  w.clock = 2;
+  const left = w.clock;
   spawn(w, "mask", 0, 5, { tx: 0, ty: 5 });
   const seen = run(w, 0.05, { ...REST, rite: 0 });
   assert.ok(seen.some((e) => e.type === "accord" && e.hue === hue));
-  assert.ok(w.boons[spoil] > left + ACCORD.lasts - 0.5, "the effect lasts longer");
+  assert.ok(w.clock > left + ACCORD.lasts - 0.5, "the clock gains time");
 });
 
 test("a long run carries the hand away, one step at a time", () => {

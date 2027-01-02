@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { NIGHTS } from "../src/js/nights.js";
 import { fromCode } from "../src/js/save.js";
 import { EDGE } from "../src/js/world.js";
-import { address, alone, close, open, problems, saved, screen, skipTo } from "./browser.mjs";
+import { address, alone, city, close, light, menu, open, problems, saved, screen, skipTo, through } from "./browser.mjs";
 import { serve } from "./serve.mjs";
 
 const photo = async (page, name) => process.env.PHOTOS && page.screenshot({ path: `${process.env.PHOTOS}/${name}.png` });
@@ -30,6 +30,24 @@ const strong = (more) =>
     s.settings.level = "tale";
     more?.(s);
   });
+
+/** Places that call now, without the star. */
+const calls = async (page) => {
+  await city(page);
+  await page.locator('#radio .light:not([data-key="star"])').first().waitFor({ timeout: 40000 });
+  return page.locator("#radio .light").evaluateAll((l) => l.map((e) => e.dataset.key).filter((k) => k !== "star"));
+};
+
+/** Answers the first call that leads to a fight, and goes straight to it. Gives the name of the place. */
+async function battle(page, night) {
+  const keys = await calls(page);
+  const key = keys.find((k) => NIGHTS[night - 1].places[k].fight);
+  assert.ok(key, `a fight among ${keys}`);
+  await light(page, key);
+  await page.locator("#radio .pass").click();
+  await page.locator("#lives i").first().waitFor();
+  return key;
+}
 
 /** Plays with the mouse until the fight ends: sweeps under the enemies, stops time, strikes. */
 async function pilot(page, until, limit = 170) {
@@ -155,24 +173,24 @@ async function beginning(mode) {
   await click(page, /^Passer/);
   await screen(page, "dialogue");
   assert.match(await page.locator(".words .sr").textContent(), /le dernier vaisseau de Port-Sel/);
-  for (let i = 0; i < 12 && !/Une étoile brûle/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
+  for (let i = 0; i < 12 && !/Une étoile qui meurt/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
     await click(page, "Suite");
   // The legend comes next: what a falling star is, who stops it, and where the five of this week will fall.
-  assert.match(await page.locator(".words .sr").textContent(), /Une étoile brûle très longtemps/);
-  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "5", "five images before the first scene");
-  for (let i = 0; i < 40 && !/La ville est vide/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
+  assert.match(await page.locator(".words .sr").textContent(), /Une étoile qui meurt tombe/);
+  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "4", "four images before the first scene");
+  for (let i = 0; i < 40 && !/Port-Sel, un soir/.test((await page.locator(".words .sr").textContent()) ?? ""); i++)
     await click(page, "Suite");
-  assert.match(await page.locator(".words .sr").textContent(), /La ville est vide depuis deux ans/);
+  assert.match(await page.locator(".words .sr").textContent(), /Port-Sel, un soir de pluie/);
   // One touch shows the whole line, the next one goes on.
   for (let i = 0; i < 40 && !(await page.locator(".who:visible").count()); i++) await click(page, "Suite");
   assert.equal(await reads(page, ".who"), "Capella Dorn");
-  assert.match(await reads(page, ".before"), /une femme en uniforme/, "the previous line stays in sight");
+  assert.match(await reads(page, ".before"), /une femme en uniforme/i, "the previous line stays in sight");
   await click(page, "Réplique précédente");
-  assert.match(await page.locator(".words .sr").textContent(), /une femme en uniforme/);
+  assert.match(await page.locator(".words .sr").textContent(), /une femme en uniforme/i);
   await click(page, "Relire");
-  assert.match(await page.locator("dialog .log").innerText(), /La ville est vide depuis deux ans[\s\S]*Capella Dorn/);
+  assert.match(await page.locator("dialog .log").innerText(), /Port-Sel, un soir de pluie[\s\S]*Capella Dorn/);
   await click(page, "Fermer");
-  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "14", "one short scene before flying");
+  assert.equal((await reads(page, ".count")).split("/").pop().trim(), "12", "one short scene before flying");
   for (let i = 0; i < 80 && (await page.locator("#screen.dialogue").count()); i++)
     await page
       .getByRole("button", { name: "Suite" })
@@ -210,26 +228,24 @@ async function beginning(mode) {
   assert.deepEqual(met, Object.keys(moves));
 
   await screen(page, "dialogue");
-  assert.equal(await page.locator(".count").innerText(), "1 / 5");
+  assert.equal(await page.locator(".count").innerText(), "1 / 3");
   await skipTo(page, "choice");
   await click(page, /^Récit/);
-  await screen(page, "chapter");
-  assert.match(
-    await page.locator("#screen").innerText(),
-    /Le suivant arrive[\s\S]*Ce soir : retrouver[\s\S]*Jusqu'ici[\s\S]*La première étoile : Bételgeuse/,
-  );
-  await skipTo(page, "night");
-  assert.match(await reads(page, "h1"), /Première nuit/);
-  assert.match(await reads(page, ".aim"), /Ce soir : retrouver ta soeur/);
-  assert.equal(await reads(page, ".about h2"), "L'embarcadère");
-  assert.equal(await page.locator(".spot:not([aria-disabled])").count(), 1, "the first place comes first");
+  await skipTo(page, "dialogue");
+  await click(page, "Passer");
+  assert.match(await page.locator(".recap").innerText(), /rancunes/);
+  await click(page, "Continuer");
+  // The city is the map: one call for the thread, and the menus under the thumb.
+  await city(page);
+  await page.locator("#radio .light", { hasText: "L'embarcadère" }).waitFor();
+  assert.equal(await page.locator("#radio .light").count(), 1, "the first call comes alone");
+  await photo(page, `city-${mode}`);
   await clean(page);
   const s = await kept(page);
-  assert.deepEqual([s.started, s.told, s.settings.calm, s.settings.level, s.hours, s.step], [true, 2, true, "tale", 7, "map"]);
+  assert.deepEqual([s.started, s.told, s.settings.calm, s.settings.level, s.hours, s.step], [true, 2, true, "tale", 4, "map"]);
   assert.ok(s.learned.strike > 0 && s.learned.pierce > 0 && s.learned.counter > 0, "what was learnt is known");
-  await click(page, "Y aller");
-  await screen(page, "dialogue");
-  await click(page, "Passer");
+  await light(page, "quay");
+  await page.locator("#radio .pass").click();
   await page.locator("#hud:not(.drill)").waitFor();
   assert.ok(await page.locator("#lives i").count(), "this time lives count");
   await clean(page);
@@ -262,42 +278,31 @@ const journeys = {
     assert.equal((await kept(page)).told, 1);
     await skipTo(page, "choice");
     await click(page, /^Récit/);
-    await skipTo(page, "night");
+    await skipTo(page, "dialogue");
+    await click(page, "Passer");
+    await click(page, "Continuer");
     // From the settings, then back to the same dialog, at the same place.
-    await click(page, "Réglages");
+    await menu(page, "settings");
     await page.getByRole("tab", { name: "Gestes" }).click();
     await click(page, "Refaire le premier vol");
     await page.locator("#coach .step").waitFor();
     await page.waitForTimeout(3500);
     await page.keyboard.press("Enter");
     await page.locator("dialog", { hasText: "Sensibilité" }).waitFor();
-    assert.match(await reads(page, "#screen h1"), /Première nuit/);
     await clean(page);
+    await click(page, "Fermer");
+    await city(page);
   },
 
-  async "a new rite is tried at once, then again from the notebook"() {
+  async "a rite is tried from the notebook, and nothing of the story moves"() {
     const page = await open({
       save: saved((s) => Object.assign(s, { step: "map", place: "clinic", done: { "1.quay": 0 } })),
       size: [1000, 700],
     });
     await click(page, "Reprendre");
-    await skipTo(page, "gains");
-    const before = await kept(page);
-    await click(page, /L'essayer/);
-    await page.locator("#rites button").waitFor();
-    await page.waitForTimeout(3000);
-    await page.keyboard.press("Digit1");
-    await page.locator('#cry[data-kind="rite"] span').waitFor({ state: "attached" });
-    assert.ok((await page.locator("#cry span").textContent()).length > 5, "its effect is written with its name");
-    // The ten seconds end by themselves, on the screen that was left.
-    await screen(page, "gains");
-    const after = await kept(page);
-    for (const k of ["lives", "grip", "hours", "ashes", "done"]) assert.deepEqual(after[k], before[k], k);
-    await click(page, "Continuer");
-    await skipTo(page, "choice");
-    await page.locator(".answer").first().click();
-    await skipTo(page, "night");
-    await click(page, "Carnet");
+    await through(page, "#radio nav:not([hidden])");
+    assert.ok(Object.keys((await kept(page)).hero.rites).length, "the place has given its rite");
+    await menu(page, "book");
     assert.doesNotMatch(await page.locator("dialog").textContent(), /\[object/, "every sheet is drawn");
     await page.getByRole("tab", { name: "Pouvoirs" }).click();
     await page.locator("dialog summary", { hasText: "Rites" }).click();
@@ -307,6 +312,49 @@ const journeys = {
     await page.locator("#coach .step").waitFor();
     await page.locator("#coach button").click();
     await page.locator("dialog details[open] .power").first().waitFor();
+    await click(page, "Fermer");
+    const before = await kept(page);
+    await menu(page, "book");
+    await click(page, "Fermer");
+    await city(page);
+    const after = await kept(page);
+    for (const k of ["lives", "grip", "hours", "ashes", "done"]) assert.deepEqual(after[k], before[k], k);
+  },
+
+  async "a whole night is flown: calls, a fight, a gesture, a choice, then the star"() {
+    const page = await open({ save: strong((s) => Object.assign(s, { told: 2 })) });
+    await click(page, "Reprendre");
+    await light(page, "quay");
+    await through(page, "#lives i");
+    await pilot(page, "#radio:not([hidden])");
+    // The voices speak above the city, then the choice is a place to fly to.
+    await through(page, '#radio .light[data-key="2"]');
+    await photo(page, "flown-choice");
+    await light(page, "2");
+    const seen = [];
+    for (let i = 0; i < 3; i++) {
+      await through(page, "#radio nav:not([hidden])");
+      const keys = await calls(page);
+      assert.ok(keys.length === 1 || keys.length === 2, "one call of the thread, or two that compete");
+      seen.push(keys);
+      await clean(page);
+      // A place without a fight when there is one: the other call is left alone.
+      const calm = keys.find((k) => !NIGHTS[0].places[k].fight);
+      await light(page, calm ?? keys[0]);
+      if (calm) await through(page, "#radio nav:not([hidden])");
+      else {
+        await through(page, "#lives i");
+        await pilot(page, "#radio:not([hidden])");
+      }
+    }
+    await city(page);
+    await page.locator('#radio .light[data-key="star"]').waitFor({ timeout: 40000 });
+    const s = await kept(page);
+    assert.deepEqual([s.hours, Object.keys(s.done).length], [0, 4]);
+    assert.equal(s.missed.length, seen.filter((k) => k.length === 2).length, "each call left alone is remembered");
+    assert.ok(s.aids.length > 0, "somebody has lent something");
+    await light(page, "star");
+    await through(page, "#lives i");
   },
 
   async "a dark power: the eye opens with the hold, and answers a key or the thumb"() {
@@ -317,15 +365,9 @@ const journeys = {
         touch,
       });
       await click(page, "Reprendre");
-      await skipTo(page, "night");
-      await click(page, "Y aller");
+      await battle(page, 2);
       const eye = page.locator("#dark");
-      for (let i = 0; i < 60 && !(await eye.isVisible()); i++) {
-        if (await page.locator(".skip").count()) await page.locator(".skip").click();
-        await page.waitForTimeout(300);
-      }
-      await eye.waitFor();
-      assert.match(await eye.getAttribute("aria-label"), /^Pouvoir obscur : /);
+      await page.locator('#dark[aria-label^="Pouvoir obscur : "]').waitFor();
       await clean(page);
       // A flight begins under the thumb.
       const finger = touch && (await page.context().newCDPSession(page));
@@ -355,9 +397,7 @@ const journeys = {
       touch: true,
     });
     await click(page, "Reprendre");
-    await skipTo(page, "night");
-    await click(page, "Y aller");
-    if (await page.locator(".skip").count()) await page.locator(".skip").click();
+    await battle(page, 2);
     const rites = page.locator("#rites button");
     const eye = page.locator("#dark");
     await rites.nth(1).waitFor();
@@ -403,7 +443,7 @@ const journeys = {
     });
     await touch("touchStart", { x: 195, y: 600, id: 1 });
     const met = { quick: 0, frozen: 0, both: 0, eye: 0 };
-    for (let i = 0; i < 12 && !(await page.locator("#screen.result").count()); i++) {
+    for (let i = 0; i < 12 && (await page.locator("#lives i").count()); i++) {
       await sweep(195);
       // The eye may close, or the fight end, while the finger is on its way.
       const lid = i % 4 === 3 && (await eye.isEnabled()) && (await eye.boundingBox());
@@ -446,48 +486,71 @@ const journeys = {
     assert.deepEqual([learned.strike, landed], [0, 1], JSON.stringify(met));
   },
 
-  async "a place: fight, question, consequence, hour gone, then back later"() {
+  async "a place: fight, shard and question in flight, hour gone, then back later"() {
     const page = await open({ save: strong((s) => Object.assign(s, { oaths: ["fast"] })), size: [300, 520] });
     await click(page, "Reprendre");
-    await skipTo(page, "night");
-    assert.match(await reads(page, ".oaths"), /Jeûne/);
-    await click(page, "Y aller");
-    await click(page, "Passer");
+    await light(page, "quay");
+    await page.locator("#radio .pass").click();
     await page.locator("#rites button").nth(1).waitFor();
-    await pilot(page, "#screen.result");
-    await photo(page, "result");
+    await pilot(page, "#radio:not([hidden])");
+    await through(page, '#radio .light[data-key="2"]');
+    assert.match(await page.locator("#radio").innerText(), /C'est moi/);
+    await light(page, "2");
+    // Three shards wait in the sky: one is taken.
+    await page.locator('#radio .light:not([data-key="2"])').nth(2).waitFor({ timeout: 40000 });
+    await photo(page, "shards");
     await clean(page);
-    await page.locator(".shard").first().click();
-    await skipTo(page, "choice");
-    await click(page, /C'est moi qui le leur ai dit/);
-    await screen(page, "dialogue");
-    await click(page, "Passer");
-    await screen(page, "gains");
-    await clean(page);
-    await click(page, "Continuer");
-    await screen(page, "night");
+    await light(page);
+    await city(page);
+    await page.locator("#radio .light").first().waitFor({ timeout: 40000 });
     const s = await kept(page);
-    assert.deepEqual([s.hours, s.done, s.place, s.oaths, s.flags], [6, { "1.quay": 2 }, null, [], ["confessed"]]);
+    assert.deepEqual([s.hours, s.done, s.place, s.oaths, s.flags], [3, { "1.quay": 2 }, null, [], ["confessed"]]);
     assert.equal(s.trust.suri, -1);
     assert.equal(s.hero.owned.length, 1);
     assert.ok(s.learned.rite + s.learned.set > 0, "the rites went off");
     await page.reload();
     await screen(page, "title");
-    assert.match(await reads(page, ".way.story"), /Première nuit, 6 h avant Bételgeuse\. Niveau 3\d/);
+    assert.match(await reads(page, ".way.story"), /Première nuit, 3 h avant Bételgeuse\. Niveau 3\d/);
+  },
+
+  async "the story starts again, and the former one waits in the settings with everything it had"() {
+    const page = await open({
+      save: saved((s) => {
+        Object.assign(s, { night: 2, hours: 2, step: "map", ashes: 77, tale: 5, done: { "1.quay": 0, "2.tunnel": 0 } });
+        s.best.night = 2;
+        s.hero.rites = { swarm: 1 };
+        s.survival.best = { fair: { wave: 9, kills: 80, longest: 20, time: 200 } };
+      }),
+      size: [320, 568],
+    });
+    await click(page, "Réglages");
+    await page.getByRole("tab", { name: "Partie" }).click();
+    await photo(page, "restart");
+    await click(page, "Recommencer l'histoire");
+    await page.locator(".way.story", { hasText: "Première nuit, 4 h avant" }).waitFor();
+    const fresh = await kept(page);
+    assert.deepEqual([fresh.night, fresh.ashes, fresh.done, fresh.waiting.length, fresh.survival.best.fair.wave], [1, 0, {}, 1, 9]);
+    // The first evening is told and flown, like the first time.
+    await click(page, "Reprendre");
+    await through(page, "#radio nav:not([hidden])");
+    await menu(page, "settings");
+    await page.getByRole("tab", { name: "Partie" }).click();
+    await click(page, /^Reprendre : deuxième nuit/);
+    await page.locator(".way.story", { hasText: "Deuxième nuit, 2 h avant" }).waitFor();
+    const back = await kept(page);
+    assert.deepEqual([back.night, back.ashes, back.hours, back.done], [2, 77, 2, { "1.quay": 0, "2.tunnel": 0 }]);
   },
 
   async "a page closed after a won fight comes back to its question"() {
     const page = await open({ save: strong((s) => Object.assign(s, { place: "market", done: { "1.quay": 0 } })) });
     await click(page, "Reprendre");
-    await skipTo(page, "gains");
-    assert.match(await reads(page, ".gain strong"), /Essaim/);
-    await click(page, "Continuer");
-    await click(page, /Prendre le courant/);
-    await skipTo(page, "gains");
-    await click(page, "Continuer");
-    await screen(page, "night");
+    await through(page, '#radio .light[data-key="1"]');
+    assert.match(await page.locator("#radio").innerText(), /Prendre le courant/);
+    await light(page, "1");
+    await city(page);
+    await page.locator("#radio .voice", { hasText: "cendres" }).waitFor({ timeout: 40000 });
     const s = await kept(page);
-    assert.deepEqual([s.ashes, s.done["1.market"], s.hours], [40, 1, 6]);
+    assert.deepEqual([s.ashes, s.done["1.market"], s.hours], [40, 1, 3]);
   },
 
   async "survival: opened by a star, two touches to start, kept for later, a record, then again"() {
@@ -628,9 +691,9 @@ const journeys = {
     await page.locator(".forms").waitFor();
     await clean(page);
     await click(page, /^Vrille/);
-    await screen(page, "night");
+    await city(page);
     assert.deepEqual((await kept(page)).hero.forms, ["twist", null]);
-    await click(page, /Coque/);
+    await menu(page, "hull");
     await page.locator('.chip[data-key="fan"]').click();
     await clean(page);
     assert.deepEqual((await kept(page)).hero.forms, ["fan", null]);
@@ -684,10 +747,10 @@ const journeys = {
       size: [300, 520],
     });
     await click(page, "Reprendre");
-    await screen(page, "night");
+    await city(page);
     const story = ({ ranks, feats, at, time, seen, learned, ...s }) => s;
     const before = story(await kept(page));
-    await click(page, "Carnet");
+    await menu(page, "book");
     await page.getByRole("tab", { name: "Combats" }).click();
     await page.locator("dialog summary", { hasText: "Combats" }).click();
     await clean(page);
@@ -707,8 +770,8 @@ const journeys = {
     weak.settings.level = "dawnless";
     const page = await open({ save: weak, size: [300, 520] });
     await click(page, "Reprendre");
-    await skipTo(page, "night");
-    await click(page, "Appeler l'étoile");
+    await light(page, "star");
+    await skipTo(page, "dialogue");
     await click(page, "Passer");
     // Whoever skips the talk in front of a star is still told the answer of the night.
     assert.match(await page.locator(".recap").innerText(), /quarante et un du quai/);
@@ -753,15 +816,15 @@ const journeys = {
     await page.waitForTimeout(600);
     assert.deepEqual([(await kept(page)).cycle, (await kept(page)).ashes], [2, 400]);
     // A night of that story, with what was in the purse then.
-    await skipTo(page, "night");
-    await click(page, "Carnet");
+    await through(page, "#radio nav:not([hidden])");
+    await menu(page, "book");
     await click(page, /^Nuit 3/);
     await page.waitForLoadState();
     await page.locator("#screen.title").waitFor();
     assert.deepEqual([(await kept(page)).night, (await kept(page)).ashes], [3, 55]);
     await click(page, "Reprendre");
-    await skipTo(page, "night");
-    await click(page, "Carnet");
+    await through(page, "#radio nav:not([hidden])");
+    await menu(page, "book");
     await photo(page, "reopened");
     await click(page, "Revenir à mon histoire");
     await page.waitForLoadState();
@@ -771,15 +834,13 @@ const journeys = {
   },
 
   async "a fall leaves three ways out: start the act again, let the night end, or pay Algol"() {
-    const page = await open({ save: saved((s) => Object.assign(s, { night: 2, hours: 6, step: "map", lives: 1 })) });
+    const page = await open({
+      save: saved((s) => Object.assign(s, { night: 2, hours: 4, step: "map", lives: 1, tale: 2, done: { "1.quay": 0, "2.tower": 0 } })),
+    });
     await click(page, "Reprendre");
-    await skipTo(page, "night");
+    let place = null;
     const fly = async () => {
-      await page.locator('[data-key="tunnel"]').click();
-      await click(page, "Y aller");
-      await page.locator("#screen.dialogue").waitFor();
-      await page.locator(".skip").click();
-      await page.locator("#lives i").first().waitFor();
+      place = await battle(page, 2);
       await page.mouse.move(195, 120);
       await page.locator("#screen.defeat").waitFor({ timeout: 150000 });
     };
@@ -807,28 +868,27 @@ const journeys = {
     assert.match(await page.locator(".words .sr").textContent(), /regardes comme ça/);
     await page.waitForTimeout(900);
     await photo(page, "faceless");
-    await skipTo(page, "night");
+    await through(page, "#radio nav:not([hidden])");
     await photo(page, "map-lost");
     const s = await kept(page);
-    assert.deepEqual([s.lost, s.hours, "2.tunnel" in s.done], [["2.tunnel"], 5, false]);
+    assert.deepEqual([s.lost, s.hours, `2.${place}` in s.done], [[`2.${place}`], 3, false]);
     await clean(page);
   },
 
   async "the choice in front of a star is final and opens the next night"() {
     const page = await open({ save: saved((s) => Object.assign(s, { step: "verdict", hours: 0, voices: ["serac"] })) });
     await click(page, "Reprendre");
-    await skipTo(page, "choice");
+    await through(page, '#radio .light[data-key="devour"]');
     await page.waitForTimeout(600);
     await photo(page, "verdict");
-    await click(page, "Dévorer");
+    await light(page, "devour");
     await skipTo(page, "gains");
     assert.match(await page.locator(".gains").innerText(), /Couronne[\s\S]*Un nom s'efface/);
     await click(page, "Continuer");
-    await skipTo(page, "night");
+    await through(page, "#radio nav:not([hidden])");
     const s = await kept(page);
-    assert.deepEqual([s.night, s.hours, s.hero.pacts, s.hero.worn, s.voices], [2, 7, { betelgeuse: "devour" }, ["crown", null], []]);
-    assert.match(await reads(page, "h1"), /Deuxième nuit/);
-    assert.match(await reads(page, ".state"), /emprise 10/);
+    assert.deepEqual([s.night, s.hours, s.hero.pacts, s.hero.worn, s.voices], [2, 4, { betelgeuse: "devour" }, ["crown", null], []]);
+    assert.match(await page.locator("#card").textContent(), /Deuxième nuit/i);
   },
 
   async "after the fifth star the game pretends to end, then it is day"() {
@@ -852,8 +912,7 @@ const journeys = {
     await click(page, "Revenir à l'accueil");
     await page.locator(".title", { hasText: "Il fait jour. Tout va bien." }).waitFor();
     await click(page, "Reprendre");
-    await skipTo(page, "night");
-    assert.match(await reads(page, ".aim"), /Aujourd'hui : il fait beau/);
+    await through(page, "#radio nav:not([hidden])");
     await clean(page);
   },
 
@@ -865,8 +924,9 @@ const journeys = {
     );
     const page = await open({ save: saved((s) => Object.assign(s, { night: 6, hours: 1, step: "map", place: "chair", done })) });
     await click(page, "Reprendre");
-    await skipTo(page, "choice");
-    await click(page, new RegExp(NIGHTS[5].places.chair.answers.find((a) => a.do?.end).name));
+    const stay = NIGHTS[5].places.chair.answers.findIndex((a) => a.do?.end);
+    await through(page, `#radio .light[data-key="${stay}"]`);
+    await light(page, String(stay));
     for (let i = 0; i < 60 && !(await page.getByText("Lire ton histoire").count()); i++) {
       if (await page.locator(".skip").count())
         await page
@@ -909,11 +969,10 @@ const journeys = {
     assert.match(await readFile(await file.path(), "utf8"), /^<!DOCTYPE html>[\s\S]*<h1>R4NCūN3<\/h1>[\s\S]*L'embarcadère/);
     await click(page, "Fermer");
     await click(page, "Revenir au premier soir");
-    await skipTo(page, "night");
+    await through(page, "#radio nav:not([hidden])");
     const s = await kept(page);
     assert.deepEqual([s.cycle, s.night, s.endings, s.shelf.length], [2, 1, ["night"], 1]);
-    assert.match(await reads(page, "h1"), /2e histoire/);
-    await click(page, "Carnet");
+    await menu(page, "book");
     await page
       .locator("dialog")
       .getByRole("button", { name: /1re histoire/ })
@@ -962,9 +1021,9 @@ const journeys = {
       size: [1280, 720],
     });
     await click(page, "Reprendre");
-    await skipTo(page, "night");
+    await city(page);
     await photo(page, "map");
-    await click(page, /Coque/);
+    await menu(page, "hull");
     await click(page, /Puissance, 0 sur 10\. Ajouter/);
     await click(page, /Volonté, 0 sur 10\. Ajouter/);
     assert.equal(await page.getByRole("button", { name: /Ajouter un point/ }).count(), 0);
@@ -977,24 +1036,23 @@ const journeys = {
     await box.getByRole("button", { name: /Clou froid/ }).click();
     await page.keyboard.press("Escape");
     await click(page, "Revenir à la carte");
-    await click(page, "Rites");
+    await menu(page, "rites");
     await box.getByRole("button", { name: /^Témoin/ }).click();
     assert.match(await box.locator(".note").innerText(), /deux rites/);
     await box.getByRole("button", { name: /^Suture/ }).click();
     await box.getByRole("button", { name: /^Témoin/ }).click();
     await box.getByRole("button", { name: /Élever le premier emplacement/ }).click();
     await page.keyboard.press("Escape");
-    await click(page, "Prêter serment");
+    await menu(page, "oaths");
     await box.getByRole("button", { name: /Souffle court/ }).click();
     await page.keyboard.press("Escape");
-    await click(page, "Réglages");
+    await menu(page, "settings");
     await box.getByRole("radio", { name: /Cruel/ }).check();
     await page.keyboard.press("Escape");
     const s = await kept(page);
     assert.deepEqual([s.hero.points, s.hero.qualities.power, s.hero.qualities.will, s.hero.set], [0, 1, 1, ["ash", "lid", "nail"]]);
     assert.deepEqual([s.lives, s.ashes, s.hero.slots[0], s.hero.worn, s.settings.level], [3, 5, 2, ["swarm", "witness"], "cruel"]);
-    await click(page, "Y aller");
-    await click(page, "Passer");
+    await battle(page, 1);
     await page.waitForTimeout(6000);
     await page.keyboard.press("Escape");
     await screen(page, "paused");
@@ -1002,7 +1060,7 @@ const journeys = {
     await page.locator("#hud").waitFor();
     await page.locator("#pause").click();
     await click(page, "Quitter le combat");
-    await screen(page, "night");
+    await city(page);
     assert.deepEqual([(await kept(page)).hours, (await kept(page)).lives], [3, 3]);
   },
 
@@ -1015,30 +1073,24 @@ const journeys = {
     const back = () => page.evaluate(() => history.back());
     const shown = () => page.locator("dialog[open]").count();
     await click(page, "Reprendre");
-    await screen(page, "night");
+    await city(page);
     // A window first: the tab that was read comes back with it.
-    await click(page, "Réglages");
+    await menu(page, "settings");
     await page.getByRole("tab", { name: "Combat" }).press("ArrowRight");
     assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Gestes");
     assert.equal(await page.getByText("À la souris").count(), 0, "a phone is not asked about a mouse");
     await back();
     await page.waitForFunction(() => !document.querySelector("dialog[open]"));
-    await screen(page, "night");
-    await click(page, "Réglages");
+    await city(page);
+    await menu(page, "settings");
     assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Gestes");
     await page.keyboard.press("Escape");
     assert.equal(await shown(), 0);
     // Then the screens.
-    await click(page, /Coque/);
+    await menu(page, "hull");
     await screen(page, "camp");
     await page.keyboard.press("Escape");
-    await screen(page, "night");
-    await click(page, "Y aller");
-    await screen(page, "dialogue");
-    await back();
-    await page.locator("#notice.on", { hasText: "encore une fois" }).waitFor();
-    await screen(page, "dialogue");
-    await click(page, "Passer");
+    await battle(page, 1);
     for (let i = 0; i < 20 && !(await page.locator("#screen.paused").count()); i++) (await back(), await page.waitForTimeout(500));
     await screen(page, "paused");
     await back();
@@ -1046,12 +1098,13 @@ const journeys = {
     await back();
     await screen(page, "paused");
     await click(page, "Quitter le combat");
-    await screen(page, "night");
+    await city(page);
+    // Above the city, the way back opens the pause like in any flight.
     await back();
-    await screen(page, "title");
-    await click(page, "Reprendre");
-    await screen(page, "night");
-    await click(page, "Accueil");
+    await screen(page, "paused");
+    await back();
+    await page.locator("#screen").waitFor({ state: "hidden" });
+    await menu(page, "home");
     await screen(page, "title");
     await clean(page);
   },
@@ -1091,12 +1144,9 @@ const journeys = {
   async "a browser that empties its first memory finds the game in the second"() {
     const page = await open({ save: strong((s) => Object.assign(s, { place: "market", done: { "1.quay": 0 } })) });
     await click(page, "Reprendre");
-    await skipTo(page, "gains");
-    await click(page, "Continuer");
-    await click(page, /Prendre le courant/);
-    await skipTo(page, "gains");
-    await click(page, "Continuer");
-    await screen(page, "night");
+    await through(page, '#radio .light[data-key="1"]');
+    await light(page, "1");
+    await city(page);
     // The second memory is written just after the first one.
     await page.waitForFunction(
       () =>
@@ -1104,7 +1154,7 @@ const journeys = {
           const ask = indexedDB.open("rancune", 1);
           ask.onsuccess = () => {
             const get = ask.result.transaction("saves").objectStore("saves").get("now");
-            get.onsuccess = () => (ask.result.close(), done(get.result?.hours === 6));
+            get.onsuccess = () => (ask.result.close(), done(get.result?.hours === 3));
           };
         }),
     );
@@ -1112,13 +1162,13 @@ const journeys = {
     await page.goto(`${address}icone.svg`);
     await page.evaluate(() => localStorage.removeItem("rancune"));
     await page.goto(address);
-    await page.locator(".way.story", { hasText: "Première nuit, 6 h avant" }).waitFor();
+    await page.locator(".way.story", { hasText: "Première nuit, 3 h avant" }).waitFor();
   },
 
   async "two tabs never write over each other"() {
     const page = await open({ save: saved((s) => Object.assign(s, { step: "map", hours: 4, done: { "1.quay": 0 } })) });
     await click(page, "Reprendre");
-    await skipTo(page, "night");
+    await city(page);
     const other = await page.context().newPage();
     await other.addInitScript(() => sessionStorage.setItem("seeded", "1"));
     await other.goto(address);
@@ -1229,7 +1279,12 @@ const journeys = {
     assert.match(await reads(page, ".news"), /Version \d+\.\d+\.\d+ : /);
     await click(page, "Compris");
     await click(page, "Reprendre");
-    await skipTo(page, "night");
+    // One star is beaten: its night owes a new shape to the needles.
+    await page
+      .locator("#screen.perk")
+      .getByRole("button", { name: /^Éventail/ })
+      .click();
+    await through(page, "#radio nav:not([hidden])");
     const s = await kept(page);
     assert.deepEqual([s.shape, s.night, s.hero.level, s.hero.rites], [5, 2, 6, { crown: 1 }]);
   },

@@ -90,7 +90,7 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
     best: { night: 3, chain: 4, combo: 40, kills: 300, falls: 5 },
     settings: { calm: true, shake: 0.3, music: 0.4, sound: 0.5, warned: true, gentle: true },
   });
-  assert.deepEqual([s.night, s.step, s.hours], [3, "opening", 7]);
+  assert.deepEqual([s.night, s.step, s.hours], [3, "opening", 4]);
   assert.deepEqual([s.hero.level, s.hero.points, s.hero.qualities.power], [8, 1, 3]);
   assert.deepEqual([s.hero.owned, s.hero.set], [["tooth"], ["tooth"]]);
   assert.deepEqual([s.hero.rites, s.hero.worn], [{ crown: 1, palm: 1 }, ["crown", "palm"]]);
@@ -118,6 +118,11 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
       raid: 0,
       swim: 0,
       ferry: 0,
+      calls: 0,
+      light: 0,
+      signal: 0,
+      carry: 0,
+      flee: 0,
       dark: 0,
     },
     "the new gestures will be told",
@@ -142,7 +147,7 @@ test("a won fight waits for its choice and gives one life back", () => {
   const { levels, ashes } = win(s, ended(), "quay");
   assert.deepEqual([s.place, s.lives, s.grip, s.step], ["quay", 3, 32, "map"]);
   assert.ok(levels > 0);
-  assert.deepEqual([ashes, s.ashes], [24, 24]);
+  assert.deepEqual([ashes, s.ashes], [32, 32]);
   win(s, ended(), null);
   assert.equal(s.step, "verdict");
 });

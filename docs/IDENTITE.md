@@ -16,7 +16,7 @@ Des lettres hautes et serrées, taillées à la lame : pleins épais, fins en po
 
 - Dégradé du noir vers le sang, de haut en bas. Autour, un liseré d'os, puis un trait noir : le titre se lit sur n'importe quel ciel.
 - Les lettres sont calculées par `tools/lettering.py`. Aucune police ne les contient, et aucune ne doit les imiter dans le texte courant.
-- Sur les écrans sans danger (accueil, chapitre, couverture), des entailles rouges tranchent l'image à angle droit. Jamais en combat, où le rouge blesse. Une seule exception : l'oeil du bouton des pouvoirs obscurs, qui est celui du titre et ne bouge pas.
+- Sur les écrans sans danger (accueil, rappel de la nuit, couverture), des entailles rouges tranchent l'image à angle droit. Jamais en combat, où le rouge blesse. Une seule exception : l'oeil du bouton des pouvoirs obscurs, qui est celui du titre et ne bouge pas.
 
 ## L'icône
 
@@ -64,7 +64,7 @@ Les six ennemis venus du port portent chacun un reste de l'évacuation, et leur 
 
 ![Quinze dépouilles, chacune avec son dessin et sa couleur](artbook/16-depouilles.webp)
 
-Un dessin plein, lisible à vingt pixels, sur un disque d'encre cerclé de sa couleur. Jamais de rouge : ce qui se ramasse ne peut pas ressembler à ce qui blesse. Deux anneaux d'os disent "renforcée", un arc dit "vite", quatre traits disent "elle mettra fin à un effet en cours".
+Un dessin plein, lisible à vingt pixels, sur un disque d'encre cerclé de sa couleur. Jamais de rouge : ce qui se ramasse ne peut pas ressembler à ce qui blesse. Deux anneaux d'os disent "renforcée", un arc dit "vite". Portée, chacune garde sa couleur : la pointe sur l'arme, le bouclier sur la coque, la goutte dans le sillage, et un trait de plus à chaque cran.
 
 ## Le dessin
 
@@ -85,7 +85,7 @@ Une planche peinte, puis encrée. Les visages, les étoiles, les ennemis et les 
 
 - **Un tir ennemi reste rouge et cerclé de noir**, quelle que soit la couleur du ciel. C'est la règle qui passe avant toutes les autres.
 - **L'étoile dit qui regarde, l'ambiance dit où l'on est.** L'étoile colore sa couronne et les flammes des ennemis. L'ambiance du lieu règle le ciel, les nuages, le béton, les lampes, les enseignes et la lumière sur les visages.
-- Une même nuit traverse plusieurs ambiances, et la carte montre celle de chaque lieu avant d'y aller. Aucune ambiance n'est rouge vif.
+- Une même nuit traverse plusieurs ambiances, et chaque lieu a la sienne. Aucune ambiance n'est rouge vif.
 - Le temps figé retire la couleur : l'écran passe au gris, le bleu pâle reste.
 
 ### Les matières

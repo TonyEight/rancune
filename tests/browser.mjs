@@ -126,6 +126,45 @@ export async function skipTo(page, name) {
   await screen(page, name);
 }
 
+/** Above the city, with its calls and its menus. */
+export const city = (page) => page.locator("#radio:not([hidden]) nav:not([hidden])").waitFor({ timeout: 40000 });
+
+/** Opens one of the menus that stand above the city, or goes home. */
+export const menu = async (page, key) => (await city(page), await page.locator(`#radio nav [data-key="${key}"]`).click());
+
+/** Chooses one light: the named one, or the first. The keyboard does what a ship that stays in it would do. */
+export const light = async (page, key) => {
+  const one = key ? page.locator(`#radio .light[data-key="${key}"]`) : page.locator("#radio .light").first();
+  await one.waitFor({ timeout: 40000 });
+  const lit = await one.elementHandle();
+  await one.press("Enter");
+  // The choice is made when its light goes out.
+  await page.waitForFunction((e) => !e.isConnected, lit);
+};
+
+/** Lets the voices and the scenes go by, and chooses the first light, until something is there. */
+export async function through(page, until, choose = null) {
+  for (let i = 0; i < 400; i++) {
+    if (await page.locator(until).first().isVisible()) return;
+    const quick = { timeout: 1500 };
+    for (const way of ["#radio .pass", "#screen .skip", "#screen.dialogue .recap .main", "#screen.gains .main:not([data-trial])"])
+      if (await page.locator(way).first().isVisible())
+        await page
+          .locator(way)
+          .first()
+          .click(quick)
+          .catch(() => {});
+    const door = page.locator("#radio:not([hidden]) .lights .light");
+    if (!until.includes(".light") && (await door.count()) && !(await page.locator("#radio nav:not([hidden])").count()))
+      await (choose ? page.locator(`#radio .light[data-key="${choose}"]`).or(door.first()).first() : door.first())
+        .press("Enter", quick)
+        .catch(() => {});
+    await page.waitForTimeout(80);
+  }
+  if (process.env.PHOTOS) await page.screenshot({ path: `${process.env.PHOTOS}/stuck.png` });
+  throw new Error(`${until} never came`);
+}
+
 /** Closes everything. */
 export async function close() {
   await browser.close();

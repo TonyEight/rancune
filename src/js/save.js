@@ -1,6 +1,7 @@
 /** The save: written at each place in the browser, and carried to another device by a file, a text or a Drive. */
-import { mendPhotos, mendState } from "./reopen.js";
+import { KEPT, mendPhotos, mendState } from "./reopen.js";
 import { mendLost, mendSold } from "./losses.js";
+import { mendMissed } from "./calls.js";
 import { FORMS } from "./arms.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { buildOf, QUALITIES, QUALITY_MAX, SHARDS, toNext } from "./build.js";
@@ -17,7 +18,7 @@ import { GRAFTS, LIMBS } from "./limbs.js";
 import { ENDINGS, PROLOGUE, VOICES } from "./story.js";
 import { STYLES } from "./styles.js";
 import { mendCrossing, newLog } from "./crossing.js";
-import { mendLog, mendRun, noBest, open as openSurvival, pilotsOf } from "./survival.js";
+import { mendLog, mendRun, noBest, open as openSurvival, PERKS, pilotsOf } from "./survival.js";
 
 /** Place of the save in the browser. */
 const KEY = "rancune";
@@ -110,6 +111,12 @@ export const newSave = () => ({
     raid: 0,
     swim: 0,
     ferry: 0,
+    /** Times each gesture between two fights has been explained. */
+    calls: 0,
+    light: 0,
+    signal: 0,
+    carry: 0,
+    flee: 0,
   },
   best: { night: 1, chain: 0, combo: 0, kills: 0, falls: 0, saved: 0 },
   settings: {
@@ -140,12 +147,18 @@ export const newSave = () => ({
   tempted: 0,
   /** Places where the night ended without the player: ["2.tunnel"]. */
   lost: [],
+  /** Calls of this story left without an answer: ["1.market"]. */
+  missed: [],
+  /** What those who were helped lend until the morning: reinforcements of the survival. */
+  aids: [],
   /** Number of the story in progress, which its plates bear. 0 for those begun before version 5. */
   tale: 0,
   /** Photograph of each night of the story in progress, those of the last finished one, and the story that waits. */
   photos: {},
   past: null,
   aside: null,
+  /** Stories put aside by whoever has started again: see reopen.js. */
+  waiting: [],
   /** Where to start again after a defeat: { where: "1.quay", act: 1, lost: [] }, or null. */
   again: null,
   /** The crossings: names brought back, people who still wait, pairs, night in progress. See crossing.js. */
@@ -280,6 +293,8 @@ export function repair(from) {
   s.sold = mendSold(from.sold);
   for (const k of ["lent", "fell", "tempted"]) s[k] = whole(from[k], 0, NIGHTS.length, 0);
   s.lost = mendLost(from.lost);
+  s.missed = mendMissed(from.missed);
+  s.aids = (Array.isArray(from.aids) ? from.aids : []).filter((k) => typeof k === "string" && Object.hasOwn(PERKS, k)).slice(0, 9);
   s.known = known(from.known, VOICES);
   for (const k of Object.keys(s.time)) s.time[k] = whole(time[k], 0, 1e8, 0);
   s.at = whole(from.at, 0, 1e14, 0);
@@ -294,6 +309,7 @@ export function repair(from) {
         done: placed(b.done, -1, 9),
         trips: placed(b.trips, 0, 99, true),
         lost: mendLost(b.lost),
+        missed: mendMissed(b.missed),
         pacts: sealed(b.pacts),
         known: known(b.known, VOICES),
         level: Object.hasOwn(LEVELS, b.level ?? "") ? b.level : "fair",
@@ -311,6 +327,17 @@ export function repair(from) {
       time: whole(aside.time, 0, 1e8, 0),
       tale: whole(aside.tale, 0, 1e14, 0),
     };
+  if (Array.isArray(from.waiting))
+    s.waiting = from.waiting
+      .filter((w) => w?.state && typeof w.state === "object")
+      .slice(-KEPT)
+      .map((w) => ({
+        state: mendState(w.state, repair),
+        photos: mendPhotos(w.photos, repair),
+        time: whole(w.time, 0, 1e8, 0),
+        tale: whole(w.tale, 0, 1e14, 0),
+        told: whole(w.told, 0, 4, 4),
+      }));
   if (Array.isArray(from.flags))
     s.flags = [...new Set(from.flags)].filter((f) => typeof f === "string" && /^[a-zA-Z]{1,20}$/.test(f)).slice(0, 120);
   for (const k of Object.keys(s.trust)) s.trust[k] = whole(trust?.[k], -5, 5, 0);
@@ -528,6 +555,9 @@ function record(save, w) {
   });
 }
 
+/** A night has four calls, some of them without a fight: each fight of the story teaches and pays for the others. */
+const WORTH = 1.35;
+
 /**
  * Ends a fight that was won. A place then waits for its choice, a star for its verdict.
  * @param {object} save
@@ -537,8 +567,8 @@ function record(save, w) {
 export function win(save, w, place) {
   save.again = null;
   save.scars = Math.min(SCARS, save.scars + w.tally.hurt);
-  const levels = gain(save.hero, w.tally.xp);
-  const ashes = harvest(w);
+  const levels = gain(save.hero, w.tally.xp * WORTH);
+  const ashes = Math.round(harvest(w) * WORTH);
   record(save, w);
   save.ashes += ashes;
   save.grip = Math.round(w.grip);

@@ -27,8 +27,8 @@ import { drill } from "./practice.js";
 import { castSlot, endure, pay, unleash } from "./rites.js";
 import { GIANT } from "./giant.js";
 import { HOLDS, underSky } from "./skies.js";
-import { collect, strip } from "./spoils.js";
-import { cutting, fell, grazed, landed, rises, shattered, snaps, swell, trailed } from "./surges.js";
+import { chip, collect, spill, stepOf, strip } from "./spoils.js";
+import { fell, grazed, landed, rises, shattered, snaps, swell, trailed } from "./surges.js";
 import { FIELD, turning } from "./turns.js";
 
 /**
@@ -79,9 +79,9 @@ export const SEIZED = 7;
  * A world ready for a fight.
  * @param {{ seed: number, fight: string, night: number, hero: object, lives?: number, grip?: number, level?: string,
  *   fine?: object, oaths?: string[], cycle?: number, ally?: "suri" | "nova" | null, act?: number, lost?: string[],
- *   script?: object, boost?: (build: object) => void, hard?: number, pilot?: string, forms?: (string | null)[], coat?: string | null, green?: boolean }} from act: where to start again. lost: limbs that a star
+ *   script?: object, boost?: (build: object) => void, hard?: number, pilot?: string, forms?: (string | null)[], coat?: string | null, green?: boolean, warmth?: number }} from act: where to start again. lost: limbs that a star
  *   no longer has. script: a fight that is not in the story. boost: what changes the build. hard: hardness asked for.
- *   pilot: who flies, forms: evolutions of the weapon already chosen. green: the first circle slows the world down.
+ *   warmth: fervour kept from the way that leads here. pilot: who flies, forms: evolutions of the weapon already chosen. green: the first circle slows the world down.
  */
 export function newWorld({
   seed,
@@ -106,6 +106,7 @@ export function newWorld({
   forms = [],
   green = false,
   depth = depthOf(night - 1),
+  warmth = 0,
 }) {
   const build = buildOf(hero, level, fine);
   boost?.(build);
@@ -114,7 +115,7 @@ export function newWorld({
   const sworn = new Set(oaths);
   const max = sworn.has("one") ? 1 : build.lives;
   if (sworn.has("short")) build.drain *= 2;
-  const fervor = sworn.has("fast") ? TIERS[2] : build.has("kindling") ? TIERS[0] : 0;
+  const fervor = Math.max(warmth, sworn.has("fast") ? TIERS[2] : build.has("kindling") ? TIERS[0] : 0);
   return {
     t: 0,
     fight,
@@ -194,7 +195,10 @@ export function newWorld({
     spoils: [],
     fervor,
     tier: TIERS.filter((t) => fervor >= t).length,
-    boons: { blood: 0, breath: 0, hush: 0 },
+    /** What the ship wears, by steps, and the seconds that hold it all: see spoils.js. */
+    boons: {},
+    clock: 0,
+    whole: false,
     /** Face left behind, that the enemies aim at. */
     lure: null,
     /** Enemies that a ferrier can call back. */
@@ -551,6 +555,7 @@ export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
   if (!fatal) orbless(w, (o) => Math.hypot(o.x - me.x, o.y - me.y) <= 3.4);
   if (me.veil) {
     me.veil--;
+    chip(w);
     me.safe = 1;
     say(w, "veil", { x: me.x, y: me.y, broken: true });
     return;
@@ -563,6 +568,7 @@ export function hurt(w, x, y, cause = { key: "", how: "zone" }) {
   w.spree = SPREE.filter((n) => w.combo >= n).length;
   addGrip(w, 5);
   cool(w);
+  spill(w);
   forgive(w);
   if (w.graft) {
     // The graft takes the blow with it.
@@ -1039,7 +1045,7 @@ function pierce(w) {
   const to = [clamp(me.x + way[0] * long, edge.left, edge.right), clamp(me.y + way[1] * long, edge.low, edge.top + 1)];
   me.leap = { t: 0, from: [me.x, me.y], to, home: goal ? (me.leap?.home ?? [me.x, me.y]) : [...to], met: [], goal: goal?.id };
   me.dash = PIERCE.out + PIERCE.back;
-  me.dashWait = (w.build.dashWait + 0.3) * (w.boons.wing > 0 ? 0.45 : 1);
+  me.dashWait = (w.build.dashWait + 0.3) * stepOf(w, "wing");
   w.tally.pierces++;
   // At the last moment, frozen time comes back and the world holds its breath.
   const close =
@@ -1080,7 +1086,7 @@ function leap(w, dx, dy, dt) {
     if (away(...l.from, ...at, f.x, f.y) > 0.35 + f.r * 0.6) continue;
     l.met.push(f.id);
     const cut = counter(w, f) || ((f.guard || w.boons.fang > 0) && pry(w, f));
-    const force = (cut ? 60 : 24) * w.build.pierce * w.build.damage * heat(w) * (w.boons.ink > 0 ? 2 : 1);
+    const force = (cut ? 60 : 24) * w.build.pierce * w.build.damage * heat(w) * stepOf(w, "ink");
     // Gone through an enemy that was not gathering itself yet.
     if (!cut && l.goal === undefined && !(f.open > 0) && !(f.firm > 0) && strikes(f)) astray(w, "early", f);
     if (!wound(w, f, force, { how: "slash", angle }) && !f.unmarked && !f.shut) mark(w, f);
@@ -1148,7 +1154,7 @@ function threaten(w, dt) {
   const { me } = w;
   const whole = dt;
   for (const o of w.orbs) {
-    dt = w.still > 0 ? 0 : whole * (w.boons.hush > 0 ? 0.5 : 1) * w.build.shots;
+    dt = w.still > 0 ? 0 : whole * stepOf(w, "hush") * w.build.shots;
     if (o.slow > 0) {
       o.slow -= whole;
       dt *= 0.25;
@@ -1168,9 +1174,9 @@ function threaten(w, dt) {
     o.y += o.vy * dt;
     if (Math.abs(o.x) > 7.5 || Math.abs(o.y) > 11 || o.t > (o.life ?? 14)) o.gone = true;
     const d = Math.hypot(o.x - me.x, o.y - me.y);
-    if (w.boons.wick > 0 && d < 1.5) {
-      // Each shot it burns eats a little of the wick.
-      w.boons.wick = Math.max(0, w.boons.wick - 0.4);
+    if (d < stepOf(w, "wick", 0)) {
+      // Each shot it burns eats a little of the clock.
+      w.clock -= 0.15;
       o.gone = true;
       say(w, "ash", { x: o.x, y: o.y });
       continue;
@@ -1226,6 +1232,8 @@ export function threat(w, zone) {
  * @param {number} dt
  */
 export function step(w, input, dt = STEP) {
+  // Between two fights, a hand only flies: a thumb that lifts and comes back must not throw the ship forward.
+  if (w.drill?.kind === "passage") input = { dx: input.dx, dy: input.dy, hold: input.hold };
   live(w, input, dt);
   if (w.drill) drill(w, dt);
 }
@@ -1261,7 +1269,7 @@ function live(w, input, dt) {
     const h = w.held;
     h.t += dt;
     w.flow = 0;
-    if (w.boons.breath <= 0) w.charge -= w.build.drain * slower(w) * dt;
+    w.charge -= w.build.drain * slower(w) * stepOf(w, "breath") * dt;
     // The circle closes, waits a little, then starts again.
     const turn = (h.t - 0.12) % (RING + 0.28);
     h.ring = turn / RING;
@@ -1290,7 +1298,7 @@ function live(w, input, dt) {
   if (input.hold || w.seized > 0) w.spent = false;
   if (!input.hold && w.seized <= 0 && !w.spent) {
     wanted = 0.22;
-    if (w.boons.breath <= 0) w.charge = Math.max(0, w.charge - w.build.drain * slower(w) * 0.55 * dt);
+    w.charge = Math.max(0, w.charge - w.build.drain * slower(w) * stepOf(w, "breath") * 0.55 * dt);
     w.spent = w.charge === 0;
   } else w.charge = Math.min(100, w.charge + REGEN.flow * w.build.regen * dt);
   if (w.slow > 0) wanted = Math.min(wanted, 0.25);

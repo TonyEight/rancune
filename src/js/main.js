@@ -17,29 +17,33 @@ import {
   asks,
   decide,
   dusk,
-  encounter,
   finish,
   heard,
   LAST_NIGHT,
   leavePlace,
+  lend,
   offer,
   openNight,
+  placesOf,
   rest,
-  thread,
+  wear,
 } from "./fate.js";
 import { canLeave, letGo, LOAN, missing, redeemable, sell, STARE, tempts, TEMPTING } from "./losses.js";
 import { FIGHTS } from "./fights.js";
 import { nightName } from "./map.js";
+import { clamp } from "./math.js";
+import { icon, ICONS } from "./panels.js";
 import { nightAt, NIGHTS } from "./nights.js";
 import { newFall, newLesson, newTrial } from "./practice.js";
 import { echoesOf } from "./echoes.js";
 import { allyOf } from "./limbs.js";
-import { fall, isGreen, latest, load, win } from "./save.js";
+import { fall, isGreen, latest, load, newSave, win } from "./save.js";
 import { closeDaily, dayOf, GUEST, LENGTH, newDaily, today } from "./daily.js";
 import { earn, FEATS } from "./feats.js";
 import { keepRank, rankOf } from "./ranks.js";
 import { DEGREES, depthOf } from "./dark.js";
 import {
+  boost,
   DEEPER,
   count as tallyUp,
   choose,
@@ -59,10 +63,14 @@ import { RITES } from "./rites.js";
 import { relay } from "./relay.js";
 import { photo } from "./photo.js";
 import { createAlbum, snap } from "./plates.js";
-import { goBack, reopen } from "./reopen.js";
+import { goBack, reopen, restart, takeBack } from "./reopen.js";
 import { tell } from "./book.js";
 import { createScreens } from "./screens.js";
-import { LEGEND, PORTRAITS, WAYS } from "./links.js";
+import { LEGEND, PORTRAITS } from "./links.js";
+import { agenda, aidOf, answer } from "./calls.js";
+import { newPassage } from "./passage.js";
+import { createVoice } from "./voice.js";
+import { callMoments, city, hurry, news, placeMoments, shardMoments, verdictMoments, wayMoments } from "./voyage.js";
 import { AFTER_FALL, DEFEAT, ENDINGS, FALSE_END, PROLOGUE, STARS_SAY } from "./story.js";
 import { ask, install, justUpdated, VERSION } from "./updates.js";
 import { lasting, reflection } from "./vault.js";
@@ -116,6 +124,12 @@ async function start() {
   const controls = createControls(canvas, () => stage, save.settings.reach);
   const buzz = createBuzz(save.settings);
   const hud = createHud(controls, save, () => stage);
+  const voice = createVoice(
+    save,
+    audio,
+    () => stage,
+    (line) => screens.heard(line),
+  );
   /** Pictures of the night in progress, and the plates of the book. */
   const album = createAlbum(() => save);
   album.open();
@@ -130,6 +144,7 @@ async function start() {
     lesson: () => aside(lesson),
     album,
     reopenNight: (n) => reopenNight(n),
+    startAgain: (what) => startAgain(what),
     trial: (id) => aside(() => trial(id)),
     replay: (what) => aside(() => replay(what)),
   });
@@ -174,7 +189,12 @@ async function start() {
   };
 
   /** Who follows a fight: the picture first, the ear and the hand with it, then the words. */
-  const listeners = [(w) => director.hear({ ...w, events: director.watch(w) }), (w) => hud.watch(w)];
+  const isPassage = (w) => w?.drill?.kind === "passage";
+  const listeners = [
+    (w) => director.hear({ ...w, events: director.watch(w) }),
+    (w) => hud.watch(w),
+    (w) => isPassage(w) && w.events.forEach(voice.hear),
+  ];
 
   /** What the album waits for while nobody fights: a face that speaks, the city under her star. */
   let wish = null;
@@ -222,7 +242,9 @@ async function start() {
       for (const k of world && outside(world) ? ["all"] : ["story", "all"]) save.time[k] += real;
     let flow = 1;
     if (world && running) {
-      const waiting = director.flight || !controls.ready;
+      const talks = isPassage(world);
+      if (talks) world.drill.idle = !controls.ready;
+      const waiting = director.flight || (!controls.ready && !talks);
       // The rules keep their step: a slower fight only makes fewer of them. The slowest speed goes with the record.
       flow = world.survival?.daily ? 1 : save.settings.flow;
       controls.flow = flow;
@@ -247,6 +269,7 @@ async function start() {
         }
       }
       hud.draw(world);
+      if (talks) voice.draw();
     }
     audio.follow(world && running ? world : null, director.away);
     director.band = world ? audio.lit() : null;
@@ -262,15 +285,27 @@ async function start() {
     controls.live = false;
     audio.sleep();
     hud.close();
+    voice.hide(true);
     if (world.survival) (suspend(attempted, world), screens.keep());
     if (world.crossing) (wait(save.crossing.run, world), screens.keep());
     const what = await screens.paused(
-      world.drill ? "drill" : world.survival ? "survival" : world.crossing ? "crossing" : world.replay ? "replay" : "fight",
+      isPassage(world)
+        ? "passage"
+        : world.drill
+          ? "drill"
+          : world.survival
+            ? "survival"
+            : world.crossing
+              ? "crossing"
+              : world.replay
+                ? "replay"
+                : "fight",
     );
     audio.wake();
     paused = false;
     if (what === "leave") return end?.("leave");
     $("#hud").hidden = false;
+    voice.hide(false);
     controls.live = true;
     controls.reset();
   };
@@ -287,12 +322,13 @@ async function start() {
       world?.drill &&
       running &&
       !paused &&
-      performance.now() - since > 1500 &&
+      performance.now() - since > (isPassage(world) ? 400 : 1500) &&
       !e.target.closest?.("button")
     ) {
       // The same press would then reach the button that started the flight, and start it again.
       e.preventDefault();
-      end?.("leave");
+      if (isPassage(world)) hurry(world);
+      else end?.("leave");
     }
   });
   createBack(() => Boolean(world && running && !paused) && (halt(), true), screens.notice);
@@ -409,8 +445,13 @@ async function start() {
       forms: save.hero.forms,
       depth: Math.max(depthOf(met(save).stars.length), lent ? LOAN.depth : 0),
       green: isGreen(save),
+      warmth: above?.fervor,
+      boost: (b) => boost(b, lentBy(save)),
     });
-    return fly(w, flown(name, title));
+    w.me.veil = w.build.shell;
+    // The ship is already in the sky: it goes on from where it was.
+    if (above) Object.assign(w.me, { x: above.x, y: above.y });
+    return fly(w, { ...flown(name, title), quick: Boolean(above) });
   };
 
   /** How the present fight is announced and accompanied. */
@@ -457,7 +498,8 @@ async function start() {
    * @param {object} w
    * @param {{ star: string, place: string, over: string, title: string, score: string, heat?: number, quick?: boolean }} how quick: the ship is already in the air
    */
-  const fly = async (w, { star, place, over, title, score, heat = 0.35, quick = false }) => {
+  const fly = async (w, { star, place, over, title, score, heat = 0.35, quick = false, ways }) => {
+    const talks = isPassage(w);
     world = w;
     since = performance.now();
     director.open(star, place);
@@ -467,9 +509,10 @@ async function start() {
     controls.live = true;
     [spare, running] = [0, true];
     hud.open(world, () => end?.("leave"));
-    hud.announce(over, title);
+    voice.open(talks ? w : null, ways);
+    if (title) hud.announce(over, title);
     audio.score(score, heat);
-    audio.cue("launch");
+    if (!talks) audio.cue("launch");
     if (!quick) director.launch({ grip: world.grip });
     canvas.focus();
     // The music grows with the fight, with the wounds of the boss and with the fervour.
@@ -499,13 +542,51 @@ async function start() {
       while (director.busy) await pause(0.1);
       for (const type of ["pointerdown", "keydown"]) removeEventListener(type, skip);
       if (!w.drill && !outside(w) && !w.replay) audio.score("camp", 0.5);
-      await pause(w.drill ? 0.4 : outside(w) ? 0.6 : 0.9);
+      if (!talks) await pause(w.drill ? 0.4 : outside(w) ? 0.6 : 0.9);
     }
     running = false;
     world = null;
     hud.close();
-    if (!outside(w)) open(star);
+    voice.open(null);
+    // Between two flights of the same night, the sky does not change.
+    if (!outside(w) && !talks) open(star);
     return [how, ended];
+  };
+
+  /** Where the ship is between two flights of the night, and the fervour it has gathered; null once it has landed. */
+  let above = null;
+
+  /** What those who were helped tonight lend, as the survival counts its reinforcements. */
+  const lentBy = ({ aids }) => Object.fromEntries([...new Set(aids)].map((k) => [k, aids.filter((x) => x === k).length]));
+
+  /**
+   * Flies without danger: voices, gestures, lights to choose from. Resolves with what was chosen, in order, or null when
+   * the player leaves for the title. ways: the menus that can be opened from there, whose name is then what resolves.
+   * @param {object[]} moments see passage.js
+   * @param {{ place?: string, air?: string, over?: string, title?: string, ways?: object[], map?: object[], heat?: number }} [how]
+   */
+  const soar = async (moments, { place = "calls", air, over, title, ways, map, heat = 0.3 } = {}) => {
+    if (!moments.length) return [];
+    const { star } = nightAt(save.night);
+    const w = newPassage({
+      hero: save.hero,
+      night: save.night,
+      seed: save.night * 77 + save.hours,
+      moments,
+      map,
+      from: above,
+      fervor: above?.fervor ?? 0,
+      // Whoever reads slowly has more time here too.
+      voices: clamp(save.settings.pace || 1, 0.8, 2),
+    });
+    const { starSize, starAt } = director;
+    const flight = fly(w, { star, place, over, title, score: "camp", heat, quick: true, ways });
+    if (air) director.air = air;
+    if (map) Object.assign(director, { starSize, starAt });
+    const [what, { me, fervor, drill }] = await flight;
+    above = { x: me.x, y: me.y, fervor };
+    if (typeof what === "object") return what;
+    return what === "leave" ? null : drill.picks;
   };
 
   /** The first flight: five gestures, nothing to lose. */
@@ -538,7 +619,13 @@ async function start() {
     if (world) return;
     const screen = $("#screen");
     const boxes = [...document.querySelectorAll("dialog[open]")];
-    const held = { nodes: [...screen.childNodes], name: screen.className, top: screen.scrollTop, on: document.activeElement };
+    const held = {
+      nodes: [...screen.childNodes],
+      hidden: screen.hidden,
+      name: screen.className,
+      top: screen.scrollTop,
+      on: document.activeElement,
+    };
     const [place, where, air, wanted] = [posed, sky, director.air, audio.wanted];
     for (const box of boxes) ((box.dataset.away = ""), box.close());
     screens.hide();
@@ -548,7 +635,7 @@ async function start() {
     director.air = air;
     audio.score(...(wanted ?? [null]));
     screen.replaceChildren(...held.nodes);
-    Object.assign(screen, { className: held.name, hidden: false, scrollTop: held.top });
+    Object.assign(screen, { className: held.name, hidden: held.hidden, scrollTop: held.top });
     for (const box of boxes) (delete box.dataset.away, box.showModal());
     held.on?.focus?.({ preventScroll: true });
     // The gestures made there count: the advice of the fights knows them.
@@ -661,7 +748,7 @@ async function start() {
    */
   const beat = async (name, title, place) => {
     let risen = null;
-    for (let falls = 0; ;) {
+    for (let falls = 0; ; above = null) {
       // Whoever has paid stands up in the same fight.
       const [how, w] = risen ? await fly(risen, { ...flown(name, title), quick: true }) : await fight(name, title);
       risen = null;
@@ -691,7 +778,9 @@ async function start() {
             title: places[place].name,
             last: "La nuit s'est finie sans toi.",
           });
+          const calling = agenda(save, placesOf(save));
           await talk(letGo(save, place), airOfPlace(star, place, name), undefined, { head: `${places[place].name}, sans toi` });
+          answer(save, place, calling);
           screens.keep();
         }
         return false;
@@ -703,13 +792,17 @@ async function start() {
       const feats = earn(save, { w, rank: ranked.rank });
       save.oaths = [];
       screens.keep();
-      if (place === "quay") await recount(3, airOfPlace(nightAt(save.night).star, place, name));
+      above = { x: w.me.x, y: w.me.y, fervor: w.fervor };
+      if (place) {
+        // The fight is over, the flight goes on: what it was worth is said in one line, above the city.
+        wages = { rank: ranked.rank, levels: gained.levels, ashes: gained.ashes, feats };
+        return true;
+      }
       pose("hull");
-      // A place that already gives a rite or a shard leaves nothing else.
-      const { gives } = place ? nightAt(save.night).places[place] : {};
-      const choices = gives?.rite || gives?.shard ? [] : offer(save, save.night * 11 + Object.keys(save.done).length);
+      const choices = offer(save, save.night * 11 + Object.keys(save.done).length);
       // In front of a star, the story comes first: her rank only waits in the notebook.
-      await screens.result(w, gained, choices, place ? ranked : null, feats);
+      await screens.result(w, gained, choices, null, feats);
+      above = null;
       return true;
     }
   };
@@ -725,7 +818,9 @@ async function start() {
     finish(save, id);
     if (!back) save.tale = Date.now();
     // The plates of the three last stories stay, with those of the story in progress.
-    album.sweep([save.tale, save.past?.tale, ...save.shelf.slice(-3).map((b) => b.tale)].filter(Boolean));
+    album.sweep(
+      [save.tale, save.past?.tale, ...save.waiting.map((w) => w.tale), ...save.shelf.slice(-3).map((b) => b.tale)].filter(Boolean),
+    );
     screens.keep();
     director.strike(3, 1);
     await talk(lines);
@@ -734,36 +829,48 @@ async function start() {
     told = "";
   };
 
-  /** What the last place has taught, reminded once on the map. */
-  let learned;
+  /** What the last place was worth and has changed: said above the city. */
+  let wages = null;
+  let fresh = [];
 
-  /** What happens once a place is reached or won: words, gifts, question, consequence. Written at the end only. */
+  /**
+   * What happens once a place is reached or won: voices, gesture, question, consequence. Written at the end only.
+   * Resolves with false when the player goes back to the title before.
+   */
   const settle = async () => {
     const id = save.place;
-    const known = new Set(thread(save).facts);
-    const { lines, gives, ask: question, answers } = encounter(save, id);
     const { star, places } = nightAt(save.night);
-    const air = airOfPlace(star, id, places[id].fight);
+    const { fight, gives, answers = [], name } = places[id];
+    const air = airOfPlace(star, id, fight);
+    const calling = agenda(save, placesOf(save));
     if (id === "quay") await recount(3, air);
     // Among the names, her face comes back, for as long as one looks for her mother.
     if (id === "archives") director.forgotten = null;
-    // A place without a fight begins here: the way that leads to it comes first.
-    if (places[id].fight) await talk(lines, air);
-    else await talk([[null, WAYS[`${save.night}.${id}`]], ...lines], air, undefined, { head: headOf(places[id].name) });
-    const first = apply(save, gives);
-    if (first.length) (pose("map"), await screens.gains(first));
-    let answer = null;
-    if (answers.length) {
-      pose("map");
-      answer = await screens.choice(question, answers);
-      const got = apply(save, answer.do);
-      await talk(heard(save, answer.after), air, undefined, { answer: true });
-      if (got.length) (pose("map"), await screens.gains(got));
+    const { before, faces, after } = placeMoments(save, id);
+    // A place that already gives a rite or a shard leaves nothing else.
+    const shards = fight && !gives?.rite && !gives?.shard ? offer(save, save.night * 11 + Object.keys(save.done).length) : [];
+    const last = shards.length ? [shardMoments(shards)] : [];
+    const there = { place: fight ?? "calls", air, over: nightName(save.night), title: fight ? "" : name };
+    let picks = await soar(faces.length ? before : [...before, ...last], there);
+    if (!picks) return false;
+    if (faces.length) {
+      await talk(faces, air, undefined, { head: headOf(name) });
+      const more = await soar([...after, ...last], { ...there, title: "" });
+      if (!more) return false;
+      picks = [...picks, ...more];
     }
-    leavePlace(save, id, answer?.i);
+    const said = answers[picks.find((p) => typeof p === "number")];
+    const got = [...apply(save, gives), ...apply(save, said?.do)];
+    const shard = picks.find((p) => shards.includes(p));
+    if (shard) got.push(wear(save, shard));
+    leavePlace(save, id, said ? answers.indexOf(said) : undefined);
+    const left = answer(save, id, calling.includes(id) ? calling : [id]);
+    const aid = aidOf(save, id);
+    if (aid) lend(save, aid.id);
     dress();
-    learned = thread(save).facts.findLast((text) => !known.has(text));
-    if (answer?.do?.end) return close(answer.do.end);
+    if (said?.do?.end) return close(said.do.end);
+    fresh = news(save, { got, aid, left, wages });
+    wages = null;
     screens.keep();
     screens.whisper();
     // Once something has been lived here, the browser is asked not to clean it away.
@@ -773,13 +880,13 @@ async function start() {
   /** Goes to the star of the night. */
   const faceStar = async () => {
     const { star, name } = nightAt(save.night);
+    above = null;
     rest(save);
     screens.keep();
     if (told !== star) {
       // Who she is, before the voices of her fire.
-      const way = WAYS[`${save.night}.star`];
       const about = PORTRAITS[star];
-      const first = [[null, way], ...(about ? [[null, about.text]] : [])];
+      const first = about ? [[null, about.text]] : [];
       await talk([...first, ...heard(save, STARS_SAY[star].before)], undefined, STARS_SAY[star].recap, { head: `Devant ${name}` });
     }
     told = star;
@@ -831,6 +938,21 @@ async function start() {
     location.reload();
   };
 
+  /**
+   * Starts the night or the story again, or takes back a story that waits. The page starts again from the save.
+   * @param {"night" | "story" | number} what
+   */
+  const startAgain = async (what) => {
+    const from = save.tale;
+    if (typeof what === "number") takeBack(save, what);
+    else {
+      restart(save, what, Date.now(), newSave());
+      if (what === "night") await album.inherit(from, save.tale, save.night);
+    }
+    screens.keep();
+    location.reload();
+  };
+
   /** In front of the beaten star. */
   const judge = async () => {
     const { star } = nightAt(save.night);
@@ -854,7 +976,9 @@ async function start() {
       await welcome(FALSE_END.title);
       return;
     }
-    const choice = await screens.verdict();
+    // The choice is made with the ship, in front of what is left of her.
+    let choice;
+    while (!choice) [choice] = (await soar(verdictMoments(), { place: star, over: name, title: "" })) ?? (await welcome(), []);
     printPlate(choice === "devour" ? "Tu la laisses manger." : "Tu les laisses finir leur phrase.");
     const lines = heard(save, words[choice]);
     const back = redeemable(save).length ? await screens.ransom(HEIRLOOMS[star][choice]) : null;
@@ -1109,6 +1233,60 @@ async function start() {
     screens.keep();
   }
 
+  /** Back to the title, and the ship lands. */
+  const home = async () => {
+    above = null;
+    await welcome(falling());
+  };
+
+  /** Menus that the ship can open above the city. */
+  const MENUS = {
+    hull: () => screens.hull(),
+    rites: () => screens.rites(),
+    oaths: () => screens.oaths(),
+    book: () => screens.notebook(),
+    settings: () => screens.settings(),
+  };
+
+  /** Above the city: who calls, and where the player goes. Resolves with a place, "star" or "home". */
+  const hover = async () => {
+    for (;;) {
+      pose("map");
+      // The city under her star, with the marks of the nights before.
+      wish = { at: performance.now() + 1500, take: () => album.keep("city", snap(canvas, [0.5, 0.5], stage.aspect > 1 ? 0.4 : 1, 0.72)) };
+      const ways = Object.entries({
+        hull: "Coque",
+        rites: "Rites",
+        oaths: "Serment",
+        book: "Carnet",
+        settings: "Réglages",
+        home: "Accueil",
+      }).map(([key, name]) => ({
+        key,
+        name,
+        mark: icon(ICONS[key]),
+        badge: key === "hull" ? save.hero.points : 0,
+        act: () => end?.({ menu: key }),
+      }));
+      const left = save.hours ? `${save.hours} ${save.hours > 1 ? "heures" : "heure"} avant ${nightAt(save.night).name}` : "Il est l'heure";
+      const what = await soar(callMoments(save, fresh), {
+        over: nightName(save.night),
+        title: left,
+        ways,
+        map: city(save),
+        air: director.air,
+      });
+      wish = null;
+      fresh = [];
+      if (!what || what.menu === "home") return "home";
+      if (!what.menu) return what[0];
+      audio.cue("touch");
+      pose(what.menu === "hull" ? "hull" : "map");
+      await MENUS[what.menu]();
+      screens.keep();
+    }
+  };
+
   for (;;) {
     ask();
     if (save.step === "verdict") {
@@ -1122,35 +1300,33 @@ async function start() {
       save.hero.forms[i] = await screens.ripened(i);
       screens.keep();
     }
-    if (save.step === "opening" || recall) {
+    if (recall) {
       pose("map");
       await screens.chapter();
       recall = false;
     }
     if (save.step === "opening") {
+      above = null;
+      // A story started again tells its beginning again.
+      if (save.told < 2) await recount(2, "sodium");
       const { lines, event, recap } = dusk(save);
-      await talk(lines, undefined, recap);
+      await talk(lines, undefined, recap, { head: `${nightName(save.night)} : ${nightAt(save.night).title}` });
       const got = apply(save, event);
+      fresh = news(save, { got });
       save.step = "map";
       screens.keep();
-      if (got.length) (pose("map"), await screens.gains(got));
     }
     if (save.place) {
-      await settle();
+      if ((await settle()) === false) await home();
       continue;
     }
-    pose("map");
-    // The city under her star, with the marks of the nights before.
-    wish = { at: performance.now() + 1500, take: () => album.keep("city", snap(canvas, [0.5, 0.5], stage.aspect > 1 ? 0.4 : 1, 0.72)) };
-    const id = await screens.map(learned);
-    wish = null;
-    learned = undefined;
+    const id = await hover();
     if (id === "home") {
-      await welcome(falling());
+      await home();
       continue;
     }
     if (save.told === 3) await recount(4);
-    if (id === null) {
+    if (id === "star") {
       await faceStar();
       continue;
     }
@@ -1159,8 +1335,11 @@ async function start() {
       save.place = id;
       continue;
     }
-    const intro = [[null, WAYS[`${save.night}.${id}`]], ...heard(save, place.intro)];
-    await talk(intro, airOfPlace(nightAt(save.night).star, id, place.fight), undefined, { head: headOf(place.name) });
+    const air = airOfPlace(nightAt(save.night).star, id, place.fight);
+    if (!(await soar(wayMoments(save, id), { place: place.fight, air, over: nightName(save.night), title: place.name }))) {
+      await home();
+      continue;
+    }
     await beat(place.fight, place.name, id);
   }
 }

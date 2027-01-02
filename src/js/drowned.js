@@ -4,9 +4,9 @@
  * Works with the tools of the director and never changes a fight.
  */
 import { GLYPHS } from "./glyphs.js";
-import { clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
+import { clamp, easeOut, mix, place, TAU } from "./math.js";
 import { FX, HUE, SIGN } from "./render.js";
-import { FAMILIES, rivals, SPOILS } from "./spoils.js";
+import { FAMILIES, SPOILS, stepOf, WORN, worn } from "./spoils.js";
 import { guarded } from "./world.js";
 
 /** Place of each spoil in the texture of the drawings. */
@@ -184,37 +184,23 @@ export function createDrowned(d, stage, aura) {
     },
     lurk: (e) => shock(e.x, e.y, 0.4),
     ash: (e) => bit(FX.flame, e.x, e.y, { w: 0.35, h: 0.8, life: 0.25, hue: HUE.gold, power: 1.5 }),
-    left: (e) => flare(e.x, e.y, HUE[SPOILS[e.kind].hue], e.strong),
-    spoil(e) {
-      const s = SPOILS[e.kind];
-      flare(e.x, e.y, HUE[s.hue], true);
-      shock(e.x, e.y, e.kind === "powder" ? 2.4 : 0.8);
-      if (e.kind === "powder") {
-        sparks(e.x, e.y, 26, 15);
-        tremble(0.7);
-        freeze(0.06);
-        for (const k of [5, 9]) bit(FX.wave, e.x, e.y, { w: 1, h: 1, life: 0.5, grow: k, hue: HUE.gold, power: 2.2, z: 1 });
-      }
-      if (e.kind === "gaze") bit(FX.wave, e.x, e.y, { w: 2, h: 2, life: 0.9, grow: 11, hue: HUE.violet, power: 1.5, z: 1 });
-      d.show?.("spoil", s.name, { hue: s.hue, text: (e.strong && s.strong) || s.text });
-    },
   };
 
   /** What says, around the ship, that an effect is at work. */
   const works = {
-    face(w, k) {
+    face(w) {
       if (!w.lure) return;
       const { x, y } = w.lure;
       stage.model("mask", place([x, y, 0], [0.12, Math.sin(d.time * 2) * 0.4, Math.sin(d.time * 1.4) * 0.12], 0.62), {
         glow: [1.2, 0.8, 2.2],
         rim: [0.7, 0.5, 1],
-        burn: 0.45 * (1 - k),
+        burn: 0.45 * (1 - clamp(w.lure.t)),
         seed: 0.3,
       });
       sign(x, y, 0.2, 1.1 + 0.06 * Math.sin(d.time * 7), SIGN.ring, 0, HUE.violet, 1, 0.02);
     },
     wick(w, k, x, y) {
-      sign(x, y, -0.4, 1.5, SIGN.ring, 0, HUE.gold, 0.35 + 0.4 * k, 0.004);
+      sign(x, y, -0.4, stepOf(w, "wick", 0), SIGN.ring, 0, HUE.gold, 0.35 + 0.4 * k, 0.004);
       aura(x, y - 0.2, 1.25, 7, HUE.gold, 0.35 + 0.3 * k, d.time * 1.5);
     },
     purse(w, k, x, y) {
@@ -251,22 +237,11 @@ export function createDrowned(d, stage, aura) {
         stage.fx.add(s.x, s.y, -0.3, r * 2.4, r * 2.4, 0, 0, FX.glow, 0, hue, 0.8 * blink, 0);
         // Its shape comes first: what it does, then which one it is.
         sign(s.x, s.y, 0.4, r * 1.3, SIGN.glyph, INDEX[s.kind], hue, blink, SHAPES[family]);
-        // A short life shows its time, a stronger one wears two rings, and one that would end an effect is broken.
+        // A short life shows its time, a stronger one wears two rings.
         if (life < 14) sign(s.x, s.y, 0.4, r * (s.strong ? 1.95 : 1.6), SIGN.arc, left, hue, 1, -0.03);
         if (s.strong) for (const k of [1.5, 1.72]) sign(s.x, s.y, 0.4, r * k, SIGN.ring, 0, HUE.bone, 0.9 * blink, 0.02);
-        if (rivals(w, s.kind).length)
-          for (const a of [0, 1, 2, 3])
-            stage.signs.add(s.x + Math.cos(a * 1.571 + 0.785) * r * 1.5, s.y + Math.sin(a * 1.571 + 0.785) * r * 1.5, 0.4, r * 0.34, 0.05, a * 1.571 + 0.785, 0, SIGN.line, 1, HUE.bone, 1, 0.3); // prettier-ignore
       }
-      let i = 0;
-      for (const k of Object.keys(w.boons)) {
-        if (!(w.boons[k] > 0)) continue;
-        const share = clamp(w.boons[k] / SPOILS[k].last);
-        works[k]?.(w, share, me.x, me.y);
-        // Each effect turns around the ship as a small drawing, until it goes out.
-        const a = d.time * 1.1 + (i++ * TAU) / 3;
-        sign(me.x + Math.cos(a) * 0.95, me.y + Math.sin(a) * 0.8, 0.4, 0.29, SIGN.glyph, INDEX[k], HUE[SPOILS[k].hue], share > 0.2 ? 1 : 0.4 + 0.6 * smooth(-1, 1, Math.sin(d.time * 20)), SHAPES[SPOILS[k].family]); // prettier-ignore
-      }
+      for (const k of worn(w)) works[k]?.(w, w.boons[k] / WORN.most, me.x, me.y);
     },
   };
 }

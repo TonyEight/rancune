@@ -185,8 +185,7 @@ export function sparkle(w, n) {
  */
 export function doubled(w, kind) {
   if (!has(w, "pockets") || w.doubling) return;
-  const { against } = SPOILS[kind];
-  const others = Object.keys(SPOILS).filter((k) => k !== kind && k !== against && SPOILS[k].against !== kind);
+  const others = Object.keys(SPOILS).filter((k) => k !== kind);
   w.doubling = true;
   take(w, { kind: others[Math.floor(clamp(between(w, 0, others.length), 0, others.length - 1))], x: w.me.x, y: w.me.y + 1 });
   w.doubling = false;

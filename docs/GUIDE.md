@@ -2,7 +2,7 @@
 
 ## Le premier vol
 
-Une nouvelle partie commence deux ans plus tôt, par un vol d'une demi-minute qui finit dans l'eau. Rien ne peut y être raté, et le jeu ne dit pas qui pilotait. Vient ensuite une légende en cinq images : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix. Une scène d'une minute environ suit, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
+Une nouvelle partie commence deux ans plus tôt, par un vol d'une demi-minute qui finit dans l'eau. Rien ne peut y être raté, et le jeu ne dit pas qui pilotait. Vient ensuite une légende en quatre images : ce qu'est une étoile qui tombe, qui l'arrête, à quel prix. Une scène de moins d'une minute suit, puis Algol t'apprend à voler. Cinq gestes, un par un : voler, marquer, figer et frapper, percer, riposter. Une étape se termine quand le geste est réussi, sans limite de temps ni vie perdue. Après deux essais manqués, la consigne devient plus précise.
 
 "Passer", ou la touche Entrée, l'arrête quand tu veux. Pour le refaire : Réglages, onglet "Gestes", puis "Refaire le premier vol". Une partie déjà commencée ne le voit que si tu le demandes.
 
@@ -27,15 +27,36 @@ Au clavier, un appui court ajuste la position, un appui long prend de la vitesse
 
 ## Une nuit
 
-L'histoire t'oppose à cinq étoiles, une par nuit. Chaque nuit s'ouvre sur une page de chapitre : ce que tu cherches ce soir, ce qui s'est passé hier, et l'étoile qui monte. Le but reste écrit en haut de la carte. En revenant d'un lieu, la carte rappelle ce que tu viens d'apprendre. Le carnet garde tout le fil, avec ce qui reste à comprendre.
+L'histoire t'oppose à cinq étoiles, une par nuit. La ville est la carte : tu voles au-dessus de Port-Sel, et l'étoile descend à chaque heure.
 
-Chaque nuit donne quelques heures et propose plus de lieux que tu ne peux en voir. Un lieu coûte une ou deux heures. Certains se gagnent en combattant, d'autres se passent en paroles. La première ligne dit où tu es, à quelle heure, et pourquoi tu y vas.
+- **On t'appelle à la radio.** Deux lumières s'allument dans la ville, tu ne peux en rejoindre qu'une. L'autre lieu continue sans toi : il s'éteint, brûle ou se noie, et la radio te le dit. Un appel qui fait avancer l'histoire vient seul.
+- **Pour choisir, vole dans une lumière et restes-y un instant.** Son nom dit ce qui t'attend : un combat, ou un geste. Il dit aussi le renfort que tu y gagnes.
+- **Un lieu coûte une heure**, sauf exception. Une nuit en donne quatre.
+- **L'étoile s'appelle de la même façon**, en haut du ciel. Chaque heure gardée te rend une vie, et les appels qui restent sont perdus.
+- **Les menus** sont en bas de l'écran : coque, rites, serment, carnet, réglages, accueil.
 
-Quand tu appelles l'étoile, les lieux qui restent sont perdus pour cette partie. Les heures gardées te rendent chacune une vie.
+### Les lieux sans combat
+
+Ils se jouent avec le vaisseau. Rien ne t'y prend de vie.
+
+| Geste | Ce que tu fais |
+| --- | --- |
+| Éclairer | tout est noir : promène ta lumière et reste sur ce qui brille |
+| Suivre un signal | la voix bouge dans le ciel : reste dans son cercle pour l'entendre |
+| Porter | prends chaque lueur et amène-la au cercle clair, sans aller trop vite |
+| Fuir | des faisceaux te cherchent, et ton arme se tait : sors-en avant qu'ils s'allument |
+
+### Les renforts de la nuit
+
+Chaque lieu te laisse un renfort jusqu'au matin, prêté par la personne que tu as aidée. Ce sont des renforts de la survie : une vie de plus, une arme plus rapide, des rites plus forts. Chaque nuit, ton vaisseau est donc différent.
 
 ## Les dialogues
 
-Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. Au début de l'histoire et devant chaque étoile, il montre à la place un court résumé : le fil ne se perd pas. La réplique précédente reste lisible au-dessus. La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat.
+**En vol**, les voix passent à la radio, jamais sous les tirs. Un toucher sur la phrase appelle la suivante. "Passer" va droit au prochain choix, sans jamais choisir à ta place. Les réponses sont des lumières : vole dans la tienne.
+
+**Les visages** reviennent pour l'ouverture de la nuit, la scène qui révèle un fait, et l'étoile. Une touche affiche la réplique entière, la suivante passe à la suite. "Retour" revient d'une réplique, "Relire" montre tout ce qui vient d'être dit, "Passer" va à la fin. Aux ouvertures et devant les étoiles, il montre à la place un court résumé.
+
+La taille et la vitesse du texte se changent dans les réglages, jusqu'à l'affichage immédiat. Le carnet garde tout le fil.
 
 ## Les trois temps d'un combat
 
@@ -129,48 +150,56 @@ Quand tu en trouves un, "L'essayer" t'offre dix secondes de vol sans danger avec
 ## Devenir plus fort en plein combat
 
 - **Les braises** tombent des ennemis vaincus. En ramasser fait monter la ferveur en trois crans : Ferveur, Fièvre, Transe. Chaque cran augmente tes dégâts. Un tir reçu en fait perdre un.
-- **Les dépouilles** viennent des ennemis abattus par une constellation. Elles agissent dès que tu les touches : voir [la liste](#les-dépouilles).
+- **Les dépouilles** sont les bonus que ta frappe arrache aux ennemis : voir [la suite](#les-dépouilles).
 - **Les ennemis jurés**, reconnaissables à leur auréole, laissent toujours leur dépouille, renforcée.
 - **Les âmes** tombent du ciel dans certains lieux. Va les chercher : trois âmes rendent une vie.
 - **Les serments** se prêtent avant un combat, deux au plus. Chacun te retire quelque chose, te rend plus fort et rapporte la moitié des cendres en plus.
 
 ## Les dépouilles
 
-La façon d'abattre un ennemi décide de ce qu'il laisse :
+Ce sont tes bonus de combat. Ton vaisseau les porte, elles s'ajoutent, et tu peux les perdre.
 
-| Tu l'abats | Il laisse |
-| --- | --- |
-| aux aiguilles | des braises |
-| avec une constellation | des braises et sa dépouille, deux dépouilles au plus par constellation |
-| pendant qu'une riposte le tient ouvert | des braises et sa dépouille renforcée, cerclée de deux anneaux : elle dure plus longtemps ou agit plus fort |
+1. **Gagne-les.** Une frappe en arrache une à un ennemi abattu. Abattu juste après une riposte, ou s'il porte une auréole d'os, il en laisse une qui vaut deux crans. Les tirs seuls ne laissent que des braises.
+2. **Prends-les** en passant dessus. Leur pouvoir agit aussitôt.
+3. **Cumule-les.** Des dépouilles différentes s'ajoutent. La même monte d'un cran, jusqu'à trois.
+4. **Entretiens-les.** Une seule horloge de neuf secondes les tient toutes. Chaque dépouille prise et chaque riposte la remplissent. Vide, elle éteint tout.
+5. **Protège-les.** Une blessure arrache la moitié de tes crans.
 
-**Trois formes suffisent à les lire en plein combat :**
+**Trois formes suffisent à les lire, au sol comme sur ton vaisseau :**
 
-- **une pointe frappe** ;
-- **un bouclier protège** ;
-- **une goutte aide**.
+| Forme | Ce qu'elle fait | Où elle se voit |
+| --- | --- | --- |
+| Pointe | elle frappe | ton arme change de couleur et s'épaissit : au troisième cran, tes aiguilles sont des lances |
+| Bouclier | il protège | des plaques se posent sur ta coque, une rangée de plus à chaque cran |
+| Goutte | elle aide | des rubans s'ajoutent à ton sillage |
 
-Un seul effet agit par forme. En prendre un autre de la même forme remplace le premier.
+**Pleine parure** : une pointe, un bouclier et une goutte portés ensemble transforment ton vaisseau. Il déploie des ailes, et tes coups frappent un quart plus fort tant que les trois tiennent.
 
-| Dépouille | Laissée par | Effet | Durée |
-| --- | --- | --- | --- |
-| Os | Battant | absorbe le prochain tir (deux si renforcée) | jusqu'au tir |
-| Écaille | Alevins | les aiguilles cherchent leur proie | 7 s |
-| Faux visage | Masque | les ennemis visent un masque laissé sur place | 6 s |
-| Sang | Cornu | dégâts doublés | 8 s |
-| Souffle | Pèlerin | réserve pleine, qui ne baisse plus | 6 s |
-| Mèche | Lanterne | brûle les tirs qui t'approchent, et s'use à chacun | 8 s |
-| Croc | Murène | toute percée ouvre sa cible | 10 s |
-| Fil | Fileuse | chaque aiguille marque deux ennemis | 9 s |
-| Poudre | Bouée | tout éclate autour de toi (partout si renforcée) | tout de suite |
-| Silence | Cloche | tirs ennemis deux fois plus lents | 7 s |
-| Aile | Veilleur | la percée revient deux fois plus vite | 11 s |
-| Obole | Passeur | l'emprise recule de 25 (et rend une vie si renforcée) | tout de suite |
-| Bourse | Naufrageur | les braises viennent à toi et comptent double | 9 s |
-| Rail | Wagon | les aiguilles traversent tout | 8 s |
-| Noeud | Amarrés | ce que tu blesses blesse les autres ennemis marqués | 8 s |
+![Cinq vaisseaux qui portent des dépouilles : une pointe au premier cran, la même au troisième avec des lances d'or, un bouclier de plaques dorées, un sillage de rubans, et la pleine parure avec ses ailes](images/depouilles.webp)
 
-**Certaines se méritent** : la Poudre, le Rail et le Croc restent là-haut, où l'ennemi est tombé, pendant sept secondes. L'Obole brûle en moins de cinq secondes. Un arc montre le temps qui reste.
+| Dépouille | Laissée par | Effet, au cran 1, 2 puis 3 |
+| --- | --- | --- |
+| **Sang**, pointe | Cornu | dégâts multipliés par 1,6, 2,1, 2,7 |
+| **Fil**, pointe | Fileuse | chaque touche marque 1, 2, 3 ennemis de plus |
+| **Poudre**, pointe | Bouée | tout éclate autour de toi toutes les 4, 3,2, 2,4 secondes |
+| **Rail**, pointe | Wagon | ton arme traverse tout et s'élargit de 40, 70, 100 % |
+| **Encre**, pointe | Plume | percée multipliée par 1,8, 2,4, 3, et elle brûle les tirs |
+| **Écaille**, pointe | Alevins | ton arme cherche sa proie, puis grossit |
+| **Croc**, pointe | Murène | toute percée ouvre sa cible, de plus en plus longtemps |
+| **Noeud**, pointe | Amarrés | les autres marqués reçoivent 30, 45, 60 % de tes coups |
+| **Os**, bouclier | Battant | 1, 2, 3 tirs arrêtés |
+| **Silence**, bouclier | Cloche | tirs ennemis ralentis de 35, 50, 65 % |
+| **Faux visage**, bouclier | Masque | les ennemis visent un masque pendant 4, 5, 6 secondes |
+| **Mèche**, bouclier | Lanterne | brûle les tirs qui t'approchent, de plus en plus loin |
+| **Regard**, bouclier | Maîtresse | plus rien ne bouge pendant 1,4, 1,9, 2,4 secondes |
+| **Souffle**, goutte | Pèlerin | réserve pleine, qui baisse de moins en moins |
+| **Aile**, goutte | Veilleur | la percée revient 2, 2,5, 4 fois plus vite |
+| **Bourse**, goutte | Naufrageur | les braises viennent à toi et valent 2, 3, 4 |
+| **Obole**, goutte | Passeur | 25 d'emprise en moins à chaque fois, et une vie au troisième cran |
+
+**Certaines se méritent** : la Poudre, le Rail et le Croc restent là-haut, où l'ennemi est tombé, pendant sept secondes. L'Obole et le Regard brûlent en moins de cinq secondes. Un arc montre le temps qui reste.
+
+L'aide du jeu en donne la règle courte : "Comment jouer", onglet "Combat".
 
 ## Les ennemis
 
@@ -292,10 +321,11 @@ Un ciel brisé laisse l'étoile ouverte pendant quatre secondes. Frappe à ce mo
 ## Ce que tu gardes d'un lieu à l'autre
 
 - **Les niveaux** donnent un point à placer : puissance, cadence, réflexe ou volonté. Trois points de volonté ajoutent une vie.
-- **Les éclats** changent ce que le vaisseau sait déjà faire. La coque en porte trois à la fois.
+- **Les éclats** changent ce que le vaisseau sait déjà faire. Après un combat, trois flottent dans le ciel : vole dans le tien. La coque en porte trois à la fois.
+- **Les renforts** prêtés par les lieux durent jusqu'au matin.
 - **Les cendres** élèvent un rite ou recousent une vie, à la coque.
 - **Les vies et l'emprise** ne reviennent pas d'elles-mêmes pendant la nuit. Arriver devant l'étoile avec trois vies est un choix.
-- **Le carnet** garde les noms retrouvés, les fins déjà vues et la fiche de chaque pouvoir que tu as trouvé : ce qu'il fait, combien ou combien de temps, et quand t'en servir. Il s'ouvre depuis la carte et depuis la pause.
+- **Le carnet** garde les noms retrouvés, les fins déjà vues et la fiche de chaque pouvoir que tu as trouvé : ce qu'il fait, combien ou combien de temps, et quand t'en servir. Il s'ouvre au-dessus de la ville et depuis la pause.
 
 Une défaite laisse trois issues, sans perdre la nuit : reprendre au dernier temps atteint, payer Algol, ou laisser la nuit finir sans toi. L'écran montre l'instant figé, nomme l'attaque qui t'a touché et donne sa parade en une ligne.
 
@@ -367,7 +397,7 @@ Le troisième exemplaire d'un renfort change ta façon de jouer, le deuxième po
 | Grand dessin | deux points de plus dans une constellation, et l'instant juste s'élargit | à sept points, la foudre tombe sur tout le monde |
 | Plomb | les tirs ennemis ralentissent de 9 % | un tir qui te frôle devient une braise |
 | Soif | une vie revient à force d'abattre | tous les soixante abattus, un voile se referme sur ta coque |
-| Poches profondes | un effet de dépouille de plus à la fois, et ils durent plus longtemps | chaque dépouille en déclenche une autre, au hasard |
+| Poches profondes | l'horloge de tes dépouilles dure 20 % de plus, et une blessure t'en prend un cran de moins | chaque dépouille en déclenche une autre, au hasard |
 | Brasier | chaque ennemi lâche moitié plus de braises | chaque braise ramassée repart en étincelle vers un ennemi |
 | Laisse courte | l'emprise d'Algol monte 25 % moins vite | à cent d'emprise, la bête reste plus longtemps et ne prend plus de vie |
 | Coquille | chaque vague commence avec un voile qui prend un coup à ta place | quand le voile casse, il renvoie tous les tirs proches |
@@ -469,6 +499,8 @@ Réglages, onglet "Son" : la version originale, Shatta Bouyon, Drill, Reggae ou 
 
 ## Ma partie
 
+**Recommencer sans rien perdre** : réglages, onglet "Partie", puis "Ton histoire". "Recommencer cette nuit" la reprend à son ouverture. "Recommencer l'histoire" repart du premier soir. La survie, les records, les réglages et les livres restent, et l'histoire en cours t'attend au même endroit : trois au plus. "Tout effacer" est à part, tout en bas.
+
 La partie s'enregistre toute seule après chaque lieu et chaque choix, à deux endroits du navigateur : si l'un est vidé, l'autre la rend. Si tu joues dans deux onglets, l'ancien s'arrête et te le dit.
 
 **Pour continuer sur un autre appareil**, ouvre les réglages, onglet "Partie", puis "Sauvegarde" :
@@ -482,6 +514,8 @@ Quand les deux appareils ont chacun une partie, le jeu les montre toutes les deu
 Effacer toutes les données du navigateur efface la partie : garde un fichier si tu y tiens.
 
 Une partie commencée avec la première version garde ses niveaux, ses éclats et ses réglages. L'histoire reprend à la première nuit, car elle a été réécrite.
+
+Une partie commencée avant la version 5.1 se poursuit où elle en était, avec ses heures et ses lieux déjà vus.
 
 Une partie de la version 2 garde tout ce qu'elle a : niveaux, rites, décisions et nuit en cours.
 

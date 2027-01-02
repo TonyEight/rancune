@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { KINDS } from "../src/js/foes.js";
 import { GLYPHS } from "../src/js/glyphs.js";
 import { counter, pry } from "../src/js/counter.js";
-import { FAMILIES, leave, LEFT, SPOILS, take } from "../src/js/spoils.js";
-import { mark, newWorld, orb, spawn, step, toward, wound } from "../src/js/world.js";
+import { FAMILIES, fullClock, isWhole, leave, LEFT, SPOILS, stepOf, take, worn, WORN } from "../src/js/spoils.js";
+import { heat } from "../src/js/boosts.js";
+import { hurt, mark, newWorld, orb, spawn, step, toward, wound } from "../src/js/world.js";
 
 const quiet = (more = {}) => {
   const w = newWorld({ seed: 1, fight: "quay", night: 1, hero: {}, ...more });
@@ -41,8 +42,9 @@ test("every ordinary enemy leaves its own spoil, with its own drawing, and none 
   assert.equal(new Set(Object.values(GLYPHS)).size, common.length);
   for (const [k, s] of Object.entries(SPOILS)) {
     assert.ok(["pale", "bone", "gold", "violet", "jade"].includes(s.hue), k);
-    assert.ok(s.text.length <= 45 && (s.strong ?? "").length <= 45, k);
+    assert.ok(s.text.length <= 45, k);
     assert.ok(FAMILIES[s.family], k);
+    if (s.steps) assert.equal(s.steps.length, WORN.most, k);
   }
 });
 
@@ -85,29 +87,83 @@ test("a sworn enemy always leaves its spoil, stronger", () => {
   );
 });
 
-test("one constellation leaves two spoils at most, never twice the same", () => {
+test("one constellation leaves one spoil: it is worth going after", () => {
   const w = quiet();
   w.strike = {};
   for (const k of ["mask", "mask", "horned", "pilgrim"]) linked(w, spawn(w, k, 0, 5));
   assert.deepEqual(
     w.spoils.map((s) => s.kind),
-    ["face", "blood"],
+    ["face"],
   );
 });
 
-test("one effect at a time in each family, and three families at once", () => {
+test("different spoils add up, and the same one goes up to three steps", () => {
   const w = quiet();
-  for (const k of ["breath", "thread", "hush", "knot"]) get(w, k);
-  const running = Object.keys(w.boons).filter((k) => w.boons[k] > 0);
-  assert.deepEqual(running.sort(), ["breath", "hush", "knot"]);
+  for (const k of ["breath", "thread", "knot", "knot", "blood"]) get(w, k);
+  assert.deepEqual(worn(w).sort(), ["blood", "breath", "knot", "thread"]);
+  assert.deepEqual([w.boons.knot, w.boons.blood], [2, 1]);
+  for (let i = 0; i < 5; i++) get(w, "knot");
+  assert.equal(w.boons.knot, WORN.most);
+  get(w, "hush", true);
+  assert.equal(w.boons.hush, WORN.strong, "a stronger one gives two steps");
+  // Each step gives more than the one before.
+  const shots = [1, 2, 3].map((n) => ((w.boons.hush = n), stepOf(w, "hush")));
+  assert.ok(shots[0] > shots[1] && shots[1] > shots[2]);
 });
 
-test("each family has several spoils, and a reinforcement lets two of them work together", () => {
-  for (const f of Object.keys(FAMILIES)) assert.ok(Object.values(SPOILS).filter((s) => s.family === f).length > 2, f);
+test("one clock holds them all: a spoil and a riposte fill it, and everything goes out with it", () => {
   const w = quiet();
-  w.build.effects = 1;
-  for (const k of ["thread", "knot", "fang"]) get(w, k);
-  assert.equal(Object.keys(w.boons).filter((k) => w.boons[k] > 0).length, 2);
+  get(w, "blood");
+  run(w, 5);
+  const low = w.clock;
+  assert.ok(Math.abs(low - (fullClock(w) - 5)) < 0.1);
+  get(w, "breath");
+  assert.equal(w.clock, fullClock(w));
+  run(w, 5);
+  const f = spawn(w, "horned", 0, 5);
+  Object.assign(f, { t: 3, state: "aim", charge: 0.95, clock: 1 });
+  assert.ok(counter(w, f));
+  assert.equal(w.clock, fullClock(w));
+  Object.assign(f, { dead: true });
+  w.foes = [];
+  const seen = run(w, fullClock(w) + 0.1);
+  assert.deepEqual(worn(w), []);
+  assert.deepEqual(seen.find((e) => e.type === "lapsed").lost.sort(), ["blood", "breath"]);
+});
+
+test("a wound takes half of the steps, the deepest ones first, and deep pockets hold some back", () => {
+  const lose = (effects) => {
+    const w = quiet();
+    w.build.effects = effects;
+    for (const k of ["blood", "blood", "blood", "breath", "breath", "knot"]) get(w, k);
+    hurt(w, w.me.x, w.me.y);
+    return w.boons;
+  };
+  assert.deepEqual(lose(0), { blood: 1, breath: 1, knot: 1 });
+  assert.deepEqual(lose(2), { blood: 2, breath: 2, knot: 1 });
+  const alone = quiet();
+  get(alone, "blood");
+  hurt(alone, alone.me.x, alone.me.y);
+  assert.deepEqual(worn(alone), [], "a single step is lost too");
+});
+
+test("a point, a shield and a drop together change the ship, until one of them is lost", () => {
+  const w = quiet();
+  for (const k of ["blood", "knot"]) get(w, k);
+  const before = heat(w);
+  get(w, "hush");
+  assert.equal(w.whole, false);
+  get(w, "breath");
+  assert.ok(isWhole(w) && w.whole);
+  assert.ok(Math.abs(heat(w) / before - WORN.heat) < 1e-9);
+  assert.equal(w.events.filter((e) => e.type === "whole").length, 1);
+  hurt(w, w.me.x, w.me.y);
+  assert.equal(w.whole, false);
+  assert.ok(w.events.some((e) => e.type === "parted"));
+});
+
+test("each family has several spoils", () => {
+  for (const f of Object.keys(FAMILIES)) assert.ok(Object.values(SPOILS).filter((s) => s.family === f).length > 2, f);
 });
 
 test("some spoils stay where the enemy fell, some burn out quickly, the others come down", () => {
@@ -138,18 +194,9 @@ test("an oath never leaves a useless spoil", () => {
   }
 });
 
-test("a stronger spoil lasts longer", () => {
-  const [a, b] = [false, true].map((strong) => {
-    const w = quiet();
-    get(w, "thread", strong);
-    return w.boons.thread;
-  });
-  assert.ok(b > a * 1.4);
-});
-
 // One test for each effect -------------------------------------------------------------------------
 
-test("bone: takes one shot, or two when it is stronger", () => {
+test("bone: each step takes one shot", () => {
   for (const [strong, n] of [
     [false, 1],
     [true, 2],
@@ -177,22 +224,22 @@ const damage = (kind) =>
     return f.full - f.life;
   });
 
-test("blood: blows twice as strong", () => {
+test("blood: stronger blows", () => {
   const [plain, strong] = damage("blood");
-  assert.ok(Math.abs(strong / plain - 2) < 0.25, `${strong / plain}`);
+  assert.ok(Math.abs(strong / plain - SPOILS.blood.steps[0]) < 0.2, `${strong / plain}`);
 });
 
-test("breath: a full hold that does not go down", () => {
+test("breath: a full hold, which no longer goes down at the third step", () => {
   const w = quiet();
   w.charge = 5;
   for (const x of [-2, 0, 2]) dummy(w, x, 5, { mark: 5 });
-  get(w, "breath");
+  for (let i = 0; i < 3; i++) get(w, "breath");
   assert.equal(w.charge, 100);
   run(w, 0.4, { dx: 0, dy: 0, hold: false });
   assert.equal(w.charge, 100);
 });
 
-test("hush: shots twice as slow", () => {
+test("hush: slower shots", () => {
   const [plain, slow] = [false, true].map((on) => {
     const w = quiet();
     if (on) get(w, "hush");
@@ -200,7 +247,7 @@ test("hush: shots twice as slow", () => {
     run(w, 1);
     return 6 - w.orbs[0].y;
   });
-  assert.ok(Math.abs(plain / slow - 2) < 0.1);
+  assert.ok(Math.abs(slow / plain - SPOILS.hush.steps[0]) < 0.05);
 });
 
 test("face: the enemies aim at the mask left behind, as long as it lasts", () => {
@@ -209,18 +256,18 @@ test("face: the enemies aim at the mask left behind, as long as it lasts", () =>
   get(w, "face");
   w.me.x = 3;
   assert.ok(Math.cos(toward(w, 0, w.me.y)) < 0);
-  run(w, SPOILS.face.last + 0.2);
-  assert.ok(Math.cos(toward(w, 0, w.me.y)) > 0);
+  run(w, 4.2);
+  assert.ok(w.boons.face > 0 && Math.cos(toward(w, 0, w.me.y)) > 0, "the mask is gone, and the spoil is still worn");
 });
 
-test("wick: burns the shots that come close, and each one shortens it", () => {
+test("wick: burns the shots that come close, and each one shortens the clock", () => {
   const w = quiet();
   get(w, "wick");
   for (const x of [-0.5, 0, 0.5]) orb(w, w.me.x + x, w.me.y + 2, -Math.PI / 2, 5);
   const seen = run(w, 1);
   assert.equal(seen.filter((e) => e.type === "ash").length, 3);
   assert.equal(seen.filter((e) => e.type === "hurt").length, 0);
-  assert.ok(w.boons.wick < SPOILS.wick.last - 1 - 1);
+  assert.ok(w.clock < fullClock(w) - 1.4);
 });
 
 test("thread: a needle marks a second enemy", () => {
@@ -245,16 +292,21 @@ test("wing: the breakthrough comes back twice as fast", () => {
   assert.ok(fast < plain * 0.55);
 });
 
-test("powder: bursts around the ship, or everywhere when it is stronger", () => {
-  for (const strong of [false, true]) {
-    const w = quiet();
-    const [near, far] = [dummy(w, w.me.x, w.me.y + 3), dummy(w, w.me.x, w.me.y + 9)];
-    orb(w, w.me.x + 2, w.me.y + 2, 0, 1);
-    get(w, "powder", strong);
-    assert.ok(near.life < near.full);
-    assert.equal(far.life < far.full, strong);
-    assert.equal(w.orbs.filter((o) => !o.gone).length, 0);
-  }
+test("powder: bursts around the ship, again and again, and further at each step", () => {
+  const w = quiet();
+  w.me.safe = 1e9;
+  const [near, far] = [dummy(w, w.me.x + 2.5, w.me.y + 3, { unmarked: true }), dummy(w, w.me.x + 2.5, w.me.y + 9)];
+  orb(w, w.me.x + 2, w.me.y + 2, 0, 1);
+  get(w, "powder");
+  assert.ok(near.life < near.full && far.life === far.full);
+  assert.equal(w.orbs.filter((o) => !o.gone).length, 0);
+  assert.equal(run(w, 8.5).filter((e) => e.type === "powder").length, 3);
+  const [one, two] = [1, 2].map((n) => {
+    const v = quiet();
+    for (let i = 0; i < n; i++) get(v, "powder");
+    return v.events.filter((e) => e.type === "powder").at(-1).reach;
+  });
+  assert.ok(two > one);
 });
 
 test("rail: needles go through everything", () => {
@@ -269,7 +321,7 @@ test("rail: needles go through everything", () => {
   assert.deepEqual(hit, [false, true]);
 });
 
-test("gaze: nothing moves any more, except the ship", () => {
+test("gaze: nothing moves any more, except the ship, and a riposte starts it again", () => {
   const w = quiet();
   const f = dummy(w, 0, 5, { clock: 0 });
   orb(w, 4, 6, -Math.PI / 2, 4);
@@ -279,6 +331,10 @@ test("gaze: nothing moves any more, except the ship", () => {
   assert.equal(w.orbs[0].y, 6);
   assert.equal(f.t, at);
   assert.ok(w.me.x > 0.5);
+  w.still = 0;
+  Object.assign(f, { t: 3, state: "aim", charge: 0.95, clock: 1, kind: "horned" });
+  assert.ok(counter(w, f));
+  assert.ok(w.still > 0);
 });
 
 test("ink: a breakthrough cuts twice as deep and burns the shots on its way", () => {
@@ -310,16 +366,17 @@ test("purse: embers come from everywhere and count twice", () => {
   assert.ok(got[1] > got[0]);
 });
 
-test("obol: Algol lets go a little, and gives a life back when it is stronger", () => {
-  for (const strong of [false, true]) {
-    const w = quiet();
-    w.grip = 60;
-    w.me.lives--;
-    const lives = w.me.lives;
-    get(w, "obol", strong);
-    assert.equal(w.grip, 35);
-    assert.equal(w.me.lives, lives + (strong ? 1 : 0));
+test("obol: Algol lets go a little, and the third step gives a life back", () => {
+  const w = quiet();
+  w.grip = 90;
+  w.me.lives--;
+  const lives = w.me.lives;
+  for (const left of [65, 40]) {
+    get(w, "obol");
+    assert.deepEqual([w.grip, w.me.lives], [left, lives]);
   }
+  get(w, "obol");
+  assert.equal(w.me.lives, lives + 1);
 });
 
 test("scale: needles look for their prey", () => {

@@ -454,6 +454,9 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
         gleamLight.set(g.light, i * 3);
       });
       gl.uniform2f(city.u.uPicture, main.w, main.h);
+      const zones = new Float32Array(32);
+      zones.set(town.zones ?? []);
+      gl.uniform4fv(city.u.uZones, zones);
       gl.uniform4fv(city.u.uGleam, gleams);
       gl.uniform3fv(city.u.uGleamLight, gleamLight);
       const blows = stage.smashes.map(([x, y, force]) => [...stage.seen(x, y), force]);

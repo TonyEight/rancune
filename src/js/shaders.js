@@ -279,7 +279,7 @@ void main(){
 in vec3 vWorld,vLocal;in float vDepth;flat in vec4 vSeed;flat in float vBlown,vMatter,vWall;out vec4 color;uniform sampler2DArray uWalls;uniform float uLite;
 uniform float uTime,uHaze,uTint,uFar,uHot,uDay,uMirror;uniform vec2 uScars;uniform vec4 uBand;uniform vec3 uFlash,uTop,uLow,uCloud,uWall,uLamp,uNeon,uKey,uFill;
 /* What burns in the sky lights what is under it: place in the picture, reach, strength. See gleams in director.js. */
-uniform vec4 uGleam[4];uniform vec3 uGleamLight[4];uniform vec2 uPicture;
+uniform vec4 uGleam[4],uZones[8];uniform vec3 uGleamLight[4];uniform vec2 uPicture;
 /* Size of each picture in the world: four windows across, four floors. */
 const vec2 TILE[6]=vec2[6](vec2(3.17,2.8),vec2(2.1,2.8),vec2(2.43,2.8),vec2(2.99,2.99),vec2(2.8,3.5),vec2(2.8,2.8));
 void main(){
@@ -335,6 +335,14 @@ void main(){
   /* A fire at the foot of some, and the street that glows. */
   c+=step(.84,k1)*exp(-up*.42)*(.25+.5*N(vec2(s,uTime*.12)).r)*uLamp*.8*(1.-uDay)*(.4+tone);
   c+=uLamp*.30*exp(-up*.34)*(.3+1.4*tone)*(1.-uDay);
+  /* Seen from above, each quarter shows what has become of it: lit again, in the dark, burning, or under the sea. */
+  if(uZones[0].z>0.)for(int i=0;i<8;i++){if(uZones[i].z<=0.)break;
+    vec2 o=uZones[i].xy-gl_FragCoord.xy/uPicture.y;float m=1.-smoothstep(.45,1.,length(o*vec2(1.,1.25))/uZones[i].z+.3*(k2-.5)),now=uZones[i].w,g=dot(c,vec3(.33));if(m<=0.)continue;
+    if(now<.5)c*=1.-.35*m;
+    else if(now<1.5)c=mix(c,c*1.5+uLamp*(.10+.9*step(.35,r.g)*glass*(1.-roof)),m);
+    else if(now<2.5)c=mix(c,vec3(g)*.16,m);
+    else if(now<3.5){float f=N(vec2(q.x*.05+s,q.y*.03-uTime*.22)).r;c=mix(c,vec3(g)*.25+vec3(1.6,.42,.06)*smoothstep(.42,.75,f)*exp(-up*.05),m);}
+    else c=mix(c,uLow*.5*g+vec3(.01,.05,.06)+vec3(.05,.16,.17)*smoothstep(.5,.62,N(vec2(q.x*.06,q.y*.05-uTime*.1)).g),m);}
   c+=uFlash*(.25+.75*day)*.8;
   /* A fire above: the walls and the roofs turned to it take its colour, wet ones shine, and the mist glows around. */
   vec3 air_=vec3(0.);if(uMirror<.5)for(int i=0;i<4;i++){if(uGleam[i].w<=0.)continue;

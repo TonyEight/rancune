@@ -14,6 +14,7 @@ import { GESTURES, mendAlive, newDue, WORTH } from "./interest.js";
 import { FLOW, LEVELS } from "./levels.js";
 import { chance, clamp, newChance } from "./math.js";
 import { NIGHTS } from "./nights.js";
+import { stories } from "./reopen.js";
 import { isGreen } from "./save.js";
 import { newWorld } from "./world.js";
 
@@ -179,11 +180,11 @@ export const PERKS = {
   },
   pockets: {
     name: "Poches profondes",
-    text: "Une dépouille de plus par famille, et elles durent plus longtemps.",
+    text: "L'horloge de tes dépouilles dure plus longtemps, et une blessure t'en prend moins.",
     hue: "gold",
     most: 4,
     last: "Chaque dépouille en déclenche une autre, au hasard.",
-    do: (b, n) => ((b.effects += n), (b.lasts += 0.3 * n)),
+    do: (b, n) => ((b.effects += n), (b.lasts += 0.2 * n)),
   },
   brazier: {
     name: "Brasier",
@@ -248,7 +249,8 @@ const RIPENS = [1, 3];
  * @param {object} save
  */
 export function ripe(save) {
-  const fallen = met(save).stars.length;
+  // A story started again has its own stars to beat; the next ones begin with all of them.
+  const fallen = save.cycle > 1 ? met(save).stars.length : save.night - 1;
   const i = RIPENS.findIndex((n, i) => fallen >= n && !save.hero.forms[i]);
   return i < 0 ? null : i;
 }
@@ -271,7 +273,7 @@ export function evolve(run, id) {
  */
 export function met(save) {
   const places = new Set();
-  for (const story of [save, ...save.shelf]) for (const k of Object.keys(story.done)) places.add(k);
+  for (const story of [...stories(save), ...save.shelf]) for (const k of Object.keys(story.done)) places.add(k);
   const fights = [...places].filter((k) => {
     const [n, id] = k.split(".");
     return NIGHTS[n - 1].places[id]?.fight;

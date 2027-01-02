@@ -17,7 +17,7 @@ export const NAMES = {
 export const AFTER_FALL = {
   lines: [
     [null, "Cette nuit-là, le dernier vaisseau de Port-Sel tombe dans la rade."],
-    [null, "Au loin, sur l'eau, une lumière vient vers le quai."],
+
     [null, "Personne ne dira qui pilotait."],
   ],
   recap: "Deux ans plus tôt, le dernier vaisseau de Port-Sel est tombé dans la rade. Personne ne dira qui pilotait.",
@@ -31,22 +31,21 @@ export const AFTER_FALL = {
 export const PROLOGUE = [
   {
     lines: [
-      [null, "Port-Sel, un soir de pluie. La ville est vide depuis deux ans. Une barque accoste, et tu es seul à bord."],
-      [null, "En haut du quai, une femme en uniforme t'attend, une lampe à la main. Derrière elle, une grille fermée."],
-      ["dorn hard", "On n'entre plus, monsieur. Cinq étoiles vont tomber ici, une par nuit. Après, il n'y aura plus de ville."],
-      ["ilan hard", "Justement. Ma soeur est restée là-dedans. Nova Vesper."],
-      ["dorn doubt", "Vesper. Vous êtes Ilan, le secouriste. C'est vous qui remplissiez le dernier bac."],
-      ["ilan tired", "J'ai mis deux ans à revenir. Ouvrez-moi."],
-      [
-        "dorn hard",
-        "Seuls les Veilleurs passent. Ils arrêtent les étoiles en plein ciel. Pour voler, ils signent un pacte avec l'une d'elles.",
-      ],
-      ["ilan", "Alors je signe."],
-      ["dorn doubt", "Vous n'avez jamais signé chez nous ? Vous en êtes sûr ?"],
+      [null, "Port-Sel, un soir de pluie. Tu accostes, seul."],
+      [null, "Une femme en uniforme garde la grille."],
+      ["dorn hard", "Cinq étoiles vont tomber ici, une par nuit. On n'entre plus."],
+
+      ["ilan hard", "Ma soeur est là-dedans. Nova Vesper."],
+      ["dorn doubt", "Vesper. C'est vous qui remplissiez le dernier bac."],
+
+      ["dorn hard", "Seuls les Veilleurs passent. Ils signent avec une étoile."],
+
+      ["dorn doubt", "Vous n'avez jamais signé chez nous ?"],
       ["ilan doubt", "Je m'en souviendrais."],
-      [null, "Sur le toit de la tour, elle éteint sa lampe. Une petite étoile descend vers toi. Au milieu, il y a un oeil."],
-      ["algol", "Bonsoir, Ilan. Moi, c'est Algol. Je serai ton vaisseau et ton arme. Toi seul peux m'entendre."],
-      ["ilan doubt", "Et en échange, tu veux quoi ?"],
+      [null, "Sur le toit de la tour, une petite étoile descend vers toi. Au milieu, il y a un oeil."],
+      ["algol", "Bonsoir, Ilan. Moi, c'est Algol. Je serai ton vaisseau."],
+      ["ilan doubt", "Et en échange ?"],
+
       ["algol", "Ce soir ? Un oeil."],
     ],
     recap:
@@ -54,22 +53,21 @@ export const PROLOGUE = [
   },
   {
     lines: [
-      ["algol", "Voilà, tu voles. Ton oeil est à moi. Tu n'as rien senti ?"],
+      ["algol", "Voilà, tu voles. Tu n'as rien senti ?"],
       ["ilan doubt", "Non. C'est comme si mes mains savaient déjà."],
-      ["algol", "Oui. J'ai remarqué."],
-      ["ilan ask", "Pourquoi m'avoir choisi, moi ?"],
-      ["algol", "Tu dors mal, depuis deux ans. Je te regarde, la nuit. J'ai envie de savoir pourquoi."],
+
+      ["algol", "Tu dors mal, depuis deux ans. J'ai envie de savoir pourquoi."],
     ],
     recap:
       "Voler lui vient tout seul, comme si ses mains savaient déjà. Algol l'a choisi parce qu'il dort mal depuis deux ans, et qu'elle veut savoir pourquoi.",
   },
   {
     lines: [
-      ["dorn hard", "Vesper, je vous parle seul à seul. Vous êtes sur votre quai. Dites-moi ce que vous y avez fait, cette nuit-là."],
-      ["ilan tired", "J'avais un bac, soixante places, et cent une personnes. J'en ai fait monter soixante."],
-      ["dorn hard", "Et les quarante et une autres ?"],
-      ["ilan away", "Je leur ai dit que le suivant arrivait."],
-      ["dorn hard", "Je vous avais prévenu par radio, à 23 h 40. Il n'y avait pas de suivant."],
+      ["dorn hard", "C'est votre quai, Vesper. Qu'est-ce que vous y avez fait, cette nuit-là ?"],
+      ["ilan tired", "J'avais soixante places, et cent une personnes."],
+
+      ["ilan away", "Aux quarante et une autres, j'ai dit que le suivant arrivait."],
+      ["dorn hard", "Je vous avais prévenu. Il n'y avait pas de suivant."],
       ["ilan sad", "Je sais. Je le savais en le disant."],
     ],
     recap:
@@ -77,15 +75,9 @@ export const PROLOGUE = [
   },
   {
     lines: [
-      ["dorn tired", "Vos quarante et un, personne ne les a vus arriver en face. Et personne ne les réclame. Pas même leurs familles."],
-      [
-        "dorn",
-        "Cherchez votre soeur. Elle avait une place, elle n'est pas montée. Elle a signé chez nous la même nuit, et elle ne répond plus.",
-      ],
-      ["dorn away", "Cette nuit-là, mon dernier vaisseau est tombé dans la rade. Je ne vous dirai pas qui pilotait."],
-      ["dorn doubt", "Et vous, Vesper ? Comment êtes-vous passé de l'autre côté ?"],
-      ["ilan doubt", "À la nage, je crois. Je me suis réveillé sur la plage d'en face."],
-      ["dorn away", "Vous croyez. Bien."],
+      ["dorn tired", "Vos quarante et un ne sont jamais arrivés en face. Et personne ne les réclame."],
+      ["dorn", "Votre soeur avait une place. Elle a signé chez nous la même nuit, et elle ne répond plus."],
+      ["dorn away", "Mon dernier vaisseau est tombé dans la rade, cette nuit-là. Je ne vous dirai pas qui pilotait."],
     ],
     recap:
       "Personne n'a revu les quarante et un du quai, et personne ne les réclame. Nova avait une place et n'est pas montée : elle a signé la même nuit, et elle ne répond plus.",
@@ -118,7 +110,7 @@ export const VOICES = {
 };
 
 /** Voices needed to call the roll at the end. */
-export const VOICES_NEEDED = 12;
+export const VOICES_NEEDED = 9;
 
 /**
  * What the player knows, in plain words, in the order it is learned. when: condition of the fact. The notebook
@@ -194,74 +186,60 @@ export const STARS_SAY = {
   betelgeuse: {
     of: "Ceux qui ont attendu",
     before: [
-      ["dorn hard", "Bételgeuse est dans l'axe. Une étoile qui tombe avale les rancunes sur son passage. C'est ce qui la fait grossir."],
-      [null, "Dans le feu, des gens parlent. Ils ne crient pas. Ils se demandent l'heure."],
+      ["dorn hard", "Bételgeuse avale les rancunes, et grossit."],
+
       ["suri fear", "Il y a du monde, là-dedans ! 'Il a dit qu'il arrivait.' Qui a dit ça ?", "!early"],
       ["suri fear", "Il y a du monde, là-dedans ! 'Il a dit qu'il arrivait.' C'est de toi qu'ils parlent, Ilan.", "early"],
-      ["ilan grief", "Ce sont ceux des valises. Une partie des quarante et un du quai."],
+      ["ilan grief", "Ce sont ceux des valises. Les gens du quai."],
       ["suri shock", "Alors ils ne sont jamais partis."],
       ["ilan sad", "Non. Ils ont attendu."],
-      ["suri angry", "Quarante et une personnes meurent dans ma ville, et personne ne s'en souvient ? Même pas moi ?"],
-      ["dorn hard", "Gardez votre place, Kanté."],
-      ["suri hard", "Vous le saviez, commandante ?"],
-      ["dorn away", "Abattez cette étoile. Le reste attendra demain."],
-      ["algol", "Tu as remarqué ? Elle n'a pas dit non."],
+      ["suri angry", "Quarante et une personnes meurent, et personne ne s'en souvient ?"],
+
+      ["suri hard", "Commandante, vous le saviez ?"],
     ],
     recap:
       "Dans le feu de Bételgeuse, Suri entend des voix : ce sont les quarante et un du quai. Ils ne sont jamais partis, ils sont morts, et toute la ville les a oubliés. Dorn le savait.",
     beaten: [
-      ["algol", "Elle est ouverte. Laisse-moi la manger : tu seras plus fort. Eux se tairont, et un nom partira de ton carnet."],
-      ["ilan doubt", "Et si je refuse ?"],
-      ["algol", "Tu restes là, et tu les écoutes finir. Moi, ça ne me nourrit pas."],
-      ["suri tender", "Je ne sais pas ce que ton étoile te raconte. Mais eux, ils n'ont pas terminé leur phrase."],
+      ["algol", "Laisse-moi la manger : tu seras plus fort. Eux se tairont, et un nom partira de ton carnet."],
+
+      ["algol", "Ou écoute-les finir leur phrase. Moi, ça ne me nourrit pas."],
     ],
     devour: [
       ["algol", "Quatorze. Ils avaient un goût de café froid."],
-      ["ilan fear", "Quatorze quoi ?"],
-      ["algol", "Quatorze de tes gens du quai. Il en reste vingt-six, dans les étoiles suivantes."],
+
+      ["algol", "De tes gens du quai. Il en reste vingt-six, dans les étoiles suivantes."],
     ],
     soothe: [
-      [null, "Une voix d'homme, très calme : 'C'est bon, il arrive. J'entends le moteur.'"],
-      ["suri tender", "Ils se sont endormis. Tu as entendu ? Un moteur."],
-      ["ilan doubt", "Il n'y avait pas de moteur. Il n'y avait pas de second bac."],
-      ["suri doubt", "Lui, il l'a entendu."],
+      [null, "Une voix d'homme : 'C'est bon, il arrive. J'entends le moteur.'"],
+      ["suri tender", "Tu as entendu ? Un moteur."],
     ],
   },
   antares: {
     of: "Ceux qui ont poussé",
     before: [
-      [null, "Dans le feu d'Antarès, on entend des pas et des coups d'épaule. Une femme tombe. Quelqu'un passe par-dessus."],
-      ["suri fear", "Ceux-là se sont battus pour monter. Ils étaient au quai, eux aussi."],
-      ["dorn hard", "Vesper, Kanté. J'ai le livre ouvert devant moi. Si vous tombez ce soir, j'ai un nom prêt.", "!2.tower"],
-      ["suri ask", "Un nom pour quoi faire ?", "!2.tower"],
-      ["dorn", "On le donne à l'étoile. Elle le mange, elle s'arrête. Tout le monde oublie la personne, et elle disparaît.", "!2.tower"],
+      [null, "Dans le feu d'Antarès, des coups d'épaule. Une femme tombe."],
+
+      ["dorn hard", "Si vous tombez ce soir, Vesper, j'ai un nom prêt.", "!2.tower"],
+
+      ["dorn", "On le donne à l'étoile, et elle s'arrête. Tout le monde oublie la personne, et elle disparaît.", "!2.tower"],
       ["ilan grief", "Les quarante et un. C'est vous.", "!2.tower"],
-      ["dorn tired", "Neuf mille dormaient en face, et mon dernier pilote venait de tomber. Oui. C'est moi.", "!2.tower"],
-      ["suri ask", "Tu es allé voir Dorn, seul. Qu'est-ce qu'elle t'a dit ?", "2.tower"],
-      ["ilan sad", "Que c'est elle. Elle donne un nom à l'étoile, l'étoile s'arrête, et tout le monde oublie la personne.", "2.tower"],
-      ["suri shock", "Elle a donné quarante et une personnes ?", "2.tower"],
-      ["dorn hard", "Contre neuf mille, Kanté. Je suis sur votre fréquence, et je n'avais plus un seul pilote.", "2.tower"],
-      ["suri fear", "Attendez. Si on m'avait pris quelqu'un, à moi, est-ce que je le saurais ?"],
+      ["dorn tired", "Mon dernier pilote venait de tomber. Oui.", "!2.tower"],
+      ["suri ask", "Qu'est-ce que Dorn t'a dit ?", "2.tower"],
+      ["ilan sad", "Que c'est elle. Elle donne un nom à l'étoile, et tout le monde oublie la personne.", "2.tower"],
+
+      ["dorn hard", "Quarante et un contre neuf mille, Kanté.", "2.tower"],
+      ["suri fear", "Si on m'avait pris quelqu'un, à moi, est-ce que je le saurais ?"],
       ["dorn away", "Non."],
-      ["ilan hard", "Suri. L'étoile."],
-      ["suri hard", "J'arrive. Mais demain, commandante, je fouille vos archives."],
+
+      ["suri hard", "Demain, commandante, je fouille vos archives."],
     ],
     recap:
       "C'est Dorn qui a effacé les quarante et un. Une étoile s'arrête quand on lui donne un nom : tout le monde oublie la personne, et elle disparaît. Suri comprend qu'on a pu lui prendre quelqu'un sans qu'elle le sache.",
-    beaten: [
-      ["algol", "Ils ont poussé des femmes pour passer devant. Tu ne vas quand même pas les pleurer, ceux-là."],
-      ["ilan doubt", "Mon étoile dit qu'ils ne valent pas la peine."],
-      ["suri tender", "Ils avaient peur. C'est tout ce que j'entends. Et toi ?"],
-    ],
-    devour: [
-      ["algol", "L'un d'eux avait frappé une femme pour prendre sa place. Il le regrettait. Plus personne ne le saura."],
-      ["ilan doubt", "Tu viens de me le dire."],
-      ["algol", "Oui. Je voulais que tu le gardes."],
-    ],
+    beaten: [["algol", "Ils ont poussé des femmes. Ne les pleure pas."]],
+    devour: [["algol", "L'un d'eux avait frappé une femme. Il le regrettait. Plus personne ne le saura."]],
     soothe: [
       [null, "'Pardon, madame. Passez. Passez devant.' Il le répète depuis deux ans."],
-      [null, "Une voix de femme lui répond : 'Ce n'est rien, monsieur.'"],
-      ["ilan sad", "Ni l'un ni l'autre n'est monté."],
+
       ["suri tender", "Ils ont fini par se parler, au moins."],
     ],
   },
@@ -269,159 +247,130 @@ export const STARS_SAY = {
     of: "Ceux qu'on a oubliés",
     before: [
       ["nova", "Je me mets à ta droite. Ne t'y habitue pas.", "3.ferry"],
-      ["suri smile", "C'est elle, ta soeur ? Elle vole comme une folle.", "3.ferry !awa"],
-      ["ilan smile", "Oui. C'est elle.", "3.ferry !awa"],
-      ["suri hard", "Tu as encore quelqu'un, toi. Garde-la.", "3.ferry awa"],
+
       [null, "Un vaisseau rouge te coupe la route, puis se range à ta droite.", "!3.ferry"],
       ["ilan shock", "Nova ! Pourquoi tu n'es jamais rentrée ?", "!3.ferry"],
-      [
-        "nova hard",
-        "Parce que tu avais dit vrai. Le pilote du bac t'a cru, et il est revenu les chercher, cette nuit-là.",
-        "!3.ferry !3.islet",
-      ],
-      ["nova hard", "Tu as lu le journal du bac ? Sofiane t'avait cru, il est revenu pour eux.", "!3.ferry 3.islet"],
-      ["nova grief", "Et le quai était vide. Je ne rentrerai pas sans savoir où ils sont passés.", "!3.ferry"],
-      ["ilan sad", "Dorn a donné leurs noms à une étoile. C'est pour ça que tout le monde les a oubliés."],
-      ["nova doubt", "Pas tout le monde. Ceux qui avaient déjà signé, cette nuit-là, savent encore combien ils étaient. Dorn. Moi."],
-      ["nova ask", "Alors explique-moi pourquoi toi, tu t'en souviens."],
-      ["ilan doubt", "J'ai signé avant-hier. Je ne sais pas."],
-      ["suri fear", "Mira se lève. On n'entend rien. On dirait qu'elle attend un nom, et je sais lequel.", "awa"],
-      ["suri fear", "Mira se lève. On n'entend rien. On dirait quelqu'un qui cherche un mot.", "!awa"],
-      ["algol", "Elle s'éteint, on l'oublie, puis elle revient. Attends-la là où elle n'est pas."],
+      ["nova hard", "Le pilote du bac t'a cru, et il est revenu les chercher, cette nuit-là. Le quai était vide.", "!3.ferry !3.islet"],
+      ["nova hard", "Tu as lu le journal du bac ? Le quai était vide.", "!3.ferry 3.islet"],
+      ["nova grief", "Je ne rentrerai pas sans savoir où ils sont passés.", "!3.ferry"],
+      ["ilan sad", "Dorn a donné leurs noms à une étoile. Tout le monde les a oubliés."],
+      ["nova doubt", "Pas ceux qui avaient déjà signé, cette nuit-là. Dorn. Moi."],
+      ["nova ask", "Alors pourquoi toi, tu t'en souviens ? Tu as signé avant-hier."],
+
+      ["suri fear", "Mira se lève. On dirait qu'elle attend un nom, et je sais lequel.", "awa"],
+      ["suri fear", "Mira se lève. On dirait quelqu'un qui cherche un mot.", "!awa"],
     ],
     recap:
       "Nova est vivante. Elle n'est jamais rentrée parce que le second bac est revenu, cette nuit-là, devant un quai vide. Seuls ceux qui avaient déjà signé se souviennent des quarante et un, et elle ne comprend pas pourquoi Ilan s'en souvient.",
     beaten: [
-      ["algol", "Ceux-là n'ont même plus de voix. Personne ne t'en voudra. Pas même eux."],
-      ["nova fear", "Ilan, si tu les avales, plus personne ne les retrouvera. Jamais."],
+      ["nova fear", "Si tu les avales, plus personne ne les retrouvera. Jamais."],
       ["ilan doubt", "Et si je les écoute, et que je n'entends rien ?"],
-      ["nova", "Alors on aura attendu avec eux. Pour une fois."],
+      ["nova", "Alors on aura attendu avec eux."],
     ],
     devour: [
       ["algol", "Treize. Ils n'ont fait aucun bruit."],
       ["suri sad", "J'ai rangé la deuxième assiette. Je ne sais plus pourquoi je la sortais.", "!awa"],
-      ["suri", "J'ai encore son nom. Awa. Je l'avais écrit sur mon bras, au cas où.", "awa"],
+      ["suri", "J'ai encore son nom. Awa. Je l'avais écrit sur mon bras.", "awa"],
     ],
     soothe: [
       [null, "'Tu rentres tard, ma fille ? Je te laisse une assiette.'"],
       ["suri grief", "C'est elle. C'est maman.", "awa"],
-      ["ilan tender", "Elle ne t'en veut pas.", "awa"],
+
       ["suri fear", "Je connais cette voix. Ilan, dis-moi qui c'est.", "!awa"],
-      ["ilan away", "Je ne sais pas.", "!awa"],
     ],
   },
   capella: {
     of: "Ceux qui ont décidé",
     before: [
-      ["dorn tired", "Voilà Capella. Elle tient mes comptes : un trait de lumière pour chaque nom que j'ai donné."],
-      ["ilan hard", "Quatre heures onze, commandante. Vous m'avez promis une réponse.", "!4.tapes"],
-      [
-        "dorn",
-        "Le bac revenait. Il était à deux cents mètres. Les quarante et un étaient vivants quand j'ai écrit leurs noms.",
-        "!4.tapes",
-      ],
+      ["dorn tired", "Voilà Capella. Un trait de lumière pour chaque nom que j'ai donné."],
+      ["ilan hard", "Quatre heures onze, commandante.", "!4.tapes"],
+      ["dorn", "Le bac revenait. Ils étaient vivants quand j'ai écrit leurs noms.", "!4.tapes"],
       ["ilan hard", "J'ai entendu la bande. Le bac était à deux cents mètres.", "4.tapes !shown"],
-      ["ilan hard", "Vous avez entendu la bande avec moi. Dites-le à Nova.", "shown"],
-      ["dorn grief", "J'avais coupé la radio du port, pour ne pas les entendre. Quand j'ai su qu'il arrivait, c'était écrit.", "!shown"],
+      ["ilan hard", "Vous avez entendu la bande. Dites-le à Nova.", "shown"],
+      ["dorn grief", "J'avais coupé la radio du port. Quand j'ai su qu'il arrivait, c'était écrit.", "!shown"],
       ["dorn grief", "Quand j'ai su qu'il arrivait, c'était écrit.", "shown"],
       ["nova angry", "Vous ne pouviez pas attendre une minute ?"],
-      ["dorn", "Vous étiez coincée sur la jetée. Et à quatre heures cinq, mon dernier pilote est tombé dans la rade."],
-      ["ilan ask", "Quel pilote ?"],
-      [
-        "dorn hard",
-        "Un secouriste. Il avait cherché un bateau dans toute la ville, puis il avait signé, avec Algol. C'était vous, Vesper.",
-      ],
-      [null, "Le vaisseau qui tombe. La lumière, sur l'eau. C'était toi."],
-      ["ilan shock", "J'ai signé il y a trois jours."],
-      ["dorn tired", "Vous avez signé deux fois. La première, vous l'avez oubliée, et je vous ai laissé recommencer."],
-      ["algol", "Elle dit vrai."],
+      ["dorn", "À quatre heures cinq, mon dernier pilote est tombé dans la rade. Un secouriste."],
+
+      ["dorn hard", "Il avait signé avec Algol. C'était vous, Vesper."],
+      [null, "La lumière, sur l'eau. Le vaisseau qui tombe. C'était toi."],
+
+      ["dorn tired", "Vous avez signé deux fois. La première, vous l'avez oubliée."],
     ],
     recap:
       "À quatre heures onze, le second bac était à deux cents mètres. Dorn avait coupé la radio et n'en a rien su. Son dernier pilote venait de tomber : c'était Ilan, qui avait déjà signé avec Algol cette nuit-là, et qui l'a oublié.",
     beaten: [
       ["algol", "Si je la mange, il n'y a plus de comptes. Ni les siens, ni les tiens."],
-      ["dorn away", "Mon prénom, je l'ai donné il y a trente ans. Il n'y a plus qu'elle qui le sache. Décidez sans moi."],
-      ["ilan hard", "Algol. Qu'est-ce que je t'ai donné, la première fois ?"],
-      ["algol", "Demain. Demain, il ne restera que toi et moi."],
+      ["dorn away", "Elle seule sait encore mon prénom. Décidez sans moi."],
+      ["ilan hard", "Qu'est-ce que je t'ai donné, la première fois ?"],
     ],
-    devour: [
-      ["algol", "Plus de livre. Plus de dettes. Tu devrais te sentir léger."],
-      ["dorn doubt", "Excusez-moi. Je ne sais plus ce que je fais dans cette pièce. Est-ce que nous nous connaissons ?"],
-      ["ilan sad", "Non, madame."],
-    ],
+    devour: [["dorn doubt", "Excusez-moi. Est-ce que nous nous connaissons ?"]],
     soothe: [
       ["dorn shock", "Elle vient de dire mon prénom. Hélène. Je m'appelais Hélène."],
-      ["ilan ask", "Et les autres ? Ceux que vous avez donnés ?"],
-      ["dorn grief", "Tous. Je me souviens de tous. C'est bien ce que je craignais."],
+
+      ["dorn grief", "Je me souviens de tous. C'est bien ce que je craignais."],
     ],
   },
   algol: {
     of: "Celle qui a regardé",
     before: [
-      ["algol", "On y est. Tu vas te battre contre moi, dans un vaisseau qui est aussi moi. Je ne tricherai pas."],
+      ["algol", "Tu vas te battre contre moi, dans un vaisseau qui est aussi moi."],
       ["ilan grief", "Ma fille s'appelle Lou. Tu me l'as prise pendant deux ans.", "lou"],
-      ["algol", "Tu m'as dit de prendre ce qui pesait le plus. Je t'ai obéi.", "lou"],
+      ["algol", "Tu m'as dit de prendre ce qui pesait le plus.", "lou"],
       ["ilan sad", "J'ai une fille, et je ne sais toujours pas son prénom.", "5.bedroom !lou"],
-      ["algol", "Tu étais devant sa porte. Tu ne me l'as pas demandé.", "5.bedroom !lou"],
+
       ["ilan angry", "Qu'est-ce que je t'ai donné, la nuit du bac ?", "!5.bedroom"],
-      ["algol", "Tu n'es pas allé voir chez toi. Le prénom de ta fille. Elle avait sept ans, elle est partie avec le bac.", "!5.bedroom"],
+      ["algol", "Le prénom de ta fille. Elle avait sept ans, elle est partie avec le bac.", "!5.bedroom"],
       ["ilan shock", "Je n'ai pas de fille.", "!5.bedroom"],
-      [
-        "algol",
-        "Si. Tu m'as dit de prendre ce qui pesait le plus. Un prénom seul : elle vit, mais on l'oublie tous les soirs.",
-        "!5.bedroom",
-      ],
-      ["ilan angry", "Deux ans que tu me regardes. Pourquoi moi ?"],
-      ["algol", "J'avais une soeur, une étoile plus grosse que moi. Je l'ai mangée, un peu chaque jour. Elle n'a rien dit."],
-      ["algol", "Je cherchais quelqu'un qui ait sacrifié les siens, lui aussi. Pour lui demander comment il dort."],
+      ["algol", "Si. Un prénom seul : elle vit, mais on l'oublie tous les soirs.", "!5.bedroom"],
+
+      ["algol", "J'avais une soeur, une étoile plus grosse que moi. Je l'ai mangée, un peu chaque jour. Et toi, comment tu dors ?"],
+
       ["ilan away", "Mal. Un peu mieux, depuis que je l'ai dit à quelqu'un.", "confessed"],
-      ["ilan sad", "Il ne dort pas.", "!confessed"],
+
       ["nova tender", "Je suis là, Ilan. Vole.", "novaAlly"],
-      ["algol", "Alors viens. Je suis la dernière qu'on t'ait annoncée."],
     ],
     recap:
       "La nuit du bac, pour pouvoir voler et sauver les quarante et un, Ilan a donné à Algol le prénom de sa fille. Elle est en vie, et tout le monde l'oublie chaque soir. Algol cherchait quelqu'un qui ait sacrifié les siens, comme elle a vidé sa soeur.",
     beaten: [
-      [null, "L'oeil d'Algol tremble. Au bord de la mer, une ligne claire apparaît."],
       ["algol", "Voilà. Je ne tombe plus."],
       ["ilan doubt", "C'est fini ?"],
-      ["algol", "Tu as tellement sommeil. Ferme les yeux, Ilan. Il va faire jour."],
+      ["algol", "Oui. Ferme les yeux, Ilan. Il va faire jour."],
     ],
   },
   sol: {
     of: "Le soleil d'Algol",
     before: [
-      ["algol", "Tu cherches la sortie. J'espérais que tu te plairais ici."],
-      ["ilan doubt", "Ce soleil n'a pas bougé de la journée."],
-      ["algol", "Il est peint. C'est ma paupière. Tu es dans mon oeil depuis hier soir."],
-      ["ilan angry", "Je t'avais arrêtée."],
-      ["algol", "Oui. Alors je t'ai mis à l'abri. Dehors, il fait nuit, et ton histoire n'est pas finie."],
+      ["algol", "J'espérais que tu te plairais ici."],
+
+      ["algol", "Ce soleil est peint. C'est ma paupière. Tu es dans mon oeil depuis hier soir."],
+
+      ["algol", "Dehors, il fait nuit."],
       ["child smile", "Vas-y. J'attends de l'autre côté.", "met"],
-      ["ilan tender", "J'arrive.", "met"],
-      ["nova grief", "Ne le casse pas. S'il te plaît. On est bien, là.", "!met"],
-      ["ilan sad", "Tu n'es pas là, Nova. Aucun de vous n'est là.", "!met"],
+
+      ["nova grief", "Ne le casse pas. On est bien, là.", "!met"],
+
       ["ilan hard", "Ma fille est dehors. Ouvre l'oeil, Algol."],
       ["algol", "Il faudra que tu l'ouvres toi-même."],
     ],
     recap:
       "Cette journée n'existe pas : Algol tient Ilan endormi dans son oeil, et le soleil est sa paupière. Sa fille est dehors. Pour sortir, il doit ouvrir l'oeil de force.",
     beaten: [
-      [null, "Le soleil se fend. Derrière, il pleut. Awa pose sa cuillère et te regarde partir."],
-      ["awa sad", "Allez-y, monsieur Vesper. On sait bien qu'on n'est pas vrais. Dites seulement nos noms à quelqu'un."],
-      ["algol", "Je n'ai qu'une porte : ce que j'ai vu de toi en premier. Le quai."],
-      ["ilan fear", "La nuit du bac."],
+      [null, "Le soleil se fend. Derrière, il pleut."],
+      ["awa sad", "On sait bien qu'on n'est pas vrais, monsieur. Dites nos noms à quelqu'un."],
+      ["algol", "Je n'ai qu'une porte : la nuit du bac. Le quai."],
     ],
   },
   vesper: {
     of: "Celle qui arrive avant la nuit",
     before: [
-      [null, "Une lumière se lève sur la mer, avant toutes les autres. Très blanche, très calme."],
-      ["ilan doubt", "Il devait y en avoir cinq."],
-      ["algol", "Celle-ci n'était pas annoncée. On l'appelle l'étoile du soir. Son vrai nom, c'est Vesper."],
-      ["ilan shock", "C'est le mien."],
-      ["algol", "Les autres avaient avalé des tas de rancunes. Celle-ci n'en a mangé qu'une. La tienne."],
-      ["ilan ask", "Contre qui ?"],
-      ["algol", "Contre l'homme en gilet orange. Elle connaît tes rites, tes ruses, et tout ce que tu te dis la nuit."],
+      [null, "Une lumière se lève sur la mer, avant toutes les autres."],
+
+      ["algol", "Celle-ci n'était pas annoncée. Son vrai nom, c'est Vesper."],
+
+      ["algol", "Elle n'a mangé qu'une seule rancune. La tienne."],
+
+      ["algol", "Contre l'homme en gilet orange."],
       ["lou tender", "Papa ? Elle te ressemble pas tant que ça.", "lou"],
       ["child tender", "Elle te ressemble pas tant que ça, tu sais.", "!lou"],
       ["ilan hard", "Alors je vais lui parler. Même si elle tire."],
@@ -429,12 +378,12 @@ export const STARS_SAY = {
     recap:
       "La dernière étoile n'était pas annoncée. Elle s'appelle Vesper, comme lui : c'est toute la haine qu'Ilan garde contre l'homme en gilet orange, contre lui-même.",
     beaten: [
-      [null, "Vesper ne tombe pas. Elle descend jusqu'à la hauteur du quai, et elle attend."],
+      [null, "Vesper ne tombe pas. Elle descend jusqu'au quai, et attend."],
       ["algol", "Tu as cessé de lui en vouloir. La nuit s'ouvre. Je peux y changer une chose. Une seule."],
       ["ilan ask", "À quel prix ?"],
       ["algol", "Ça dépend de ce que tu changes. Mais quelqu'un paiera."],
-      ["ilan away", "Laisse-moi réfléchir."],
-      ["algol", "Prends ton temps. Il est quatre heures onze."],
+
+      ["algol", "Il est quatre heures onze."],
     ],
   },
 };
@@ -512,7 +461,7 @@ export const ENDINGS = {
     name: "Faire l'appel",
     text: "Tu lis les noms à voix haute, sans en sauter un. Tu dis ce que tu leur as fait, et tu écoutes ce qu'ils répondent.",
     need: "roll",
-    lack: "Il te faut douze noms dans ton carnet, et avoir déjà dit la vérité à quelqu'un.",
+    lack: "Il te faut neuf noms dans ton carnet, et avoir déjà dit la vérité à quelqu'un.",
     lines: [
       ["ilan tender", "Irène Talbot. Émile Castan. Rose Delmas."],
       [

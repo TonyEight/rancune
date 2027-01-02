@@ -2,12 +2,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apply, asks, decide, dusk, encounter, heard, LAST_NIGHT, leavePlace, openNight, placesOf, rest, thread } from "../src/js/fate.js";
+import { agenda, aidOf, answer, CALLS } from "../src/js/calls.js";
+import {
+  apply,
+  asks,
+  decide,
+  dusk,
+  encounter,
+  heard,
+  LAST_NIGHT,
+  leavePlace,
+  lend,
+  openNight,
+  placesOf,
+  rest,
+  thread,
+} from "../src/js/fate.js";
 import { chance, newChance } from "../src/js/math.js";
-import { LEGEND, PORTRAITS, WAYS, YESTERDAY } from "../src/js/links.js";
+import { LEGEND, PORTRAITS, YESTERDAY } from "../src/js/links.js";
 import { NIGHTS, nightAt } from "../src/js/nights.js";
 import { newSave } from "../src/js/save.js";
 import { ENDINGS, PROLOGUE, STARS_SAY } from "../src/js/story.js";
+import { callMoments, news, REVEALED } from "../src/js/voyage.js";
 import { script } from "../tools/script.mjs";
 
 /**
@@ -23,51 +39,51 @@ function listen(seed) {
   const save = newSave();
   const scenes = [];
   const say = (at, kind, lines, more) => scenes.push({ at, kind, lines, facts: thread(save).facts, ...more });
+  /** Tells the beginning up to one of its pieces, as the game does. */
   const tell = (n) => {
-    if (save.told > n) return;
-    say(`prologue ${n}`, "piece", PROLOGUE[n].lines);
-    save.told = n + 1;
+    if (n === 4 && save.told !== 3) return;
+    for (; save.told < n; save.told++) say(`prologue ${save.told}`, "piece", PROLOGUE[save.told].lines);
   };
+  save.tale = seed;
   openNight(save);
-  say(
-    "legend",
-    "way",
-    LEGEND.shots.map(({ text }) => [null, text]),
-  );
-  tell(0);
-  tell(1);
+  say("legend", "way", LEGEND.shots.map(({ text }) => [null, text])); // prettier-ignore
+  tell(2);
   for (;;) {
     const night = nightAt(save.night);
     const n = save.night;
     const { lines, event } = dusk(save);
-    if (YESTERDAY[n - 1]) say(`${n} before`, "way", [[null, YESTERDAY[n - 1]]]);
     say(`${n} opening`, "opening", lines);
-    apply(save, event);
+    let fresh = news(save, { got: apply(save, event) });
     save.step = "map";
     for (;;) {
-      const open = placesOf(save).filter((p) => p.state === "open");
-      const forced = open.some((p) => p.first);
-      if (!open.length || (!forced && chance(luck) < haste)) break;
-      const { id } = pick(open);
-      if (id !== "quay") tell(3);
+      const calling = agenda(save, placesOf(save));
+      const forced = calling.length === 1 && night.places[calling[0]].first;
+      const last = !calling.length || (!forced && chance(luck) < haste);
+      say(`${n} calls`, "call", callMoments(save, fresh)[0].lines);
+      if (last) break;
+      const id = pick(calling);
+      tell(4);
       const place = night.places[id];
       const intro = heard(save, place.intro);
       const { lines: after, gives, answers } = encounter(save, id);
-      if (id === "quay") tell(2);
-      say(`${n}.${id} way`, "way", [[null, WAYS[`${n}.${id}`]]]);
+      if (id === "quay") tell(3);
       say(`${n}.${id}`, "place", [...intro, ...after], { main: place.main });
-      apply(save, gives);
-      const answer = answers.length ? pick(answers.filter((a) => !a.do?.end)) : null;
-      if (answer) {
-        apply(save, answer.do);
-        say(`${n}.${id} > ${answer.i}`, "answer", heard(save, answer.after));
+      const got = apply(save, gives);
+      const given = answers.length ? pick(answers.filter((a) => !a.do?.end)) : null;
+      if (given) {
+        got.push(...apply(save, given.do));
+        say(`${n}.${id} > ${given.i}`, "answer", heard(save, given.after));
       }
-      leavePlace(save, id, answer?.i);
+      leavePlace(save, id, given?.i);
+      const left = answer(save, id, calling);
+      const aid = aidOf(save, id);
+      if (aid) lend(save, aid.id);
+      fresh = news(save, { got, aid, left });
     }
-    tell(3);
+    tell(4);
     rest(save);
     const words = STARS_SAY[night.star];
-    say(`${n} way`, "way", [[null, WAYS[`${n}.star`]], ...(PORTRAITS[night.star] ? [[null, PORTRAITS[night.star].text]] : [])]);
+    if (PORTRAITS[night.star]) say(`${n} portrait`, "way", [[null, PORTRAITS[night.star].text]]);
     say(`${n} star`, "star", heard(save, words.before), { main: true });
     say(`${n} beaten`, "beaten", heard(save, words.beaten));
     if (n === LAST_NIGHT) return scenes;
@@ -79,22 +95,28 @@ function listen(seed) {
 
 const GAMES = Array.from({ length: 3000 }, (_, i) => listen(i + 1));
 
+/**
+ * Words of a line, as they are read.
+ * @param {string} text
+ */
+const count = (text) => text.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+
 /** The answer of each night: said to every player before the next night, in one way or another. */
 const ANSWERS = [
-  ["1. whose suitcases they are", /Ce sont ceux des valises\. Une partie des quarante et un/],
+  ["1. whose suitcases they are", /Ce sont ceux des valises\. Les gens du quai/],
   ["1. they never left, and nobody remembers", /personne ne s'en souvient/],
-  ["2. who erased them", /mon dernier pilote venait de tomber\. Oui\. C'est moi|Que c'est elle\. Elle donne un nom/],
+  ["2. who erased them", /Mon dernier pilote venait de tomber\. Oui|Que c'est elle\. Elle donne un nom/],
   ["2. what a name does", /Tout le monde oublie la personne|tout le monde oublie la personne/],
   ["3. Nova is alive, and why she stayed", /^Nova ! /],
   [
     "3. the second ferry came back",
-    /il est revenu les chercher, cette nuit-là|il est revenu pour eux|Il a fait demi-tour pour que ce soit vrai/,
+    /il est revenu les chercher, cette nuit-là|Tu as lu le journal du bac|Il a fait demi-tour pour que ce soit vrai/,
   ],
   ["4. what happened at eleven past four", /Quand j'ai su qu'il arrivait, c'était écrit/],
   ["4. who the last pilot was", /C'était vous, Vesper/],
   ["5. what he gave to Algol", /Alors j'ai pris son prénom|Le prénom de ta fille/],
   ["6. where he is", /C'est ma paupière\. Tu es dans mon oeil/],
-  ["7. who the last star is", /n'en a mangé qu'une\. La tienne\.$/],
+  ["7. who the last star is", /n'a mangé qu'une seule rancune\. La tienne\.$/],
 ];
 
 test("every player learns the answer of every night, whatever the places and their order", () => {
@@ -115,18 +137,17 @@ const NEEDS = [
     /de quoi ils parlent|Le suivant arrivait|promis le suivant|le suivant, c'était toi|du second bac/,
     /J'ai? .*le suivant|dit que le suivant arrivait/,
   ],
-  ["there are suitcases", /valises/, /il y a des valises/],
-  ["Suri has been introduced", /^Suri\.|Suri,/, /Suri Kanté volera/],
+  ["there are suitcases", /valises/, /Des valises, bien alignées/],
+  ["Suri has been introduced", /^Suri\.|Suri,/, /^Suri Kanté\. C'est toi/],
   [
     "Dorn gives names",
     /donné leurs noms|même ce qu'elle efface|Dorn vous a tous effacés|c'est le faux qu'elle|données aux étoiles|fouille vos archives/i,
     /Le nom entier de quelqu'un|On le donne à l'étoile|Elle donne un nom/,
   ],
-  ["Dorn explained the plate", /Dorn vient de t'expliquer/, /tout le monde l'oublie\. Ses amis/],
   [
     "the ferry came back",
     /journal du bac|Pendant que le bac arrivait|le bac est venu|avait dit vrai/i,
-    /il est revenu|Sofiane t'avait cru|Il est revenu|Je reviens à vide/i,
+    /il est revenu|journal du bac, tenu par|Je reviens à vide/i,
   ],
   ["the minute is missing", /4 h 11|[Qq]uatre heures onze/, /il n'y a plus personne|Le quai est vide/],
   ["he signed twice", /la première fois \?$|la nuit du bac, qu'est-ce que je t'ai donné/i, /Vous avez signé deux fois/],
@@ -140,7 +161,7 @@ const NEEDS = [
   ],
   ["he is in the eye", /Où est-ce qu'on est|sortie, J'espérais|dans mon oeil/, /Ferme les yeux/],
   ["Algol is the fifth", /Cette nuit, je tombe/, /La cinquième, c'est toi/],
-  ["names wait in the stars", /dans les étoiles suivantes|Mon étoile dit/, /des gens parlent/],
+  ["names wait in the stars", /dans les étoiles suivantes/, /Il y a du monde, là-dedans/],
 ];
 
 test("no line takes for granted what the player has not learned", () => {
@@ -158,7 +179,11 @@ test("no line takes for granted what the player has not learned", () => {
         }
   }
   assert.deepEqual([...faults], []);
-  assert.equal(used.size, NEEDS.length, "every rule is still about something");
+  assert.deepEqual(
+    NEEDS.map(([n]) => n).filter((n) => !used.has(n)),
+    [],
+    "every rule is still about something",
+  );
 });
 
 /** Lines where Suri knows that he lied, and lines where she does not. */
@@ -190,20 +215,30 @@ test("Suri never forgets that she knows, and never knows before she is told", ()
   }
 });
 
-test("a main scene has eight to fourteen lines, another one four to eight, and people answer each other", () => {
+test("a scene with faces has four to fourteen lines and two voices, and what is said in flight is short", () => {
   const bad = new Set();
   for (const g of GAMES)
-    for (const { at, kind, main, lines } of g) {
-      const [least, most] = main ? [8, 14] : kind === "place" ? [4, 8] : ["opening", "piece"].includes(kind) ? [4, 14] : [1, 8];
-      if (kind === "way") continue;
+    for (const { at, kind, lines } of g) {
+      if (kind === "way" || kind === "call") continue;
+      const faces = kind === "star" || at in REVEALED;
+      const [least, most] = faces ? [3, 14] : kind === "answer" ? [0, 6] : ["opening", "piece"].includes(kind) ? [3, 14] : [1, 7];
       if (lines.length < least || lines.length > most) bad.add(`${at}: ${lines.length} lines`);
-      if (kind !== "place" && kind !== "star") continue;
-      const voices = lines.map(([who]) => who?.split(" ")[0] ?? "tale");
-      const turns = voices.filter((v, i) => i && v !== voices[i - 1]).length;
-      if (turns < 3) bad.add(`${at}: ${turns} turns`);
-      if (!voices.includes("ilan")) bad.add(`${at}: Ilan is silent`);
+      if (faces && new Set(lines.map(([who]) => who?.split(" ")[0] ?? "tale")).size < 2) bad.add(`${at}: one voice`);
     }
   assert.deepEqual([...bad], []);
+});
+
+test("half an hour of reading has become a quarter: 3 100 words at most, from the first evening to the last star", () => {
+  const words = GAMES.slice(0, 400).map((g) => g.reduce((n, s) => n + s.lines.reduce((m, [, t]) => m + count(t), 0), 0));
+  const mean = words.reduce((a, b) => a + b, 0) / words.length;
+  // Version 5.0.2, counted the same way: 6 196 words.
+  assert.ok(mean <= 3100, `${mean.toFixed(0)} words`);
+});
+
+test("whoever speaks in flight is brief: nobody reads a long sentence while flying", () => {
+  for (const g of GAMES.slice(0, 600))
+    for (const { at, kind, lines } of g)
+      if (kind === "call" || (kind === "place" && !(at in REVEALED))) for (const [, t] of lines) assert.ok(count(t) <= 22, `${at}: ${t}`);
 });
 
 test("the one who tells says a fifth of the lines at most", () => {

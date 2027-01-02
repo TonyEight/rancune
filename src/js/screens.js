@@ -560,12 +560,14 @@ export function createScreens(game) {
             "div.choices",
             {},
             main("Reprendre", go("play"), { "data-back": true }),
+            kind === "passage" && button("Relire", screens.reread),
             button("Comment jouer", books.rules),
             button("Carnet", books.notebook),
             button("Réglages", books.settings),
             button(
               {
                 drill: "Passer",
+                passage: "Accueil",
                 fight: "Quitter le combat",
                 survival: "Garder pour plus tard",
                 crossing: "Garder pour plus tard",

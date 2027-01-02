@@ -7,6 +7,7 @@
 import { loosen } from "./crew.js";
 import { vary } from "./interest.js";
 import { clamp } from "./math.js";
+import { rewind } from "./spoils.js";
 import { STARS } from "./stars.js";
 import { cutting } from "./surges.js";
 import { say, wound } from "./world.js";
@@ -127,6 +128,7 @@ export function counter(w, f) {
   f.firm = f.boss ? OPEN.firm : 0;
   w.tally.counters++;
   vary(w, "counter");
+  rewind(w);
   // The breakthrough comes back at once: one riposte calls the next.
   w.me.dashWait = 0;
   w.charge = Math.min(100, w.charge + 10);
@@ -160,7 +162,7 @@ export function pry(w, f) {
   const door = !!f.guard;
   if (door) breach(w, f);
   if (f.open > 0 || f.firm > 0 || f.stone > 0 || f.unmarked) return door;
-  f.open = f.boss ? OPEN.boss : OPEN.foe * 1.2;
+  f.open = f.boss ? OPEN.boss : OPEN.foe * (1.1 + 0.2 * (w.boons.fang ?? 0));
   f.cut = false;
   f.firm = f.boss ? OPEN.firm : 0;
   say(w, "pry", { x: f.x, y: f.y, id: f.id });

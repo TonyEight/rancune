@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><strong>Version 5.0.2</strong></a> du 01/01/2027
+  <a href="CHANGELOG.md"><strong>Version 5.1.0</strong></a> du 02/01/2027
 </p>
 
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, une survie à quatre pilotes, et une traversée où l'on sauve enfin quelqu'un. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
@@ -36,16 +36,17 @@ Chaque nuit pose une question, et sa réponse ouvre la suivante :
 
 ## Une nuit, pas à pas
 
-1. **Le chapitre** : ce que tu cherches ce soir, ce qui s'est passé hier, et l'étoile qui monte.
-2. **La carte** : quelques heures, et plus de lieux que tu ne peux en voir. Chacun dit pourquoi tu y vas.
-3. **Un lieu** : un combat en trois temps, ou une rencontre. Puis une décision, dont certaines ne se paient que cinq nuits plus tard.
-4. **L'étoile** : elle t'enferme dans son ciel et impose sa loi. Une fois vaincue, tu la dévores ou tu l'apaises, sans retour.
-5. **Le carnet** : il garde le fil, les dialogues et tes pouvoirs. À la fin, tes décisions deviennent un livre.
+1. **L'ouverture** : ce que tu cherches ce soir, et l'étoile qui monte.
+2. **La ville** : tu la survoles, et la radio t'appelle. Deux lumières s'allument, tu n'en rejoins qu'une. L'autre lieu brûle, se noie ou s'éteint sans toi.
+3. **Un lieu** : un combat en trois temps, ou un geste avec le vaisseau. Éclairer le noir, suivre une voix, porter quelqu'un, fuir sans tirer. Les voix passent en vol, et ta réponse est une lumière où voler.
+4. **Un renfort** : chaque personne aidée te prête de quoi finir la nuit.
+5. **L'étoile** : elle t'enferme dans son ciel et impose sa loi. Une fois vaincue, tu la dévores ou tu l'apaises, sans retour.
+6. **Le carnet** : il garde le fil, les dialogues et tes pouvoirs. À la fin, tes décisions deviennent un livre.
 
-Il y a 49 lieux et dix fins. Une partie dure environ une heure et quart, dont les deux tiers en combat.
+Il y a 49 lieux et dix fins. Tu peux recommencer une nuit ou toute l'histoire : celle en cours t'attend.
 
 <p align="center">
-  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la légende du début, la page de chapitre avec le rappel de la veille et l'étoile qui monte, la carte de la nuit, l'arrivée dans un lieu et l'accueil.">
+  <img src="docs/images/ecrans.webp" width="100%" alt="Cinq écrans sur téléphone : la ville de nuit et deux appels à la radio, un lieu tout noir à éclairer, une voix à suivre dans le ciel, des lueurs à porter, et une réponse à choisir en volant.">
 </p>
 
 ## Se battre
@@ -55,7 +56,7 @@ Cinq gestes suffisent, et un premier vol sans danger te les apprend.
 - **Figer le temps** : lève le pouce, les ennemis marqués se relient en constellation. Repose-le à l'instant juste, elle tombe. Ce qu'elle entoure compte aussi.
 - **Riposter** : une fente dorée s'ouvre sur l'ennemi qui va attaquer. Fonce dedans, l'attaque est annulée.
 - **Démembrer une étoile** : ses trois membres portent chacun une attaque. Tranche, puis traverse ce qui tombe : le membre se bat pour toi.
-- **Prendre les dépouilles** : chaque ennemi laisse son pouvoir, selon la façon de l'abattre.
+- **Porter les dépouilles** : ta frappe arrache un pouvoir à l'ennemi, et ton vaisseau le porte. Elles s'ajoutent, montent jusqu'à trois crans, et une blessure t'en prend la moitié. Une pointe, un bouclier et une goutte réunis lui donnent des ailes.
 - **Monter le long d'une étoile** : au dernier acte, elle remplit le ciel. Un passage large et sûr, ou un passage étroit qui la blesse.
 - **Lancer des rites** : quinze pouvoirs occultes, deux à porter à la fois.
 - **Appeler un pouvoir obscur** : l'emprise d'Algol est ton carburant. Plus tu attends, plus il va loin. À cent, elle prend les commandes.

@@ -95,11 +95,13 @@ export function placesOf(save) {
       ? "done"
       : save.lost.includes(`${save.night}.${id}`)
         ? "lost"
-        : first && first[0] !== id
-          ? "locked"
-          : cost > save.hours
-            ? "closed"
-            : "open";
+        : save.missed.includes(`${save.night}.${id}`)
+          ? "missed"
+          : first && first[0] !== id
+            ? "locked"
+            : cost > save.hours
+              ? "closed"
+              : "open";
     return { id, ...p, cost, state };
   });
 }
@@ -150,9 +152,7 @@ export function apply(save, what = {}) {
   if (what.shard) {
     const id = offer(save, save.night * 5 + save.hours)[0];
     if (id) {
-      save.hero.owned.push(id);
-      if (save.hero.set.length < 3) save.hero.set.push(id);
-      got.push({ kind: "shard", id });
+      got.push(wear(save, id));
     }
   }
   if (what.heal) {
@@ -168,6 +168,27 @@ export function apply(save, what = {}) {
     got.push({ kind: "grip", n: what.grip });
   }
   return got;
+}
+
+/**
+ * Takes a shard, and sets it when there is room for it.
+ * @param {object} save
+ * @param {string} id
+ */
+export function wear(save, id) {
+  save.hero.owned.push(id);
+  if (save.hero.set.length < 3) save.hero.set.push(id);
+  return { kind: "shard", id };
+}
+
+/**
+ * Receives what somebody lends until the morning. A life lent is there at once.
+ * @param {object} save
+ * @param {string} id reinforcement of survival.js
+ */
+export function lend(save, id) {
+  save.aids.push(id);
+  if (id === "life" && save.lives !== null) save.lives++;
 }
 
 /**
@@ -288,7 +309,7 @@ export const asks = (star) => star in HEIRLOOMS;
  * @param {object} save
  */
 export function openNight(save) {
-  Object.assign(save, { hours: hoursOf(save.night, save.cycle), lives: null, grip: 0, scars: 0, step: "opening", place: null });
+  Object.assign(save, { hours: hoursOf(save.night, save.cycle), lives: null, grip: 0, scars: 0, step: "opening", place: null, aids: [] });
   save.best.night = Math.max(save.best.night, save.night);
   photograph(save);
 }
@@ -321,6 +342,7 @@ export function finish(save, id) {
     done: save.done,
     trips: save.trips,
     lost: save.lost,
+    missed: save.missed,
     pacts: { ...save.hero.pacts },
     known: save.known,
     level: save.settings.level,
@@ -343,6 +365,7 @@ export function finish(save, id) {
     fell: 0,
     tempted: 0,
     lost: [],
+    missed: [],
     flags: [],
     trust: { suri: 0, nova: 0, dorn: 0 },
     // Giving the names away to the day means having to find them again.

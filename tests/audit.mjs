@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { dayOf, newDaily } from "../src/js/daily.js";
-import { close, open, problems, saved, screen, skipTo } from "./browser.mjs";
+import { city, close, light, menu, open, problems, saved, screen, skipTo, through } from "./browser.mjs";
 
 const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const issues = [];
@@ -107,14 +107,19 @@ for (const [name, how] of Object.entries({
   await page.getByRole("button", { name: "Revenir à l'accueil" }).click();
   await screen(page, "title");
   await page.getByRole("button", { name: "Reprendre" }).click();
-  await screen(page, "night");
+  await city(page);
+  await page.locator("#radio .light").first().waitFor({ timeout: 40000 });
   await check(page, `${name}, map`);
-  for (const label of ["Rites", "Carnet", "Prêter serment"]) {
-    await page.getByRole("button", { name: label }).click();
+  for (const [label, key] of [
+    ["Rites", "rites"],
+    ["Carnet", "book"],
+    ["Serment", "oaths"],
+  ]) {
+    await menu(page, key);
     await tabs(page, `${name}, ${label}`);
     await page.keyboard.press("Escape");
   }
-  await page.getByRole("button", { name: "Carnet" }).click();
+  await menu(page, "book");
   await page.getByRole("tab", { name: "Pouvoirs" }).click();
   for (const s of await page.locator("dialog section:not([hidden]) summary").all()) await s.click();
   await check(page, `${name}, cards of the powers`);
@@ -128,19 +133,16 @@ for (const [name, how] of Object.entries({
   await page.locator("#coach button").click();
   await page.locator("dialog .power").first().waitFor();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /Coque/ }).click();
+  await menu(page, "hull");
   await check(page, `${name}, hull`);
   await page.locator(".slot").first().click();
   await check(page, `${name}, shards`);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Revenir à la carte" }).click();
-  await page.getByRole("button", { name: "Y aller" }).click();
-  await screen(page, "dialogue");
-  await check(page, `${name}, dialogue`);
-  await page.getByRole("button", { name: "Relire" }).click();
-  await check(page, `${name}, what was said`);
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Passer" }).click();
+  await light(page);
+  await page.locator("#radio .voice:not([hidden])").waitFor({ timeout: 40000 });
+  await check(page, `${name}, voices in flight`);
+  await through(page, "#lives i");
   await page.waitForTimeout(6500);
   await page.locator("#pause").click();
   await screen(page, "paused");
@@ -149,11 +151,8 @@ for (const [name, how] of Object.entries({
 
   const asks = await open({ ...how, save: saved((s) => Object.assign(s, { step: "map", place: "clinic", done: { "1.quay": 0 } })) });
   await asks.getByRole("button", { name: "Reprendre" }).click();
-  await skipTo(asks, "gains");
-  await check(asks, `${name}, gains`);
-  await asks.getByRole("button", { name: "Continuer" }).click();
-  await screen(asks, "choice");
-  await check(asks, `${name}, question`);
+  await through(asks, '#radio .light[data-key="0"]');
+  await check(asks, `${name}, question in flight`);
   await asks.close();
 
   // The crossing: its door and its register, then a quay with the question.
@@ -203,9 +202,11 @@ for (const [name, how] of Object.entries({
     save: saved((s) => (Object.assign(s, { night: 2, step: "map", lives: 1 }), (s.settings.level = "dawnless"))),
   });
   await fallen.getByRole("button", { name: "Reprendre" }).click();
-  await skipTo(fallen, "night");
-  await fallen.getByRole("button", { name: "Y aller" }).click();
-  await fallen.getByRole("button", { name: "Passer" }).click();
+  // Only a fight can be lost.
+  const fight = fallen.locator("#radio .light", { hasText: "Combat" }).first();
+  await fight.waitFor({ timeout: 40000 });
+  await light(fallen, await fight.getAttribute("data-key"));
+  await fallen.locator("#radio .pass").click();
   await fallen.locator("#screen.defeat").waitFor({ timeout: 150000 });
   await check(fallen, `${name}, three ways out`);
   await fallen.getByRole("button", { name: /^Payer/ }).click();
@@ -302,7 +303,7 @@ for (const [name, how] of Object.entries({
   for (const night of [1, 7]) {
     const end = await open({ ...how, save: saved((s) => Object.assign(s, { night, hours: 0, step: "verdict" })) });
     await end.getByRole("button", { name: "Reprendre" }).click();
-    await skipTo(end, "choice");
+    await through(end, night === 7 ? "#screen.choice" : '#radio .light[data-key="devour"]');
     await check(end, `${name}, choice of night ${night}`);
     if (night === 7) {
       await end.locator(".answer:not(.closed)").first().click();
@@ -328,15 +329,13 @@ for (const [name, how] of Object.entries({
   await check(day, `${name}, settings by day`);
   await day.keyboard.press("Escape");
   await day.getByRole("button", { name: "Reprendre" }).click();
-  await screen(day, "chapter");
-  await check(day, `${name}, chapter by day`);
-  await day.getByRole("button", { name: "Continuer" }).click();
   await screen(day, "dialogue");
   await check(day, `${name}, dialogue by day`);
   await day.locator(".skip").click();
-  await screen(day, "night");
+  await through(day, "#radio nav:not([hidden])");
+  await day.locator("#radio .light").first().waitFor({ timeout: 40000 });
   await check(day, `${name}, map by day`);
-  await day.getByRole("button", { name: "Carnet" }).click();
+  await menu(day, "book");
   await check(day, `${name}, notebook by day`);
   await day.close();
 }

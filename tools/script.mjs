@@ -5,7 +5,8 @@
  * src/js/nights.js and src/js/story.js, then run "npm run script".
  */
 import { writeFileSync } from "node:fs";
-import { LEGEND, PORTRAITS, WAYS, YESTERDAY } from "../src/js/links.js";
+import { CALLS } from "../src/js/calls.js";
+import { LEGEND, PORTRAITS, YESTERDAY } from "../src/js/links.js";
 import { LOST, MEMORIES, STARE, TEMPTING } from "../src/js/losses.js";
 import { NIGHTS } from "../src/js/nights.js";
 import { AFTER_FALL, ENDINGS, NAMES, PROLOGUE, STARS_SAY } from "../src/js/story.js";
@@ -28,7 +29,7 @@ const MEANS = {
   novaAlly: "Nova est restée en ligne",
   capella: "Capella a été dévorée",
   devoured: "les quatre premières étoiles ont été dévorées",
-  roll: "douze noms et la vérité dite",
+  roll: "neuf noms et la vérité dite",
   page: "la page de Dorn a été arrachée",
   accused: "Dorn a été accusée",
   understood: "il a dit à Dorn qu'il comprenait",
@@ -145,7 +146,9 @@ export function script() {
     for (const [id, p] of Object.entries(n.places)) {
       const marks = [p.main && "scène principale", p.first && "obligatoire", p.when && `si ${means(p.when)}`].filter(Boolean);
       out.push(`### ${p.name}${marks.length ? ` (${marks.join(", ")})` : ""}`);
-      out.push(`En chemin : ${WAYS[`${i + 1}.${id}`]}`);
+      const call = CALLS[`${i + 1}.${id}`];
+      out.push("Appel", talk([[call.who, call.text]]));
+      if (call.gone) out.push(`Si personne ne répond : ${call.gone}`);
       if (p.fight) out.push("Avant le combat", talk(p.intro), "Après le combat");
       out.push(talk(p.after));
       if (p.ask) out.push(`> ${p.ask}`);
@@ -159,7 +162,6 @@ export function script() {
     const s = STARS_SAY[n.star];
     out.push(
       `### Devant ${n.name} (scène principale, obligatoire)`,
-      `En chemin : ${WAYS[`${i + 1}.star`]}`,
       PORTRAITS[n.star] && `Portrait : ${PORTRAITS[n.star].text}`,
       talk(s.before),
       "### L'étoile est vaincue",

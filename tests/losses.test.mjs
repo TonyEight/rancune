@@ -63,7 +63,7 @@ test("the night never ends without him where the thread of the story goes throug
 test("a place lost is closed with its hours, and its scene can be read at a glance", () => {
   const s = at(2);
   L.letGo(s, "dam");
-  assert.equal(s.hours, 3);
+  assert.equal(s.hours, 4);
   assert.equal(placesOf(s).find((p) => p.id === "dam").state, "lost");
   assert.ok(!("2.dam" in s.done));
   assert.deepEqual(repair(JSON.parse(JSON.stringify(s))).lost, ["2.dam"]);

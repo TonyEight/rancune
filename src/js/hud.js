@@ -13,7 +13,7 @@ import { awake } from "./mark.js";
 import { RITES } from "./rites.js";
 import { isGreen } from "./save.js";
 import { SKIES } from "./skies.js";
-import { SPOILS } from "./spoils.js";
+import { fullClock, SPOILS, worn, WORN } from "./spoils.js";
 import { WHISPERS } from "./story.js";
 import { DAYLIGHT } from "./survival.js";
 import { blowOf, outside } from "./world.js";
@@ -33,6 +33,7 @@ const CRIES = {
   phase3: "Le coeur est à nu",
   tranche: "Membre tranché",
   souffle: "Souffle",
+  whole: "Pleine parure",
   tais: "Tes aiguilles se taisent",
 };
 
@@ -236,7 +237,7 @@ export function createHud(controls, save, lens) {
       if (what === "spoil" || what === "rite") {
         // What has just been received or called: its name, then what it does.
         const [name, text, hue] = what === "rite" ? [RITES[more].name, BRIEF[more], RITES[more].hue] : [more, title.text, title.hue];
-        el.cry.replaceChildren(h("strong", { text: name }), h("span", { text }));
+        el.cry.replaceChildren(h("strong", { text: title?.n > 1 ? `${name} ×${title.n}` : name }), h("span", { text }));
         Object.assign(el.cry.dataset, { kind: what, hue });
         if (what === "rite") titled = performance.now() + 1100;
         return replay(el.cry, "on");
@@ -402,7 +403,7 @@ export function createHud(controls, save, lens) {
     draw(w) {
       const { me } = w;
       const now = performance.now();
-      if (w.drill) coach.draw(w);
+      if (w.drill && w.drill.kind !== "passage") coach.draw(w);
       if (w.boat) {
         // Who is there, or how long whoever is in the water still has.
         const { aboard, swimmers, seats } = w.boat;
@@ -471,12 +472,24 @@ export function createHud(controls, save, lens) {
         el.fervor.dataset.tier = v;
         el.fervor.lastElementChild.textContent = TIER_NAMES[v];
       });
-      const boons = Object.keys(w.boons).filter((k) => w.boons[k] > 0);
-      put("boons", boons.map((k) => k + Math.ceil(w.boons[k])).join(), () =>
+      const boons = worn(w);
+      put("boons", `${w.whole}${boons.map((k) => k + w.boons[k])}`, () => {
+        el.boons.classList.toggle("whole", !!w.whole);
         el.boons.replaceChildren(
-          ...boons.map((k) => h("span", { "data-hue": SPOILS[k].hue }, drawing(k), `${SPOILS[k].name} ${Math.ceil(w.boons[k])}`)),
-        ),
-      );
+          ...(boons.length ? [h("i.clock")] : []),
+          ...boons.map((k) =>
+            h(
+              "span",
+              { "data-hue": SPOILS[k].hue },
+              drawing(k),
+              SPOILS[k].name,
+              h("b", {}, ...Array.from({ length: WORN.most }, (_, i) => h(i < w.boons[k] ? "i.on" : "i"))),
+            ),
+          ),
+        );
+      });
+      // One clock for all of them, above the list.
+      put("clock", Math.ceil((w.clock / fullClock(w)) * 40), (v) => el.boons.style.setProperty("--v", v / 40));
       slots.forEach((slot, i) => {
         const rite = w.rites[i];
         put(`wait${i}`, Math.ceil(rite.wait * 10), (v) => slot.style.setProperty("--v", v / 25));

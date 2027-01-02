@@ -25,7 +25,7 @@ export const HINTS = {
   limb: "Trois membres, trois attaques. Vise celui qui se lève et tranche-le : l'étoile perd son attaque.",
   graft: "Le membre tranché tombe. Traverse-le : il se greffe à ta coque et se bat pour toi.",
   ally: "Tu n'es plus seul. Dès trois marques, ta constellation passe aussi par l'autre vaisseau.",
-  spoil: "Ta constellation fait tomber une dépouille. Une pointe frappe, un bouclier protège, une goutte aide.",
+  spoil: "Ta frappe arrache une dépouille : vole dessus. Elles s'ajoutent, et une riposte les fait durer.",
   graze: "Réserve pleine : chaque tir frôlé élargit ton prochain instant juste.",
   reins: "Elle pilote. Tiens-la dans le cercle : elle ne te prendra pas de vie.",
   ways: "Le passage étroit cache trois nerfs à relier. Le large est sûr, et vide.",
@@ -209,8 +209,9 @@ export function createCoach(controls) {
      * @param {() => void} [leave]
      */
     open(w, leave) {
-      box.hidden = !w?.drill;
-      $("#hud").classList.toggle("drill", !box.hidden);
+      // Between two fights, the voices have their own place: see voice.js.
+      box.hidden = !w?.drill || w.drill.kind === "passage";
+      $("#hud").classList.toggle("drill", !!w?.drill);
       shown = "";
       if (box.hidden) return void box.replaceChildren();
       const words = h("div", { role: "status" });

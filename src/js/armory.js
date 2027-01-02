@@ -5,6 +5,7 @@
  */
 import { muzzles } from "./arms.js";
 import { clamp, easeOut, mix, smooth, TAU } from "./math.js";
+import { edge } from "./regalia.js";
 import { FX, HUE, SIGN } from "./render.js";
 import { COATS } from "./ships.js";
 
@@ -48,24 +49,41 @@ export function createArmory(d, stage) {
   const ways = {
     needles(w, me, lead) {
       const { forms } = w.arm;
+      const point = edge(w, HUE.pale);
       // The barrels breathe with the fire: the ship is felt working even when nothing is touched.
       const pulse = clamp(1 - (d.time - (d.fired ?? -9)) / 0.09);
       if (pulse > 0) for (const at of muzzles(w)) fx(FX.glow, at.x, at.y + 0.95, 0.6, 0.78, 0, HUE.pale, 0.9 * pulse);
       for (const s of w.shots) {
         if (s.arc || s.hook) continue;
         const [x, y, a] = [s.x + s.vx * lead, s.y + s.vy * lead, Math.atan2(s.vy, s.vx)];
-        const hue = s.sent ? HUE.violet : s.back ? HUE.violet : s.bounce === 0 && forms.has("bounce") && s.last ? HUE.jade : HUE.pale;
+        const hue = s.sent ? HUE.violet : s.back ? HUE.violet : s.bounce === 0 && forms.has("bounce") && s.last ? HUE.jade : point.hue;
         // A long body, then a white point: the eye follows the point. Both fade on their way, because sixty needles
         // in a small sky hid more than the enemies did: what comes has to be seen before what leaves.
         const near = 1 - 0.62 * smooth(1.5, 7, Math.hypot(x - me.x, y - me.y));
-        fx(FX.trail, x - Math.cos(a) * 0.42, y - Math.sin(a) * 0.42, 0.86, 0.095, a, hue, 1.15 * near, s.x);
-        fx(FX.trail, x, y, 0.34, 0.085, a, HUE.bone, 1.4 * near, s.x);
+        fx(
+          FX.trail,
+          x - Math.cos(a) * 0.42,
+          y - Math.sin(a) * 0.42,
+          0.86 + 0.16 * point.n,
+          0.095 * point.wide,
+          a,
+          hue,
+          (1.15 + 0.2 * point.n) * near,
+          s.x,
+        );
+        fx(FX.trail, x, y, 0.34, 0.085 * (1 + 0.2 * point.n), a, HUE.bone, 1.4 * near, s.x);
+        // At the second step a needle carries a head, at the third it is a lance: a blade of its colour, edged with ink.
+        if (point.n > 1) {
+          const [long, wide] = point.n > 2 ? [0.66, 0.19] : [0.36, 0.12];
+          stage.signs.add(x, y, 0, long, wide, a, 0, SIGN.needle, 0, hue, near, 0.3);
+        }
       }
     },
 
     blade(w, me) {
       const s = w.arm.swing;
-      for (const x of w.shots) if (!x.arc) fx(FX.trail, x.x, x.y, 0.7, 0.16, Math.atan2(x.vy, x.vx), HUE.violet, 1.5, x.x);
+      const point = edge(w, HUE.violet);
+      for (const x of w.shots) if (!x.arc) fx(FX.trail, x.x, x.y, 0.7, 0.16, Math.atan2(x.vy, x.vx), point.hue, 1.5, x.x);
       if (!s) return;
       const k = clamp(s.t / 0.13);
       const fade = 1 - smooth(0.13, 0.23, s.t);
@@ -73,7 +91,7 @@ export function createArmory(d, stage) {
         if (s.wide) {
           const reach = s.reach * easeOut(clamp(k * 1.4 + 0.3));
           const r = { x: at.x, y: at.y, x2: at.x + Math.cos(s.angle) * reach, y2: at.y + Math.sin(s.angle) * reach };
-          line(r, s.wide * 1.5 * fade, HUE.violet, 1.5 * fade, 3);
+          line(r, s.wide * 1.5 * fade, point.hue, 1.5 * fade, 3);
           line(r, s.wide * 0.6 * fade, HUE.bone, 2.2 * fade, 7);
           continue;
         }
@@ -87,8 +105,9 @@ export function createArmory(d, stage) {
           const age = clamp(k * 1.25 + 0.25 - u);
           const thin = Math.sin(clamp(u, 0.04, 0.98) * Math.PI) ** 0.5;
           for (const [r, wide, hue, power] of [
-            [0.94, 0.2, HUE.bone, 2.3],
-            [0.78, 0.5, HUE.violet, 1.3],
+            [0.94, 0.2 * point.wide, HUE.bone, 2.3],
+            [0.78, 0.5 * point.wide, point.hue, 1.3 + 0.2 * point.n],
+            ...(point.n > 1 ? [[1.1, point.n > 2 ? 0.34 : 0.15, point.hue, 2]] : []),
           ])
             fx(
               FX.trail,
@@ -107,9 +126,10 @@ export function createArmory(d, stage) {
 
     thread(w, me, lead) {
       const { arm } = w;
+      const point = edge(w, HUE.pale);
       for (const s of w.shots) {
         const a = Math.atan2(s.vy, s.vx);
-        fx(FX.trail, s.x + s.vx * lead, s.y + s.vy * lead, 0.75, 0.13, a, HUE.pale, 1.5, s.x);
+        fx(FX.trail, s.x + s.vx * lead, s.y + s.vy * lead, 0.75, 0.13 * point.wide, a, point.hue, 1.5, s.x);
         fx(FX.trail, s.x + s.vx * lead, s.y + s.vy * lead, 0.3, 0.1, a, HUE.bone, 1.6, s.x);
       }
       const pull = clamp(Math.hypot(me.vx || 0, me.vy || 0) / 9);
@@ -125,8 +145,24 @@ export function createArmory(d, stage) {
           const off = Math.sin(u * Math.PI) * Math.sin(d.time * 34 + i * 1.9) * loose;
           const [x, y] = [r.x + dx * u - (dy / l) * off, r.y + dy * u + (dx / l) * off];
           const piece = { x: px, y: py, x2: x, y2: y };
-          line(piece, 0.2 + 0.16 * pull, HUE.pale, 1.15 + 0.7 * pull, i);
-          line(piece, 0.075, HUE.bone, 1.6 + pull, i + 4);
+          line(piece, (0.2 + 0.16 * pull) * point.wide, point.hue, 1.15 + 0.7 * pull, i);
+          line(piece, 0.075 * point.wide, HUE.bone, 1.6 + pull, i + 4);
+          // From the second step the thread carries blades, longer at the third.
+          if (point.n > 1 && i % 2)
+            stage.signs.add(
+              x,
+              y,
+              0.1,
+              0.1 + 0.11 * point.n,
+              0.04 + 0.04 * point.n,
+              Math.atan2(dy, dx) + 0.9,
+              0,
+              SIGN.needle,
+              0,
+              point.hue,
+              1,
+              0.3,
+            );
           [px, py] = [x, y];
         }
         for (const h of arm.held) stage.signs.add(h.f.x, h.f.y, 0.1, 0.36, 0.36, d.time * 3, 0, SIGN.arc, 0.7, HUE.pale, 0.9, 0.08);
@@ -139,6 +175,7 @@ export function createArmory(d, stage) {
 
     beam(w) {
       const { arm } = w;
+      const point = edge(w, HUE.jade);
       for (const at of muzzles(w)) {
         if (arm.lit > 0) continue;
         // The light gathers in front of the ship, and a thin line says where it will go.
@@ -151,10 +188,28 @@ export function createArmory(d, stage) {
       if (arm.lit <= 0) return;
       const open = Math.min(1, arm.lit * 9) * (0.92 + 0.08 * Math.sin(d.time * 70));
       for (const r of arm.rays) {
+        // The wider it gets, the less it burns: what stands in it is still seen.
+        const soft = 1 / (1 + 0.28 * point.n);
         const wide = r.half * open * (r.side ? 0.9 : 1);
-        line(r, wide * 1.75, HUE.jade, 0.85, 1 + d.time);
-        line(r, wide * 0.95, HUE.jade, 1.4, 5 + d.time);
-        line(r, wide * 0.42, HUE.bone, 2.6, 9 + d.time);
+        line(r, wide * (1.75 + 0.35 * point.n), point.hue, 0.85 * soft, 1 + d.time);
+        line(r, wide * 0.95, point.hue, 1.4 * soft, 5 + d.time);
+        line(r, wide * 0.42, HUE.bone, 2.6 * soft, 9 + d.time);
+        // Each step winds one more ribbon around the column.
+        for (let i = 0; i < point.n; i++)
+          for (let j = 0; j < 9; j++) {
+            const u = (j + ((d.time * 2.4) % 1)) / 9;
+            fx(
+              FX.trail,
+              mix(r.x, r.x2, u) + Math.sin(j * 1.9 + i * 2.1) * wide * 1.5,
+              mix(r.y, r.y2, u),
+              0.55,
+              0.11,
+              TAU / 4 + Math.cos(j * 1.9 + i * 2.1) * 0.8,
+              point.hue,
+              1.7,
+              j,
+            );
+          }
         if (!r.side) fx(FX.glow, r.x, r.y, 1.7, 1.2, 0, HUE.jade, 1.6);
         if (Math.random() < 0.6) {
           const u = any(0.9, 0.05);

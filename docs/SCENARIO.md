@@ -101,11 +101,11 @@ Le propriétaire trouvait l'histoire difficile à suivre : les scènes s'enchaî
 
 | Texte | Quand | À quoi il sert |
 | --- | --- | --- |
-| **La légende** (`LEGEND`) | avant la première scène, cinq images | dire ce qu'est une étoile qui tombe, un Veilleur, un pacte, et où l'on est |
-| **Hier** (`YESTERDAY`) | sur la page de chapitre | rappeler la réponse de la nuit d'avant, en trois phrases |
-| **L'étoile qui monte** (`PORTRAITS`) | sur la page de chapitre, puis devant elle | dire qui elle est avant de la combattre ; la cinquième reste sans nom (`VEILED`) |
-| **Le chemin** (`WAYS`) | première ligne de chaque lieu | dire pourquoi l'on y va, sous un titre qui donne le lieu et l'heure |
-| **Tu sais maintenant** | sur la carte, en revenant d'un lieu | redire le fait appris, une seule fois |
+| **La légende** (`LEGEND`) | avant la première scène, quatre images | dire ce qu'est une étoile qui tombe, un Veilleur, un pacte, et où l'on est |
+| **Hier** (`YESTERDAY`) | sur la page de rappel, au retour d'une pause | rappeler la réponse de la nuit d'avant, en trois phrases |
+| **L'étoile qui monte** (`PORTRAITS`) | sur la page de rappel, puis devant elle | dire qui elle est avant de la combattre ; la cinquième reste sans nom (`VEILED`) |
+| **L'appel** (`CALLS`, `src/js/calls.js`) | au-dessus de la ville, à la radio | dire en une phrase qui appelle et pourquoi y aller, puis ce que le lieu devient si l'on n'y va pas |
+| **Tu sais maintenant** | dans le carnet et sur la page de rappel | redire les faits appris |
 
 `tests/links.test.mjs` refuse un lieu sans chemin, une étoile annoncée sans présentation, et une phrase trop longue.
 
@@ -142,7 +142,7 @@ Tout joueur voit ces scènes, dans cet ordre, quels que soient les lieux choisis
 
 ## Plan scène par scène
 
-Une scène principale compte de 8 à 14 répliques, une secondaire de 4 à 8. Dans chacune, quelqu'un cède, ment ou change d'avis. **P** marque les principales.
+**Où chaque chose se dit.** Les visages sont gardés pour l'ouverture de la nuit, la scène qui révèle un fait et l'étoile. Tout le reste se dit en vol, à la radio, jamais sous les tirs. Un lieu compte quatre répliques en moyenne, huit au plus. Dans chacune, quelqu'un cède, ment ou change d'avis. **P** marque les principales.
 
 ### Prologue
 
@@ -266,7 +266,7 @@ Un indice au moins précède chacun, dans une scène que tout joueur voit.
 | **Rendre le jour** | rien | Ilan donne tous les noms. Le matin revient, personne ne sait ce qu'il a coûté. |
 | **Laisser parler** | rien | L'oeil reste ouvert, les morts parlent, le jour ne revient pas. |
 | **Prendre sa place** | rien | Algol s'en va. Ilan retient les étoiles, seul. |
-| **Faire l'appel** | douze noms, et la vérité dite à quelqu'un | Il lit les noms et dit ce qu'il a fait. Suri ne pardonne pas, elle reste. |
+| **Faire l'appel** | neuf noms, et la vérité dite à quelqu'un | Il lit les noms et dit ce qu'il a fait. Suri ne pardonne pas, elle reste. |
 | **Rester à table** | s'asseoir, nuit 6 | Il choisit le rêve. |
 | **Tenir le livre** | la clé de Dorn | Il fait comme elle, en mieux, croit-il. |
 | **La place soixante** | le prénom de Lou, et l'avoir rencontrée | Il change son départ, et la retrouve. |
@@ -280,7 +280,7 @@ Une porte fermée dit ce qui manque, sans dire où le trouver. Trois fins resten
 
 À la fin, `book.js` réécrit la partie comme un roman : prologue, un chapitre par nuit, la phrase de chaque lieu vu, les dialogues entendus et la conséquence de chaque réponse. Lou le signe si son prénom a été retrouvé. Une planche de manga ouvre chaque nuit (`plates.js`), et un lieu perdu a la sienne. Le joueur peut l'enregistrer en une page qui s'ouvre partout et s'imprime. Le carnet garde les douze derniers.
 
-- Un lieu nouveau demande sa page dans `src/js/pages.js` : une phrase d'arrivée, puis une phrase par réponse. Il demande aussi son chemin dans `WAYS` (`src/js/links.js`).
+- Un lieu nouveau demande sa page dans `src/js/pages.js` : une phrase d'arrivée, puis une phrase par réponse. Il demande aussi son appel dans `CALLS` (`src/js/calls.js`).
 - Le livre dit "tu". C'est un indice, pas une habitude.
 
 ## Les fils qui traversent plusieurs nuits
@@ -329,7 +329,9 @@ Vingt lieux de combat sur vingt-sept ont une scène d'absence, jouée si le joue
 
 - **Un fait nouveau par scène, dit en clair.** L'image et l'émotion viennent après, jamais à la place.
 - **Chacun veut quelque chose**, et une réplique répond à celle d'avant. Une scène où personne ne cède, ne ment ni ne change d'avis est à réécrire.
-- Principale (`main: true`, et toutes les scènes devant une étoile) : 8 à 14 répliques. Secondaire : 4 à 8. Le narrateur, 20 % du total au plus.
+- Huit répliques au plus par lieu, quatre en moyenne. Le joueur vole pendant qu'il écoute : une phrase qui ne change rien s'enlève.
+- `REVEALED` (`src/js/voyage.js`) nomme les lieux où les visages reviennent, et à partir de quelle réplique. Ce sont ceux du fil principal.
+- Un lieu sans combat a son geste dans `CALLS` : éclairer, suivre un signal, porter ou fuir.
 - Deux phrases courtes par réplique, trois au plus, moins de 130 signes. Personne ne parle par énigmes.
 - La réponse d'une nuit se donne dans une scène que tout joueur voit. Un lieu facultatif peut la donner plus tôt : la scène obligatoire a alors une variante pour qui la connaît déjà.
 - Une réplique qui suppose un fait le dit dans `tests/thread.test.mjs`. Une réplique utile au fil a son équivalent dans `FACTS` (`story.js`).

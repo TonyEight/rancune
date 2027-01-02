@@ -25,7 +25,7 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - Rules or numbers: the robots were run before and after, the change was compared, and the table of `docs/EQUILIBRAGE.md` was updated.
 - Story: what the player says has a cost on both sides, and `docs/SCENARIO.md` still tells the truth. After any change of text, run `npm run script`: it writes `docs/SCRIPT.md` from the code.
 - Thread of the story: the answer of each night is said in a scene that every player sees (`main: true`, or in front of the star). `tests/thread.test.mjs` listens to 3 000 games: add a rule to it when a line leans on a new fact.
-- A new place: its page in `src/js/pages.js`, and its fact in `FACTS` when the plot moves.
+- A new place: its page in `src/js/pages.js`, its call in `src/js/calls.js`, and its fact in `FACTS` when the plot moves.
 - Delivery: the steps of `docs/LIVRAISON.md` were followed.
 - Picture: the changed moment was looked at, on a computer and at phone size, not only the resting screen.
 - Docs: `README.md`, `docs/` and `CHANGELOG.md` are updated in the same commit and describe the present state.
@@ -59,6 +59,9 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 - A screen that has a way back marks its button with `data-back`: the gesture of the phone and the escape key press it (`back.js`). Without the mark, a gesture made twice leaves the game.
 - A key that leaves a flight without danger must be stopped (`preventDefault`): the same press would reach the button that started it, once back.
 - A rule that hurts, pays or drops something must know `w.drill`, the flight without danger.
+- The state of the spoils is `w.boons` (steps from 0 to 3) and `w.clock`: read them with `worn()`, `stepOf()` and `isWhole()`, never one by one.
+- The lights of a flight (`#radio .light`) are buttons that only the keyboard presses: a ship chooses by staying in them. In a journey, use `light()` of `tests/browser.mjs`, which waits for the choice. PHOTOS draws for real and makes a journey ten times slower.
+- `save.waiting` and `save.aside` hold whole stories: whoever cleans or reads the save goes through `stories()` and `treasures()` (`reopen.js`).
 - Everybody on the ferry is counted: whoever leaves a list of `crossing.js` or `boat.js` must enter another one.
 - The giant star (`giant.js`) and her nerves are in `STARS`, not in `KINDS`: a table indexed by kind must know `nerve` and `stayed`.
 - Impact pictures go through `strike()`, which allows three bright ones per second at most. Never flash the screen another way.
@@ -77,7 +80,9 @@ Vertical space shooter with a saved role-playing layer: one autonomous page, `in
 Reopen one only for a new fact, and name that fact.
 
 - The name is written R4NCūN3, exact case. The repository, the files and the key of the save keep `rancune`: renaming the key would lose every game.
-- Links between scenes, 30/12/2026: the owner still found the story hard to follow, because scenes were abrupt and the stars arrived without an introduction. `links.js` holds a legend in five pictures, what happened the night before, who each star is and why one goes to each place. It repeats, it never carries a new fact. The fifth star stays unnamed.
+- Links between scenes, 30/12/2026: the owner still found the story hard to follow. `links.js` holds a legend in four pictures, what happened the night before and who each star is; `calls.js` says why one goes to each place. It repeats, it never carries a new fact. The fifth star stays unnamed.
+- Story in flight, 02/01/2027: the owner played more survival than story, found it flat and skipped the dialogues. The city is the map and the radio calls: two places compete, the one left alone changes (`calls.js`). Voices speak in flight, never under fire, and a choice is a light to fly into. Faces stay for the opening, the revelation (`REVEALED` in `voyage.js`) and the star. No place is only read: four gestures, no more (`passage.js`), because twenty games would be twenty rules. Each place lends a reinforcement for the night. Never add text to explain. Reading is half of what it was: eight lines at most for a place.
+- Starting again, 02/01/2027: the night or the whole story, from the settings, and the story in progress waits (`reopen.js`, three at most). Survival, records, settings and books stay. Erasing everything is a separate button.
 - Story, 27/12/2026: the plot must be clear first. One new fact per scene, in plain words, then the emotion. The owner found the former version confusing.
 - The last two nights and the false end are a surprise: README, manifest and announcements never mention them.
 - The world of the game is its own: names, characters and drawings are ours. The manga that inspired it gives a tone, never an element.
@@ -107,7 +112,7 @@ Reopen one only for a new fact, and name that fact.
 - Scenes of the powers, 31/12/2026: the owner found the dark power weaker on screen than a strike. Order of strength: rite, strike, dark power, sky. A scene before the blow grows with the degree, is played in full once per fight, then in short, and each enemy gets its own blow. All pilots and stars at the same level, never one alone. The first two degrees end on a burst of their own (`CROWNS` in `heavens.js`), because an ordinary strike looked as strong; it is gone when the fight comes back. The rules do not move. Nothing is copied from the games that gave the idea.
 - Eye of the button, 31/12/2026: the owner accepted red outside danger for this eye only, because it is the eye of the title.
 - Skies of the stars, 29/12/2026: each one is a precise night with one law in one sentence, two seconds to read it, and always three ways out: follow the law, cut the knot, answer with one's own sky or reverse. A new power or sky comes with its origin in `docs/LORE.md`. The notebook gives no sheet for the last star.
-- Spoils, 28/12/2026: they act as soon as they are taken and nothing is stored. The way an enemy falls decides what it leaves: embers for needles, the spoil for a constellation, a stronger one for a riposte. Three effects at most, never red. Masks and horned ones stay under 35 % of the ordinary enemies.
+- Spoils, 02/01/2027: replaces the limit of three effects. Different ones add up, the same one goes up to three steps, one clock holds them all (a pickup or a riposte fills it), a wound takes half. One spoil per strike, two steps when strong. A point changes the weapon, a shield the hull, a drop the wake (`regalia.js`), each step can be told by eye, and the three together transform the ship. Never red, always under the enemy shots. The owner asked for something hard won, that lasts and can be lost. Masks and horned ones stay under 35 % of the ordinary enemies.
 - Figure, 01/01/2027: an enclosed enemy counts as a mark and gives reserve back. Double damage inside was measured and refused: it rewarded five marks in any case.
 - Defeat, 01/01/2027: resume, pay Algol, or let the night end without the player, who always chooses. Never the third one in front of a star, nor in the places that carry the thread.
 - Crossing, 01/01/2027: a third way after the third star, apart from the story. Its people belong to nobody's past. Nothing is sent by its link except the night itself. Killing the one who aims only changes who aims: a riposte or a figure protects.

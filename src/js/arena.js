@@ -9,6 +9,7 @@ import { LASTS, spaced } from "./interest.js";
 import { hand, lasted } from "./keeper.js";
 import { beside, icon, ICONS } from "./panels.js";
 import { LEVELS } from "./levels.js";
+import { treasures } from "./reopen.js";
 import { RITES } from "./rites.js";
 import { coatsOf } from "./feats.js";
 import { COATS } from "./ships.js";
@@ -115,12 +116,13 @@ export function createArena({ save, audio, director, stage }, panels) {
      */
     arena: (page = null) =>
       new Promise((done) => {
-        const { hero, survival } = save;
+        const { survival } = save;
+        const { rites, owned } = treasures(save);
         const kit = kitOf(save);
         survival.level ??= save.settings.level;
         // A power can have been lost with a page brought from elsewhere: only what is owned is worn.
-        kit.worn = kit.worn.map((k) => (hero.rites[k] ? k : null));
-        kit.set = kit.set.filter((k) => hero.owned.includes(k));
+        kit.worn = kit.worn.map((k) => (rites.includes(k) ? k : null));
+        kit.set = kit.set.filter((k) => owned.includes(k));
         const [pilots, coats] = [pilotsOf(save), coatsOf(save)];
         if (!pilots.includes(kit.pilot)) kit.pilot = "ilan";
         if (!coats.includes(kit.coat)) kit.coat = null;
@@ -197,7 +199,7 @@ export function createArena({ save, audio, director, stage }, panels) {
             () =>
               powers(
                 "rites",
-                Object.keys(hero.rites),
+                rites,
                 kit.worn,
                 (k) => [RITES[k].name, BRIEF[k], RITES[k].hue],
                 "Aucun rite pour l'instant : l'histoire t'en donnera.",
@@ -212,7 +214,7 @@ export function createArena({ save, audio, director, stage }, panels) {
             () =>
               powers(
                 "shards",
-                hero.owned,
+                owned,
                 kit.set,
                 (k) => [SHARDS[k].name, SHARDS[k].text, SHARDS[k].hue],
                 "Aucun éclat pour l'instant : l'histoire t'en donnera.",

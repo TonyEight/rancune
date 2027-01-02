@@ -5,6 +5,7 @@
  * They run on the same rules as a fight. Only what comes, and what makes them end, is decided here.
  */
 import { horde } from "./horde.js";
+import { passage } from "./passage.js";
 import { newWorld, orb, orbless, say, spawn, wound } from "./world.js";
 
 /** The five gestures, in the order in which they are taught. */
@@ -207,6 +208,7 @@ export function drill(w, dt) {
   if (w.mode === "won") return;
   // What the player spends always comes back: a gesture is learnt by doing it again.
   if (w.mode === "fight") w.charge = 100;
+  if (d.kind === "passage") return passage(w, d, dt);
   if (d.kind === "trial") return test(w, d, dt);
   if (d.kind === "fall") return drop(w, d, dt);
   const heard = d.open ? HEAR[LESSONS[d.i]] : null;

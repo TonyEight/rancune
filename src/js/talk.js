@@ -29,7 +29,7 @@ export function createTalk({ save, audio, director }, panels) {
 
   /** One line of the list of what was said. */
   const row = ([who, text]) => {
-    const { name } = cast(who);
+    const { name } = who === "gain" ? {} : cast(who);
     return h("p.said", { "data-who": name || "none" }, name && h("strong", { text: NAMES[name] }), h("span", { text }));
   };
 
@@ -42,6 +42,9 @@ export function createTalk({ save, audio, director }, panels) {
   };
 
   return {
+    reread,
+    /** Keeps a line heard in flight, to be read again. */
+    heard: (line) => past.push(line),
     /**
      * Plays a dialogue.
      * @param {Array<[string | null, string]>} lines

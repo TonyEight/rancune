@@ -1,7 +1,7 @@
 /** Dialogs that can be opened at any time: how to play, settings, rites, notebook, oaths. */
-import { reopenable } from "./reopen.js";
+import { KEPT, reopenable, restartable } from "./reopen.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
-import { answers, cardView } from "./cards.js";
+import { answers, cardView, drawing } from "./cards.js";
 import { $, h } from "./dom.js";
 import { raise, thread } from "./fate.js";
 import { DEPTHS, NIGHTS_CLOSED, sheets } from "./lore.js";
@@ -14,7 +14,7 @@ import { spaced } from "./interest.js";
 import { lasted } from "./keeper.js";
 import { FINE, FLOW, LEVELS, plainFine, TOUCHY } from "./levels.js";
 import { RANK_MAX, rankCost, RITES } from "./rites.js";
-import { aimOf } from "./map.js";
+import { aimOf, nightName } from "./map.js";
 import { COATS } from "./ships.js";
 import { FEATS } from "./feats.js";
 import { replays } from "./ranks.js";
@@ -60,12 +60,12 @@ export const dressed = ({ text, side }) => {
 
 /**
  * Creates the dialogs.
- * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void>, replay: (fight: object) => Promise<void>, reopenNight: (night: number | null) => void }} game
+ * @param {{ save: object, audio: object, taste: object, lesson: () => Promise<void>, trial: (id: string) => Promise<void>, replay: (fight: object) => Promise<void>, reopenNight: (night: number | null) => void, startAgain: (what: string | number) => void }} game
  * @param {object} panels
  * @param {object} keeper
  * @param {object} reader
  */
-export function createBooks({ save, audio, taste, lesson, trial, replay, reopenNight }, panels, keeper, reader) {
+export function createBooks({ save, audio, taste, lesson, trial, replay, reopenNight, startAgain }, panels, keeper, reader) {
   const { button, dialog, keep, redraw, tabbed } = panels;
   const strong = (text) => h("strong", { text });
 
@@ -102,6 +102,29 @@ export function createBooks({ save, audio, taste, lesson, trial, replay, reopenN
     draw();
     box.append(h("p", { text: "Le rang compte les ripostes, les frappes justes et les blessures. Le temps ne compte pas." }), list);
     return box;
+  };
+
+  /** The night or the story from its start, and the stories that wait. Nothing else of the player moves. */
+  const again = () => {
+    if (!save.started) return false;
+    const { waiting } = save;
+    const full = waiting.length >= KEPT && !save.aside;
+    return [
+      h("h3", { text: "Ton histoire" }),
+      restartable(save) && button("Recommencer cette nuit", () => startAgain("night"), { class: "raise" }),
+      !save.aside && button("Recommencer l'histoire", () => startAgain("story"), { class: "raise" }),
+      h("p.note", {
+        text: save.aside
+          ? "Ton histoire attend toujours, et tes livres restent."
+          : `Ton histoire en cours attend ici. Survie, records, réglages et livres restent.${full ? ` La plus ancienne des ${KEPT} laisse sa place.` : ""}`,
+      }),
+      !save.aside &&
+        waiting.map(({ state }, i) =>
+          button(`Reprendre : ${nightName(state.night).toLowerCase()}, niveau ${state.hero.level}`, () => startAgain(i), {
+            class: "raise",
+          }),
+        ),
+    ];
   };
 
   /** Nights of the last finished story, each one a way to another end, or the way back from one of them. */
@@ -267,7 +290,7 @@ export function createBooks({ save, audio, taste, lesson, trial, replay, reopenN
               "li",
               {},
               strong("Accorde."),
-              " Un rite et une dépouille de la même couleur se répondent : le rite tombe plus fort et l'effet dure plus longtemps.",
+              " Un rite et une dépouille de la même couleur se répondent : le rite tombe plus fort et l'horloge des dépouilles regagne trois secondes.",
             ),
           ),
           h("p", {
@@ -275,6 +298,41 @@ export function createBooks({ save, audio, taste, lesson, trial, replay, reopenN
           }),
         ],
         Combat: [
+          h("h3", { text: "Les dépouilles, tes bonus" }),
+          h(
+            "ul.shapes",
+            {},
+            [
+              ["blood", "Pointe", "ton arme frappe"],
+              ["hush", "Bouclier", "ta coque protège"],
+              ["breath", "Goutte", "ton sillage aide"],
+            ].map(([id, name, text]) => h("li", {}, drawing(id), strong(name), text)),
+          ),
+          h(
+            "ul.rules",
+            {},
+            h(
+              "li",
+              {},
+              strong("Gagne."),
+              " Ta frappe en arrache une à un ennemi. Abattu juste après une riposte, ou auréolé d'os, il en laisse une plus forte.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Prends."),
+              " Passe dessus : son pouvoir agit, et ton vaisseau le porte. Tout s'ajoute, et la même monte jusqu'à trois crans.",
+            ),
+            h(
+              "li",
+              {},
+              strong("Entretiens."),
+              " Une seule horloge les tient toutes. Chaque dépouille prise et chaque riposte la remplissent.",
+            ),
+            h("li", {}, strong("Perds."), " Une blessure t'arrache la moitié de tes crans. Horloge vide, tout s'éteint."),
+            h("li", {}, strong("Réunis."), " Une pointe, un bouclier et une goutte ensemble : pleine parure, ton vaisseau se transforme."),
+          ),
+          h("h3", { text: "Et aussi" }),
           h(
             "ul.rules",
             {},
@@ -475,14 +533,15 @@ export function createBooks({ save, audio, taste, lesson, trial, replay, reopenN
         ],
         Partie: [
           installable() && button("Installer le jeu sur cet appareil", () => putHome(save, panels)),
+          again(),
           keeper.section(),
           h("details", {}, h("summary", { text: "Version du jeu" }), version),
           h(
             "details",
             {},
-            h("summary", { text: "Effacer ma partie" }),
+            h("summary", { text: "Tout effacer" }),
             h("p", {
-              text: "Le personnage, les rites, les choix et les livres sont effacés de cet appareil. Il n'y a pas de retour en arrière.",
+              text: "Histoires, survie, records et livres sont effacés de cet appareil, sans retour possible.",
             }),
             button("Effacer pour de bon", keeper.wipe, { class: "danger" }),
           ),

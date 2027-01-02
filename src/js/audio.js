@@ -452,9 +452,19 @@ export function createAudio(levels) {
     raise: (e) => play("wire", { gain: 0.26, note: note(e.times + 3), pan: 0.4, wet: 0.5, every: 0.08 }),
     cool: () => play("breath", { gain: 0.35, rate: 1.4, wet: 0.4 }),
     spoil: (e) => (
-      play("bell", { gain: 0.45, note: e.strong ? 12 : 7, pan: side(e), wet: 0.8 }),
       play("metal", { gain: 0.3, note: 5, wet: 0.6 }),
-      e.kind === "powder" && play("impact", { gain: 1, rate: 0.7, wet: 0.7 })
+      // One more bell for each step: what has grown is heard.
+      Array.from({ length: e.n }, (_, i) => play("bell", { gain: 0.42, note: [7, 12, 19][i], pan: side(e), wait: i * 0.07, wet: 0.8 })),
+      play("impact", { gain: 0.3 + 0.15 * e.n, rate: 1.1, wet: 0.5 })
+    ),
+    powder: (e) => play("impact", { gain: 0.8, rate: 0.7, pan: side(e), wet: 0.7, every: 0.2 }),
+    rewind: () => play("wire", { gain: 0.3, note: 12, wet: 0.6 }),
+    spill: (e) => (play("break", { gain: 0.5, rate: 1.3, wet: 0.5 }), play("metal", { gain: 0.3, note: -2 * e.lost.length, wet: 0.6 })),
+    lapsed: () => play("breath", { gain: 0.4, rate: 0.8, wet: 0.7 }),
+    whole: () => (
+      play("taiko", { gain: 1, wet: 0.5 }),
+      [0, 4, 7, 12].forEach((n, i) => play("bell", { gain: 0.5, note: 7 + n, wait: i * 0.06, wet: 0.9 })),
+      play("metal", { gain: 0.5, note: -5, wet: 0.8 })
     ),
     left: (e) => play("wire", { gain: 0.3, note: e.strong ? 7 : 0, pan: side(e), wet: 0.8 }),
     clang: (e) => play("metal", { gain: 0.14, note: 4, pan: side(e), wet: 0.2, every: 0.09 }),

@@ -8,7 +8,7 @@
 import { SHARDS } from "./build.js";
 import { GRAFTS } from "./limbs.js";
 import { RITES } from "./rites.js";
-import { SPOILS } from "./spoils.js";
+import { fullClock, SPOILS } from "./spoils.js";
 import { say } from "./world.js";
 
 /** Name of the accord of each colour. */
@@ -21,7 +21,7 @@ export const ACCORDS = {
   jade: "Accord de venin",
 };
 
-/** force: of the rite, alone then perfect. back: share of its price. lasts: seconds added to the effect. echo: seconds during which a rite still answers. */
+/** force: of the rite, alone then perfect. back: share of its price. lasts: seconds given back to the clock of the spoils. echo: seconds during which a rite still answers. */
 export const ACCORD = { force: 1.45, perfect: 1.9, back: 0.5, wait: 0.45, lasts: 3, echo: 5 };
 
 /**
@@ -48,7 +48,7 @@ export function accord(w, rite, at) {
   const a = answering(w, rite.id);
   w.sung = { id: rite.id, t: w.t };
   if (!a.found) return 1;
-  for (const k of a.boons) w.boons[k] += ACCORD.lasts;
+  if (a.boons.length) w.clock = Math.min(fullClock(w), w.clock + ACCORD.lasts);
   rite.wait *= ACCORD.wait;
   w.charge = Math.min(100, w.charge + RITES[rite.id].cost * ACCORD.back);
   w.tally.accords++;

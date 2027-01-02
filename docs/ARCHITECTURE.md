@@ -39,18 +39,21 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `ranks.js`, `feats.js`, `daily.js` | rang d'un combat, exploits et peintures, défi du jour |
 | | `crew.js` | l'équipage noyé : six ennemis qui demandent chacun une autre réponse que tirer droit |
 | | `losses.js` | le prix d'Algol et les lieux perdus : souvenirs vendus, rendus, et les scènes sans le joueur |
-| | `spoils.js` | les dépouilles : qui laisse quoi, quand, et ce que chacune change |
+| | `spoils.js` | les dépouilles : qui laisse quoi, les trois crans, l'horloge commune, ce qu'une blessure retire |
+| | `passage.js` | les vols au-dessus de la ville : voix, lumières où choisir, et les quatre gestes calmes |
 | | `echoes.js` | cinq réponses de l'histoire qui reviennent en combat : la distance de Suri, Nova, et trois visiteurs |
 | | `practice.js` | la chute d'ouverture, le premier vol et l'essai d'un rite : des combats sans danger, avec les mêmes règles |
 | | `rites.js` | les quinze pouvoirs, leur prix et leur effet |
 | | `boosts.js` | braises et ferveur, serments |
 | | `build.js`, `levels.js` | progression et difficulté, traduites en nombres pour les règles |
 | Récit | `nights.js` | les sept nuits, leurs lieux, leurs réponses |
+| | `calls.js` | les 49 appels radio : qui appelle, quel geste, quel renfort, et ce que devient un lieu délaissé |
+| | `voyage.js` | traduit la nuit en moments de vol : appels, chemin, voix, réponses, éclats, verdict |
 | | `story.js` | prologue, étoiles, voix, fins, faits connus et questions ouvertes |
-| | `links.js` | ce qui relie les scènes : la légende, la nuit d'avant, qui est l'étoile, pourquoi l'on va dans un lieu |
+| | `links.js` | ce qui relie les scènes : la légende, la nuit d'avant, qui est l'étoile |
 | | `pages.js`, `book.js` | ce que le livre dit de chaque lieu, puis la partie réécrite en roman |
 | | `plates.js` | les planches du livre : photos prises en jeu, encre, trame et cases |
-| | `reopen.js` | la photo de chaque nuit, et le retour à l'une d'elles |
+| | `reopen.js` | la photo de chaque nuit, le retour à l'une d'elles, et les histoires mises de côté quand on recommence |
 | | `fate.js` | conditions, conséquences, heures, fins |
 | | `save.js` | forme de la sauvegarde, réparation, conversion, code de transfert |
 | Mise en scène | `director.js` | caméra, arrêts sur image, corps, coupes |
@@ -62,13 +65,15 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `colossus.js` | l'étoile qui remplit le ciel : globe, passages, nerfs, croûte qui se ferme |
 | | `wake.js` | le bac, ses passagers, ceux qui sont à l'eau, la visée et les traits dorés |
 | | `weather.js` | pluie, vent, brume et orage, toujours derrière le combat |
-| | `armory.js` | l'image des quatre armes : tir, impact, recul |
+| | `armory.js` | l'image des quatre armes : tir, impact, recul, et ce qu'une pointe y change |
+| | `regalia.js` | les dépouilles portées : l'arrachement, l'absorption, les plaques, les rubans, la pleine parure |
+| | `beacons.js` | l'image des vols sans danger : quartiers de la ville, lumières, faisceaux, lueurs à porter |
 | | `ships.js` | les quatre vaisseaux, leurs peintures et ce que la coque d'Ilan garde de la partie |
 | | `textures.js` | ouvre les images rangées dans la page : corps, matières, murs, simulations |
 | | `towers.js` | les immeubles : huit silhouettes, avec leurs retraits, leurs toits et ce qu'on y a posé |
 | | `turmoil.js` | hordes, retournements, souffles, accords et emballement |
 | | `cues.js` | la fente, les crochets et le nez du vaisseau : où foncer, et pour quel effet |
-| | `drowned.js` | l'équipage noyé, les dépouilles et leurs effets |
+| | `drowned.js` | l'équipage noyé, et les dépouilles au sol |
 | | `glyphs.js` | le dessin de chaque dépouille, pour le combat et pour l'affichage |
 | | `shots.js`, `acting.js` | choisir le plan de chaque réplique, puis placer visages, lumière et fond |
 | | `faces.js` | humeurs, lèvres, peau, et ce qui distingue chaque personnage |
@@ -82,6 +87,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `relay.js` | ce qui vient de se passer, dit une seule fois à l'image, au son et aux textes, même si l'un d'eux échoue |
 | | `buzz.js` | ce que le téléphone fait sentir à la main |
 | Interface | `controls.js`, `hud.js` | gestes, puis ce qui s'écrit pendant le combat |
+| | `voice.js` | la voix à la radio, le nom des lumières et les menus au-dessus de la ville. Chaque lumière est un vrai bouton, pour le clavier et les lecteurs d'écran |
 | | `coach.js` | les consignes du premier vol, puis les conseils des premiers combats, selon la main qui joue |
 | | `cards.js` | la fiche de chaque pouvoir : effet, combien, quand |
 | | `panels.js` | ce dont chaque menu est fait, onglets compris |
@@ -140,6 +146,22 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 2. Au quai, `waitingAt()` dit qui attend, `embark()` qui monte. `quay.js` montre, `crossing.js` décide.
 3. `legOf()` compose le combat de la rade, et `newBoat()` y met le bac. `world.js` appelle `boat.js` à chaque pas, et `passengers.js` au moment du geste qu'un pouvoir change.
 4. `berth()` ramène au quai ceux qui restent, `endNight()` écrit les noms. Rien ne touche l'histoire.
+
+## Une nuit de l'histoire, étape par étape
+
+1. `hover()` (`main.js`) vole au-dessus de la ville. `agenda()` (`calls.js`) choisit les appels : le fil principal vient seul et à son heure, les autres viennent par deux, de préférence un combat et un geste.
+2. `callMoments()` (`voyage.js`) en fait des **moments**. Un moment est une réplique (`say`), un geste (`task`), ou un choix (`doors`). `passage.js` les déroule pendant le vol et dit ce qui a été choisi.
+3. Un lieu de combat se gagne avec `beat()`. Un lieu calme se joue avec son geste. `settle()` passe ensuite les voix, la question et l'éclat, toujours en vol.
+4. Les visages ne reviennent que pour les lieux de `REVEALED`, à partir de la réplique indiquée.
+5. `answer()` écrit ce que devient le lieu délaissé, `lend()` prête le renfort, `news()` rassemble ce qui sera dit au-dessus de la ville.
+6. Rien n'est écrit avant la fin d'un lieu : fermer le jeu au milieu d'une question la repose.
+
+## Une dépouille, étape par étape
+
+1. `strip()` (`spoils.js`) l'arrache à un ennemi abattu par une frappe, une seule par frappe.
+2. `take()` ajoute un cran, deux si elle est renforcée, et remplit l'horloge. Une riposte la remplit aussi (`rewind()`).
+3. Une blessure appelle `spill()` : la moitié des crans s'en va, les plus hauts d'abord.
+4. `worn()`, `stepOf()` et `isWhole()` répondent à tout le reste du jeu. `regalia.js` et `armory.js` ne font que les lire.
 
 ## Un vol sans danger, étape par étape
 
@@ -219,7 +241,7 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 ## Une réponse, étape par étape
 
 1. `nights.js` décrit le lieu : ce qui s'y dit, ce qu'on y demande, ce que fait chaque réponse.
-2. `encounter()` ne garde que les répliques et les réponses que le passé autorise.
+2. `placeMoments()` (`voyage.js`) en fait des lumières dans le ciel. `encounter()` ne garde que les répliques et les réponses que le passé autorise.
 3. `apply()` écrit la conséquence dans la sauvegarde et rend la liste de ce que le joueur reçoit.
 4. `leavePlace()` note la réponse et retire les heures. Rien n'est écrit avant : fermer le jeu au milieu d'une question la repose.
 
@@ -242,13 +264,16 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 - **La percée, la riposte, la rage** : `PIERCE` (`world.js`, dont `near` et `door`, la distance où l'élan part seul), `DOOR` (`crew.js`, le temps que met une porte à céder sous les tirs), `OPEN` et `RAGE` (`counter.js`). Lancer ensuite les robots.
 - **Un rite** : son texte dans `RITES`, son départ dans `CASTS`, sa durée dans `LASTS` (`rites.js`), son image dans `spectacle.js`. Un lieu ou une étoile doit le donner, sinon les tests refusent.
 - **La fiche d'un pouvoir** : `cards.js`. Les tests refusent un rite, une dépouille, un éclat ou un serment sans fiche complète, ou sans chiffre.
+- **Une dépouille** : ses trois crans dans `SPOILS`, l'horloge et le nombre de crans dans `WORN` (`spoils.js`), sa fiche dans `cards.js`, son image dans `regalia.js` et `armory.js`. Lancer ensuite les robots.
+- **Un appel radio, le geste ou le renfort d'un lieu** : sa ligne dans `CALLS` (`calls.js`). Un test refuse un lieu sans appel.
+- **Un geste calme** : ses nombres dans `LAMP`, `TUNE`, `LOAD` et `HUNT` (`passage.js`), sa consigne dans `TASKS` (`voice.js`), son image dans `beacons.js`.
 - **Le premier vol** : ses étapes dans `practice.js`, ses mots dans `TAUGHT` (`coach.js`).
 - **La vitesse au clavier et à la souris** : `PACE` et `FOLLOW` (`controls.js`).
 - **Le retard d'un pouce qui se lève** : `GRACE` (`controls.js`). Plus long, il laisse le temps d'atteindre un bouton, mais le temps se fige plus tard.
 - **La durée d'une scène** : `CUTS` (`cinema.js`). **Le rythme des coups** : `PACE` (`blows.js`).
 - **Un éclat** : son texte dans `build.js`, son effet là où `build.has("nom")` est lu.
 - **Un lieu, une réponse, une réplique** : voir [Scénario](SCENARIO.md).
-- **La légende, un rappel, la présentation d'une étoile, une transition** : `links.js`.
+- **La légende, un rappel, la présentation d'une étoile** : `links.js`.
 - **Un niveau de difficulté** : `levels.js`, voir [Équilibrage](EQUILIBRAGE.md).
 - **L'icône** : `mark.js`, puis `node tools/icons.mjs`.
 - **Une lettre qui manque dans une police** : `tools/fonts.py`.
@@ -279,6 +304,8 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 | La forme de la figure compte | trois marques bien placées valent un choix, sans geste de plus | l'écran doit montrer la figure avant que le pouce se lève |
 | Le bac se joue avec les gestes du combat | rien à apprendre, et protéger devient une figure | le vaisseau et le bac se partagent le bas de l'écran |
 | Un défi du jour sans serveur | aucun compte, aucune donnée envoyée | la date et les scores ne sont pas vérifiés |
+| L'histoire se dit en vol | le joueur ne s'arrête plus entre deux combats, et la lecture a diminué de moitié | les voix doivent rester courtes, et jamais sous les tirs |
+| Des bonus tenus par une seule horloge | une seule chose à surveiller, et quelque chose à perdre | tous s'éteignent ensemble |
 | Un récit en données | un test peut jouer des milliers d'histoires et trouver une réplique impossible à atteindre | une condition nouvelle demande de compléter `holds()` |
 | Une sauvegarde par lieu | jouer dix minutes suffit, quitter ne coûte rien | un combat quitté se recommence |
 | Google Drive sans serveur | la partie reste entre le joueur et son compte, rien à héberger | l'accès dure une heure, et Google recommande une autre méthode : voir [Mise en ligne](MISE_EN_LIGNE.md) |

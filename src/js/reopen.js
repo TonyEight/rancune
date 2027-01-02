@@ -1,14 +1,17 @@
 /**
- * Photographs of the nights, and the way back to one of them once the story is finished.
+ * Photographs of the nights, and the ways back: to a night of the finished story, or to the start of the one in progress.
  *
  * A night is photographed when it opens. Reopening it puts the story, the ship and the purse back as they were. What the
  * player has become since waits aside, and comes back whole when the other end is reached: nothing is won by it.
+ *
+ * Starting the night or the story again puts the story in progress on a shelf of its own, from which it can be taken back at
+ * any time. Nothing here touches the survival, the records, the settings or the books.
  */
 
 /** What a story is made of, by opposition to the settings, the records and the survival. */
 const STORY = [
   "cycle", "night", "hours", "step", "place", "lives", "grip", "scars", "ashes", "done", "flags", "trust", "voices", "known",
-  "trips", "oaths", "sold", "lent", "fell", "tempted", "lost", "again", "hero",
+  "trips", "oaths", "sold", "lent", "fell", "tempted", "lost", "missed", "aids", "again", "hero",
 ]; // prettier-ignore
 
 /**
@@ -66,6 +69,85 @@ export function goBack(save) {
   Object.assign(save, kept, { photos, tale, aside: null });
   save.time.story = time;
 }
+
+/** How many stories can wait. */
+export const KEPT = 3;
+
+/**
+ * Whether something has been lived in the story in progress.
+ * @param {object} save
+ */
+const begun = (save) => save.night > 1 || Object.keys(save.done).length > 0 || save.cycle > 1;
+
+/**
+ * Puts the story in progress on the shelf of those that wait. The oldest one leaves it when there are too many.
+ * @param {object} save
+ */
+function setAside(save) {
+  if (!begun(save)) return;
+  const { photos, tale, told } = save;
+  save.waiting = [...save.waiting, { state: state(save), photos: copy(photos), time: save.time.story, tale, told }].slice(-KEPT);
+}
+
+/**
+ * Starts the night or the whole story again. The one in progress waits, except in a reopened night, where the real one waits
+ * already.
+ * @param {object} save
+ * @param {"night" | "story"} what
+ * @param {number} tale number of the story that begins
+ * @param {object} blank a save that has never been played
+ */
+export function restart(save, what, tale, blank) {
+  const night = what === "story" ? 1 : save.night;
+  if (!save.aside) setAside(save);
+  const photo = save.photos[night] ?? (night === 1 ? state(blank) : null);
+  if (!photo) return false;
+  const before = Object.fromEntries(Object.entries(save.photos).filter(([n]) => Number(n) <= night));
+  Object.assign(save, copy(photo), { photos: copy(before), tale });
+  if (what === "story") {
+    save.time.story = 0;
+    // The beginning is told again to whoever lives it for the first time.
+    if (save.cycle === 1) save.told = 0;
+  }
+  return true;
+}
+
+/**
+ * Whether the night in progress can start again: it was photographed when it opened.
+ * @param {object} save
+ */
+export const restartable = (save) => Boolean(save.photos[save.night]);
+
+/**
+ * Takes back a story that waits. The one in progress takes its place.
+ * @param {object} save
+ * @param {number} i
+ */
+export function takeBack(save, i) {
+  const back = save.waiting[i];
+  if (!back || save.aside) return false;
+  save.waiting = save.waiting.filter((_, k) => k !== i);
+  setAside(save);
+  Object.assign(save, back.state, { photos: back.photos, tale: back.tale, told: back.told });
+  save.time.story = back.time;
+  return true;
+}
+
+/**
+ * Every story begun and not finished: the one in progress first.
+ * @param {object} save
+ */
+export const stories = (save) => [save, save.aside?.state, ...(save.waiting ?? []).map((w) => w.state)].filter(Boolean);
+
+/**
+ * Rites and shards found in any of these stories: the survival never loses one.
+ * @param {object} save
+ * @returns {{ rites: string[], owned: string[] }}
+ */
+export const treasures = (save) => ({
+  rites: [...new Set(stories(save).flatMap((s) => Object.keys(s.hero.rites)))],
+  owned: [...new Set(stories(save).flatMap((s) => s.hero.owned))],
+});
 
 /**
  * Checks the photographs of a save, with the function that checks a save.

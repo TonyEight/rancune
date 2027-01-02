@@ -2,6 +2,23 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 02/01/2027 - Version 5.1.0, l'histoire prend les commandes
+
+### Évolutions
+
+- **L'histoire se joue en volant** : la ville est la carte, la radio t'appelle, et tu choisis en volant. Le lieu que tu laisses brûle, se noie ou s'éteint sans toi. Il y a deux fois moins à lire.
+- **Tes bonus se cumulent et se voient** : chaque dépouille monte jusqu'à trois crans sur ton vaisseau. Une seule horloge les tient, une blessure en prend la moitié. Trois formes réunies lui donnent des ailes.
+- **Recommence sans rien perdre** : la nuit ou toute l'histoire, depuis les réglages. Celle en cours t'attend, avec tes records et tes livres.
+- **Plus aucun lieu passif** : éclairer le noir, suivre une voix, porter quelqu'un, fuir sans tirer.
+- **Un renfort par lieu**, prêté jusqu'au matin par la personne aidée.
+- L'aide ouvre l'onglet "Combat" sur les dépouilles : les gagner, les prendre, les entretenir, les perdre.
+- "Poches profondes", en survie, fait durer l'horloge des dépouilles et adoucit ce qu'une blessure retire.
+- Faire l'appel demande neuf noms au lieu de douze, parce qu'une histoire compte moins de lieux.
+
+### Corrections
+
+- Après l'essai d'un rite, un voile invisible ne bloque plus les boutons.
+
 ## 01/01/2027 - Version 5.0.2, le ciel gravé à la plume
 
 ### Évolutions

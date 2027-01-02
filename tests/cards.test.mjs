@@ -59,7 +59,6 @@ test("the seconds written on the cards are the ones of the rules", () => {
     assert.ok(cardOf("rite", id).much.includes(String(seconds).replace(".", ",")), id);
     assert.ok(Math.abs(cast(id).seconds - seconds) < 0.51, `${id}: ${cast(id).seconds}`);
   }
-  for (const [id, s] of Object.entries(SPOILS)) if (s.last) assert.match(cardOf("spoil", id).much, new RegExp(`^${s.last} secondes`), id);
 });
 
 test("the notebook of an older game starts without spoils, and keeps only the ones that exist", () => {

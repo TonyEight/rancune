@@ -8,6 +8,7 @@
 import { heat } from "./boosts.js";
 import { counter, windup } from "./counter.js";
 import { clamp, TAU } from "./math.js";
+import { stepOf } from "./spoils.js";
 import { away, guarded, mark, orbless, relive, say, wound } from "./world.js";
 
 /** Who flies in the survival. arm: weapon, text: how it plays, from: what opens it, in one line, swatch: its own paint in the menu. */
@@ -145,13 +146,13 @@ export function touch(w, f, force, { how = "shot", x = f.x, y = f.y, angle = 0, 
   const live = w.foes.filter((o) => !o.dead && !o.away && o.kind !== "soul");
   if (!f.dead && !f.shut && !f.unmarked && !guarded(f)) {
     mark(w, f);
-    if (w.boons.thread > 0) {
+    for (let i = 0; i < (w.boons.thread ?? 0); i++) {
       const far = (o) => Math.hypot(o.x - f.x, o.y - f.y);
       const next = live.filter((o) => !o.mark && !o.shut && !o.unmarked && !guarded(o) && far(o) < 5);
       if (next.length) mark(w, next.sort((a, b) => far(a) - far(b) || a.id - b.id)[0]);
     }
   }
-  const tied = (build.has("string") ? 0.3 : 0) + (w.boons.knot > 0 ? 0.35 : 0);
+  const tied = (build.has("string") ? 0.3 : 0) + stepOf(w, "knot", 0);
   if (tied && f.mark > 0) for (const o of live) if (o !== f && o.mark > 0) wound(w, o, force * tied, { how: "echo" });
 }
 
@@ -171,7 +172,13 @@ const targets = (w, x, y) =>
  * What makes a weapon bigger, whatever it is: shards, reinforcements and fervour, counted in needles.
  * @param {object} w
  */
-export const extra = (w) => w.build.lanes + (w.build.has("tooth") ? 1 : 0) + (w.tier > 0 ? 1 : 0) + (w.tier > 2 ? 1 : 0);
+export const extra = (w) =>
+  w.build.lanes +
+  (w.build.has("tooth") ? 1 : 0) +
+  (w.tier > 0 ? 1 : 0) +
+  (w.tier > 2 ? 1 : 0) +
+  Math.max(0, (w.boons.scale ?? 0) - 1) +
+  (w.whole ? 1 : 0);
 
 /**
  * Places from which the weapon leaves: the ship, then the ghost that a full reinforcement gives it.
@@ -238,7 +245,7 @@ const WAYS = {
     if (arm.swing && arm.swing.t <= lasts) cut(w, arm.swing);
     if (!firing || me.fire > 0) return;
     const lunge = arm.forms.has("lunge");
-    const big = (1 + 0.07 * extra(w)) * (w.boons.rail > 0 ? 1.4 : 1) * (mad ? 1.3 : 1);
+    const big = (1 + 0.07 * extra(w)) * stepOf(w, "rail") * (mad ? 1.3 : 1);
     const reach = EDGE_OF.blade.reach * big * (lunge ? 2 : arm.forms.has("scythe") ? 0.95 : 1);
     const near = targets(w, me.x, me.y);
     const prey = near.find(([f, d]) => d < reach + f.r + 0.4)?.[0];
@@ -285,7 +292,7 @@ const WAYS = {
     }
     arm.rays = strands(w);
     if (!arm.held.length) return;
-    const big = 0.12 * (1 + 0.16 * extra(w)) * (w.boons.rail > 0 ? 2 : 1);
+    const big = 0.12 * (1 + 0.16 * extra(w)) * stepOf(w, "rail");
     arm.clock += dt;
     if (arm.forms.has("noose"))
       for (const { f } of arm.held) {
@@ -349,7 +356,7 @@ const WAYS = {
     }
     arm.lit -= dt;
     const k = 1 - Math.max(0, arm.lit) / lasts;
-    const half = (E.wide + 0.09 * extra(w)) * (w.boons.rail > 0 ? 1.6 : 1) * (fork ? 0.7 : 1);
+    const half = (E.wide + 0.09 * extra(w)) * stepOf(w, "rail") * (fork ? 0.7 : 1);
     const prey = w.boons.scale > 0 && targets(w, me.x, me.y).find(([f]) => f.y > me.y)?.[0];
     const lean = prey ? clamp(Math.atan2(prey.x - me.x, prey.y - me.y), -0.7, 0.7) : 0;
     const ways = sweep ? [(arm.count % 2 ? 1 : -1) * (0.75 - 1.5 * k)] : fork ? [-0.34, 0, 0.34] : [0];

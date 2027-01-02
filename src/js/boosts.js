@@ -5,6 +5,7 @@
  * strength in exchange for something the player gives up.
  */
 import { chase, clamp, TAU } from "./math.js";
+import { stepOf, WORN } from "./spoils.js";
 import { sparkle } from "./surges.js";
 import { between, say } from "./world.js";
 
@@ -101,7 +102,7 @@ export function gather(w, dt) {
   }
   w.embers = w.embers.filter((e) => !e.gone);
   if (taken) {
-    warm(w, taken * (rich ? 2 : 1));
+    warm(w, taken * (1 + (w.boons.purse ?? 0)));
     say(w, "ember", { x: me.x, y: me.y, n: taken });
     sparkle(w, taken);
   }
@@ -111,4 +112,4 @@ export function gather(w, dt) {
  * Strength given by fervour, spoils and oaths.
  * @param {object} w
  */
-export const heat = (w) => (1 + 0.14 * w.tier) * (w.boons.blood > 0 ? 2 : 1) * (w.oaths.has("one") ? 1.5 : 1);
+export const heat = (w) => (1 + 0.14 * w.tier) * stepOf(w, "blood") * (w.whole ? WORN.heat : 1) * (w.oaths.has("one") ? 1.5 : 1);

@@ -109,7 +109,7 @@ test("the pieces of the beginning are in the book, where the player heard them",
     "Tu n'as rien senti",
     "Cinq étoiles",
     "soixante places",
-    "des valises",
+    "Des valises",
     "La halle",
     "ne répond plus",
   ]) {

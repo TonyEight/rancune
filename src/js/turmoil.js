@@ -282,6 +282,12 @@ export function createTurmoil(d, stage, aura) {
      * @param {{ x: number, y: number } | null} me
      */
     field(w, me) {
+      const gesture = w?.drill?.task;
+      if (gesture?.kind === "light" && me) {
+        // A place without a fight, in the dark: the ship is the lamp, and what it has lit stays lit.
+        const found = gesture.spots.filter((s) => s.found).map(({ x, y }) => [x, y, 1.9, 0.8]);
+        return { walls: 0, flood: 0, edge: [-99, 99, -99, 99], dark: w.dark, lights: [[me.x, me.y + 0.4, 2.6, 1], ...found].slice(0, 4) };
+      }
       if (!w?.turn || !me) return null;
       const s = w.turn;
       const { left, right, low, top } = w.edge;

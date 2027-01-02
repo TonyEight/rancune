@@ -7,6 +7,7 @@
 import { accord } from "./accords.js";
 import { vary } from "./interest.js";
 import { clamp, TAU } from "./math.js";
+import { stepOf } from "./spoils.js";
 import { SURGE } from "./surges.js";
 import { away, mark, orbless, say, wound } from "./world.js";
 
@@ -338,8 +339,8 @@ export function pay(w, rite, share = 1) {
   if (w.free) return void (w.free = false);
   const cost = RITES[rite.id].cost * share * (1 - 0.1 * (rite.rank - 1));
   const lack = Math.max(0, cost - w.charge);
-  if (w.boons.breath <= 0) w.charge = Math.max(0, w.charge - cost);
-  if (lack && w.boons.breath <= 0) {
+  w.charge = Math.max(0, w.charge - cost * stepOf(w, "breath"));
+  if (lack && !(w.boons.breath > 0)) {
     w.grip = Math.min(99, w.grip + lack * 0.7);
     say(w, "credit", { x: w.me.x, y: w.me.y });
   }

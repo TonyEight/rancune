@@ -27,7 +27,10 @@ import { doubleOf } from "./passengers.js";
 import { createWeather } from "./weather.js";
 import { createColossus } from "./colossus.js";
 import { createWake } from "./wake.js";
+import { createBeacons } from "./beacons.js";
+import { FATES } from "./calls.js";
 import { createDrowned } from "./drowned.js";
+import { createRegalia, plated } from "./regalia.js";
 import { createHeavens } from "./heavens.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
@@ -122,6 +125,8 @@ const ROAD = { size: 0.16, y: 0.64, haze: 0.22, pace: 26, hot: 0.88, pitch: 0.19
 
 /** What makes the scenery of each fight its own. */
 const SCENES = {
+  // Between two fights, the city is seen from above, and stays still.
+  calls: { size: 0.13, y: 0.5, haze: 0.06, pace: 0, pitch: 0.42, height: 92 },
   quay: { size: 0.13, y: 0.66 },
   market: { haze: 0.34, pace: 18, height: 46 },
   clinic: { size: 0.18, haze: 0.4, pace: 12, pitch: 0.26 },
@@ -492,17 +497,26 @@ export function createDirector(stage, taste) {
   const armory = createArmory(d, stage);
   const anatomy = createAnatomy(d, stage, { tints: TINTS, crusts: CRUSTS });
   d.cues = createCues(stage);
+  const regalia = createRegalia(d, stage);
   d.crusts = CRUSTS;
   /** Enemies that wear the golden crack in this image. */
   d.golden = new Set();
   const colossus = createColossus(d, stage, TINTS);
   const wake = createWake(d, stage);
+  const beacons = createBeacons(d, stage);
   const weather = createWeather(d, stage, taste);
   const drowned = createDrowned(d, stage, (...a) => aura(...a));
   const turmoil = createTurmoil(d, stage, (...a) => aura(...a));
   const cinema = createCinema(d, stage, taste);
   const blows = createBlows(d);
   const heavens = createHeavens(d, stage, blows, taste);
+
+  /** Quarters of the night on the picture, for the city: place, size and what they have become. */
+  const zonesOf = (w) =>
+    (w?.drill?.map ?? []).slice(0, 8).flatMap(({ x, y, look: now }) => {
+      const [a, b] = stage.seen(x, y);
+      return [a * stage.aspect, b - 0.03, 0.18, FATES.indexOf(now)];
+    });
 
   // --- What each event shows --------------------------------------------------------------------
 
@@ -513,6 +527,8 @@ export function createDirector(stage, taste) {
     ...anatomy.shows,
     ...colossus.shows,
     ...wake.shows,
+    ...regalia.shows,
+    ...beacons.shows,
     ...armory.shows,
     ...heavens.shows,
     touch(e, w) {
@@ -1985,7 +2001,9 @@ export function createDirector(stage, taste) {
       anatomy.draw(w, me, dt * flow);
       colossus.draw(w);
       wake.draw(w);
+      beacons.draw(w);
       heavens.draw(w, me, dt * (frozen ? 0.4 : 1));
+      if (me) regalia.draw(w, me, dt * (frozen ? 0.2 : 1));
       if (me && !(w.mode === "over" && !d.still)) armory.draw(w, me, lead);
       for (const o of w.orbs) {
         const [x, y] = [o.x + o.vx * lead, o.y + o.vy * lead];
@@ -2005,7 +2023,8 @@ export function createDirector(stage, taste) {
         stage.signs.add(x, y, 0.3, REINS.r, REINS.r, 0, 0, SIGN.ring, 0, HUE.pale, 1, 0.02);
         stage.signs.add(x, y, 0.3, REINS.r * 1.12, REINS.r * 1.12, 0, 0, SIGN.arc, clamp(t / REINS.hold), HUE.bone, 1, -0.03);
       }
-      if (w.me.veil) stage.signs.add(me.x, me.y, 0, 1.12, 1.12, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, 0);
+      if (w.me.veil)
+        stage.signs.add(me.x, me.y, 0, 1.12, 1.12, d.time, 0, SIGN.arc, 0.86 + 0.1 * Math.sin(d.time * 3), HUE.pale, 0.8, -0.05);
     }
 
     if (d.beacon) {
@@ -2049,9 +2068,10 @@ export function createDirector(stage, taste) {
       const pilot = nobody ? "watcher" : (w?.pilot ?? me.pilot ?? "ilan");
       const look3 = { ...lightOf(pilot, w?.coat ?? me.coat), flash: striking ? 0.18 : 0, ...(me.look || {}) };
       if (nobody) Object.assign(look3, { dye: [0.03, 0.035, 0.045], glow: [0, 0, 0], rim: [0.55, 0.62, 0.75] });
+      if (w) Object.assign(look3, plated(w, look3));
       if (gone) Object.assign(look3, { ghost: 0.55, glow: [1.3, 0.3, 2.4], rim: [0.7, 0.2, 1.3], dye: [0.9, 0.6, 1.6] });
       const seen = !w || gone || me.safe <= 0 || striking || Math.floor(d.time * 14) % 2 || w.mode !== "fight";
-      const size = me.size ?? HULL;
+      const size = (me.size ?? HULL) * (w?.whole ? 1.12 : 1);
       if (d.still || (seen && !(w && w.mode === "over"))) {
         // The engines shake the hull, more so when it goes fast.
         const purr = (0.004 + Math.hypot(me.vx || 0, me.vy || 0) * 0.0009) * (taste.calm ? 0 : 1);
@@ -2232,6 +2252,7 @@ export function createDirector(stage, taste) {
       ),
       scars: d.scars,
       band: d.lights,
+      zones: zonesOf(w),
     });
     Object.assign(look.star, {
       x: -(me?.x || 0) * 0.012 - cam.x * 0.02,
