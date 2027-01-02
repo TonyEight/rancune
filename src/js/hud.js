@@ -7,6 +7,7 @@ import { LEGS } from "./crossing.js";
 import { afloat } from "./passengers.js";
 import { ADVICE, createCoach, HINTS, MISSED } from "./coach.js";
 import { DEGREES, degreeOf, POWERS } from "./dark.js";
+import { FURY, ripe, STEPS } from "./fury.js";
 import { GESTURES, LASTS, spaced, times } from "./interest.js";
 import { GRAFTS } from "./limbs.js";
 import { awake } from "./mark.js";
@@ -76,6 +77,7 @@ export function createHud(controls, save, lens) {
       "wave",
       "due",
       "missed",
+      "fury",
     ].map((id) => [id, $(`#${id}`)]),
   );
   const coach = createCoach(controls);
@@ -242,6 +244,11 @@ export function createHud(controls, save, lens) {
         if (what === "rite") titled = performance.now() + 1100;
         return replay(el.cry, "on");
       }
+      if (what === "fury") {
+        el.cry.replaceChildren(h("strong", { text: more }));
+        Object.assign(el.cry.dataset, { kind: "fury", hue: title.hue });
+        return replay(el.cry, "on");
+      }
       // A step of fervour shouts its own name.
       const text = CRIES[what] ?? more;
       el.cry.replaceChildren(h("strong", { text }), what === "syzygie" && more > 1 ? h("span", { text: `${more} de suite` }) : "");
@@ -339,6 +346,7 @@ export function createHud(controls, save, lens) {
           save.learned.dark++;
           hud.whisper(["murmur", "reverse", "closed", "bare"][e.degree - 1], 0.6);
         }
+        if (e.type === "fall") save.learned.fury++;
         if (e.type === "accord") save.learned.accord++;
         if (e.type === "breath" && !save.learned.breath++) [advice, adviceEnd] = ["breath", performance.now() + 4500];
         // Said while the thumb is up, to whoever has one hand free: that is when a button can be touched.
@@ -426,7 +434,26 @@ export function createHud(controls, save, lens) {
         el.dark.style.setProperty("--open", v / 100);
       });
       const degree = degreeOf(w);
-      put("dark", `${degree}${w.sky && degree > 1 ? "!" : ""}`, () => {
+      const [fury, fall] = [w.realm, ripe(w)];
+      put("fury", fury ? fury.n : -1, (n) => {
+        el.fury.hidden = el.hud.classList.toggle("raging", n >= 0) === false;
+        if (n < 0) return;
+        const [number, word] = el.fury.children;
+        const { step } = fury;
+        el.fury.dataset.step = step;
+        number.textContent = `×${n}`;
+        word.textContent = step ? STEPS[step - 1].name : `Fureur à ${FURY.steps[0]}`;
+        if (n) replay(el.fury, "on");
+      });
+      if (fury) put("furyLeft", Math.round((1 - fury.t / fury.last) * 50), (v) => el.fury.style.setProperty("--v", Math.max(0, v / 50)));
+      put("dark", fury ? `fury${fall}` : `${degree}${w.sky && degree > 1 ? "!" : ""}`, () => {
+        el.dark.classList.toggle("fall", fall);
+        if (fury) {
+          // The same eye brings the sky down.
+          Object.assign(el.dark, { disabled: !fall });
+          el.dark.querySelector("span").textContent = "Achève";
+          return el.dark.setAttribute("aria-label", "Faire tomber ton ciel");
+        }
         el.dark.dataset.degree = degree;
         // Under the sky of a star, a reversal or a sky of one's own is an answer: the button says so.
         el.dark.classList.toggle("answer", !!w.sky && degree > 1);
@@ -520,6 +547,8 @@ export function createHud(controls, save, lens) {
       }
       if (advice && now < adviceEnd) say = words[advice] ?? HINTS[advice];
       if (degree && w.depth && save.learned.dark < 2 && !w.sky) say ??= words.dark;
+      // One's own sky: what to do with it, then how to end it.
+      if (fury && save.learned.fury < 3) say = fury.t < fury.last * 0.45 ? words.fury : words.fall;
       // Under a sky, how to live comes before anything else.
       if (w.sky) say = `${SKIES[w.sky.key].way} Ou coupe le noeud qui brille.`;
       if (now < titled) say = "";

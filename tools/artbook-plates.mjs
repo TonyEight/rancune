@@ -912,6 +912,20 @@ export const PLATES = {
       folio("27"),
     { tone: "ink" },
   ),
+  "28-chute": plate(
+    (S) =>
+      '<div class="abs" style="left:60px;top:40px;width:1680px"><p class="kicker">Rancune</p><h1 style="margin-top:10px">Le ciel tombe</h1></div>' +
+      [
+        ["ilan", "Ilan : la nuit s'effondre", 0.72],
+        ["nova", "Nova : un seul trait", 0.78],
+        ["suri", "Suri : tout lâche", 0.8],
+        ["watcher", "Un Veilleur : dernière lueur", 0.62],
+      ]
+        .map(([pilot, name, at], i) => box(60 + i * 424, 170, 408, 860, S.fall(816, 1720, pilot, at), name))
+        .join("") +
+      folio("28"),
+    { tone: "ink" },
+  ),
   "traversee-large": plate(
     (S) =>
       S.crossing(356, 640)
@@ -930,9 +944,9 @@ export const PLATES = {
         ["ilan", 2.4],
         ["nova", 2.4],
         ["suri", 3.1],
-        ["watcher", 5],
       ]
         .map(([pilot, wait], i) => box(i * 361, 0, 356, 640, at(pilot, wait)))
+        .concat(box(4 * 361, 0, 356, 640, S.fall(712, 1280, "nova", 0.78)))
         .join("");
     },
     {

@@ -227,6 +227,28 @@ En 4.5.0, l'emprise se dépense et les étoiles ferment leur ciel. Les robots ap
 | La sortie de la ville | Sans aube, malhabile | 38 | 88 |
 | Antarès | Sans aube, habituel | 8 | 63 |
 
+## Ce que le ciel qui tombe a changé
+
+Depuis le 02/01/2027, un Ciel clos ou nu se joue : tout le monde est marqué, les frappes s'enchaînent, un compte monte et le ciel tombe sur les ennemis. Dégâts infligés par un seul ciel à chacune de six cibles qui ne meurent pas, robot habituel, six essais par case :
+
+| Pilote | Ciel clos, avant | Ciel clos, maintenant | Ciel nu, avant | Ciel nu, maintenant |
+| --- | --- | --- | --- | --- |
+| Ilan | 7 100 | 10 100 | 7 100 | 13 600 |
+| Nova | 6 000 | 9 700 | 8 000 | 13 400 |
+| Suri | 10 800 | 20 100 | 19 900 | 34 000 |
+| Un Veilleur | 4 300 | 8 800 | 4 000 | 12 700 |
+
+La chute compte pour environ 1 400 dégâts au Ciel clos et 3 200 au Ciel nu. Dans un vrai combat, les ennemis tombent avant : le ciel les abat plus vite, il n'en abat pas davantage.
+
+**Le jeu ne devient pas facile.** 24 parties par combat et par robot, 34 combats :
+
+| Victoires | Avant | Maintenant |
+| --- | --- | --- |
+| Cruel | 97,6 % | 98,2 % |
+| Sans aube | 93,5 % | 94,8 % |
+
+Six cas sur 204 bougent de plus de 15 points, tous vers le haut. Trois concernent Algol, qui reste le combat le plus dur : en Sans aube, l'expert passe de 13 à 33 % de victoires. En survie, au niveau Veille, la vague médiane passe de 28 à 30 pour le robot malhabile, de 30 à 32 pour l'habituel et de 33 à 34 pour l'expert. Les quatre pilotes restent entre les vagues 30 et 34.
+
 ## Ce que l'élan vers le cercle a changé
 
 En 4.3.0, le vaisseau s'élance seul vers un ennemi cerclé ou une porte. Les robots volent maintenant vers leur cible, et ne lèvent le pouce que pour traverser les tirs. Écart moyen avec la 4.2.0 :

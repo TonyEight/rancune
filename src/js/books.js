@@ -317,6 +317,12 @@ export function createBooks({ save, audio, taste, lesson, trial, replay, reopenN
             h(
               "li",
               {},
+              strong("Déchaîne-toi."),
+              " Sous ton propre ciel, tout le monde est marqué et la réserve ne baisse plus : lève et repose le pouce, encore et encore. Chaque ennemi touché par ta frappe ou ta percée, et chaque ennemi abattu, fait monter le compte. À 8, 20 et 40, ton ciel dure plus longtemps et frappe plus fort. Touche l'oeil une seconde fois pour le faire tomber sur eux.",
+            ),
+            h(
+              "li",
+              {},
               strong("Sors de leur ciel."),
               " Une étoile blessée referme son ciel sur toi. Suis sa loi, écrite en bas de l'écran, coupe le noeud qui brille, ou réponds par ton Revers ou ton propre ciel. Un ciel brisé laisse l'étoile ouverte.",
             ),

@@ -4,7 +4,8 @@
  * The hold used to be a threat and nothing else. It is now a fuel. The higher it is, the deeper the power that answers,
  * and calling it brings the hold down. At a hundred, the beast still takes the ship: the whole game is to wait long
  * enough, and not one second more. Each pilot has four degrees: a murmur that strikes, a reversal that protects, a sky
- * closed around the enemies where the pilot makes the law, and the bare sky, which has no edge and leaves the ship empty.
+ * closed around the enemies where the pilot makes the law, and the bare sky, which has no edge. What the player does under
+ * these two is in fury.js.
  *
  * The stars do the same against the player: see skies.js. A sky opened under another one breaks both open.
  */
@@ -14,6 +15,7 @@ import { vary } from "./interest.js";
 import { cheaper } from "./passengers.js";
 import { clamp, TAU } from "./math.js";
 import { breakSky } from "./skies.js";
+import { FURY, grown, reward, ripe, unleash } from "./fury.js";
 
 /** need: hold from which the degree answers, cost: hold it takes back, tired: seconds before the next call, lasts: seconds. */
 export const DEGREES = [
@@ -56,7 +58,7 @@ export const POWERS = {
 };
 
 /** Strength of what each power does. A mask has about two hundred lives on the first night. */
-const FORCE = { blink: 120, stone: 95, stare: 150, slash: 210, cut: 85, stitch: 60, thread: 45, snap: 520, flare: 60, ray: 75, noon: 80 };
+const FORCE = { blink: 150, stone: 95, stare: 150, slash: 260, cut: 85, stitch: 80, thread: 45, flare: 80, ray: 75, noon: 80 };
 
 /** Reach of the reversal around the ship, and shots to swallow for a life. */
 export const WARD = { reach: 2.1, eaten: 10 };
@@ -213,10 +215,6 @@ const REIGNS = {
           bite(w, f, FORCE.thread * 1.4 * k, { how: "wave" });
         }
       },
-      // The thread gives way: everyone it held falls at the same instant.
-      end(w, k) {
-        for (const f of alive(w)) bite(w, f, FORCE.snap * k, { how: "blow", angle: between(w, 0, TAU) });
-      },
     },
   ],
   watcher: [
@@ -267,10 +265,15 @@ function slice(w, k) {
 const forceOf = (w) => w.build.damage * w.build.dark;
 
 /**
- * Calls the deepest degree that the hold allows. Returns it, or 0.
+ * Calls the deepest degree that the hold allows, or brings down the sky that is already open. Returns the degree, or 0.
  * @param {object} w
  */
 export function callDark(w) {
+  if (ripe(w) && w.mode !== "strike") {
+    if (w.mode === "held") [w.mode, w.held] = ["fight", null];
+    w.realm.t = w.realm.last;
+    return w.realm.degree;
+  }
   const degree = degreeOf(w);
   if (!degree || w.mode === "strike") return 0;
   const { me, pilot } = w;
@@ -291,8 +294,7 @@ export function callDark(w) {
     for (const f of alive(w)) counter(w, f);
     me.safe = Math.max(me.safe, 0.8);
     // A sky that has broken another one is already worn.
-    w.realm = { who: pilot, degree, t: 0, last: law.lasts * (under ? 0.6 : 1), clock: 0 };
-    if (degree === 4) w.charge = 0;
+    w.realm = { who: pilot, degree, t: 0, last: law.lasts * (under ? 0.6 : 1), clock: 0, n: 0, step: 0, sight: 0 };
     say(w, "realm", { who: pilot, degree, x: me.x, y: me.y, clash: under });
   }
   return degree;
@@ -359,12 +361,29 @@ export function reign(w, dt) {
   r.t += dt;
   const law = REIGNS[r.who][r.degree - 3];
   if (r.degree === 4) orbless(w, () => false);
-  for (r.clock += dt; r.clock >= law.every; r.clock -= law.every) law.go(w, forceOf(w));
-  if (r.t < r.last) return;
-  law.end?.(w, forceOf(w));
+  unleash(w, dt);
+  for (r.clock += dt; r.clock >= law.every; r.clock -= law.every) {
+    law.go(w, forceOf(w) * grown(r, FURY.law));
+    if (law.every > 0.4) say(w, "toll", { who: r.who, degree: r.degree, step: r.step, x: w.me.x, y: w.me.y });
+  }
+  if (r.t >= r.last) fall(w, r);
+}
+
+/**
+ * The sky of the pilot falls: one last blow for everybody, as strong as the fury was high, then what it gives back.
+ * @param {object} w
+ * @param {object} r
+ */
+function fall(w, r) {
+  const at = { x: w.me.x, y: w.me.y };
+  const force = FURY.fall[r.degree - 3] * forceOf(w) * grown(r, FURY.bonus);
   w.realm = null;
-  w.me.safe = Math.max(w.me.safe, 1);
-  say(w, "realmEnd", { who: r.who, degree: r.degree, x: w.me.x, y: w.me.y });
+  w.me.safe = Math.max(w.me.safe, 1.2);
+  say(w, "fall", { who: r.who, degree: r.degree, n: r.n, step: r.step, ...at });
+  hush(w, r.who === "ilan");
+  for (const f of alive(w)) bite(w, f, force, { how: "blow", angle: between(w, 0, TAU) });
+  say(w, "realmEnd", { who: r.who, degree: r.degree, ...at });
+  reward(w, r);
 }
 
 /**

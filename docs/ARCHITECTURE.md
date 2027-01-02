@@ -22,6 +22,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `fights.js` | ce qui arrive dans chaque combat, et quand |
 | | `foes.js`, `bosses.js`, `stars.js` | ennemis ordinaires et jurés, puis la Main, Nova et l'ombre, puis les sept étoiles |
 | | `dark.js` | les pouvoirs obscurs des quatre pilotes : degrés, seuils, effets |
+| | `fury.js` | ce que fait le joueur sous son propre ciel : le compte, ses trois crans, la chute et ce qu'elle rend |
 | | `skies.js` | le ciel de chaque étoile : sa loi, son noeud, et comment il se brise |
 | | `limbs.js` | les membres des étoiles, les greffes, Suri et Nova en vol |
 | | `giant.js` | le dernier acte d'une étoile : trois étages, deux passages, trois nerfs |
@@ -60,6 +61,7 @@ Le jeu tient dans une page, `index.html`, que `build.mjs` assemble à partir de 
 | | `spectacle.js` | rites, braises, âmes |
 | | `heavens.js` | ciels, constellations, noeud et effets des pouvoirs obscurs |
 | | `cinema.js` | les scènes qui précèdent un pouvoir obscur ou le ciel d'une étoile : plans, visages, durées |
+| | `ruin.js` | l'image qui se brise : les morceaux de chaque pilote et leur mouvement |
 | | `blows.js` | le coup que reçoit chaque ennemi, selon le pilote, et le temps entre deux coups |
 | | `anatomy.js` | membres, greffes, alliées, et la mort de chaque étoile |
 | | `colossus.js` | l'étoile qui remplit le ciel : globe, passages, nerfs, croûte qui se ferme |
@@ -211,7 +213,7 @@ Quand l'appareil ralentit, `main.js` baisse la finesse du dessin par paliers. Au
 1. `closesIn()` (`skies.js`) ouvre le ciel quand l'étoile passe une part de sa vie. Elle efface ses attaques en cours et pose le noeud. Une étoile sans membres, comme Nova, ne peut pas tomber avant (`HOLDS`).
 2. `underSky()` attend deux secondes, puis applique la loi (`LAWS`). Une loi n'invente aucune façon de blesser : elle passe par `threat()` et par les tirs ordinaires.
 3. `breakSky()` le brise, par le noeud ou par un ciel du joueur. L'étoile reste ouverte.
-4. `callDark()` (`dark.js`) dépense l'emprise et choisit le degré. Un Ciel clos ou nu devient `w.realm`.
+4. `callDark()` (`dark.js`) dépense l'emprise et choisit le degré. Un Ciel clos ou nu devient `w.realm`. `feed()` (`fury.js`) y compte les coups du joueur. Quand il tombe, l'événement `fall` ouvre une scène, la dernière image du ciel est gardée par la carte graphique (`keep` dans `render.js`), puis le programme `INK` la montre en morceaux par-dessus le combat (`ruin.js`).
 5. `heavens.js` choisit le décor, et le programme `REALM` de `shaders.js` le dessine derrière le combat. Les tirs ennemis restent rouges et au-dessus.
 
 ## La scène d'un pouvoir, étape par étape
@@ -281,7 +283,7 @@ Un rite suit le même chemin en plus court : seule son énergie, du bouton au va
 - **Une musique** : `scores.js`. `node tools/music.mjs dossier [nom] [orchestre]` l'écrit en fichier mp3 et compte les échantillons saturés. Les tests refusent un thème de combat qui se répète avant soixante secondes.
 - **Un ennemi, un vaisseau, un membre, un mur, une matière, une fumée** : le fichier concerné de `tools/forge/`. Chaque script accepte un nom : `python tools/forge/foes.py dossier bell`, puis `python tools/forge/pack.py dossier`. Regarder ensuite la planche de l'art book.
 - **Un immeuble** : `towers.js`.
-- **Un pouvoir obscur** : `POWERS` dans `dark.js`, sa fiche dans `cards.js`, sa scène dans `cinema.js`, son coup dans `blows.js`, son image dans `heavens.js`, son origine dans `lore.js` et `docs/LORE.md`.
+- **Un pouvoir obscur** : `POWERS` dans `dark.js`, sa fiche dans `cards.js`, sa scène dans `cinema.js`, son coup dans `blows.js`, son image dans `heavens.js`, sa chute dans `fury.js` et `ruin.js`, son origine dans `lore.js` et `docs/LORE.md`.
 - **Le ciel d'une étoile** : `SKIES` et `LAWS` dans `skies.js`, son décor dans `REALM`, sa parade dans `causes.js`. Lancer ensuite les robots.
 - **Un membre ou une greffe** : ses nombres dans `limbs.js`, sa fiche dans `cards.js`, son dessin dans `anatomy.js`. Lancer ensuite les robots.
 - **Une couleur de lieu** : `AIRS` et `FIGHT_AIR` (`airs.js`). La couleur d'un ennemi est dans `pigments.js`.

@@ -2,7 +2,7 @@
 
 ![Couverture : Ilan et Nova face à face sous une étoile noire, le vaisseau entre eux, l'image tranchée de rouge](00-couverture.webp)
 
-**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-huit planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
+**Une ville vide, une dette, et de la couleur partout où il ne reste personne.** Ce carnet montre d'où vient chaque image du jeu. Rien n'y est retouché : les vingt-neuf planches sont dessinées par le moteur du jeu, avec ses visages, ses lumières et son encre.
 
 | | |
 | --- | --- |
@@ -208,12 +208,18 @@ Le globe grandit, pas le reste : un membre vu de trop près devient lisse et vid
 
 Le bac est le seul corps blanc du jeu : il se retrouve d'un coup d'oeil sous le combat. Chaque passager est une petite lumière, de la couleur de ce qu'il apporte. L'or protège, le rouge vise.
 
+## 28. Le ciel tombe
+
+![Quatre ciels qui se brisent sur le combat : blocs de pierre, deux moitiés, bandes de tissu, vitres](28-chute.webp)
+
+Sous son propre ciel, un pilote lâche tout. Quand ce ciel tombe, le jeu garde sa dernière image et la casse, et la ville reparaît derrière les morceaux. **Ilan** la laisse tomber en blocs, **Nova** la coupe d'un seul trait, **Suri** la déchire le long de ses fils, **le Veilleur** l'ouvre comme les vitres d'une lanterne.
+
 ---
 
 ## Refaire une planche
 
 ```bash
-node tools/artbook.mjs            # les vingt-huit planches et six images du README
+node tools/artbook.mjs            # les vingt-neuf planches et six images du README
 node tools/artbook.mjs vaisseau   # seulement celles dont le nom contient ce mot
 ```
 

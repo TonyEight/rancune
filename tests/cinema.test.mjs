@@ -8,14 +8,8 @@ import { createDirector } from "../src/js/director.js";
 import { RITES } from "../src/js/rites.js";
 import { COMET } from "../src/js/spectacle.js";
 import { newWorld, step } from "../src/js/world.js";
+import { blank } from "./blank.mjs";
 import { brain, heroOf } from "./robot.mjs";
-
-/** A stage that takes every order and draws nothing. */
-const blank = () => {
-  const list = () => Object.assign([], { count: 0, push: () => 0, add: () => 0 });
-  const kept = { smashes: [], models: [], discs: [], faces: [], fx: list(), signs: list(), quality: 1, half: 9.8, aspect: 0.5 };
-  return new Proxy(kept, { get: (o, k) => (k in o ? o[k] : () => [0, 0, 0]), set: (o, k, v) => ((o[k] = v), true) });
-};
 
 /** Hold that opens each degree. */
 const HOLD = [0, 30, 55, 75, 97];

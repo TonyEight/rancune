@@ -32,6 +32,7 @@ import { FATES } from "./calls.js";
 import { createDrowned } from "./drowned.js";
 import { createRegalia, plated } from "./regalia.js";
 import { createHeavens } from "./heavens.js";
+import { breakUp, LASTS, stateOf } from "./ruin.js";
 import { createTurmoil } from "./turmoil.js";
 import { createSpectacle } from "./spectacle.js";
 import { STARS } from "./stars.js";
@@ -184,7 +185,7 @@ const PEOPLE = {
 };
 
 /** Events that play a scene of their own. */
-const STARTS = new Set(["dark", "sky"]);
+const STARTS = new Set(["dark", "sky", "fall"]);
 
 /**
  * Any number between two bounds, for looks only: it never changes a fight.
@@ -467,6 +468,15 @@ export function createDirector(stage, taste) {
     }
     d.gleams.push({ ...fire, lit: 0 });
   };
+  /**
+   * Breaks the picture of this instant over the field. Only the pale cracks remain when the player asked for calm.
+   * @param {string} kind a pilot, or glass: see ruin.js
+   */
+  d.smash = (kind) => {
+    if (taste.calm) return void (d.shatter = 0.001);
+    d.shatter = 0;
+    d.ruin = { ...breakUp(kind, stage.aspect || 1), fresh: true };
+  };
   const freeze = (s) => (d.stop = Math.max(d.stop, s));
 
   /** Shakes the camera, less when the player asked for calm. */
@@ -636,9 +646,11 @@ export function createDirector(stage, taste) {
         strike(1, 2, 0, 1);
         for (let i = 0; i < 9; i++) lightning(w.me.x, w.me.y, any(6, 2.5), { angle: (i / 9) * TAU });
         shock(w.me.x, w.me.y, 1.6, 2.4);
-        d.show?.("syzygie", e.chain);
+        if (!w.realm) d.show?.("syzygie", e.chain);
       }
-      if (strong) {
+      // Under a sky of one's own, one strike calls the next: nothing stops the hand.
+      if (w.realm) freeze(0.05);
+      else if (strong) {
         stare("ilan", 0.66, { uOpen: 1.12, uBrow: 1.3 });
         freeze(0.5);
       } else freeze(0.07);
@@ -681,7 +693,7 @@ export function createDirector(stage, taste) {
       // The street sees the figure fall, and the mist opens along its lines.
       d.facade = Math.max(d.facade ?? 0, { blade: 0.8, medusa: 1.2, eclipse: 1.6 }[e.blow] ?? 0.8);
       weather.tear(cx, cy, 2 + n * 0.5);
-      d.show?.(e.blow, e.chain);
+      if (!w.realm) d.show?.(e.blow, e.chain);
       if (e.blow === "blade") {
         e.points.forEach(([x, y], i) => {
           const [bx, by] = e.points[(i + 1) % n];
@@ -697,12 +709,13 @@ export function createDirector(stage, taste) {
         d.speedAt = [cx, cy];
         freeze(0.1);
       } else if (e.blow === "medusa") {
-        d.eye = { t: 0, life: LANDING.medusa, x: 0, y: 1.6 };
+        const wait = e.wait ?? LANDING.medusa;
+        d.eye = { t: 0, life: wait, x: 0, y: 1.6 };
         d.barsWanted = 0.11;
         d.hold = 1;
         shock(0, 1.6, 1.4, 1.6);
         tremble(0.35);
-        d.later(LANDING.medusa - 0.16, () => {
+        d.later(Math.max(0.05, wait - 0.16), () => {
           strike(3, 1);
           d.shatter = 0.001;
           d.shatterAt = [0, 1.6];
@@ -712,9 +725,10 @@ export function createDirector(stage, taste) {
           for (const f of w.foes) if (f.stone > 0) chips(f.x, f.y, 5, 1);
         });
       } else {
-        d.barsWanted = 0.09;
+        if (!w.realm) d.barsWanted = 0.09;
         strike(1, 3, 2);
-        d.voided = 2;
+        // Under a sky of one's own, no other night opens.
+        if (!w.realm) d.voided = 2;
         d.void_ = { t: 0 };
         shock(cx, cy, 2.4, 1.3);
         shock(cx, cy, 1.6, 2.6);
@@ -723,7 +737,7 @@ export function createDirector(stage, taste) {
         d.speed = 1;
         d.speedAt = [cx, cy];
         for (let i = 0; i < 14; i++) lightning(cx, cy, any(9, 4), { angle: (i / 14) * TAU, hue: HUE.pale, life: 0.4 });
-        d.later(0.5, () => (d.voided = 1));
+        if (!w.realm) d.later(0.5, () => (d.voided = 1));
         d.later(1.3, () => (d.barsWanted = 0));
       }
     },
@@ -1258,11 +1272,13 @@ export function createDirector(stage, taste) {
       : [...fallen, ...w.foes]
           .filter((f) => !f.away && !["soul", "knot"].includes(f.kind) && (s.degree > 2 || reached.has(f.id)))
           .sort((a, b) => Math.hypot(a.x - from[0], a.y - from[1]) - Math.hypot(b.x - from[0], b.y - from[1]));
-    const gap = gapOf(targets.length, brief);
+    const gap = gapOf(targets.length, brief || s.fallen);
     const own = new Set(targets.map((f) => f.id));
+    // What the fall of a sky gives back waits for the sky to be on the ground.
+    const late = (e) => s.fallen && ["realmEnd", "bounty", "spoil", "heal"].includes(e.type);
     settle(
       w,
-      mine.filter((e) => e.type !== "darkHit" && !own.has(e.id)),
+      mine.filter((e) => e.type !== "darkHit" && !own.has(e.id) && !late(e)),
     );
     d.blows = targets.map((f, i) => ({
       at: d.time + 0.04 + i * gap,
@@ -1281,7 +1297,8 @@ export function createDirector(stage, taste) {
     d.blows.push({
       at: d.time + 0.04 + targets.length * gap + (targets.length ? 0.06 : 0),
       act() {
-        if (s.degree < 3 && s.who && !s.other) d.crown(s.who, s.degree, from);
+        if (s.fallen) d.collapse(s, from);
+        else if (s.degree < 3 && s.who && !s.other) d.crown(s.who, s.degree, from);
         else if (targets.length && s.degree > 2) {
           strike(1, 3, 2);
           tremble(0.5 + 0.25 * s.degree);
@@ -1289,7 +1306,7 @@ export function createDirector(stage, taste) {
         }
         Object.assign(d, { scripted: false, barsWanted: 0, ease: 0.12 });
         d.before = before;
-        settle(w, after);
+        settle(w, [...mine.filter(late), ...after]);
         if (!d.due) d.landed?.();
       },
     });
@@ -1326,6 +1343,7 @@ export function createDirector(stage, taste) {
     acting.play(null);
     cinema.clear();
     wake.open();
+    d.ruin = null;
     Object.assign(d, { due: null, blows: [], before: [], ease: 1 });
     d.glints.clear();
     d.day = star === "sol" ? 1 : 0;
@@ -2311,9 +2329,11 @@ export function createDirector(stage, taste) {
         ? 0.62
         : d.sucking > 0
           ? 0.7
-          : w
-            ? 0.1 * w.spree
-            : 0,
+          : w?.realm
+            ? 0.16 + 0.17 * w.realm.step
+            : w
+              ? 0.1 * w.spree
+              : 0,
       7,
       dt,
     );
@@ -2335,6 +2355,8 @@ export function createDirector(stage, taste) {
       speed: [at[0], at[1], taste.calm ? d.speed * 0.4 : d.speed],
       zoom: taste.calm ? 0 : d.speed * 0.06 * (w?.mode === "strike" ? 1.5 : 0.7),
       shatter: d.shatter > 0 ? [...stage.seen(...(d.shatterAt || [0, 0])), d.shatter] : [0.5, 0.5, 0],
+      ruin: d.ruin && !d.ruin.fresh ? stateOf(d.ruin, 0) : null,
+      keep: !!d.ruin?.fresh,
       fade: d.fade,
       wipe: d.wipe,
       gaze: null,
@@ -2353,9 +2375,16 @@ export function createDirector(stage, taste) {
       };
       if (k >= 1) d.gaze = null;
     }
+    // The picture that is kept is never one of those in two colours.
+    if (look.keep) look.impact = 0;
     cinema.frame(look, dt);
     stage.aim(look.camera);
     stage.draw(look);
+    if (d.ruin) {
+      if (!d.ruin.fresh) d.ruin.t += dt;
+      else d.ruin.fresh = false;
+      if (d.ruin.t >= LASTS.life) d.ruin = null;
+    }
   };
 
   /**

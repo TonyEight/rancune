@@ -44,6 +44,8 @@ export const HINTS = {
 /** Advice for each way to play. */
 export const ADVICE = {
   touch: {
+    fury: "Lève et repose le pouce, encore et encore : chaque frappe touche tout le monde.",
+    fall: "Touche l'oeil : ton ciel tombe sur eux. Plus le compte est haut, plus il frappe.",
     dark: "L'oeil s'ouvre : touche-le. Plus l'emprise est haute, plus le pouvoir est profond.",
     fly: "Garde le pouce posé : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Lève le pouce.",
@@ -54,6 +56,8 @@ export const ADVICE = {
     start: "Pose le pouce",
   },
   mouse: {
+    fury: "Maintiens et relâche le clic, encore et encore : chaque frappe touche tout le monde.",
+    fall: "Molette : ton ciel tombe sur eux. Plus le compte est haut, plus il frappe.",
     dark: "L'oeil s'ouvre : molette. Plus l'emprise est haute, plus le pouvoir est profond.",
     fly: "Déplace la souris : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens le clic.",
@@ -62,6 +66,8 @@ export const ADVICE = {
     start: "",
   },
   keys: {
+    fury: "Maintiens et relâche espace, encore et encore : chaque frappe touche tout le monde.",
+    fall: "Touche F : ton ciel tombe sur eux. Plus le compte est haut, plus il frappe.",
     dark: "L'oeil s'ouvre : touche F. Plus l'emprise est haute, plus le pouvoir est profond.",
     fly: "Flèches pour voler : le vaisseau tire seul et marque ce qu'il touche.",
     lift: "Maintiens espace.",

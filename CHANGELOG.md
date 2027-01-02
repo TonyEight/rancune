@@ -2,6 +2,22 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 02/01/2027 - Version 5.1.3, le ciel tombe
+
+### Évolutions
+
+- **Sous ton propre ciel, déchaîne-toi** : aux degrés 3 et 4, tout le monde est marqué et ta réserve ne baisse plus. Lève et repose le pouce, tes frappes s'enchaînent.
+- **Fureur, Carnage, Rancune** : chaque coup fait monter un compte. À 8, 20 et 40, ton ciel dure plus longtemps et frappe plus fort.
+- **Fais tomber ton ciel sur eux** : touche l'oeil une seconde fois. L'image entière se brise, d'une façon propre à chaque pilote, et le dernier coup va jusqu'à doubler.
+- **La chute te paie** : réserve pleine, puis une dépouille renforcée, puis une vie selon le compte atteint.
+- **Un son pour ce moment** : la musique se retient, puis un grondement de trois secondes et demie tombe avec le ciel.
+- Les quatre Murmures et le Ciel nu sont plus forts. Un Ciel nu ne vide plus la réserve.
+- Le ciel d'une étoile se brise lui aussi comme une vitre.
+
+### Corrections
+
+- Sur un petit téléphone, trois dépouilles portées ne recouvrent plus l'oeil du bouton.
+
 ## 02/01/2027 - Version 5.1.2, l'écriture de la lame
 
 ### Évolutions

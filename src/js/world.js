@@ -13,6 +13,7 @@ import { actorOf } from "./causes.js";
 import { counter, pry, RAGE, ready, strikes } from "./counter.js";
 import { bury, KNOCK, SHOAL } from "./crew.js";
 import { callDark, depthOf, reign, shared, UNDER, warded } from "./dark.js";
+import { feed, FURY } from "./fury.js";
 import { spread } from "./crowd.js";
 import { advance, FIGHTS } from "./fights.js";
 import { actFoe, foeOf } from "./foes.js";
@@ -470,6 +471,7 @@ export function wound(w, f, amount, { how = "shot", angle = 0 } = {}) {
   w.tally.xp += f.xp;
   w.combo++;
   w.comboTime = 4;
+  feed(w, f);
   if (w.combo >= SPREE[w.spree]) {
     // Running wild feeds itself: the reserve comes back whole.
     w.charge = 100;
@@ -606,7 +608,8 @@ export function rally(w, loan) {
  * @param {number} amount
  */
 export function addGrip(w, amount) {
-  if (w.seized > 0 || w.drill) return;
+  // Under a sky of one's own, she holds nobody.
+  if (w.seized > 0 || w.drill || w.realm) return;
   // A calm hunger stays at the door: the hold is kept for the dark powers.
   w.grip = clamp(w.grip + amount * w.build.grip, w.build.gripStart, w.build.has("hunger") || gift(w, "watch") ? 99 : 100);
   if (w.grip >= 100) {
@@ -716,6 +719,8 @@ function release(w, perfect, forced = false) {
     blow: blowOf(count + inside.length),
     inside: inside.length,
     perfect,
+    /** Under a sky of one's own, a strike never misses: it is only weaker when the moment was not right. */
+    free: !perfect && !!w.realm,
     i: 0,
     t: 0,
     from: [me.x, me.y],
@@ -733,7 +738,8 @@ function release(w, perfect, forced = false) {
     w.tally.best = Math.max(w.tally.best, w.chain);
     vary(w, "strike");
     if ((w.oaths.has("short") || (w.build.has("ash") && !w.healed)) && relive(w)) w.healed = true;
-  } else w.chain = 0;
+  } else if (!w.realm) w.chain = 0;
+  if (w.realm) w.realm.t += FURY.cost;
   say(w, "release", { blow: w.strike.blow, perfect, chain: w.chain, count, inside: inside.map((f) => [f.x, f.y]), forced });
 }
 
@@ -764,7 +770,11 @@ function strike(w, dt) {
   const s = w.strike;
   const { me } = w;
   s.t += dt;
-  const force = w.build.damage * heat(w) * (w.oaths.has("bare") ? 2 : 1) * (s.perfect ? 2.5 * (1 + 0.15 * Math.min(w.chain - 1, 4)) : 1);
+  const force =
+    w.build.damage *
+    heat(w) *
+    (w.oaths.has("bare") ? 2 : 1) *
+    (s.perfect ? 2.5 * (1 + 0.15 * Math.min(w.chain - 1, 4)) : s.free ? FURY.blow : 1);
   if (s.i < s.links.length) {
     const f = s.links[s.i];
     const k = clamp(s.t / leg(s.i));
@@ -775,6 +785,7 @@ function strike(w, dt) {
     say(w, "slash", { x: f.x, y: f.y, from: s.from, angle, i: s.i, n: s.links.length, perfect: s.perfect });
     counter(w, f);
     wound(w, f, 30 * force, { how: "slash", angle });
+    feed(w, f);
     f.mark = 0;
     s.from = [f.x, f.y];
     s.i++;
@@ -788,8 +799,9 @@ function strike(w, dt) {
   }
   if (!s.done) {
     s.done = true;
-    s.wait = LANDING[s.blow];
-    say(w, "blow", { blow: s.blow, perfect: s.perfect, points: pointsOf(w, s), chain: w.chain });
+    // The next strike is already waiting under a sky of one's own.
+    s.wait = LANDING[s.blow] * (w.realm ? FURY.land : 1);
+    say(w, "blow", { blow: s.blow, wait: s.wait, perfect: s.perfect, points: pointsOf(w, s), chain: w.chain });
     land(w, s, force);
     landed(w, pointsOf(w, s), s.links.length + (w.ally ? 1 : 0));
     if (w.build.echo) s.echo = Math.max(s.echo ?? 0, w.build.echo);
@@ -856,7 +868,7 @@ function land(w, s, force) {
       wound(w, f, 52 * force * (f.boss ? 0.8 : 1), { how: "medusa" });
     } else wound(w, f, 85 * force, { how: "eclipse" });
   }
-  if (s.blow === "eclipse") {
+  if (s.blow === "eclipse" && !w.realm) {
     w.domain = 5.5;
     say(w, "domain", {});
   }
@@ -1090,6 +1102,7 @@ function leap(w, dx, dy, dt) {
     // Gone through an enemy that was not gathering itself yet.
     if (!cut && l.goal === undefined && !(f.open > 0) && !(f.firm > 0) && strikes(f)) astray(w, "early", f);
     if (!wound(w, f, force, { how: "slash", angle }) && !f.unmarked && !f.shut) mark(w, f);
+    feed(w, f);
     if (cut) w.slow = Math.max(w.slow || 0, 0.35);
     else vary(w, "pierce");
   }
@@ -1310,7 +1323,7 @@ function live(w, input, dt) {
   else if (input.hold) charge(w);
   heed(w);
   pilot(w, input, dt);
-  shoot(w, (input.hold && !fetching(w)) || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5));
+  shoot(w, (input.hold && !fetching(w)) || w.seized > 0 || w.domain > 0, dt * Math.max(w.flow, 0.5) * (w.realm ? FURY.fire : 1));
   const flow = dt * w.flow;
   turning(w, flow);
   swell(w, flow);

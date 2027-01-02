@@ -5,6 +5,7 @@
  * Reads the fight and never changes it. The scenery of each sky is painted by the REALM program of shaders.js; what is
  * drawn here belongs to the field: the knot of a star, the reversal around the ship, rays, threads and shadows.
  */
+import { FALLS, STEPS } from "./fury.js";
 import { FLAME, lightOf } from "./armory.js";
 import { DEGREES, POWERS, rayOf, WARD } from "./dark.js";
 import { chase, clamp, easeOut, mix, place, smooth, TAU } from "./math.js";
@@ -92,7 +93,7 @@ export function createHeavens(d, stage, blows, taste) {
   const { bit, sparks, cut, lightning, shock, lamp, freeze, tremble, strike } = d;
   const any = (a = 1, b = 0) => b + Math.random() * (a - b);
   /** The sky on the picture: what it is, how far it has opened, where from. It outlives the one of the rules while it closes. */
-  const seen = { key: null, deep: 0, open: 0, x: 0, y: 0, beat: 0 };
+  const seen = { key: null, deep: 0, open: 0, x: 0, y: 0, beat: 0, leaving: false };
   /** Figures being drawn. */
   let figures = [];
   /** Threads that last a moment: [points, seconds]. */
@@ -115,7 +116,7 @@ export function createHeavens(d, stage, blows, taste) {
   const opens = (key, deep, x, y, hue, name) => {
     // A sky that breaks under this one breaks first.
     d.early("skyBreak");
-    Object.assign(seen, { key, deep, open: 0.4, x, y });
+    Object.assign(seen, { key, deep, open: 0.4, x, y, leaving: false });
     Object.assign(d.cam, { x: x * 0.7, y: y * 0.75, zoom: 1.9, roll: 0.14, yaw: 0.3, pitch: -0.26 });
     Object.assign(d.aim, { x: 0, y: 0, zoom: 0.92, roll: 0, yaw: 0, pitch: 0, speed: 7 });
     d.barsWanted = 0;
@@ -204,24 +205,102 @@ export function createHeavens(d, stage, blows, taste) {
     d.sound?.("slam");
   };
 
+  /**
+   * The sky of the pilot is on the ground: the picture breaks, and the city is still behind it.
+   * @param {object} s the scene, with the step of the fury
+   * @param {number[]} from where the ship is
+   */
+  d.collapse = (s, [x, y]) => {
+    const k = 1 + 0.22 * s.step + 0.25 * s.deep;
+    closes(s.hue, x, y, s.who);
+    strike(1, 3, 2, 3);
+    freeze(0.22 + 0.06 * s.step);
+    tremble(1.5 * k);
+    Object.assign(d.cam, { zoom: 1.35 + 0.1 * s.step, roll: 0.12 });
+    Object.assign(d.aim, { x: 0, y: 0, zoom: 1, roll: 0, yaw: 0, pitch: 0, speed: 3 });
+    Object.assign(d, { cityFlash: 1.6, facade: 1.6, speed: 1, speedAt: [x, y] });
+    for (const [i, speed] of [1.1, 1.9, 2.8].entries()) shock(x, y, (2.8 - i * 0.6) * k, speed);
+    for (let i = 0; i < 3 + s.step; i++)
+      bit(FX.wave, x, y, { w: 2, h: 2, grow: 12 + 3 * i, life: 0.8, hue: i % 2 ? HUE.bone : s.hue, power: 2.2, wait: i * 0.09 });
+    for (let i = 0; i < 18; i++) lightning(x, y, any(13, 6), { angle: (i / 18) * TAU, hue: s.hue, life: 0.6, wide: 0.26 });
+    for (let i = 0; i < 2 + s.step; i++)
+      d.blast(any(3.6, -3.6), any(5, -1), any(3.4, 2) * k, { hue: i % 2 ? HUE.bone : s.hue, wait: 0.1 + i * 0.11 });
+    for (const spot of [-2.4, 0, 2.4]) stage.smashes.push([spot, any(3, -3), 3]);
+    sparks(x, y, 70, 30, { hue: s.hue, size: 2.2 });
+    lamp(x, y, 9, [1.2, 1.25, 1.3], 1);
+    d.sound?.("doom");
+  };
+
+  /** What a scene needs to know of a power of the pilot. */
+  const sceneOf = (e, w) => {
+    const hue = OWN[e.who];
+    const { name, text, law } = POWERS[e.who][e.degree - 1];
+    return {
+      ...shipOf(w),
+      key: e.who,
+      who: e.who,
+      degree: e.degree,
+      hue,
+      colour: NAMES[hue],
+      kind: SCENES[e.who][0],
+      deep: e.degree === 4 ? 1 : 0,
+      name,
+      over: DEGREES[e.degree - 1].name,
+      text: law ?? text,
+    };
+  };
+
   const shows = {
-    dark(e, w) {
-      const hue = OWN[e.who];
-      const { name, text, law } = POWERS[e.who][e.degree - 1];
-      const deep = e.degree === 4 ? 1 : 0;
+    // The sky is about to fall: everything stops, and for a moment there is nothing to hear.
+    fall(e, w) {
       const s = {
-        ...shipOf(w),
-        key: e.who,
-        who: e.who,
-        degree: e.degree,
-        hue,
-        colour: NAMES[hue],
-        kind: SCENES[e.who][0],
-        deep,
-        name,
-        over: DEGREES[e.degree - 1].name,
-        text: law ?? text,
+        ...sceneOf(e, w),
+        fallen: true,
+        step: e.step,
+        at: [e.x, e.y],
+        name: FALLS[e.who],
+        over: e.n ? `${STEPS[e.step - 1]?.name ?? "Fureur"} ×${e.n}` : "Le ciel tombe",
+        text: "",
       };
+      d.perform(w, e.degree === 4 ? "ruin" : "fall", s);
+    },
+    fury(e, w) {
+      const k = 1 + 0.25 * e.step;
+      const hue = OWN[w.pilot];
+      tremble(0.2 * k);
+      freeze(0.02);
+      d.cam.zoom = Math.min(1.22, d.cam.zoom + 0.022 * k);
+      const a = any(TAU);
+      cut(e.x, e.y, a, 3.2 * k, 0.3 * k, { hue: HUE.bone, life: 0.26, power: 2 });
+      cut(e.x, e.y, a + 1.4, 2.1 * k, 0.2 * k, { hue, life: 0.3, power: 2, wait: 0.03 });
+      bit(FX.wave, e.x, e.y, { w: 0.8, h: 0.8, grow: 3.4 * k, life: 0.26, hue, power: 1.8 });
+    },
+    furyStep(e) {
+      const hue = OWN[e.who];
+      strike(3, 1);
+      freeze(0.14);
+      tremble(0.9 + 0.2 * e.step);
+      d.cam.zoom = 1.25;
+      shock(e.x, e.y, 1.6 + 0.4 * e.step, 1.8);
+      figure(SIGNED[e.who], 0, 0.6, 3.2 + 0.5 * e.step, hue, 1.1);
+      for (let i = 0; i < 10 + 2 * e.step; i++)
+        bit(FX.flame, e.x + any(1, -1), e.y - 0.6, { w: 0.7, h: 2.4, vy: any(18, 9), life: any(0.6, 0.3), hue, power: 1.5, seed: any() });
+      for (let i = 0; i < 10; i++) lightning(e.x, e.y, any(7, 3), { angle: (i / 10) * TAU, hue, life: 0.35, wide: 0.2 });
+      d.show?.("fury", STEPS[e.step - 1].name, { hue: NAMES[hue] });
+    },
+    // Each time the law falls, the whole sky beats.
+    toll(e) {
+      seen.beat = 1;
+      tremble(0.22 + 0.13 * e.step + 0.1 * (e.degree - 3));
+      shock(e.x, e.y, 0.6 + 0.3 * e.step, 2.3);
+    },
+    bounty: (e, w) =>
+      d.later(0.55, () =>
+        d.show?.("dark", `${STEPS[e.step - 1].name} ×${e.n}`, { text: STEPS[e.step - 1].gift, hue: NAMES[OWN[w.pilot]] }),
+      ),
+    dark(e, w) {
+      const s = sceneOf(e, w);
+      const { hue, deep } = s;
       const { x, y } = e;
       // A closed sky: everything is said in the scene, and the field comes back under it.
       if (e.degree > 2) return d.perform(w, e.degree, s, { enter: () => opens(e.who, deep, x, y, hue, SIGNED[e.who]) });
@@ -309,13 +388,13 @@ export function createHeavens(d, stage, blows, taste) {
     recite: (e) => ((seen.key = e.key), (seen.beat = 1), strike(3), tremble(0.5)),
   };
 
-  /** The sky breaks like glass. */
-  const closes = (hue, x, y) => {
-    if (!seen.key) return;
-    seen.open = 0;
-    seen.key = null;
-    d.shatter = 0.001;
+  /** The sky breaks, as its owner would break it, or like glass. */
+  const closes = (hue, x, y, kind = "glass") => {
+    if (!seen.key || seen.leaving) return;
+    // Still there for one image: the one whose pieces fly away.
+    seen.leaving = true;
     d.shatterAt = [x, y];
+    d.smash(kind);
     strike(3);
     tremble(0.8);
     shock(x, y, 1.6, 2);
@@ -386,6 +465,26 @@ export function createHeavens(d, stage, blows, taste) {
     },
   };
 
+  /** The ship lets go: it burns, leaves its own image behind, and the more the fury climbs, the higher it burns. */
+  const rage = (w, me, r) => {
+    const hue = OWN[r.who];
+    const k = 1 + 0.45 * r.step;
+    const beat = 1 + 0.12 * Math.sin(d.time * 22);
+    stage.fx.add(me.x, me.y, -0.3, 1.9 * k * beat, 2.3 * k * beat, 0, 0, FX.glow, 0, hue, 0.9, 0);
+    if (Math.random() < 0.35 + 0.15 * r.step)
+      bit(FX.flame, me.x + any(0.5, -0.5), me.y + any(0.2, -0.4), {
+        w: 0.34 * k,
+        h: 1.1 * k,
+        vy: any(-4, -9),
+        life: any(0.34, 0.18),
+        hue: Math.random() < 0.4 ? HUE.bone : hue,
+        power: 1.5,
+        seed: any(),
+      });
+    if (Math.hypot(me.vx ?? 0, me.vy ?? 0) > 2 && Math.random() < 0.6)
+      d.ghosts.push({ x: me.x, y: me.y, turn: 0, t: 0, life: 0.16 + 0.05 * r.step });
+  };
+
   return {
     shows,
 
@@ -449,7 +548,8 @@ export function createHeavens(d, stage, blows, taste) {
       sewn = sewn.filter((s) => s.t < 0.9);
       for (const f of figures) draw(f, dt);
       figures = figures.filter((f) => f.t < f.life);
-      if (seen.key && !w.sky && !w.realm && seen.open > 0.5) closes(HUE.bone, 0, 0);
+      if (r && !d.due) rage(w, me, r);
+      if (seen.key && !w.sky && !w.realm && seen.open > 0.5 && !d.busy) closes(HUE.bone, 0, 0);
     },
 
     /**
@@ -464,7 +564,9 @@ export function createHeavens(d, stage, blows, taste) {
       const [kind] = SCENES[seen.key];
       const z = w?.zones.find((o) => o.shape === "gaze");
       const beat = seen.key === "algol" ? (z ? clamp(z.t / 0.3) : 0) : seen.beat;
-      return { kind, deep: seen.deep, open: easeOut(seen.open), at: [seen.x, seen.y], beat, hue: SCENES[seen.key][1] };
+      const state = { kind, deep: seen.deep, open: easeOut(seen.open), at: [seen.x, seen.y], beat, hue: SCENES[seen.key][1] };
+      if (seen.leaving) Object.assign(seen, { key: null, open: 0, leaving: false });
+      return state;
     },
   };
 }

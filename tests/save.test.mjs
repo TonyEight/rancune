@@ -124,6 +124,7 @@ test("a game started with version 1 keeps its hero, its shards and its choices",
       carry: 0,
       flee: 0,
       dark: 0,
+      fury: 0,
     },
     "the new gestures will be told",
   );

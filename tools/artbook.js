@@ -181,6 +181,26 @@ window.studio = {
     ];
   },
 
+  /**
+   * The sky of a pilot that falls, a number of seconds after the picture has cracked.
+   * @param {number} w
+   * @param {number} h
+   * @param {string} pilot
+   * @param {number} at
+   */
+  fall(w, h, pilot, at) {
+    let struck = false;
+    const until = (world, d) => {
+      const r = world.realm;
+      if (r && !struck && r.t > 1.5 && !d.busy && world.mode === "fight" && world.foes.length > 1) {
+        struck = true;
+        Object.assign(r, { n: 44, step: 3, t: r.last });
+      }
+      return struck && d.ruin && !d.ruin.fresh && d.ruin.t > at;
+    };
+    return window.studio.fight(w, h, "market", 4, until, { pilot, dark: 4, lives: 9 });
+  },
+
   /** One instant of a real fight, played by a robot until the condition is true. dark: degree of the power called after a while. */
   fight(w, h, fight, seed, until, { dark = 0, ...more } = {}) {
     size(w, h);
@@ -196,7 +216,8 @@ window.studio = {
     const draw = stage.draw;
     let quiet = true;
     stage.draw = (look) => {
-      if (!quiet) return draw(look);
+      // The picture that a falling sky will break must exist.
+      if (!quiet || look.keep) return draw(look);
       stage.models.length = stage.discs.length = stage.faces.length = 0;
       stage.fx.count = stage.signs.count = 0;
     };

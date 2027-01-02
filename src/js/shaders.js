@@ -472,7 +472,7 @@ void main(){
   vec3 c=scene(p,int(uKind+.5));
   if(uDeep>.5){
     /* Without an edge, the sky turns over: everything that was dark is light. */
-    float g=max(c.r,max(c.g,c.b));vec3 paper=vec3(.94,.92,.86)*(.80+.25*bank(p*.13));c=mix(paper,vec3(.03),smoothstep(.02,.42,g)*.96);c=mix(c,hue(uHue,.75),smoothstep(.42,.75,g)*.7);
+    float g=max(c.r,max(c.g,c.b));vec3 paper=vec3(.94,.92,.86)*(.50+.34*bank(p*.13));c=mix(paper,vec3(.03),smoothstep(.02,.42,g)*.96);c=mix(c,hue(uHue,.75),smoothstep(.42,.75,g)*.7);
     c*=1.-.5*smoothstep(1.1,2.2,length(p*vec2(.9,.75)));}
   c+=hue(uHue,2.2*exp(-abs(r-R)*26.)*(1.-smoothstep(.9,1.,uOpen)));
   color=vec4(c*in_,in_);
@@ -593,7 +593,7 @@ export const INK = {
   vertex: FULL,
   fragment: `${LIGHT}${HATCH}
 in vec2 vUv;out vec4 color;
-uniform sampler2D uScene,uNear,uWide,uForm;uniform vec2 uSize;uniform vec4 uShock[3];uniform vec3 uSpeed,uShatter;
+uniform sampler2D uScene,uNear,uWide,uForm,uKept;uniform vec2 uSize;uniform vec4 uShock[3],uPiece[12],uMove[12],uRuin;uniform vec3 uSpeed,uShatter;
 uniform vec4 uHeat,uField,uEdge,uLight[3];uniform vec2 uFieldAt;uniform float uWalls,uFlood,uDark,uTime,uBoil,uPitch,uGain,uImpact,uVoid,uBars,uWipe,uWipeWay,uHurt,uHold,uZoom,uAspect,uFade,uFocus,uRear;
 vec2 cell(vec2 p,out float edge){vec2 g=floor(p),best=vec2(0.);float d1=9.,d2=9.;
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=g+vec2(x,y);vec2 o=N(c*.0371+.21).rg;float d=distance(p,c+.5+(o-.5)*.95);if(d<d1){d2=d1;d1=d;best=c;}else if(d<d2)d2=d;}
@@ -650,6 +650,18 @@ void main(){
   if(uImpact>.5){float s=step(uImpact>2.5?.30:.36,L);
     if(uImpact<1.5)o=mix(BONE,INK,s);else if(uImpact<2.5)o=mix(RED,INK,s);else o=mix(INK,BONE,s);}
   if(uShatter.z>0.)o=mix(mix(o,INK,gone),BONE,crack*(1.-gone));
+  /* The picture that was kept, in pieces over the field: count, how far the edges wander, grey, light. See ruin.js. */
+  if(uRuin.x>0.){vec2 p=(vUv-.5)*span;float top=0.,near_=9.;vec3 got=o;
+    for(int i=0;i<12;i++){if(float(i)>=uRuin.x)break;vec4 m=uMove[i];vec2 c=uPiece[i].xy,q=p-c-m.xy;float a=cos(m.z),b=sin(m.z);q=vec2(a*q.x+b*q.y,a*q.y-b*q.x)/m.w;
+      vec2 u=(q+c)/span+.5;vec2 side=(.5-abs(u-.5))*span;
+      float d=dot(q,q),e=min(side.x,side.y)+.012;for(int j=0;j<12;j++){if(float(j)>=uRuin.x)break;if(j==i)continue;vec2 z=uPiece[j].xy-c,w=q-z;e=min(e,(dot(w,w)-d)/(2.*length(z)));}
+      e+=(N((q+c)*1.3+.2).g-.5)*uRuin.y*2.;if(e<0.){near_=min(near_,-e);continue;}if(m.w+float(i)*1e-3<top)continue;top=m.w+float(i)*1e-3;
+      vec3 k=texture(uKept,u).rgb;k=mix(k,vec3(dot(k,vec3(.4,.4,.2)))*vec3(.92,.98,1.04),uRuin.z);k*=1.+.35*sin(m.z*2.)-.25*abs(m.z);
+      /* A bright edge, then the thickness of the piece in ink. */
+      float w=.0045*m.w;k=mix(k,INK,smoothstep(w*3.2,w*2.2,e*m.w));got=mix(k,mix(BONE,vec3(1.),.4)*uRuin.w,smoothstep(w*1.5,w*.7,e*m.w));}
+    /* The impact pictures go through the pieces too. */
+    if(top>0.&&uImpact>.5){float s=step(.34,dot(got,vec3(.4,.4,.2)));got=uImpact<1.5?mix(BONE,INK,s):uImpact<2.5?mix(RED,INK,s):mix(INK,BONE,s);}
+    o=top>0.?got:o*mix(.25,1.,smoothstep(0.,.05,near_));}
   if(uWipe>0.){float n=N(vUv*vec2(uAspect,1.)*.55).r*.6+N(vUv*vec2(uAspect,1.)*1.7).b*.25;float d=mix(vUv.y,1.-vUv.y,uWipeWay)*.85+n*.5;float e=d-uWipe*1.6+.02;o=mix(INK,o,smoothstep(0.,.012,e));}
   float bar=step(vUv.y,uBars)+step(1.-uBars,vUv.y);o=mix(o,INK,min(bar,1.));
   o*=uFade;o+=(fract(sin(dot(px,vec2(12.98,78.23))+uBoil)*43758.5)-.5)*.022;

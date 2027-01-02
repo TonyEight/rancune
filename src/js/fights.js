@@ -951,6 +951,8 @@ export function advance(w, dt) {
   if (b.wait > 0) return;
   if (!next) {
     if (alive || held) return;
+    // A victory under one's own sky ends with its fall. In front of a star, her death is the only picture.
+    if (w.realm && !w.script.star) return void (w.realm.t = w.realm.last);
     settleDown(w);
     w.mode = "won";
     say(w, "won", {});

@@ -190,6 +190,9 @@ export function createAudio(levels) {
       }
       if (held || (w && w.mode === "fight" && w.me.lives === 1))
         audio.play("heart", { gain: held ? 0.95 : 0.5, wet: 0, every: held ? 0.66 : 1.05 });
+      // Under a sky of one's own, a drum drives the hand, faster with each step of the fury.
+      const fury = !hushed && w?.realm;
+      if (fury && !held) audio.play("drum", { gain: 0.5 + 0.1 * fury.step, rate: 0.62, wet: 0.25, every: 0.44 - 0.09 * fury.step });
     },
 
     /**
@@ -413,6 +416,26 @@ export function createAudio(levels) {
       play("bell", { gain: 0.6, note: e.degree === 4 ? -12 : -5, wait: 0.05, wet: 1 }),
       play("choir", { gain: 0.7, note: -12, wait: 0.1, wet: 1 })
     ),
+    // Each one climbs the scale: the hand hears how far the fury has gone.
+    fury: (e) => (
+      play("taiko", { gain: 0.55 + 0.1 * e.step, rate: 1.15 + 0.02 * Math.min(30, e.n), pan: side(e), wet: 0.3, every: 0.04 }),
+      play("wire", { gain: 0.34, note: note(Math.min(15, Math.floor(e.n / 2))), pan: side(e), wet: 0.5, every: 0.04 }),
+      play("slash", { gain: 0.3, rate: 1.2, pan: side(e), every: 0.06 })
+    ),
+    furyStep: (e) => (
+      play("impact", { gain: 1, rate: 0.8 + 0.1 * e.step, wet: 0.6 }),
+      play("roar", { gain: 0.6, rate: 0.8 + 0.2 * e.step, wet: 0.7 }),
+      play("crash", { gain: 0.8, wet: 0.6 }),
+      [0, 2, 4, 7].slice(0, e.step + 1).forEach((n, i) => play("choir", { gain: 0.5, note: note(n) - 12, wait: i * 0.03, wet: 0.9 }))
+    ),
+    toll: (e) => (
+      play("taiko", { gain: 0.8 + 0.1 * e.step, rate: 0.55, wet: 0.5 }),
+      play("impact", { gain: 0.4 + 0.15 * e.step, rate: 0.7, wet: 0.4 })
+    ),
+    bounty: (e) => (
+      [0, 2, 4, 7, 9].slice(0, 2 + e.step).forEach((n, i) => play("bell", { gain: 0.45, note: note(n), wait: 0.5 + i * 0.09, wet: 0.9 })),
+      play("taiko", { gain: 0.9, wait: 0.5, wet: 0.5 })
+    ),
     sky: () => (
       play("roar", { gain: 0.6, rate: 0.5, wet: 0.9 }),
       play("taiko", { gain: 1, rate: 0.5, wait: 0.75, wet: 0.7 }),
@@ -546,6 +569,20 @@ export function createAudio(levels) {
       [0, 0.15, 0.27, 0.36, 0.43].forEach((wait, i) => play("taiko", { gain: 0.5 + 0.1 * i, rate: 0.8 + 0.1 * i, wait, wet: 0.3 })),
       play("roar", { gain: 0.6, rate: 0.7, wait: 0.38, wet: 0.7 })
     ),
+    // The last second of a sky, then its fall.
+    hold: () => (play("riser", { gain: 0.9, rate: 1.7, wet: 0.5 }), play("heart", { gain: 1, wet: 0.3 })),
+    doom: () =>
+      // The blow itself, above everything else of the fight, then the long rumble.
+      (
+        play("impact", { gain: 1.9, rate: 0.55, wet: 0.8 }),
+        play("taiko", { gain: 1.8, rate: 0.55, wet: 0.5 }),
+        play("slash", { gain: 1, rate: 0.5, wet: 0.5 }),
+        play("doom", { gain: 1.5, wet: 0.7 }),
+        play("crash", { gain: 0.9, rate: 0.7, wet: 0.7 }),
+        play("break", { gain: 0.9, rate: 0.6, wait: 0.05, wet: 0.6 }),
+        [0, 7, 12].forEach((n) => play("choir", { gain: 0.6, note: n - 17, wait: 0.12, wet: 1 })),
+        play("break", { gain: 0.6, rate: 0.45, wait: 0.5, wet: 0.8 })
+      ),
     open: () => (play("beam", { gain: 0.7, rate: 0.6, wet: 0.5 }), play("dash", { gain: 0.7, rate: 0.6, wet: 0.5 })),
     slam: () => (
       play("impact", { gain: 1, rate: 0.6, wet: 0.8 }),

@@ -58,6 +58,12 @@ export const CUTS = {
     { black: 0.3, iris: 1.1, eyes: 0.5, face: 0.75, ship: 0.6, vision: 1.25, field: 0.5 },
     { iris: 0.45, eyes: 0.3, vision: 0.6, field: 0.32 },
   ],
+  // The sky of the pilot falls, closed then bare: a look, then the field without a sound.
+  fall: [{ eyes: 0.4, last: 0.5 }, { last: 0.42 }],
+  ruin: [
+    { black: 0.2, iris: 0.65, eyes: 0.35, last: 0.6 },
+    { iris: 0.3, last: 0.45 },
+  ],
   // Nova is a pilot, not a star: her eyes, then her face.
   sister: [
     { black: 0.3, eyes: 0.6, limb: 0.85, vision: 0.95, field: 0.5 },
@@ -71,7 +77,7 @@ export const CUTS = {
 
 /**
  * Length of a scene.
- * @param {number | "star" | "sister"} what degree, or the sky of somebody else
+ * @param {number | "star" | "sister" | "fall" | "ruin"} what degree, the sky of somebody else, or the end of one's own
  * @param {boolean} brief
  */
 export const lengthOf = (what, brief) => Object.values(CUTS[what][brief ? 1 : 0]).reduce((s, v) => s + v, 0);
@@ -534,6 +540,19 @@ export function createCinema(d, stage, taste) {
         if (s.other) figure(s, k);
         if (s.other && s.who) blades(s, k);
         if (!s.other) VISIONS[s.who][s.degree - 3](s, k);
+      },
+    },
+    // The negative of the field, and the camera that comes closer: the last thing before the sky falls.
+    last: {
+      start(s) {
+        title(s);
+        d.sound?.("hold");
+      },
+      draw(s, k, look) {
+        const near = easeIn(k);
+        Object.assign(look, { void: 1, bars: 0.13, hold: 0 });
+        Object.assign(look.camera, { x: s.at[0] * 0.5 * near, y: s.at[1] * 0.4 * near, zoom: 1 + 0.38 * near, roll: 0.06 * near });
+        rush(look, 0.25 + 0.6 * near, ...stage.seen(...s.at));
       },
     },
     // Back in front of the enemies, who have not moved.

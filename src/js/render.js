@@ -239,6 +239,21 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
   };
 
   let targets = [];
+  /** The last picture that was asked to stay, for a sky that breaks: see ruin.js. */
+  let kept = null;
+
+  /** Keeps what is on the screen. */
+  const keep = () => {
+    gl.activeTexture(gl.TEXTURE5);
+    if (!kept) {
+      kept = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, kept);
+      for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.LINEAR);
+      for (const way of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, way, gl.CLAMP_TO_EDGE);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, kept);
+    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, stage.width, stage.height, 0);
+  };
 
   /** Rebuilds the drawing surfaces when the window or the quality changes. */
   function resize() {
@@ -714,6 +729,13 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
       uShatter: look.shatter,
     });
     gl.uniform4fv(ink.u.uShock, shocks);
+    const ruin = look.ruin && kept ? look.ruin : null;
+    set(gl, ink.u, { uKept: { unit: 5, texture: kept ?? noise.texture } });
+    gl.uniform4f(ink.u.uRuin, ...(ruin ? [ruin.count, ruin.rough, ruin.grey, ruin.edge] : [0, 0, 0, 0]));
+    if (ruin) {
+      gl.uniform4fv(ink.u.uPiece, ruin.pieces);
+      gl.uniform4fv(ink.u.uMove, ruin.moves);
+    }
     const { field } = look;
     set(gl, ink.u, { uWalls: field?.walls ?? 0, uFlood: field?.flood ?? 0, uDark: field?.dark ?? 0 });
     if (field) {
@@ -764,6 +786,7 @@ export function createStage(canvas, modelData, peopleData, forgeData, textureDat
       whole();
     }
     gl.disable(gl.BLEND);
+    if (look.keep) keep();
     stage.models.length = 0;
     stage.faces.length = 0;
     stage.discs.length = 0;

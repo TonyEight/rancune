@@ -11,7 +11,7 @@ export const DEPTHS = [
   "Une étoile tenue en laisse respire dans le cou de son pilote. Au premier degré, on la laisse souffler une fois.",
   "La rancune mord ce qui la tient. Au deuxième degré, on la retourne comme un gant : elle mord ce qui arrive du dehors.",
   "Chaque pilote a une nuit qui l'a fait signer. Au troisième degré, il la referme sur les autres, et sa loi devient la seule.",
-  "Un ciel fermé a un bord, et le bord protège celui qui l'ouvre. Au quatrième degré, il n'y en a plus. Le vaisseau en sort vide.",
+  "Un ciel fermé a un bord, et le bord protège celui qui l'ouvre. Au quatrième degré, il n'y en a plus. Il ne reste qu'à le laisser tomber.",
 ];
 
 /** The night that each pilot closes on the others. */

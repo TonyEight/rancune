@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><strong>Version 5.1.2</strong></a> du 02/01/2027
+  <a href="CHANGELOG.md"><strong>Version 5.1.3</strong></a> du 02/01/2027
 </p>
 
 **R4NCūN3** (se lit "rancune") est un jeu de tir vertical et de rôle, dessiné en direct comme une planche de manga gravée. Cinq étoiles à arrêter, un mensonge à porter jusqu'au bout, dix fins, une survie à quatre pilotes, et une traversée où l'on sauve enfin quelqu'un. Il se joue au pouce, à la souris ou au clavier, dans une seule page web, sans compte obligatoire et sans réseau.
@@ -62,10 +62,10 @@ Cinq gestes suffisent, et un premier vol sans danger te les apprend.
 - **Appeler un pouvoir obscur** : l'emprise d'Algol est ton carburant. Plus tu attends, plus il va loin. À cent, elle prend les commandes.
 
 <p align="center">
-  <img src="docs/images/pouvoirs.webp" width="100%" alt="Cinq instants d'un pouvoir obscur : l'oeil d'Algol s'ouvre, le regard d'Ilan s'allume, Nova crie, le vaisseau de Suri se charge de fils, le phare du Veilleur balaie le ciel.">
+  <img src="docs/images/pouvoirs.webp" width="100%" alt="Cinq instants d'un pouvoir obscur : l'oeil d'Algol s'ouvre, le regard d'Ilan s'allume, Nova crie, le vaisseau de Suri se charge de fils, le ciel de Nova se coupe en deux et la ville reparaît derrière.">
 </p>
 
-**Un pouvoir obscur arrête le combat** : le pilote paraît, le ciel change, puis chaque ennemi reçoit son coup. La scène grandit avec le degré, d'un éclair à cinq secondes, et raccourcit dès le deuxième appel.
+**Un pouvoir obscur arrête le combat** : le pilote paraît, le ciel change, puis chaque ennemi reçoit son coup. La scène grandit avec le degré, d'un éclair à cinq secondes, et raccourcit dès le deuxième appel. **Sous ton propre ciel, tu te déchaînes** : chaque frappe en appelle une autre, le compte monte, puis le ciel entier se brise sur tes ennemis.
 
 Chaque lieu se retourne à mi-combat : une grue tombe, la lumière se coupe, l'eau monte. Une défaite nomme l'attaque, donne sa parade, et te laisse trois issues : reprendre, payer Algol d'un souvenir, ou laisser la nuit finir sans toi. Quatre niveaux et trois réglages fins changent la difficulté à tout moment, sans fermer aucune fin. Tout est détaillé dans le [guide du joueur](docs/GUIDE.md).
 

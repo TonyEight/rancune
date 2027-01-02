@@ -140,7 +140,7 @@ const CARDS = {
     suri1: [null, "Avant de figer le temps : cinq marques d'un coup."],
     suri2: [null, "Quand il te manque une vie."],
     suri3: [null, "Avec une étoile et ses gardes : frappe le plus proche."],
-    suri4: [null, "Couds tout le monde, puis attends que le fil lâche."],
+    suri4: [null, "Couds tout le monde, frappe, puis fais lâcher le fil."],
     watcher1: [null, "Pour marquer tout le ciel avant ta prochaine salve."],
     watcher2: [null, "Pose-la là où tu veux tenir, puis tire de l'intérieur."],
     watcher3: [null, "Au milieu de la mêlée : les faisceaux tournent autour de toi."],

@@ -126,6 +126,17 @@ Une étoile garde toujours une nuit : celle où elle a commencé à mourir. Bles
 
 **Vesper** n'a pas de ciel à elle. Elle porte le nom de la famille d'Ilan, et elle recopie. Sa page est réglée comme un cahier d'écolière, et une main y écrit sans s'arrêter. C'est pour cela que le carnet ne lui donne pas de fiche : il dit seulement ce que le joueur a compris lui-même.
 
+## Ce qui arrive quand un pilote lâche tout
+
+Fermer son ciel, c'est retourner dans la nuit où l'on a signé. Cette fois, on n'y est plus tout seul, et on n'a plus rien à y perdre. La rancune compte : un, puis dix, puis quarante. **Fureur, Carnage, Rancune** : ce sont les trois noms d'une même colère, à mesure qu'elle se souvient.
+
+Une nuit pareille ne se referme pas. Elle tombe, et elle tombe comme elle a été vécue :
+
+- **Ilan, la nuit s'effondre.** La file du quai était devenue pierre. Il la laisse enfin tomber.
+- **Nova, un seul trait.** Elle a dit la vérité une fois, et ça a tout coupé en deux.
+- **Suri, tout lâche.** Les fils tenaient la chambre. Il suffisait de tirer.
+- **Le Veilleur, dernière lueur.** Les vitres du phare éclatent, et la lumière sort d'un coup.
+
 ## Les engloutis de la traversée
 
 Quarante inconnus que les étoiles ont pris, d'une côte ou d'une autre. Aucun n'appartient à l'histoire de Port-Sel, et aucun ne connaît Ilan. Ils attendent sur des quais qui n'existent que la nuit. Chacun a gardé son métier, et c'est ce métier qui devient un pouvoir.

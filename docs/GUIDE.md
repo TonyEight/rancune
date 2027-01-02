@@ -284,7 +284,7 @@ Au-dessus des rites, l'oeil rouge d'Algol lève sa paupière à mesure que l'emp
 | **Murmure** | 20 | au premier vol | un coup bref |
 | **Revers** | 42 | après une étoile | une défense qui rend les coups |
 | **Ciel clos** | 64 | après deux étoiles | ton propre ciel se ferme, ta loi seule compte |
-| **Ciel nu** | 86 | après quatre étoiles | le même ciel, sans bord ; il prend toute l'emprise et toute la réserve |
+| **Ciel nu** | 86 | après quatre étoiles | le même ciel, sans bord : rien ne te touche ; il prend toute l'emprise |
 
 **Une scène précède le coup**, plus longue à chaque degré : un éclair pour un Murmure, cinq secondes pour un Ciel nu. Le combat est arrêté, rien ne peut te toucher, puis il repart au ralenti. Elle se joue en entier la première fois de chaque combat, ensuite en version courte. "Réduire les éclats" garde toujours la version courte.
 
@@ -292,8 +292,24 @@ Au-dessus des rites, l'oeil rouge d'Algol lève sa paupière à mesure que l'emp
 | --- | --- | --- | --- | --- |
 | **Ilan** | ce qui est devant devient pierre | rien ne te touche, dix tirs avalés rendent une vie | les ennemis deviennent pierre un par un | plus rien ne bouge |
 | **Nova** | une coupure tout droit | chaque tir proche est coupé et rendu | les coupes tombent seules | le ciel entier est une lame |
-| **Suri** | cinq ennemis cousus et marqués | une vie revient, tout ralentit | une blessure est sentie par tous | tout est cousu, puis le fil lâche |
+| **Suri** | cinq ennemis cousus et marqués | une vie revient, tout ralentit | une blessure est sentie par tous | tout le monde est cousu ensemble |
 | **Un Veilleur** | tout est marqué, les tirs proches soufflés | un cercle où aucun tir n'entre | deux faisceaux tournent autour de toi | une lumière où personne n'ose bouger |
+
+### Sous ton propre ciel, déchaîne-toi
+
+Un Ciel clos ou un Ciel nu se joue. Tous les ennemis sont marqués, ton arme tire plus vite et ta réserve ne baisse plus. **Lève et repose le pouce, encore et encore** : aucune frappe ne se perd, et une frappe juste reste plus forte. Chaque frappe prend un peu moins d'une seconde à ton ciel.
+
+**Le compte monte** à chaque ennemi touché par ta frappe ou ta percée, et à chaque ennemi abattu. Il s'affiche en grand.
+
+| Compte | Cran | Ce que tu gagnes tout de suite | Ce que te rend la chute |
+| --- | --- | --- | --- |
+| 8 | **Fureur** | une seconde et demie de plus, des coups plus forts | réserve pleine |
+| 20 | **Carnage** | pareil, encore plus fort | réserve pleine et une dépouille renforcée, celle qui manque à ta parure |
+| 40 | **Rancune** | pareil, au plus fort | réserve pleine, dépouille renforcée et une vie |
+
+**Puis ton ciel tombe.** Touche l'oeil une seconde fois pour choisir l'instant, ou attends la fin. Tout s'arrête, l'image se brise et chaque ennemi prend le dernier coup, jusqu'à deux fois plus fort au cran Rancune. Si tu abats le dernier ennemi du combat, ton ciel tombe aussi. Devant une étoile vaincue, il s'efface pour la laisser partir.
+
+Chez Ilan, la nuit tombe en blocs de pierre. Nova la coupe en deux d'un seul trait. Suri la déchire en bandes. Le Veilleur l'ouvre comme les vitres d'une lanterne. "Réduire les éclats" remplace cette image par de simples fissures.
 
 En survie, les quatre degrés suivent les étoiles vaincues dans ton histoire. À partir de la vague 15, la nuit t'en prête un de plus jusqu'à la fin de la tentative.
 

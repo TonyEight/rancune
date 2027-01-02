@@ -103,6 +103,8 @@ export const newSave = () => ({
     /** Times the thumb that stays on a rite has been explained. */
     rest: 0,
     dark: 0,
+    /** Times a sky of the player has fallen. */
+    fury: 0,
     /** Times the grazed shots, the reins of the beast and the two ways along a star have been explained. */
     graze: 0,
     reins: 0,

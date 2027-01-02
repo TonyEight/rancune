@@ -480,6 +480,43 @@ export const RECIPES = {
         ) * 0.8,
     );
   },
+  /** The fall of a sky: a blow that the chest feels, a second one on its heels, then the city that comes down for a long time. */
+  doom(r) {
+    const n = hiss();
+    const [d, e] = [dull(), dull()];
+    const c = newChance(23);
+    const bits = Array.from({ length: 46 }, () => [0.12 + chance(c) ** 1.5 * 2.2, 380 + chance(c) * 3200, 0.1 + chance(c) * 0.24]);
+    const saw = (f, t) => 2 * ((f * t) % 1) - 1;
+    return level(
+      fill(r, 3.6, (t) => {
+        const x = n();
+        const again = t < 0.085 ? 0 : Math.exp(-(t - 0.085) * 7);
+        const deep = Math.sin(TAU * (31 * t + (210 / 14) * (1 - Math.exp(-t * 14)))) * Math.exp(-t * 1.25);
+        // A telephone gives nothing under ninety hertz: the weight must also be heard above.
+        const growl = d(saw(55, t) + saw(58.3, t) + 0.7 * saw(110.4, t), 0.03 + 0.5 * Math.exp(-t * 5)) * Math.exp(-t * 1.7);
+        const wall = e(x, 0.07 + 0.9 * Math.exp(-t * 8)) * (Math.exp(-t * 9) + again + 0.22 * Math.exp(-t * 1.3));
+        const fall = bits.reduce((s, [at, f, a]) => (t < at ? s : s + Math.sin(TAU * f * (t - at)) * a * Math.exp(-(t - at) * 30)), 0);
+        return drive(deep * 1.5 + growl * 0.9 + wall * 1.9 + fall * 0.5, 3);
+      }),
+      0.98,
+    );
+  },
+  /** Everything goes up, faster and faster, then is cut dead. */
+  riser(r) {
+    const n = hiss();
+    const b = band(r);
+    return level(
+      fill(r, 0.9, (t) => {
+        const k = t / 0.9;
+        const hum = Math.sin(TAU * (70 * t + 120 * t * t * t)) + 0.5 * Math.sin(TAU * (141 * t + 260 * t * t * t));
+        return drive(
+          (b(n(), 260 + 5200 * k * k, 1.8) * 1.5 + hum * 0.6) * k ** 2.6 * (0.75 + 0.25 * Math.sin(TAU * (9 * t + 14 * t * t))),
+          1.8,
+        );
+      }),
+      0.85,
+    );
+  },
   /** Breath drawn before the blow. */
   breath(r) {
     const n = hiss();
