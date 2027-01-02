@@ -77,7 +77,7 @@ export const KEPT = 3;
  * Whether something has been lived in the story in progress.
  * @param {object} save
  */
-const begun = (save) => save.night > 1 || Object.keys(save.done).length > 0 || save.cycle > 1;
+export const begun = (save) => save.night > 1 || Object.keys(save.done).length > 0 || save.cycle > 1;
 
 /**
  * Puts the story in progress on the shelf of those that wait. The oldest one leaves it when there are too many.

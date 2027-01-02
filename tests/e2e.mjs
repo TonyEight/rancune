@@ -526,7 +526,17 @@ const journeys = {
     await click(page, "Réglages");
     await page.getByRole("tab", { name: "Partie" }).click();
     await photo(page, "restart");
+    // One touch is not enough: the consequences are read first, and the player can step back.
     await click(page, "Recommencer l'histoire");
+    const asked = page.locator("dialog", { hasText: "Recommencer l'histoire ?" }).last();
+    assert.match(await asked.innerText(), /premier soir[\s\S]*niveau 1[\s\S]*deuxième nuit, niveau \d+\) est mise de côté/);
+    assert.doesNotMatch(await asked.innerText(), /effacée/, "nothing is lost while there is room");
+    await clean(page);
+    await photo(page, "restart-sure");
+    await asked.getByRole("button", { name: "Annuler" }).click();
+    assert.deepEqual([(await kept(page)).night, (await kept(page)).waiting?.length ?? 0], [2, 0]);
+    await click(page, "Recommencer l'histoire");
+    await click(page, /^Recommencer$/);
     await page.locator(".way.story", { hasText: "Première nuit, 4 h avant" }).waitFor();
     const fresh = await kept(page);
     assert.deepEqual([fresh.night, fresh.ashes, fresh.done, fresh.waiting.length, fresh.survival.best.fair.wave], [1, 0, {}, 1, 9]);
@@ -539,6 +549,25 @@ const journeys = {
     await page.locator(".way.story", { hasText: "Deuxième nuit, 2 h avant" }).waitFor();
     const back = await kept(page);
     assert.deepEqual([back.night, back.ashes, back.hours, back.done], [2, 77, 2, { "1.quay": 0, "2.tunnel": 0 }]);
+
+    // Three stories wait already: the window names the one that leaves.
+    const full = await open({
+      save: saved((s) => {
+        Object.assign(s, { night: 2, step: "map", done: { "1.quay": 0 } });
+        const { photos, settings, survival, ...state } = JSON.parse(JSON.stringify(s));
+        s.waiting = [3, 4, 5].map((night) => ({ state: { ...state, night }, photos: {}, time: 60, tale: night, told: 4 }));
+      }),
+      size: [320, 568],
+    });
+    await click(full, "Réglages");
+    await full.getByRole("tab", { name: "Partie" }).click();
+    await click(full, "Recommencer l'histoire");
+    assert.match(
+      await full.locator("dialog").last().innerText(),
+      /effacée[\s\S]*La plus ancienne \(troisième nuit, niveau \d+\) disparaît/,
+    );
+    await clean(full);
+    await photo(full, "restart-full");
   },
 
   async "a page closed after a won fight comes back to its question"() {

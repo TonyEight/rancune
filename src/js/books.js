@@ -1,5 +1,5 @@
 /** Dialogs that can be opened at any time: how to play, settings, rites, notebook, oaths. */
-import { KEPT, reopenable, restartable } from "./reopen.js";
+import { begun, KEPT, reopenable, restartable } from "./reopen.js";
 import { OATHS, OATHS_MAX } from "./boosts.js";
 import { answers, cardView, drawing } from "./cards.js";
 import { $, h } from "./dom.js";
@@ -104,19 +104,53 @@ export function createBooks({ save, audio, taste, lesson, trial, replay, reopenN
     return box;
   };
 
+  /**
+   * Asks before the night or the story starts again, and says what is undone, what waits and what is lost.
+   * @param {"night" | "story"} what
+   */
+  const confirmAgain = (what) => {
+    const story = what === "story";
+    const named = ({ night, hero }) => `${nightName(night).toLowerCase()}, niveau ${hero.level}`;
+    const { level } = (save.photos[story ? 1 : save.night] ?? { hero: { level: 1 } }).hero;
+    const oldest = !save.aside && save.waiting.length >= KEPT && save.waiting[0].state;
+    const kept = save.aside
+      ? "Ce que tu as joué dans cette nuit rouverte est perdu. Ta vraie histoire attend toujours."
+      : begun(save) && `Ton histoire actuelle (${named(save)}) est mise de côté. Tu la reprends ici quand tu veux.`;
+    const line = (name, text) => h("li", {}, strong(name), h("small", { text }));
+    return panels.dialog(
+      story ? "Recommencer l'histoire ?" : "Recommencer cette nuit ?",
+      h(
+        "ul.names",
+        {},
+        line(
+          story ? "Tu repars du premier soir" : `Tu repars au début de la ${nightName(save.night).toLowerCase()}`,
+          `Au niveau ${level}, avec les rites, les éclats et les cendres que tu avais alors. Tes choix depuis ce moment sont à refaire.`,
+        ),
+        kept && line(save.aside ? "Cette reprise s'arrête" : "Ton histoire t'attend", kept),
+        oldest &&
+          line(
+            "Une histoire est effacée",
+            `${KEPT} histoires attendent déjà, et c'est le maximum. La plus ancienne (${named(oldest)}) disparaît pour de bon.`,
+          ),
+        line("Le reste ne change pas", "Survie, records, réglages et livres."),
+      ),
+      button("Recommencer", () => startAgain(what), { class: oldest ? "danger" : "main" }),
+      button("Annuler", () => [...document.querySelectorAll("dialog[open]")].at(-1).close()),
+    );
+  };
+
   /** The night or the story from its start, and the stories that wait. Nothing else of the player moves. */
   const again = () => {
     if (!save.started) return false;
     const { waiting } = save;
-    const full = waiting.length >= KEPT && !save.aside;
     return [
       h("h3", { text: "Ton histoire" }),
-      restartable(save) && button("Recommencer cette nuit", () => startAgain("night"), { class: "raise" }),
-      !save.aside && button("Recommencer l'histoire", () => startAgain("story"), { class: "raise" }),
+      restartable(save) && button("Recommencer cette nuit", () => confirmAgain("night"), { class: "raise" }),
+      !save.aside && button("Recommencer l'histoire", () => confirmAgain("story"), { class: "raise" }),
       h("p.note", {
         text: save.aside
           ? "Ton histoire attend toujours, et tes livres restent."
-          : `Ton histoire en cours attend ici. Survie, records, réglages et livres restent.${full ? ` La plus ancienne des ${KEPT} laisse sa place.` : ""}`,
+          : "Ton histoire en cours attendra ici. Survie, records, réglages et livres restent.",
       }),
       !save.aside &&
         waiting.map(({ state }, i) =>

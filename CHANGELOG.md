@@ -2,6 +2,14 @@
 
 Chaque entrée sépare les corrections (défaut, sécurité, accessibilité) des évolutions (nouvelle fonction).
 
+## 02/01/2027 - Version 5.1.1, recommencer en connaissance de cause
+
+### Évolutions
+
+- **Recommencer demande confirmation** : avant la nuit ou toute l'histoire, une fenêtre dit d'où tu repars et ce que tu refais.
+- **Ce qui t'attend est nommé** : ton histoire mise de côté, avec sa nuit et son niveau.
+- **Ce qui s'efface aussi** : si trois histoires attendent déjà, la plus ancienne disparaît, et la fenêtre te dit laquelle avant que tu valides.
+
 ## 02/01/2027 - Version 5.1.0, l'histoire prend les commandes
 
 ### Évolutions

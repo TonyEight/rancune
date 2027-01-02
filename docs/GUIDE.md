@@ -499,7 +499,7 @@ Réglages, onglet "Son" : la version originale, Shatta Bouyon, Drill, Reggae ou 
 
 ## Ma partie
 
-**Recommencer sans rien perdre** : réglages, onglet "Partie", puis "Ton histoire". "Recommencer cette nuit" la reprend à son ouverture. "Recommencer l'histoire" repart du premier soir. La survie, les records, les réglages et les livres restent, et l'histoire en cours t'attend au même endroit : trois au plus. "Tout effacer" est à part, tout en bas.
+**Recommencer sans rien perdre** : réglages, onglet "Partie", puis "Ton histoire". "Recommencer cette nuit" la reprend à son ouverture. "Recommencer l'histoire" repart du premier soir. La survie, les records, les réglages et les livres restent, et l'histoire en cours t'attend au même endroit : trois au plus. Le jeu demande toujours confirmation, et dit ce qui change, ce qui attend et ce qui reste. Si trois histoires attendent déjà, la plus ancienne est effacée : il la nomme avant que tu valides. "Tout effacer" est à part, tout en bas.
 
 La partie s'enregistre toute seule après chaque lieu et chaque choix, à deux endroits du navigateur : si l'un est vidé, l'autre la rend. Si tu joues dans deux onglets, l'ancien s'arrête et te le dit.
 
